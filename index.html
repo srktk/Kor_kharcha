@@ -6,12 +6,12 @@
     <!-- Security policy: even if some text slipped through unescaped, the page can only talk to its own server and load
          scripts from here and cdnjs, so nothing can be sent to another site. ('unsafe-inline' is needed by the inline
          onclick handlers.) Add any new outside address here or it will be blocked. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://house-expenses.srktk00.workers.dev; font-src 'self' data:; connect-src 'self' data: blob: https://house-expenses.srktk00.workers.dev https://open.er-api.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://house-expenses.srktk00.workers.dev; font-src 'self' data:; connect-src 'self' data: blob: https://house-expenses.srktk00.workers.dev https://open.er-api.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com; frame-src https://house-expenses-e677b.firebaseapp.com https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.42.0">
+    <meta name="app-version" content="7.43.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -1225,6 +1225,24 @@
         .invite-qr { width: min(230px, 64vw); aspect-ratio: 1; margin: 0 auto 16px; padding: 10px; border-radius: 22px; background: #fff; box-shadow: 0 8px 26px rgba(0,0,0,0.14); }
         .invite-qr-svg { width: 100%; height: 100%; display: block; }
         #inviteOverlay .row-item .btn-pill { flex-shrink: 0; }
+        .invite-code { text-align: center; margin: -4px 0 14px; font-size: 0.8rem; color: var(--text-muted); }
+        .invite-code b { display: block; font-size: 1.5rem; letter-spacing: 5px; color: var(--text); margin-top: 2px; }
+        .lock-alt { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin-top: 16px; font-size: 0.88rem; }
+        .acct-lead { margin: 0 0 14px; font-size: 0.86rem; line-height: 1.45; color: var(--text-muted); }
+        .acct-form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+        .acct-form .chat-note { margin: 0; }
+        .acct-form textarea.chat-note { min-height: 76px; resize: vertical; }
+        .acct-btns { display: flex; gap: 10px; }
+        .acct-btns > button { flex: 1; }
+        .acct-or { display: flex; align-items: center; gap: 10px; margin: 6px 0 14px; font-size: 0.78rem; color: var(--text-muted); }
+        .acct-or::before, .acct-or::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+        .acct-msg { min-height: 1.2em; margin: 6px 2px 0; font-size: 0.84rem; font-weight: 600; color: var(--accent-strong); text-align: center; }
+        .acct-msg.bad { color: var(--danger, #dc2626); }
+        .acct-row-code { font-weight: 800; letter-spacing: 2px; font-size: 0.85rem; flex-shrink: 0; }
+        .acct-pw { display: flex; gap: 8px; width: 100%; margin-top: 8px; }
+        .acct-pw .chat-note { margin: 0; flex: 1; min-width: 0; }
+        #accountOverlay .row-item, #flatsOverlay .row-item { flex-wrap: wrap; }
+        #accountOverlay .btn-pill, #flatsOverlay .btn-pill { flex-shrink: 0; }
         .invite-note { margin: 12px 4px 0; font-size: 0.74rem; line-height: 1.4; color: var(--text-muted); text-align: center; }
         .invite-foot { display: flex; gap: 10px; }
         .invite-foot > button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
@@ -1581,6 +1599,14 @@
     <div class="login-card sheet">
         <div class="sheet-head"><h2>Settings</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeSettings()" data-ic="x"></button></div>
 
+        <div class="group-label">Flat</div>
+        <div class="group">
+            <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); flatRename(); event.preventDefault();"><span class="ri-icon" data-ic="home"></span><span class="ri-label">Flat name<span id="setFlatName" class="ri-sub"></span></span></a>
+            <div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="lock"></span><span class="ri-label">Flat code<span class="ri-sub">Housemates type it with the password</span></span><span id="setFlatCode" class="acct-row-code"></span><button class="btn-pill interactive-btn" onclick="triggerHaptic(); copyFlatCode()">Copy</button></div>
+            <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openAccount(); event.preventDefault();"><span class="ri-icon" data-ic="shield"></span><span class="ri-label">Flat owner<span class="ri-sub">Change the password, start a flat, approve friends</span></span></a>
+            <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openFlats(); event.preventDefault();"><span class="ri-icon" data-ic="swap"></span><span class="ri-label">Switch or join a flat</span></a>
+        </div>
+
         <div class="group-label">Display</div>
         <div class="group">
             <div class="row-item" style="cursor:default; flex-wrap:wrap;">
@@ -1698,13 +1724,14 @@
 <div id="inviteOverlay" class="sheet-overlay" style="display:none;">
     <div class="login-card sheet">
         <div class="sheet-head"><h2>Invite a housemate</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeInvite()" data-ic="x"></button></div>
-        <p class="invite-lead">They scan this with their phone camera. It opens House Expenses; they type the house PIN you tell them, then pick their name.</p>
-        <div class="invite-qr"><svg class="invite-qr-svg" viewBox="-2 -2 33 33" shape-rendering="crispEdges" role="img" aria-label="QR code for the House Expenses website"><rect x="-2" y="-2" width="33" height="33" fill="#fff"/><path fill="#000" d="M0 0h7v1h-7zM8 0h1v1h-1zM11 0h2v1h-2zM15 0h1v1h-1zM17 0h4v1h-4zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h3v1h-3zM14 1h1v1h-1zM16 1h1v1h-1zM18 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM10 2h2v1h-2zM13 2h1v1h-1zM15 2h1v1h-1zM18 2h2v1h-2zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM10 3h3v1h-3zM17 3h3v1h-3zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h1v1h-1zM12 4h4v1h-4zM19 4h1v1h-1zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h4v1h-4zM14 5h1v1h-1zM17 5h3v1h-3zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM8 7h2v1h-2zM11 7h1v1h-1zM13 7h2v1h-2zM17 7h3v1h-3zM0 8h1v1h-1zM2 8h2v1h-2zM5 8h3v1h-3zM9 8h1v1h-1zM13 8h2v1h-2zM16 8h1v1h-1zM18 8h1v1h-1zM22 8h1v1h-1zM25 8h1v1h-1zM27 8h2v1h-2zM0 9h1v1h-1zM3 9h1v1h-1zM5 9h1v1h-1zM8 9h2v1h-2zM12 9h1v1h-1zM16 9h4v1h-4zM21 9h4v1h-4zM28 9h1v1h-1zM2 10h2v1h-2zM5 10h3v1h-3zM9 10h3v1h-3zM14 10h1v1h-1zM20 10h1v1h-1zM22 10h2v1h-2zM26 10h2v1h-2zM3 11h1v1h-1zM5 11h1v1h-1zM8 11h1v1h-1zM11 11h4v1h-4zM16 11h1v1h-1zM18 11h1v1h-1zM21 11h1v1h-1zM23 11h1v1h-1zM28 11h1v1h-1zM0 12h2v1h-2zM3 12h1v1h-1zM6 12h2v1h-2zM17 12h1v1h-1zM21 12h1v1h-1zM23 12h1v1h-1zM25 12h2v1h-2zM0 13h2v1h-2zM3 13h3v1h-3zM7 13h1v1h-1zM10 13h2v1h-2zM13 13h1v1h-1zM15 13h2v1h-2zM19 13h1v1h-1zM22 13h1v1h-1zM26 13h3v1h-3zM0 14h2v1h-2zM4 14h1v1h-1zM6 14h1v1h-1zM9 14h3v1h-3zM14 14h1v1h-1zM17 14h5v1h-5zM23 14h2v1h-2zM26 14h3v1h-3zM0 15h1v1h-1zM3 15h1v1h-1zM5 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM20 15h3v1h-3zM27 15h1v1h-1zM3 16h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM10 16h3v1h-3zM18 16h1v1h-1zM21 16h1v1h-1zM23 16h3v1h-3zM27 16h1v1h-1zM1 17h4v1h-4zM9 17h1v1h-1zM12 17h2v1h-2zM15 17h1v1h-1zM18 17h1v1h-1zM20 17h1v1h-1zM23 17h1v1h-1zM25 17h3v1h-3zM0 18h1v1h-1zM2 18h5v1h-5zM8 18h4v1h-4zM15 18h1v1h-1zM17 18h2v1h-2zM26 18h1v1h-1zM2 19h1v1h-1zM5 19h1v1h-1zM15 19h1v1h-1zM17 19h1v1h-1zM20 19h4v1h-4zM26 19h1v1h-1zM1 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM10 20h4v1h-4zM18 20h1v1h-1zM20 20h7v1h-7zM8 21h3v1h-3zM13 21h2v1h-2zM16 21h2v1h-2zM20 21h1v1h-1zM24 21h5v1h-5zM0 22h7v1h-7zM8 22h3v1h-3zM13 22h1v1h-1zM16 22h1v1h-1zM18 22h3v1h-3zM22 22h1v1h-1zM24 22h2v1h-2zM27 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h2v1h-2zM12 23h1v1h-1zM16 23h1v1h-1zM18 23h1v1h-1zM20 23h1v1h-1zM24 23h2v1h-2zM28 23h1v1h-1zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM9 24h4v1h-4zM14 24h2v1h-2zM17 24h1v1h-1zM20 24h5v1h-5zM26 24h1v1h-1zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM8 25h4v1h-4zM14 25h3v1h-3zM20 25h2v1h-2zM24 25h2v1h-2zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM8 26h1v1h-1zM11 26h2v1h-2zM14 26h1v1h-1zM16 26h2v1h-2zM23 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM10 27h1v1h-1zM13 27h1v1h-1zM15 27h1v1h-1zM19 27h5v1h-5zM25 27h1v1h-1zM27 27h1v1h-1zM0 28h7v1h-7zM8 28h3v1h-3zM12 28h4v1h-4zM18 28h4v1h-4zM23 28h1v1h-1zM25 28h1v1h-1zM27 28h1v1h-1z"/></svg></div>
+        <p class="invite-lead">They scan this with their phone camera. It opens House Expenses with your flat code filled in; they type the password you tell them, then pick their name.</p>
+        <div id="inviteQr" class="invite-qr"><svg class="invite-qr-svg" viewBox="-2 -2 33 33" shape-rendering="crispEdges" role="img" aria-label="QR code for the House Expenses website"><rect x="-2" y="-2" width="33" height="33" fill="#fff"/><path fill="#000" d="M0 0h7v1h-7zM8 0h1v1h-1zM11 0h2v1h-2zM15 0h1v1h-1zM17 0h4v1h-4zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h3v1h-3zM14 1h1v1h-1zM16 1h1v1h-1zM18 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM10 2h2v1h-2zM13 2h1v1h-1zM15 2h1v1h-1zM18 2h2v1h-2zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM10 3h3v1h-3zM17 3h3v1h-3zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h1v1h-1zM12 4h4v1h-4zM19 4h1v1h-1zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h4v1h-4zM14 5h1v1h-1zM17 5h3v1h-3zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM8 7h2v1h-2zM11 7h1v1h-1zM13 7h2v1h-2zM17 7h3v1h-3zM0 8h1v1h-1zM2 8h2v1h-2zM5 8h3v1h-3zM9 8h1v1h-1zM13 8h2v1h-2zM16 8h1v1h-1zM18 8h1v1h-1zM22 8h1v1h-1zM25 8h1v1h-1zM27 8h2v1h-2zM0 9h1v1h-1zM3 9h1v1h-1zM5 9h1v1h-1zM8 9h2v1h-2zM12 9h1v1h-1zM16 9h4v1h-4zM21 9h4v1h-4zM28 9h1v1h-1zM2 10h2v1h-2zM5 10h3v1h-3zM9 10h3v1h-3zM14 10h1v1h-1zM20 10h1v1h-1zM22 10h2v1h-2zM26 10h2v1h-2zM3 11h1v1h-1zM5 11h1v1h-1zM8 11h1v1h-1zM11 11h4v1h-4zM16 11h1v1h-1zM18 11h1v1h-1zM21 11h1v1h-1zM23 11h1v1h-1zM28 11h1v1h-1zM0 12h2v1h-2zM3 12h1v1h-1zM6 12h2v1h-2zM17 12h1v1h-1zM21 12h1v1h-1zM23 12h1v1h-1zM25 12h2v1h-2zM0 13h2v1h-2zM3 13h3v1h-3zM7 13h1v1h-1zM10 13h2v1h-2zM13 13h1v1h-1zM15 13h2v1h-2zM19 13h1v1h-1zM22 13h1v1h-1zM26 13h3v1h-3zM0 14h2v1h-2zM4 14h1v1h-1zM6 14h1v1h-1zM9 14h3v1h-3zM14 14h1v1h-1zM17 14h5v1h-5zM23 14h2v1h-2zM26 14h3v1h-3zM0 15h1v1h-1zM3 15h1v1h-1zM5 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM20 15h3v1h-3zM27 15h1v1h-1zM3 16h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM10 16h3v1h-3zM18 16h1v1h-1zM21 16h1v1h-1zM23 16h3v1h-3zM27 16h1v1h-1zM1 17h4v1h-4zM9 17h1v1h-1zM12 17h2v1h-2zM15 17h1v1h-1zM18 17h1v1h-1zM20 17h1v1h-1zM23 17h1v1h-1zM25 17h3v1h-3zM0 18h1v1h-1zM2 18h5v1h-5zM8 18h4v1h-4zM15 18h1v1h-1zM17 18h2v1h-2zM26 18h1v1h-1zM2 19h1v1h-1zM5 19h1v1h-1zM15 19h1v1h-1zM17 19h1v1h-1zM20 19h4v1h-4zM26 19h1v1h-1zM1 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM10 20h4v1h-4zM18 20h1v1h-1zM20 20h7v1h-7zM8 21h3v1h-3zM13 21h2v1h-2zM16 21h2v1h-2zM20 21h1v1h-1zM24 21h5v1h-5zM0 22h7v1h-7zM8 22h3v1h-3zM13 22h1v1h-1zM16 22h1v1h-1zM18 22h3v1h-3zM22 22h1v1h-1zM24 22h2v1h-2zM27 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h2v1h-2zM12 23h1v1h-1zM16 23h1v1h-1zM18 23h1v1h-1zM20 23h1v1h-1zM24 23h2v1h-2zM28 23h1v1h-1zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM9 24h4v1h-4zM14 24h2v1h-2zM17 24h1v1h-1zM20 24h5v1h-5zM26 24h1v1h-1zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM8 25h4v1h-4zM14 25h3v1h-3zM20 25h2v1h-2zM24 25h2v1h-2zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM8 26h1v1h-1zM11 26h2v1h-2zM14 26h1v1h-1zM16 26h2v1h-2zM23 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM10 27h1v1h-1zM13 27h1v1h-1zM15 27h1v1h-1zM19 27h5v1h-5zM25 27h1v1h-1zM27 27h1v1h-1zM0 28h7v1h-7zM8 28h3v1h-3zM12 28h4v1h-4zM18 28h4v1h-4zM23 28h1v1h-1zM25 28h1v1h-1zM27 28h1v1h-1z"/></svg></div>
         <div class="group">
             <div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="share"></span><span class="ri-label">Website<span class="ri-sub">srktk.github.io/Kor_kharcha</span></span><button class="btn-pill interactive-btn" onclick="triggerHaptic(); inviteCopy()">Copy</button></div>
             <div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="download"></span><span class="ri-label">Android app<span class="ri-sub">Send the APK file in WhatsApp</span></span></div>
         </div>
-        <p class="invite-note">The PIN is never in the code: a stranger who scans it still can't get in.</p>
+        <div class="invite-code">Flat code<b id="inviteCode"></b></div>
+        <p class="invite-note">The password is never in the code: a stranger who scans it still can't get in.</p>
         <div class="sheet-foot invite-foot"><button class="btn-glowing interactive-btn" onclick="triggerHaptic(); inviteShare()"><span class="ic" data-ic="share"></span>Share link</button><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); closeInvite()">Done</button></div>
     </div>
 </div>
@@ -1873,10 +1900,35 @@
     <form class="login-card" style="width:calc(100% - 40px); max-width:360px; text-align:center; padding:32px 22px;" onsubmit="event.preventDefault(); unlockApp();">
         <img src="icon-512.png" alt="" class="lock-logo">
         <h2 style="margin:0 0 6px; font-size:1.4rem;">House Expenses</h2>
-        <p id="lockMessage" style="margin:0 0 20px; font-size:0.92rem; color:var(--text-muted); line-height:1.45;">Enter the house PIN</p>
-        <input type="password" id="lockInput" aria-label="House PIN" class="chat-note" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" style="margin-bottom:14px; text-align:center; font-size:1.3rem; font-weight:700; letter-spacing:6px;" autocomplete="off">
+        <p id="lockMessage" style="margin:0 0 20px; font-size:0.92rem; color:var(--text-muted); line-height:1.45;">Enter your flat code and password</p>
+        <input id="lockCode" aria-label="Flat code" placeholder="Flat code" class="chat-note" maxlength="8" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="next" style="margin-bottom:10px; text-align:center; font-size:1.15rem; font-weight:700; letter-spacing:4px; text-transform:uppercase;">
+        <input type="password" id="lockInput" placeholder="Password" aria-label="Flat password" class="chat-note" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" style="margin-bottom:14px; text-align:center; font-size:1.3rem; font-weight:700; letter-spacing:6px;" autocomplete="off">
         <button type="submit" class="btn-glowing primary interactive-btn">Unlock</button>
+        <div class="lock-alt"><button type="button" id="lockFlatsBtn" class="link-btn interactive-btn" style="display:none;" onclick="triggerHaptic(); openFlats()">My other flats</button><button type="button" class="link-btn interactive-btn" onclick="triggerHaptic(); openAccount()">Start a new flat</button></div>
     </form>
+</div>
+
+<div id="flatsOverlay" class="sheet-overlay" style="display:none; z-index:15500;">
+    <div class="login-card sheet">
+        <div class="sheet-head"><h2>Your flats</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeFlats()" data-ic="x"></button></div>
+        <div id="flatsList" class="group"></div>
+        <div class="group-label">Join another flat</div>
+        <form class="acct-form" onsubmit="event.preventDefault(); flatJoin();">
+            <input id="fjCode" class="chat-note" placeholder="Flat code" aria-label="Flat code" maxlength="8" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" style="text-transform:uppercase; letter-spacing:3px; font-weight:700;">
+            <input id="fjPass" class="chat-note" type="password" placeholder="Password" aria-label="Flat password" autocomplete="off">
+            <button type="submit" class="btn-glowing interactive-btn">Join</button>
+        </form>
+        <p id="flatsMsg" class="acct-msg" role="status"></p>
+        <div class="sheet-foot"><button class="btn-glowing interactive-btn" onclick="triggerHaptic(); openAccount()">Start a new flat</button><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); closeFlats()">Done</button></div>
+    </div>
+</div>
+<div id="accountOverlay" class="sheet-overlay" style="display:none; z-index:15600;">
+    <div class="login-card sheet tall">
+        <div class="sheet-head"><h2>Flat owner</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeAccount()" data-ic="x"></button></div>
+        <div id="acctBody"></div>
+        <p id="acctMsg" class="acct-msg" role="status"></p>
+        <div class="sheet-foot"><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); closeAccount()">Done</button></div>
+    </div>
 </div>
 
 <div id="lightboxOverlay" role="dialog" aria-label="Receipt photo" onclick="lbBackdropTap(event)">
@@ -1930,6 +1982,7 @@
 
     <div style="flex-grow:1; min-height:16px;"></div>
     <div class="group">
+        <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openFlats(); event.preventDefault();"><span class="ri-icon" data-ic="home"></span><span class="ri-label">Switch flat</span></a>
         <a href="#" class="row-item danger interactive-btn" onclick="triggerHaptic(); logout(); event.preventDefault();"><span class="ri-icon" data-ic="logout"></span><span class="ri-label">Switch User</span></a>
         <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openAbout(); event.preventDefault();"><span class="ri-icon" data-ic="info"></span><span class="ri-label">About app</span><span id="aboutVer" class="ri-end"></span></a>
     </div>
@@ -1939,7 +1992,7 @@
 <main class="wrapper">
     <nav class="glass-nav" id="topNav" aria-label="Top Navigation">
         <div class="greet">
-            <span class="greet-sub">House Expenses</span>
+            <span id="greetSub" class="greet-sub">House Expenses</span>
             <button id="topUserName" aria-label="Toggle My View" class="interactive-btn" onclick="triggerHaptic(); toggleMyView()" title="Tap to see only your own expenses"></button>
         </div>
         <div style="display:flex; align-items:center; gap:10px;">
@@ -2114,14 +2167,14 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.42.0";
+    const APP_VERSION = "7.43.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
     // Trusted phone: once this phone has the right PIN, the server hands it a device token. Phones with one are never
     // caught by the wrong-PIN lockout, which covers a whole connection (a guest guessing on the home wifi).
     function deviceToken() { try { return localStorage.getItem('house_device') || ''; } catch (e) { return ''; } }
-    function apiHeaders(extra) { const t = deviceToken(); return Object.assign({ 'X-House-Key': houseKey() }, t ? { 'X-Device-Token': t } : { 'X-Want-Device': '1' }, extra || {}); }
+    function apiHeaders(extra) { const t = deviceToken(), f = flatCode(); return Object.assign({ 'X-House-Key': houseKey() }, f && f !== 'HOUSE' ? { 'X-Flat': f } : {}, t ? { 'X-Device-Token': t } : { 'X-Want-Device': '1' }, extra || {}); }
     function noteDeviceToken(res) { try { const t = res && res.headers.get('X-Device-Token'); if (t && /^[0-9a-f]{64}$/.test(t)) localStorage.setItem('house_device', t); } catch (e) {} return res; }
     // Full-screen lock: nothing in the app is usable or visible until the house PIN is accepted by the server.
     let appLocked = false;
@@ -2129,12 +2182,269 @@
     function showLock(msg) {
         appLocked = true; const ld = document.getElementById('loading'); if (ld) ld.style.display = 'none';
         const o = document.getElementById('lockOverlay'); const wasOpen = o.style.display === 'flex';
-        document.getElementById('lockMessage').innerText = msg || "Enter the house PIN";
+        document.getElementById('lockMessage').innerText = msg || "Enter your flat code and password";
+        const lc = document.getElementById('lockCode'); if (!lc.value) lc.value = linkFlat || (flatCode() !== 'HOUSE' ? flatCode() : '');
+        document.getElementById('lockFlatsBtn').style.display = savedFlats().some(f => f.code !== (flatCode() || 'HOUSE')) ? '' : 'none';
         ['promptOverlay', 'confirmOverlay', 'loginOverlay'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
         o.style.display = 'flex';
         const input = document.getElementById('lockInput'); input.value = ''; if (!wasOpen || msg) setTimeout(() => input.focus(), 100);
     }
     function hideLock() { appLocked = false; document.getElementById('lockOverlay').style.display = 'none'; }
+
+    // ---- Several flats. The server picks the flat from X-Flat (none = the first house, code "HOUSE"). A phone can keep
+    // several flats and switch between them. Housemates join with the flat code + password; only a flat's owner has an
+    // account (Firebase: email + password or Google), used to start a flat, change its password and approve friends. ----
+    const FLAT_RE = /^[A-HJ-NP-Z2-9]{6}$/;
+    function flatCode() { try { return (localStorage.getItem('house_flat') || '').toUpperCase(); } catch (e) { return ''; } }
+    function cleanCode(v) { return String(v || '').toUpperCase().replace(/[\s-]+/g, ''); }
+    const linkFlat = (() => { try { const c = cleanCode(new URLSearchParams(location.search).get('flat')); return FLAT_RE.test(c) || c === 'HOUSE' ? c : ''; } catch (e) { return ''; } })();
+    function savedFlats() {
+        try { const l = JSON.parse(localStorage.getItem('house_flats') || '[]'); return Array.isArray(l) ? l.filter(f => f && typeof f === 'object' && (FLAT_RE.test(f.code) || f.code === 'HOUSE') && typeof f.key === 'string') : []; } catch (e) { return []; }
+    }
+    function setSavedFlats(l) { safeSetStorage('house_flats', JSON.stringify(l.slice(0, 10))); }
+    function flatLabel() { return (typeof db.flatName === 'string' && db.flatName) || (flatCode() && flatCode() !== 'HOUSE' ? 'Flat ' + flatCode() : 'House Expenses'); }
+    /** Keep this flat (code, password, trusted-phone token, who I am) in the list, so switching back needs no typing. */
+    function rememberFlat() {
+        if (!houseKey() || testMode()) return;
+        const code = flatCode() || 'HOUSE', l = savedFlats().filter(f => f.code !== code);
+        l.unshift({ code, name: flatLabel().slice(0, 40), key: houseKey(), device: deviceToken(), user: localStorage.getItem('house_user') || '' });
+        setSavedFlats(l);
+    }
+    function flatBusy() { let q = []; try { q = JSON.parse(localStorage.getItem('img_queue') || '[]'); } catch (e) {} return needsSync || offlineActionsCount > 0 || (Array.isArray(q) && q.length > 0); }
+    /** Move this phone to another flat: remember this one, forget its local copy (so nothing from it can be saved into the
+        other flat), then start again in the other flat. force: from the lock screen, where unsaved changes can't be saved anyway. */
+    function enterFlat(code, key, user, device, force) {
+        if (!force && flatBusy()) { flatSay('flatsMsg', "Wait until your changes are saved, then try again", true); return false; }
+        if (testMode()) { flatSay('flatsMsg', "Turn off test mode first", true); return false; }
+        rememberFlat();
+        ['house_db_backup', 'house_db_flat', 'house_db_ver', 'house_needs_sync', 'house_unsynced', 'img_queue', 'house_device', 'house_user', 'house_key'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+        if (code === 'HOUSE') { try { localStorage.removeItem('house_flat'); } catch (e) {} } else safeSetStorage('house_flat', code);
+        safeSetStorage('house_key', key); if (device) safeSetStorage('house_device', device); if (user) safeSetStorage('house_user', user);
+        location.replace(location.pathname); // a clean start in the other flat
+        return true;
+    }
+    // Another tab of this site can switch flats. This tab still holds the old flat in memory, so from then on it must not
+    // save, upload or keep a local copy (it would land in the new flat): it starts again in the new flat instead.
+    const TAB_FLAT = flatCode(); let flatReloading = false;
+    function flatMoved() {
+        if (flatCode() === TAB_FLAT) return false;
+        if (!flatReloading) { flatReloading = true; setTimeout(() => location.replace(location.pathname), 0); }
+        return true;
+    }
+    window.addEventListener('storage', (e) => { if (e.key === 'house_flat' || e.key === null) flatMoved(); });
+    function flatSay(id, msg, bad) { const el = document.getElementById(id); if (el) { el.textContent = msg || ''; el.classList.toggle('bad', !!bad); } }
+    function openFlats() {
+        if (document.activeElement) document.activeElement.blur();
+        const menu = document.getElementById('sideMenu'); if (menu.classList.contains('open')) toggleMenu();
+        const cur = houseKey() ? (flatCode() || 'HOUSE') : '';
+        const l = savedFlats().filter(f => f.code !== cur);
+        const row = (f, here) => `<div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="home"></span><span class="ri-label">${escapeHTML(f.name || f.code)}<span class="ri-sub">${here ? 'This flat · ' : ''}Code ${escapeHTML(f.code)}${f.user ? ' · ' + escapeHTML(f.user) : ''}</span></span>${here ? '' : `<button class="btn-pill interactive-btn" onclick="triggerHaptic(); flatOpen(${jsArg(f.code)})">Open</button><button class="btn-pill danger interactive-btn" aria-label="Forget this flat" onclick="triggerHaptic(); flatForget(${jsArg(f.code)})">Forget</button>`}</div>`;
+        document.getElementById('flatsList').innerHTML = (cur ? row({ code: cur, name: flatLabel(), user: currentUser }, true) : '') + l.map(f => row(f, false)).join('') || `<div class="row-item" style="cursor:default;"><span class="ri-label">No flats on this phone yet</span></div>`;
+        fillIcons(document.getElementById('flatsList'));
+        const fc = document.getElementById('fjCode'); if (!fc.value && linkFlat && linkFlat !== cur) fc.value = linkFlat;
+        flatSay('flatsMsg', '');
+        document.getElementById('flatsOverlay').style.display = 'flex';
+    }
+    function closeFlats() { document.getElementById('flatsOverlay').style.display = 'none'; }
+    function flatOpen(code) { const f = savedFlats().find(x => x.code === code); if (f) enterFlat(f.code, f.key, f.user, f.device, appLocked); }
+    function flatForget(code) { const f = savedFlats().find(x => x.code === code); if (f) flatUnregister(f); setSavedFlats(savedFlats().filter(x => x.code !== code)); openFlats(); }
+    /** Stop a flat this phone forgot from sending it notifications (same register/unregister as Settings, with that flat's password). */
+    async function flatUnregister(f) {
+        try {
+            let token = null;
+            if (isNativeApp()) token = window.nativePush && typeof window.nativePush.token === 'function' ? window.nativePush.token() : null;
+            else if (webPushSupported() && Notification.permission === 'granted') { const sub = await (await swReady()).pushManager.getSubscription(); if (sub) token = JSON.stringify(sub); }
+            if (!token) return;
+            const h = { 'Content-Type': 'application/json', 'X-House-Key': f.key }; if (f.code !== 'HOUSE') h['X-Flat'] = f.code; if (f.device) h['X-Device-Token'] = f.device;
+            await fetch(`${API_URL}/unregister`, { method: 'POST', headers: h, body: JSON.stringify({ token }) });
+        } catch (e) {}
+    }
+    function flatJoin() {
+        const code = cleanCode(document.getElementById('fjCode').value), pw = (document.getElementById('fjPass').value || '').trim();
+        if (!FLAT_RE.test(code) && code !== 'HOUSE') return flatSay('flatsMsg', "Check the flat code: 6 letters and numbers", true);
+        if (!pw) return flatSay('flatsMsg', "Type the flat's password", true);
+        if (houseKey() && code === (flatCode() || 'HOUSE')) return flatSay('flatsMsg', "You're already in this flat", true);
+        const saved = savedFlats().find(f => f.code === code);
+        enterFlat(code, pw, saved && saved.user, saved && saved.key === pw ? saved.device : '', appLocked);
+    }
+    function copyFlatCode() { copyToClipboard(flatCode() || 'HOUSE').then(() => showToast("CODE COPIED", 1600)); }
+    function flatRename() {
+        if (!isSuper()) { showToast("ONLY THE SUPER ADMIN CAN RENAME THE FLAT", 2400); return; }
+        customPrompt("New name for the flat", db.flatName || '', (v) => {
+            v = String(v || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40); if (!v || v === db.flatName) return;
+            db.flatName = v; logAudit(`Renamed the flat to "${v}"`); executeActionWithSave(); flatUiSync(); rememberFlat();
+        });
+    }
+    function flatUiSync() {
+        const g = document.getElementById('greetSub'); if (g) g.textContent = flatLabel();
+        const n = document.getElementById('setFlatName'); if (n) n.textContent = (typeof db.flatName === 'string' && db.flatName) || 'Not set';
+        const c = document.getElementById('setFlatCode'); if (c) c.textContent = flatCode() || 'HOUSE';
+    }
+
+    // ---- Flat owner account (Firebase Auth, loaded only when this sheet opens) ----
+    const FB_CONFIG = { apiKey: 'AIzaSyD7OfmPyNCC98uwKv_UWvDpyNdCiCQtq6g', authDomain: 'house-expenses-e677b.firebaseapp.com', projectId: 'house-expenses-e677b', appId: '1:233966913125:web:66c306ac4fd34f6ec1288c' };
+    const FB_VER = '13.4.0';
+    let fbP = null;
+    function fb() {
+        if (!fbP) fbP = (async () => {
+            const [a, au] = await Promise.all([import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-app.js`), import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-auth.js`)]);
+            const auth = au.getAuth(a.initializeApp(FB_CONFIG)); await auth.authStateReady(); return { au, auth };
+        })().catch(e => { fbP = null; throw e; });
+        return fbP;
+    }
+    const ACCT_ERR = { 'auth/invalid-credential': "Wrong email or password", 'auth/wrong-password': "Wrong email or password", 'auth/user-not-found': "Wrong email or password", 'auth/invalid-login-credentials': "Wrong email or password",
+        'auth/email-already-in-use': "That email already has an account. Tap Sign in", 'auth/weak-password': "Use at least 6 characters for the password", 'auth/invalid-email': "Check the email address",
+        'auth/missing-password': "Type a password", 'auth/too-many-requests': "Too many tries. Wait a few minutes", 'auth/network-request-failed': "No internet connection", 'auth/popup-blocked': "Allow pop-ups for this site, then try again",
+        'auth/popup-closed-by-user': '', 'auth/cancelled-popup-request': '', cancelled: '', not_approved: "Your email isn't approved yet. Ask the person who gave you the app", too_many_flats: "You already have 3 flats",
+        busy: "Too many new flats today. Try again tomorrow", bad_name: "Give the flat a name", bad_admin: "Type your name", bad_password: "Flat password: 6 to 40 characters", too_many_people: "15 people at most",
+        signed_out: "Sign in again", not_owner: "Only the flat's owner can do that", too_many_approvals: "You can approve 5 friends at most", not_flat_owner: "Start a flat first", bad_email: "Check the email address", not_yours: "Someone else approved that email",
+        has_owner: "This flat is already linked to someone's account", bad_pin: "This phone's flat password is out of date. Unlock the app again", locked: "Too many wrong passwords. Try again in an hour" };
+    const humanErr = (msg) => Object.assign(new Error(msg), { human: true }); // a message written for people, shown as is
+    function acctErr(e) { if (e && e.human) return e.message; const c = String((e && (e.code || e.message)) || ''); return Object.prototype.hasOwnProperty.call(ACCT_ERR, c) ? ACCT_ERR[c] : /cancel/i.test(c) ? '' : "Something went wrong. Try again"; }
+    const acctSay = (msg, bad) => flatSay('acctMsg', msg, bad);
+    const acctVal = (id) => { const el = document.getElementById(id); return el ? String(el.value || '') : ''; };
+    let acctBusyNow = false;
+    async function acctBusy(fn) {
+        if (acctBusyNow) return; acctBusyNow = true; acctSay('Please wait...');
+        const btns = document.querySelectorAll('#acctBody button'); btns.forEach(b => { b.disabled = true; });
+        try { await fn(); } catch (e) { const m = acctErr(e); acctSay(m, !!m); } finally { acctBusyNow = false; btns.forEach(b => { b.disabled = false; }); }
+    }
+    async function acctApi(path, body, extra) {
+        const { auth } = await fb(); const u = auth.currentUser; if (!u) throw new Error('signed_out');
+        const res = await secureFetch(API_URL + path, { method: body ? 'POST' : 'GET', headers: Object.assign({ Authorization: 'Bearer ' + await u.getIdToken() }, body ? { 'Content-Type': 'application/json' } : {}, extra || {}), body: body ? JSON.stringify(body) : undefined }, 15000);
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error((out && out.error) || 'http_' + res.status);
+        return out;
+    }
+    function openAccount() {
+        if (document.activeElement) document.activeElement.blur();
+        const menu = document.getElementById('sideMenu'); if (menu.classList.contains('open')) toggleMenu();
+        document.getElementById('accountOverlay').style.display = 'flex'; acctSay('');
+        document.getElementById('acctBody').innerHTML = `<p class="acct-lead">Loading...</p>`;
+        renderAccount();
+    }
+    function closeAccount() { document.getElementById('accountOverlay').style.display = 'none'; }
+    let acctSeq = 0;
+    async function renderAccount() {
+        const b = document.getElementById('acctBody'); let user = null; const seq = ++acctSeq;
+        try { user = (await fb()).auth.currentUser; } catch (e) { if (seq !== acctSeq) return; b.innerHTML = `<p class="acct-lead">Couldn't load sign-in. Check your internet connection and try again.</p>`; return; }
+        if (seq !== acctSeq) return; // a newer draw (after signing in or out) has started
+        if (!user) {
+            b.innerHTML = `<p class="acct-lead">Sign in to start a flat for your housemates. Housemates don't need an account: they join with the flat code and password.</p>
+                <form class="acct-form" onsubmit="event.preventDefault(); acctSignIn(false);">
+                    <input id="acEmail" class="chat-note" type="email" placeholder="Email" aria-label="Email" autocomplete="email" autocapitalize="none" spellcheck="false">
+                    <input id="acPass" class="chat-note" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password">
+                    <div class="acct-btns"><button type="submit" class="btn-glowing primary interactive-btn">Sign in</button><button type="button" class="btn-glowing interactive-btn" onclick="triggerHaptic(); acctSignIn(true)">Create account</button></div>
+                    <button type="button" class="link-btn interactive-btn" style="align-self:center; margin-top:4px;" onclick="triggerHaptic(); acctForgot()">Forgot password?</button>
+                </form>
+                <div class="acct-or">or</div>
+                <button class="btn-glowing interactive-btn" style="width:100%;" onclick="triggerHaptic(); acctGoogle()">Continue with Google</button>`;
+            return;
+        }
+        const email = escapeHTML(user.email || '');
+        const out = `<div class="group"><div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="user"></span><span class="ri-label">${email}<span class="ri-sub">Signed in</span></span><button class="btn-pill interactive-btn" onclick="triggerHaptic(); acctSignOut()">Sign out</button></div></div>`;
+        if (!user.emailVerified) {
+            b.innerHTML = out + `<p class="acct-lead">We sent a link to <b>${email}</b>. Open it to confirm your email, then tap <b>I've confirmed</b>.</p>
+                <div class="acct-btns"><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); acctVerified()">I've confirmed</button><button class="btn-glowing interactive-btn" onclick="triggerHaptic(); acctResend()">Send again</button></div>`;
+            fillIcons(b); return;
+        }
+        let info; try { info = await acctApi('/account/me'); } catch (e) { if (seq === acctSeq) { b.innerHTML = out; fillIcons(b); acctSay(acctErr(e), true); } return; }
+        if (seq !== acctSeq) return;
+        const flats = Array.isArray(info.flats) ? info.flats.filter(f => f && (FLAT_RE.test(f.code) || f.code === 'HOUSE')) : [];
+        let h = out;
+        // A flat with no owner yet (the first house): its super admin links it to their account, once
+        const canClaim = !!houseKey() && !testMode() && isSuper() && !flats.some(f => f.code === (flatCode() || 'HOUSE'));
+        if (canClaim) h += `<div class="group-label">This flat</div><p class="acct-lead">Link <b>${escapeHTML(flatLabel())}</b> to your account, so you can change its password and approve friends. Only the super admin can, and only once.</p>
+                <button class="btn-glowing primary interactive-btn" style="width:100%; margin-bottom:16px;" onclick="triggerHaptic(); acctClaim()">Link this flat to my account</button>`;
+        if (flats.length) {
+            h += `<div class="group-label">Your flats</div><div class="group">` + flats.map(f => `<div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="home"></span><span class="ri-label">${escapeHTML(f.name || f.code)}<span class="ri-sub">Code ${escapeHTML(f.code)}</span></span><button class="btn-pill interactive-btn" onclick="triggerHaptic(); acctPwOpen(${jsArg(f.code)})">Change password</button>
+                <div id="acpwRow_${f.code}" class="acct-pw" style="display:none;"><input id="acpw_${f.code}" class="chat-note" placeholder="New password, 6+ characters" aria-label="New flat password" autocomplete="off" maxlength="40"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); acctChangePw(${jsArg(f.code)})">Save</button></div></div>`).join('') + `</div>`;
+        }
+        if (info.approved && flats.length < 3) {
+            h += `<div class="group-label">Start a new flat</div>
+                <form class="acct-form" onsubmit="event.preventDefault(); acctCreateFlat();">
+                    <input id="afName" class="chat-note" placeholder="Flat name, e.g. Flat 4B" aria-label="Flat name" maxlength="40" autocomplete="off">
+                    <input id="afMe" class="chat-note" placeholder="Your name" aria-label="Your name" maxlength="30" autocomplete="off">
+                    <textarea id="afMates" class="chat-note" placeholder="Housemates' names, one per line (you can add more later)" aria-label="Housemates' names"></textarea>
+                    <input id="afPass" class="chat-note" placeholder="Flat password, 6+ characters (you'll tell housemates)" aria-label="Flat password" maxlength="40" autocomplete="off">
+                    <button type="submit" class="btn-glowing primary interactive-btn">Start flat</button>
+                </form>`;
+        } else if (!info.approved && !canClaim) {
+            h += `<p class="acct-lead">To start a flat, ask the person who gave you the app to approve <b>${email}</b>, then open this page again.</p>`;
+        }
+        if (flats.length) {
+            const mine = Array.isArray(info.approvedByMe) ? info.approvedByMe.filter(x => typeof x === 'string') : [];
+            h += `<div class="group-label">Friends who can start a flat</div><div class="group">` + (mine.map(e => `<div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="users"></span><span class="ri-label">${escapeHTML(e)}</span><button class="btn-pill danger interactive-btn" onclick="triggerHaptic(); acctUnapprove(${jsArg(e)})">Remove</button></div>`).join('') || `<div class="row-item" style="cursor:default;"><span class="ri-label"><span class="ri-sub" style="margin:0;">Nobody yet. Approve up to 5 friends.</span></span></div>`) + `</div>
+                <form class="acct-form" onsubmit="event.preventDefault(); acctApprove();"><div class="acct-pw" style="margin:0;"><input id="apEmail" class="chat-note" type="email" placeholder="Friend's email" aria-label="Friend's email" autocapitalize="none" spellcheck="false"><button type="submit" class="btn-pill interactive-btn">Approve</button></div></form>`;
+        }
+        b.innerHTML = h; fillIcons(b);
+    }
+    async function acctSignIn(create) {
+        const email = acctVal('acEmail').trim(), pass = acctVal('acPass');
+        if (!email || !pass) return acctSay("Type your email and a password", true);
+        await acctBusy(async () => {
+            const { au, auth } = await fb();
+            if (create) { const c = await au.createUserWithEmailAndPassword(auth, email, pass); await au.sendEmailVerification(c.user); }
+            else await au.signInWithEmailAndPassword(auth, email, pass);
+            acctSay(''); await renderAccount();
+        });
+    }
+    async function acctGoogle() {
+        await acctBusy(async () => {
+            const { au, auth } = await fb();
+            if (isNativeApp()) { // Google doesn't allow its sign-in page inside apps: the phone's own Google sign-in gives the token
+                const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication; if (!P) throw humanErr('Update the app to use Google sign-in');
+                const r = await P.signInWithGoogle(); const t = r && r.credential && r.credential.idToken; if (!t) throw new Error('cancelled');
+                await au.signInWithCredential(auth, au.GoogleAuthProvider.credential(t));
+            } else await au.signInWithPopup(auth, new au.GoogleAuthProvider());
+            acctSay(''); await renderAccount();
+        });
+    }
+    async function acctForgot() {
+        const email = acctVal('acEmail').trim(); if (!email) return acctSay("Type your email first", true);
+        await acctBusy(async () => { const { au, auth } = await fb(); await au.sendPasswordResetEmail(auth, email); acctSay("Check your email for a link to reset your password"); });
+    }
+    async function acctVerified() {
+        await acctBusy(async () => { const { auth } = await fb(); await auth.currentUser.reload(); await auth.currentUser.getIdToken(true); if (!auth.currentUser.emailVerified) throw humanErr('Not confirmed yet. Open the link in the email first'); acctSay(''); await renderAccount(); });
+    }
+    async function acctResend() { await acctBusy(async () => { const { au, auth } = await fb(); await au.sendEmailVerification(auth.currentUser); acctSay("Sent. Check your inbox (and spam)"); }); }
+    async function acctSignOut() {
+        await acctBusy(async () => { const { au, auth } = await fb(); await au.signOut(auth); try { const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication; if (P) await P.signOut(); } catch (e) {} acctSay(''); await renderAccount(); });
+    }
+    function acctPwOpen(code) { const r = document.getElementById('acpwRow_' + code); if (r) { r.style.display = r.style.display === 'none' ? 'flex' : 'none'; const i = document.getElementById('acpw_' + code); if (i) i.focus(); } }
+    async function acctChangePw(code) {
+        const pw = acctVal('acpw_' + code).trim(); if (pw.length < 6 || pw.length > 40) return acctSay("Flat password: 6 to 40 characters", true);
+        await acctBusy(async () => {
+            await acctApi(`/account/flats/${code}/password`, { password: pw });
+            if (houseKey() && code === (flatCode() || 'HOUSE')) { safeSetStorage('house_key', pw); try { localStorage.removeItem('house_device'); } catch (e) {} rememberFlat(); }
+            else setSavedFlats(savedFlats().map(f => f.code === code ? Object.assign({}, f, { key: pw, device: '' }) : f));
+            acctSay("Password changed. Housemates need the new one on every phone");
+        });
+    }
+    async function acctCreateFlat() {
+        const name = acctVal('afName').trim(), me = sanitizeName(acctVal('afMe')), pw = acctVal('afPass').trim();
+        const mates = acctVal('afMates').split(/[\n,]/).map(x => sanitizeName(x)).filter(Boolean);
+        if (!name) return acctSay("Give the flat a name", true);
+        if (!me) return acctSay("Type your name", true);
+        if (pw.length < 6) return acctSay("Flat password: at least 6 characters", true);
+        await acctBusy(async () => {
+            const r = await acctApi('/account/flats', { name, adminName: me, housemates: mates, password: pw });
+            if (!FLAT_RE.test(r.code)) throw new Error('bad_code');
+            acctSay(`Flat started. Its code is ${r.code}. Opening it...`);
+            setTimeout(() => { if (!enterFlat(r.code, pw, me, '', appLocked)) acctSay(`Flat started (code ${r.code}). Open it from Your flats once your changes are saved`); }, 900);
+        });
+    }
+    async function acctClaim() {
+        await acctBusy(async () => {
+            await acctApi('/account/claim', {}, apiHeaders());
+            acctSay("Linked. This flat is now yours"); await renderAccount();
+        });
+    }
+    async function acctApprove() {
+        const email = acctVal('apEmail').trim(); if (!email) return acctSay("Type your friend's email", true);
+        await acctBusy(async () => { await acctApi('/account/approve', { email }); acctSay(`${email} can now start a flat`); await renderAccount(); });
+    }
+    async function acctUnapprove(email) { await acctBusy(async () => { await acctApi('/account/unapprove', { email }); acctSay(''); await renderAccount(); }); }
 
     // ---- Web push notifications (website only; the Android app uses Firebase through native-shim.js) ----
     const VAPID_PUBLIC_KEY = 'BL8b50y2TjXRFARwi9tH1BeMMGX6A8NMjjwNr4RgX0riXErAyVq9md9L1zP-6oeS5s8QetzW8wjTnucwAb_Gmuw';
@@ -2152,8 +2462,8 @@
 
     // Tell the Worker "this browser belongs to <user>" (skipped if nothing changed since the last time)
     async function registerWebPush(sub) {
-        if (!sub || !houseKey() || !currentUser) return;
-        const token = JSON.stringify(sub); const sig = [token, currentUser, houseKey()].join('|');
+        if (!sub || !houseKey() || !currentUser || flatMoved()) return;
+        const token = JSON.stringify(sub); const sig = [token, currentUser, houseKey(), flatCode()].join('|');
         try { if (sessionStorage.getItem('hx_wreg') === sig) return; } catch (e) {}
         try {
             const r = noteDeviceToken(await fetch(`${API_URL}/register`, { method: 'POST', headers: apiHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ token, user: currentUser, platform: 'web' }) }));
@@ -2273,7 +2583,10 @@
         finally { notifCardBusy = false; btn.disabled = false; btn.style.opacity = '1'; }
     }
     function unlockApp() {
-        const v = (document.getElementById('lockInput').value || '').trim(); if (!v) return;
+        const v = (document.getElementById('lockInput').value || '').trim(); if (!v) { document.getElementById('lockInput').focus(); return; }
+        const c = cleanCode(document.getElementById('lockCode').value), want = c || 'HOUSE'; // no code: the first house (as before flats)
+        if (!FLAT_RE.test(want) && want !== 'HOUSE') { document.getElementById('lockMessage').innerText = "Check the flat code: 6 letters and numbers"; return; }
+        if (want !== (flatCode() || 'HOUSE')) { enterFlat(want, v, '', '', true); return; } // another flat: start clean there
         safeSetStorage('house_key', v); document.getElementById('lockMessage').innerText = "Checking...";
         loadData(true);
     }
@@ -2342,13 +2655,13 @@
     // and remembers it; Back (phone button / gesture) or the ✕ then returns to it, with its scroll position, instead of home.
     // One history entry ({nav:true}) sits above the page while anything is open, so Back on the home screen leaves the app.
     const NAV_SHEETS = { // sheet id → its close function, topmost first (historyOverlay sits above the others)
-        calAddOverlay: 'closeCalForm', autoFormOverlay: 'closeAutoForm', historyOverlay: 'closeHistory', photoOverlay: 'closePhoto', expenseOverlay: 'closeExpense', inboxOverlay: 'closeInbox', restoreOverlay: 'closeRestore', trashOverlay: 'closeTrash', manageUsersOverlay: 'closeManageUsers', adminOverlay: 'closeAdmin', aboutOverlay: 'closeAbout', inviteOverlay: 'closeInvite', calendarOverlay: 'closeCalendar', exFilterOverlay: 'closeExFilter', autoOverlay: 'closeAuto', settingsOverlay: 'closeSettings',
+        accountOverlay: 'closeAccount', flatsOverlay: 'closeFlats', calAddOverlay: 'closeCalForm', autoFormOverlay: 'closeAutoForm', historyOverlay: 'closeHistory', photoOverlay: 'closePhoto', expenseOverlay: 'closeExpense', inboxOverlay: 'closeInbox', restoreOverlay: 'closeRestore', trashOverlay: 'closeTrash', manageUsersOverlay: 'closeManageUsers', adminOverlay: 'closeAdmin', aboutOverlay: 'closeAbout', inviteOverlay: 'closeInvite', calendarOverlay: 'closeCalendar', exFilterOverlay: 'closeExFilter', autoOverlay: 'closeAuto', settingsOverlay: 'closeSettings',
         helpOverlay: 'closeHelp', shoppingOverlay: 'closeShopping', noticeOverlay: 'closeNotices',
         insightsOverlay: 'closeInsights', searchOverlay: 'closeSearch', auditOverlay: 'closeAuditLog', pastOverlay: 'closePast', debtsOverlay: 'closeDebts' };
     const NAV_OPENERS = { openHelp: 'helpOverlay', openAuditLog: 'auditOverlay', openSettings: 'settingsOverlay', openTrash: 'trashOverlay',
         openSearch: 'searchOverlay', openInsights: 'insightsOverlay', openNotices: 'noticeOverlay', openShopping: 'shoppingOverlay',
         openRestore: 'restoreOverlay', openManageUsers: 'manageUsersOverlay', showEditHistory: 'historyOverlay', openNotifPrefs: 'historyOverlay',
-        showMoveOut: 'historyOverlay', removeChoice: 'historyOverlay', showProfile: 'historyOverlay', openExport: 'historyOverlay', iouNew: 'historyOverlay', showHealthProblems: 'historyOverlay', openExpense: 'expenseOverlay', openPast: 'pastOverlay', openInbox: 'inboxOverlay', startExpenseEdit: 'expenseOverlay', openPhoto: 'photoOverlay', openDebts: 'debtsOverlay', openAdmin: 'adminOverlay', openAbout: 'aboutOverlay', openInvite: 'inviteOverlay', openCalendar: 'calendarOverlay', calFormOpen: 'calAddOverlay', openAutoForm: 'autoFormOverlay', openExFilter: 'exFilterOverlay', openAuto: 'autoOverlay', openAway: 'historyOverlay', openRecap: 'historyOverlay', showCategoryExpenses: 'historyOverlay' };
+        showMoveOut: 'historyOverlay', removeChoice: 'historyOverlay', showProfile: 'historyOverlay', openExport: 'historyOverlay', iouNew: 'historyOverlay', showHealthProblems: 'historyOverlay', openExpense: 'expenseOverlay', openPast: 'pastOverlay', openInbox: 'inboxOverlay', startExpenseEdit: 'expenseOverlay', openPhoto: 'photoOverlay', openDebts: 'debtsOverlay', openAdmin: 'adminOverlay', openAbout: 'aboutOverlay', openInvite: 'inviteOverlay', openAccount: 'accountOverlay', openFlats: 'flatsOverlay', openCalendar: 'calendarOverlay', calFormOpen: 'calAddOverlay', openAutoForm: 'autoFormOverlay', openExFilter: 'exFilterOverlay', openAuto: 'autoOverlay', openAway: 'historyOverlay', openRecap: 'historyOverlay', showCategoryExpenses: 'historyOverlay' };
     const NAV_DIALOGS = { promptOverlay: 'closePrompt', confirmOverlay: 'closeConfirm', lightboxOverlay: 'closeLightbox', ctxOverlay: 'closeCtx' };
     let navStack = []; // [{ id: sheet id or 'menu', child: the screen opened from it, scrolls: [[element, scrollTop]] }]
     let navBusy = false, navUserBack = false, navClickAttr = '';
@@ -2677,7 +2990,9 @@
         try { return JSON.parse(str) || defaultVal; } catch (e) { return defaultVal; }
     }
 
+    const FLAT_STORE = new Set(['house_db_backup', 'house_db_flat', 'house_db_ver', 'house_needs_sync', 'house_unsynced', 'img_queue']);
     function safeSetStorage(key, val) {
+        if (FLAT_STORE.has(key) && flatMoved()) return false; // this tab's copy belongs to the flat it opened with
         if (typeof val === 'string' && val.length > 4500000) { showToast("Payload too massive for local vault. Aborting.", 4000); return false; }
         try {
             localStorage.setItem('v7_write_test', '1');
@@ -2814,13 +3129,14 @@
         if(document.activeElement) document.activeElement.blur();
         const menu = document.getElementById('sideMenu'); if (menu.classList.contains('open')) toggleMenu();
         
+        flatUiSync();
         document.getElementById('adminBtn').style.display = isOwner() ? 'flex' : 'none'; document.getElementById('adminGroup').style.display = isOwner() ? '' : 'none';
         document.getElementById('settingsOverlay').style.display = 'flex';
     }
     /* ---- Admins: db.superAdmin (one person; Shahzeb until handed over) + db.admins (others). Admins see the Admin Panel and
        manage housemates. Nobody can rename or remove an admin, except the super admin, who can also make and unmake admins
        and hand the super admin role to someone else. (Kept in the shared data: a house-PIN app, not a bank.) ---- */
-    function superAdmin() { const u = db.users || []; return u.includes(db.superAdmin) ? db.superAdmin : u.includes('Shahzeb') ? 'Shahzeb' : (u[0] || ''); }
+    function superAdmin() { const u = db.users || []; return u.includes(db.superAdmin) ? db.superAdmin : u.includes('Shahzeb') && (flatCode() || 'HOUSE') === 'HOUSE' ? 'Shahzeb' : (u[0] || ''); }
     function adminList() { const s = superAdmin(); return [s, ...(Array.isArray(db.admins) ? db.admins : []).filter(a => a !== s && (db.users || []).includes(a))].filter(Boolean); }
     function isAdmin(u = currentUser) { return !!u && adminList().includes(u); }
     function isSuper(u = currentUser) { return !!u && superAdmin() === u; }
@@ -3214,15 +3530,40 @@
     }
     // ---- Invite a housemate: a QR code of the website (drawn once, it never changes) + the link to share. The PIN is never in it ----
     const SITE_URL = 'https://srktk.github.io/Kor_kharcha/';
+    function inviteURL() { return SITE_URL + '?flat=' + (flatCode() || 'HOUSE'); }
     function openInvite() {
         if (document.activeElement) document.activeElement.blur();
         const menu = document.getElementById('sideMenu'); if (menu.classList.contains('open')) toggleMenu();
+        document.getElementById('inviteCode').textContent = flatCode() || 'HOUSE';
+        drawInviteQr();
         document.getElementById('inviteOverlay').style.display = 'flex';
     }
+    // QR of this flat's link, drawn on the phone (qrcode-generator from cdnjs, pinned by its hash). Offline, the old
+    // picture of the plain website stays: the code is shown under it to type in.
+    let qrLib = null, qrDrawn = '';
+    function loadQrLib() {
+        if (!qrLib) qrLib = new Promise((ok, no) => {
+            if (window.qrcode) return ok(window.qrcode);
+            const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
+            sc.integrity = 'sha512-ZDSPMa/JM1D+7kdg2x3BsruQ6T/JpJo3jWDWkCZsP+5yVyp1KfESqLI+7RqB5k24F7p2cV7i2YHh/890y6P6Sw=='; sc.crossOrigin = 'anonymous'; sc.referrerPolicy = 'no-referrer';
+            sc.onload = () => window.qrcode ? ok(window.qrcode) : no(new Error('qr')); sc.onerror = () => { qrLib = null; no(new Error('qr')); }; document.head.appendChild(sc);
+        });
+        return qrLib;
+    }
+    async function drawInviteQr() {
+        const url = inviteURL(); if (qrDrawn === url) return;
+        try {
+            const q = (await loadQrLib())(0, 'M'); q.addData(url); q.make();
+            const n = q.getModuleCount(); let d = '';
+            for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
+            document.getElementById('inviteQr').innerHTML = `<svg class="invite-qr-svg" viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges" role="img" aria-label="QR code to join this flat"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#fff"/><path fill="#000" d="${d}"/></svg>`;
+            qrDrawn = url;
+        } catch (e) { /* offline: keep the built-in picture */ }
+    }
     function closeInvite() { document.getElementById('inviteOverlay').style.display = 'none'; }
-    async function inviteCopy() { await copyToClipboard(SITE_URL); showToast("LINK COPIED", 1600); }
+    async function inviteCopy() { await copyToClipboard(inviteURL()); showToast("LINK COPIED", 1600); }
     function inviteShare() {
-        const text = `Join our house on House Expenses: ${SITE_URL}\nAsk me for the house PIN.`;
+        const text = `Join ${flatLabel() === 'House Expenses' ? 'our house' : flatLabel()} on House Expenses: ${inviteURL()}\nFlat code: ${flatCode() || 'HOUSE'}\nAsk me for the password.`;
         if (navigator.share) navigator.share({ title: 'House Expenses', text }).catch(e => { if (!e || e.name !== 'AbortError') inviteCopy(); });
         else inviteCopy();
     }
@@ -4127,7 +4468,7 @@
         const chip = document.getElementById('noticePhotoChip'); if (chip) chip.classList.toggle('on', notePhotos.length > 0);
     }
     /** A note photo must be one of our own server's photo links: the data is shared, and any other link could track who opens the note */
-    function notePhotoOk(u) { return typeof u === 'string' && u.startsWith(API_URL + '/r/') && /^\/r\/[0-9a-f-]{36}\.jpg$/.test(u.slice(API_URL.length)); }
+    function notePhotoOk(u) { return typeof u === 'string' && u.startsWith(API_URL + '/r/') && /^\/r\/(?:[A-HJ-NP-Z2-9]{6}\/)?[0-9a-f-]{36}\.jpg$/.test(u.slice(API_URL.length)); }
     function setNotePhotos(n, list) {
         const ok = list.filter(p => p && notePhotoOk(p.url)).slice(0, NOTE_MAX_PHOTOS);
         if (ok.length) { n.photos = ok.map(p => p.url); n.photoDel = ok.map(p => p.del || ''); } else { delete n.photos; delete n.photoDel; }
@@ -4832,13 +5173,13 @@
         needsSync = val; safeSetStorage('house_needs_sync', val);
         if (!val && unsynced().size) { unsynced().clear(); safeSetStorage('house_unsynced', '[]'); document.querySelectorAll('#expenseList .ex-row.unsynced').forEach(r => { r.classList.remove('unsynced'); const f = r.querySelector('.unsync-flag'); if (f) f.remove(); }); }
     }
-    function saveLocalBackup() { if (!localDbLoaded) return; if (testMode()) { saveTestCopy(); return; } safeSetStorage('house_db_backup', JSON.stringify(db)); } // never replace a real backup with the empty startup copy
+    function saveLocalBackup() { if (!localDbLoaded || flatMoved()) return; if (testMode()) { saveTestCopy(); return; } safeSetStorage('house_db_backup', JSON.stringify(db)); safeSetStorage('house_db_flat', TAB_FLAT || 'HOUSE'); } // never replace a real backup with the empty startup copy
     
     /** This phone's saved copy: the in-memory one while phone storage was full, otherwise the stored one */
     function localBackupRaw() {
         if (testMode()) { try { const t = localStorage.getItem('house_test_db'); if (t) return t; } catch (e) {} }
         const mem = window.ephemeralStorage && window.ephemeralStorage['house_db_backup']; if (mem) return mem;
-        try { return localStorage.getItem('house_db_backup'); } catch (e) { return null; }
+        try { const tag = localStorage.getItem('house_db_flat'); if (tag && tag !== (flatCode() || 'HOUSE')) return null; return localStorage.getItem('house_db_backup'); } catch (e) { return null; } // (no tag: saved before flats existed = the first house)
     }
     function loadLocalBackup() {
         if (appLocked || !houseKey()) return;
@@ -4858,6 +5199,7 @@
     function scheduleSaveRetry(ms) { clearTimeout(saveRetryTimer); saveRetryTimer = setTimeout(() => { if (needsSync) saveData(); }, ms); }
 
     async function secureFetch(url, options = {}, timeoutMs = 8000) {
+        if (String(url).startsWith(API_URL) && flatMoved()) throw new Error('FLAT_MOVED'); // another tab switched flats: never send this tab's old flat
         const controller = new AbortController(); const id = setTimeout(() => controller.abort(), timeoutMs);
         try {
             const response = await fetch(url, { ...options, signal: controller.signal, cache: 'no-store', headers: { ...options.headers, 'Pragma': 'no-cache', 'Cache-Control': 'no-cache' } }); clearTimeout(id); noteDeviceToken(response);
@@ -4865,7 +5207,9 @@
         } catch (error) { clearTimeout(id); throw error; }
     }
 
+    let flatLinkShown = false;
     async function loadData(force = false) {
+        if (flatMoved()) return; // another tab switched flats: this one is reloading
         if (!houseKey()) { showLock(); return; }
         if (testMode()) { if (!localDbLoaded) loadLocalBackup(); else { renderUsers(); if (currentUser) render(); } runPendingQuickAdd(); return; } // test mode: the server is never asked
         if (isSyncing) return; if (!force && Date.now() - lastSyncTime < 2500) return;
@@ -4876,7 +5220,7 @@
         const syncIcon = document.getElementById('syncIconElement'); if(syncIcon) syncIcon.classList.add('spin');
         try {
             const res = await secureFetch(`${API_URL}/db`, { headers: apiHeaders() });
-            if (res.status === 401) { const b = await res.json().catch(() => ({})); throw new Error(b.error === 'locked' ? "LOCKED" : "AUTH"); }
+            if (res.status === 401) { const b = await res.json().catch(() => ({})); throw new Error(b.error === 'locked' ? "LOCKED" : b.error === 'no_flat' ? "NOFLAT" : "AUTH"); }
             if (res.status === 429) throw new Error("429"); if (!res.ok) throw new Error("HTTP_API_ERROR");
             hideLock();
             const data = await res.json(); const targetData = data.record ? data.record : data;
@@ -4887,7 +5231,8 @@
                     // Unsaved changes on this device (maybe from before the app was closed): keep them and save;
                     // the server merges them with everyone else's changes and sends the result back.
                     if (!localDbLoaded) { const b = readLocalBackup(); if (b) { db = b; localDbLoaded = true; } }
-                    pushLocalChanges = true;
+                    if (localDbLoaded) pushLocalChanges = true;
+                    else { db = targetData; localDbLoaded = true; setDbVersion(res.headers.get('X-Version')); setNeedsSync(false); offlineActionsCount = 0; }
                 }
                 else { db = targetData; localDbLoaded = true; setDbVersion(res.headers.get('X-Version')); }
             } else { showToast("INITIALIZING NEW VAULT...", 3000); initializeDB(); localDbLoaded = true; pushLocalChanges = true; }
@@ -4900,9 +5245,11 @@
             if (pushLocalChanges) { setNeedsSync(true); setTimeout(() => saveData(), 50); } else { offlineActionsCount = 0; updateOfflineBadge(); }
             processUploadQueue(); refreshWebPush(); setTimeout(maybeShowNotifCard, 2500);
             setTimeout(() => { noteMyVersion(); checkMinVersion(); }, 1500);
-            sinceInit(); eventStripSync();
+            sinceInit(); eventStripSync(); flatUiSync(); rememberFlat();
+            if (linkFlat && linkFlat !== (flatCode() || 'HOUSE') && !flatLinkShown) { flatLinkShown = true; setTimeout(openFlats, 600); } // an invite to another flat
         } catch (e) {
-            if (e.message === "AUTH") { forgetHouseKey(); showLock("Wrong PIN. Try again"); }
+            if (e.message === "AUTH") { forgetHouseKey(); showLock("Wrong password. Try again"); }
+            else if (e.message === "NOFLAT") { forgetHouseKey(); showLock("No flat has that code. Check it and try again"); } // (the code stays stored: typing another one starts clean there)
             else if (e.message === "LOCKED") { showLock("Too many wrong PINs on this network. Try again in an hour"); }
             else if (e.message === "429") { setTimeout(() => { loadData(true); }, 1500); } else if (e.message === "HTTP_API_ERROR") { showToast("CLOUD SERVER OFFLINE", 3000); loadLocalBackup(); } else { showToast("OFFLINE - LOCAL MODE", 2000); loadLocalBackup(); }
         } finally { if(syncIcon) syncIcon.classList.remove('spin'); if (document.getElementById('loading').innerHTML === "SYNCING...") { document.getElementById('loading').style.display = 'none'; } /* hide the startup sync badge; leave real messages to their own timer */ isSyncing = false; runPendingQuickAdd(); }
@@ -4913,6 +5260,7 @@
     async function saveData(retryCount = 0) {
         // No outside "are we online" ping (it used the exchange-rate site: if that was down, nothing saved at all).
         // A failed save below is kept and retried every 15 s; the 'online' event retries too.
+        if (flatMoved()) return; // another tab switched flats: this tab's copy belongs to the old one
         saveLocalBackup(); if (testMode()) return; if (!navigator.onLine) { setNeedsSync(true); return; }
         const now = Date.now(); if (now - lastApiSaveTime < 2000 && retryCount === 0) { clearTimeout(saveTimeout); saveTimeout = setTimeout(() => { saveData(); }, 2000); return; } lastApiSaveTime = now;
         if (isSyncing && retryCount === 0) { clearTimeout(saveTimeout); saveTimeout = setTimeout(() => { saveData(); }, 1500); return; } // busy: try again shortly instead of dropping the save
@@ -5885,6 +6233,7 @@
         if (db.activeUsers.length === 0) db.activeUsers = [...db.users];
         if (!db.trash || !Array.isArray(db.trash)) db.trash = [];
         if (!db.auditLog || !Array.isArray(db.auditLog)) db.auditLog = [];
+        if (typeof db.flatName === 'string') db.flatName = db.flatName.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 40); else delete db.flatName; // the flat's name (Settings > Flat name)
         // The data comes from everyone's phones (and old app versions): make every list and item the right shape before any
         // maths or drawing, so one odd entry can't crash a screen. (Found by the scrambled-data stress test, tests/fuzz.spec.mjs.)
         const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -7092,6 +7441,7 @@
     }
 
     async function processUploadQueue() {
+        if (flatMoved()) return;
         if (isProcessingQueue || testMode()) return;
         let queue = safeJSONParse(localStorage.getItem('img_queue'), []); if (!Array.isArray(queue) || queue.length === 0 || !navigator.onLine) return;
         isProcessingQueue = true; let updatedDb = false;
