@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.41.0">
+    <meta name="app-version" content="7.42.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -280,7 +280,8 @@
         #inputSection > #optionsMenu { order: 2; padding: 0 0 6px; }
         #inputSection > #amtPreview { order: 3; padding: 0 2px 6px; }
         #inputSection > .chat-row { order: 4; }
-        #inputSection > .ps-wrap { order: 5; padding: 8px 0 2px; }
+        #inputSection > .ps-wrap, #inputSection > #catPills, #inputSection > .pill-more { order: 5; }
+        #inputSection > #catPills { padding-top: 10px; }
         .rc-badge { display: inline-flex !important; align-items: center; gap: 3px; flex-shrink: 0; padding: 1px 7px 1px 5px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-strong) !important; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.2px; line-height: 1.5; }
         .rc-badge svg { width: 12px !important; height: 12px !important; stroke-width: 2.4; }
         /* Sideways pill rows get < > buttons while there's more to see that way */
@@ -349,6 +350,14 @@
         .auto-rule .ar-when svg { width: 13px; height: 13px; }
         .auto-rule.paused { opacity: 0.6; }
         .auto-rule .card-actions { margin-top: 8px; justify-content: flex-end; }
+        /* Pill rows wrap onto more lines: nothing is hidden off the side */
+        .cat-pills, .ex-filter-row, #searchFilters, .help-cats, #noticeFoot .composer-chips, .shop-suggest, #hashtagContainer, #mentionSuggest { flex-wrap: wrap !important; overflow: visible !important; scroll-snap-type: none !important; }
+        .cat-pills.clamp { max-height: 70px; overflow: hidden !important; }
+        .pill-more { display: none; margin: 6px 0 0 2px; padding: 2px 0; border: 0; background: none; color: var(--accent-strong); font: inherit; font-size: 0.76rem; font-weight: 750; cursor: pointer; }
+        .pill-more.show { display: inline-flex; align-items: center; gap: 4px; }
+        .pill-more svg { width: 14px; height: 14px; transition: transform 0.2s; }
+        .pill-more.open svg { transform: rotate(-90deg); }
+        .pill-more:not(.open) svg { transform: rotate(90deg); }
         .cat-pills { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 1px 2px; }
         .cat-pills::-webkit-scrollbar { display: none; }
         .cat-pill { flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px 0 9px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); color: var(--text-main); font: inherit; font-size: 0.78rem; font-weight: 650; cursor: pointer; white-space: nowrap; transition: background 0.18s, border-color 0.18s, color 0.18s, transform 0.12s; -webkit-user-select: none; user-select: none; }
@@ -1181,10 +1190,10 @@
         .login-card:has(> .fab-foot.collapsed) > .sheet-body { padding-bottom: 76px; }
         .login-card:has(> .fab-foot.collapsed) > #shopBoughtActions { margin-right: 102px; min-height: 56px; align-items: center; }
         .login-card:has(> .fab-foot.collapsed) > #shopBoughtActions .btn-glowing { white-space: nowrap; font-size: 0.82rem; padding-left: 8px; padding-right: 8px; }
-        .fab-foot.collapsed > .foot-fab { flex: none !important; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 52px; padding: 0 22px 0 16px; border: 0; border-radius: 26px; font: inherit; font-size: 0.95rem; font-weight: 800; letter-spacing: 0.2px; background: var(--accent); color: var(--on-accent, #fff); cursor: pointer; box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 45%, transparent), 0 2px 6px rgba(0,0,0,0.18); animation: fab-pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .fab-foot.collapsed > .foot-fab { flex: none !important; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 52px; padding: 0 26px; border: 0; border-radius: 26px; font: inherit; font-size: 0.95rem; font-weight: 800; letter-spacing: 0.2px; background: var(--accent); color: var(--on-accent, #fff); cursor: pointer; box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 45%, transparent), 0 2px 6px rgba(0,0,0,0.18); animation: fab-pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
         .foot-fab svg, .sheet-fab svg { width: 22px; height: 22px; flex-shrink: 0; }
         /* The same button on Calendar and Automatic expenses: it opens the form for adding one */
-        .sheet-fab { position: absolute; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 6; display: inline-flex; align-items: center; gap: 6px; height: 52px; padding: 0 22px 0 16px; border: 0; border-radius: 26px; background: var(--accent); color: var(--on-accent, #fff); font: inherit; font-size: 0.95rem; font-weight: 800; letter-spacing: 0.2px; cursor: pointer; box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 45%, transparent), 0 2px 6px rgba(0,0,0,0.18); animation: fab-pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .sheet-fab { position: absolute; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 6; display: inline-flex; align-items: center; gap: 6px; height: 52px; padding: 0 26px; border: 0; border-radius: 26px; background: var(--accent); color: var(--on-accent, #fff); font: inherit; font-size: 0.95rem; font-weight: 800; letter-spacing: 0.2px; cursor: pointer; box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 45%, transparent), 0 2px 6px rgba(0,0,0,0.18); animation: fab-pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
         .sheet-fab:active { transform: scale(0.94); }
         .sheet-fab[hidden] { display: none; }
         .login-card.sheet.tall:has(> .sheet-fab:not([hidden])) .sheet-body { padding-bottom: 76px; }
@@ -1406,7 +1415,7 @@
         <div class="sheet-head"><h2>Noticeboard</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeNotices()" data-ic="x"></button></div>
         <div id="noticeList" class="sheet-body"></div>
         <div id="noticeFoot" class="sheet-foot composer-foot fab-foot collapsed">
-            <button type="button" class="foot-fab interactive-btn" aria-label="Write a note" onclick="triggerHaptic(); footOpen('noticeFoot')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg><span>Create</span></button>
+            <button type="button" class="foot-fab interactive-btn" aria-label="Write a note" onclick="triggerHaptic(); footOpen('noticeFoot')"><span>Create</span></button>
             <div id="mentionSuggest" style="display:none;" aria-label="Mention someone"></div>
             <div class="add-chips composer-chips">
                 <label id="noticePhotoChip" class="add-chip chip-select interactive-btn"><span class="ic" data-ic="camera"></span>Photo<input type="file" id="noticePhotoInput" accept="image/*" multiple aria-label="Add photos to the note" onchange="notePhotoPick(this)"></label>
@@ -1437,7 +1446,7 @@
             <button class="btn-glowing small interactive-btn" style="flex:1; color:var(--danger);" onclick="triggerHaptic(); clearBoughtShop()">Delete</button>
         </div>
         <div id="shopFoot" class="sheet-foot composer-foot fab-foot collapsed">
-            <button type="button" class="foot-fab interactive-btn" aria-label="Add items" onclick="triggerHaptic(); footOpen('shopFoot')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg><span>Add</span></button>
+            <button type="button" class="foot-fab interactive-btn" aria-label="Add items" onclick="triggerHaptic(); footOpen('shopFoot')"><span>Add</span></button>
             <div id="shopSuggest" class="shop-suggest" aria-label="Usual items"></div>
             <div class="composer">
                 <textarea id="shopInput" aria-label="New shopping items" class="composer-input" rows="1" maxlength="1000" placeholder="Add items, e.g. milk, eggs" oninput="growBox(this); shopSuggestSync()" onkeydown="if(event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); addShopItems(); }"></textarea>
@@ -1631,18 +1640,28 @@
     <div class="login-card sheet tall">
         <div class="sheet-head"><h2>Calendar</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeCalendar()" data-ic="x"></button></div>
         <div id="calBody" class="sheet-body"></div>
-        <button type="button" id="calFab" class="sheet-fab interactive-btn" aria-label="Add an event" onclick="triggerHaptic(); calFormOpen()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg><span>Add event</span></button>
+        <button type="button" id="calFab" class="sheet-fab interactive-btn" aria-label="Add an event" onclick="triggerHaptic(); calFormOpen()"><span>Add event</span></button>
     </div>
 </div>
-<div id="autoOverlay" class="sheet-overlay" style="display:none;">
+<div id="calAddOverlay" class="sheet-overlay" style="display:none; z-index:9000;">
+    <div class="login-card sheet">
+        <div class="sheet-head"><h2 id="calAddTitle">New event</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); navBack()" data-ic="x"></button></div>
+        <div class="cal-add">
+            <label class="field-label" for="calTitle">What's happening</label>
+            <input id="calTitle" class="chat-note" maxlength="200" placeholder="e.g. Landlord visit" autocomplete="off" onkeydown="if (event.key === 'Enter') { event.preventDefault(); calAdd(); }">
+            <div class="xf-row" style="margin-top:4px;">
+                <label style="flex:1; min-width:0;"><span class="field-label">Date</span><input id="calDate" type="date" class="chat-note" onclick="try { this.showPicker(); } catch (e) {}"></label>
+                <label style="flex:1; min-width:0;"><span class="field-label">Time (optional)</span><input id="calTime" type="time" class="chat-note"></label>
+            </div>
+            <label class="sw-row" style="margin-top:8px;"><span>Also add to Notices<small>Shows on the noticeboard with a countdown on Home</small></span><input id="calToNotes" type="checkbox" class="sw" role="switch" checked></label>
+        </div>
+        <div class="sheet-foot"><button class="btn-glowing interactive-btn" onclick="triggerHaptic(); navBack()">Cancel</button><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); calAdd()">Add event</button></div>
+    </div>
+</div>
+<div id="autoFormOverlay" class="sheet-overlay" style="display:none; z-index:9000;">
     <div class="login-card sheet tall">
-        <div class="sheet-head"><h2>Automatic expenses</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeAuto()" data-ic="x"></button></div>
-        <div class="sheet-body">
-            <p class="sheet-sub" style="margin-top:0;">Bills that repeat (rent, internet, a weekly milk run) are added for you at the time you pick - even if nobody opens the app - and everyone is told, like any expense.</p>
-            <div id="autoList"></div>
-            <div id="autoFormBox" hidden>
-            <div class="card auto-form" style="margin-top:12px;">
-                <div class="form-head"><b>New automatic expense</b><button type="button" class="form-x interactive-btn" aria-label="Close" onclick="triggerHaptic(); autoFormShow(false)"><span class="ic" data-ic="x"></span></button></div>
+        <div class="sheet-head"><h2>New automatic expense</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); navBack()" data-ic="x"></button></div>
+        <div id="autoFormBody" class="sheet-body"><div class="auto-form">
                 <label class="field-label" for="autoText">Amount and details</label>
                 <textarea id="autoText" class="chat-note" rows="2" maxlength="500" placeholder="e.g. 35 internet" style="resize:none; min-height:64px; line-height:1.4;"></textarea>
                 <div class="field-label">Category</div>
@@ -1662,11 +1681,18 @@
                     <label><span class="field-label">Time</span><input id="autoTime" type="time" class="chat-note" value="09:00" onchange="autoHintSync()"></label>
                 </div>
                 <div id="autoHint" class="card-meta" style="margin:2px 2px 0;"></div>
-                <button class="btn-glowing primary interactive-btn" style="margin-top:12px;" onclick="triggerHaptic(); autoSave()">Save</button>
-            </div>
-            </div>
-        </div>
-        <button type="button" id="autoFab" class="sheet-fab interactive-btn" aria-label="New automatic expense" onclick="triggerHaptic(); autoFormShow(true)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg><span>New</span></button>
+        </div></div>
+        <div class="sheet-foot"><button class="btn-glowing interactive-btn" onclick="triggerHaptic(); navBack()">Cancel</button><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); autoSave()">Save</button></div>
+    </div>
+</div>
+<div id="autoOverlay" class="sheet-overlay" style="display:none;">
+    <div class="login-card sheet tall">
+        <div class="sheet-head"><h2>Automatic expenses</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeAuto()" data-ic="x"></button></div>
+        <div class="sheet-body">
+            <p class="sheet-sub" style="margin-top:0;">Bills that repeat (rent, internet, a weekly milk run) are added for you at the time you pick - even if nobody opens the app - and everyone is told, like any expense.</p>
+            <div id="autoList"></div>
+                    </div>
+        <button type="button" id="autoFab" class="sheet-fab interactive-btn" aria-label="New automatic expense" onclick="triggerHaptic(); openAutoForm()"><span>New</span></button>
     </div>
 </div>
 <div id="inviteOverlay" class="sheet-overlay" style="display:none;">
@@ -2088,7 +2114,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.41.0";
+    const APP_VERSION = "7.42.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -2316,13 +2342,13 @@
     // and remembers it; Back (phone button / gesture) or the ✕ then returns to it, with its scroll position, instead of home.
     // One history entry ({nav:true}) sits above the page while anything is open, so Back on the home screen leaves the app.
     const NAV_SHEETS = { // sheet id → its close function, topmost first (historyOverlay sits above the others)
-        historyOverlay: 'closeHistory', photoOverlay: 'closePhoto', expenseOverlay: 'closeExpense', inboxOverlay: 'closeInbox', restoreOverlay: 'closeRestore', trashOverlay: 'closeTrash', manageUsersOverlay: 'closeManageUsers', adminOverlay: 'closeAdmin', aboutOverlay: 'closeAbout', inviteOverlay: 'closeInvite', calendarOverlay: 'closeCalendar', exFilterOverlay: 'closeExFilter', autoOverlay: 'closeAuto', settingsOverlay: 'closeSettings',
+        calAddOverlay: 'closeCalForm', autoFormOverlay: 'closeAutoForm', historyOverlay: 'closeHistory', photoOverlay: 'closePhoto', expenseOverlay: 'closeExpense', inboxOverlay: 'closeInbox', restoreOverlay: 'closeRestore', trashOverlay: 'closeTrash', manageUsersOverlay: 'closeManageUsers', adminOverlay: 'closeAdmin', aboutOverlay: 'closeAbout', inviteOverlay: 'closeInvite', calendarOverlay: 'closeCalendar', exFilterOverlay: 'closeExFilter', autoOverlay: 'closeAuto', settingsOverlay: 'closeSettings',
         helpOverlay: 'closeHelp', shoppingOverlay: 'closeShopping', noticeOverlay: 'closeNotices',
         insightsOverlay: 'closeInsights', searchOverlay: 'closeSearch', auditOverlay: 'closeAuditLog', pastOverlay: 'closePast', debtsOverlay: 'closeDebts' };
     const NAV_OPENERS = { openHelp: 'helpOverlay', openAuditLog: 'auditOverlay', openSettings: 'settingsOverlay', openTrash: 'trashOverlay',
         openSearch: 'searchOverlay', openInsights: 'insightsOverlay', openNotices: 'noticeOverlay', openShopping: 'shoppingOverlay',
         openRestore: 'restoreOverlay', openManageUsers: 'manageUsersOverlay', showEditHistory: 'historyOverlay', openNotifPrefs: 'historyOverlay',
-        showMoveOut: 'historyOverlay', removeChoice: 'historyOverlay', showProfile: 'historyOverlay', openExport: 'historyOverlay', iouNew: 'historyOverlay', showHealthProblems: 'historyOverlay', openExpense: 'expenseOverlay', openPast: 'pastOverlay', openInbox: 'inboxOverlay', startExpenseEdit: 'expenseOverlay', openPhoto: 'photoOverlay', openDebts: 'debtsOverlay', openAdmin: 'adminOverlay', openAbout: 'aboutOverlay', openInvite: 'inviteOverlay', openCalendar: 'calendarOverlay', openExFilter: 'exFilterOverlay', openAuto: 'autoOverlay', openAway: 'historyOverlay', openRecap: 'historyOverlay', showCategoryExpenses: 'historyOverlay' };
+        showMoveOut: 'historyOverlay', removeChoice: 'historyOverlay', showProfile: 'historyOverlay', openExport: 'historyOverlay', iouNew: 'historyOverlay', showHealthProblems: 'historyOverlay', openExpense: 'expenseOverlay', openPast: 'pastOverlay', openInbox: 'inboxOverlay', startExpenseEdit: 'expenseOverlay', openPhoto: 'photoOverlay', openDebts: 'debtsOverlay', openAdmin: 'adminOverlay', openAbout: 'aboutOverlay', openInvite: 'inviteOverlay', openCalendar: 'calendarOverlay', calFormOpen: 'calAddOverlay', openAutoForm: 'autoFormOverlay', openExFilter: 'exFilterOverlay', openAuto: 'autoOverlay', openAway: 'historyOverlay', openRecap: 'historyOverlay', showCategoryExpenses: 'historyOverlay' };
     const NAV_DIALOGS = { promptOverlay: 'closePrompt', confirmOverlay: 'closeConfirm', lightboxOverlay: 'closeLightbox', ctxOverlay: 'closeCtx' };
     let navStack = []; // [{ id: sheet id or 'menu', child: the screen opened from it, scrolls: [[element, scrollTop]] }]
     let navBusy = false, navUserBack = false, navClickAttr = '';
@@ -2944,8 +2970,14 @@
     // ---- Calendar (More → Calendar): dated notes, IOUs due, away dates and upcoming automatic expenses, by month.
     //      Adding an event here makes a dated note (it shows on Notices and counts down on Home, like one added there). ----
     let calMonth = null, calSel = '', calAddOpen = false;
-    function calFormOpen() { if (calSel < isoDay(Date.now())) calPick(isoDay(Date.now())); calAddOpen = true; renderCalendar(true); }
-    function calFormClose() { triggerHaptic(); calAddOpen = false; renderCalendar(); }
+    function calFormOpen() {
+        const today = isoDay(Date.now()), d = calSel >= today ? calSel : today;
+        document.getElementById('calTitle').value = ''; document.getElementById('calTime').value = ''; document.getElementById('calToNotes').checked = true;
+        const di = document.getElementById('calDate'); di.min = today; di.value = d;
+        document.getElementById('calAddOverlay').style.display = 'flex'; setTimeout(() => document.getElementById('calTitle').focus(), 80);
+    }
+    function closeCalForm() { document.getElementById('calAddOverlay').style.display = 'none'; }
+    function calFormClose() { navBack(); }
     function openCalendar() {
         if (document.activeElement) document.activeElement.blur();
         const menu = document.getElementById('sideMenu'); if (menu.classList.contains('open')) toggleMenu();
@@ -2979,8 +3011,6 @@
     const CAL_IC = { note: 'pin', event: 'calendar', iou: 'coins', away: 'calendar', auto: 'refresh' };
     function renderCalendar(focusForm) {
         const body = document.getElementById('calBody'); if (!body || !calMonth) return;
-        const keepTitle = document.getElementById('calTitle') ? document.getElementById('calTitle').value : '', keepTime = document.getElementById('calTime') ? document.getElementById('calTime').value : '';
-        const keepNotes = document.getElementById('calToNotes') ? document.getElementById('calToNotes').checked : true;
         const y = calMonth.getFullYear(), m = calMonth.getMonth(), first = new Date(y, m, 1), lead = (first.getDay() + 6) % 7; // weeks start on Monday
         const startT = new Date(y, m, 1 - lead), cells = [];
         for (let i = 0; i < 42; i++) cells.push(new Date(startT.getFullYear(), startT.getMonth(), startT.getDate() + i));
@@ -2998,11 +3028,7 @@
         h += `<div class="group-label">${escapeHTML(new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' }).format(selD))}</div>`;
         h += dayItems.length ? '<div class="stack">' + dayItems.map(it => `<div class="card cal-item interactive-btn" role="button" onclick="triggerHaptic(); ${it.act}"><span class="ci-ic ${it.kind}" aria-hidden="true">${ico(CAL_IC[it.kind])}</span><div class="ci-main"><div class="ci-t">${escapeHTML(it.title)}</div><div class="ci-s">${escapeHTML(it.sub)}</div></div></div>`).join('') + '</div>'
             : `<div class="card-meta" style="margin:0 2px 4px;">Nothing on this day.</div>`;
-        const showForm = calAddOpen && calSel >= today;
-        h += showForm ? `<div id="calForm" class="card cal-add${focusForm ? ' form-open' : ''}" style="margin-top:12px;"><div class="form-head"><b>New event · ${escapeHTML(FMT_DM.format(selD))}</b><button type="button" class="form-x interactive-btn" aria-label="Close" onclick="calFormClose()">${ico('x')}</button></div>
-            <input id="calTitle" class="chat-note" maxlength="200" placeholder="What's happening? e.g. Landlord visit" autocomplete="off" onkeydown="if (event.key === 'Enter') { event.preventDefault(); calAdd(); }">
-            <div class="row"><input id="calTime" type="time" class="chat-note" aria-label="Time (optional)"><button class="btn-pill primary interactive-btn" onclick="triggerHaptic(); calAdd()">${ico('check')}Add on ${escapeHTML(FMT_DM.format(selD))}</button></div>
-            <label class="sw-row"><span>Also add to Notices<small>Shows on the noticeboard with a countdown on Home</small></span><input id="calToNotes" type="checkbox" class="sw" role="switch" checked></label></div>` : '';
+
         // Coming up: the next 60 days in one list
         const until = isoDay(Date.now() + 60 * 864e5), soon = calItems(today, until), days = Object.keys(soon).sort();
         const rows = []; days.forEach(d => soon[d].forEach(it => rows.push([d, it])));
@@ -3013,11 +3039,6 @@
                 + (rows.length > 12 ? `<div class="card-meta" style="text-align:center; margin-top:6px;">and ${rows.length - 12} more</div>` : '');
         }
         body.innerHTML = h;
-        const fab = document.getElementById('calFab'); if (fab) fab.hidden = showForm;
-        if (showForm) {
-            document.getElementById('calTitle').value = keepTitle; document.getElementById('calTime').value = keepTime; document.getElementById('calToNotes').checked = keepNotes;
-            if (focusForm) { const f = document.getElementById('calForm'); f.scrollIntoView({ block: 'nearest', behavior: revealMotionOff() ? 'auto' : 'smooth' }); setTimeout(() => { const t = document.getElementById('calTitle'); if (t) t.focus(); }, 60); }
-        }
     }
     /* Events kept off the noticeboard: db.events = [{id, t, by, title, date, time}] - only on the calendar, until deleted */
     const CAL_EVENTS_MAX = 500;
@@ -3030,21 +3051,22 @@
     function calAdd() {
         const t = document.getElementById('calTitle'), text = String(t && t.value || '').replace(/\s+/g, ' ').trim().slice(0, 200);
         if (!text) { showToast("WRITE WHAT'S HAPPENING", 2000); if (t) t.focus(); return; }
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(calSel) || calSel < isoDay(Date.now())) return;
-        const time = String(document.getElementById('calTime').value || ''); const [y, m, d] = calSel.split('-').map(Number);
+        const day = String(document.getElementById('calDate').value || '');
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < isoDay(Date.now())) { showToast("PICK TODAY OR A LATER DAY", 2200); return; }
+        const time = String(document.getElementById('calTime').value || ''); const [y, m, d] = day.split('-').map(Number);
         const toNotes = document.getElementById('calToNotes') ? document.getElementById('calToNotes').checked : true;
         if (toNotes) {
             if (!Array.isArray(db.notices)) db.notices = [];
-            const note = { id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), by: currentUser, text, pinned: false, event: calSel, exp: new Date(y, m - 1, d + 2).getTime() }; // goes by itself after the day, like a dated note
+            const note = { id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), by: currentUser, text, pinned: false, event: day, exp: new Date(y, m - 1, d + 2).getTime() }; // goes by itself after the day, like a dated note
             if (/^\d{2}:\d{2}$/.test(time)) note.eventTime = time;
             db.notices.unshift(note); logAudit(`Added an event: ${text.slice(0, 40)} (${FMT_DM.format(new Date(y, m - 1, d))})`);
         } else {
             if (calEvents().length >= CAL_EVENTS_MAX) { showToast("THE CALENDAR IS FULL - DELETE OLD EVENTS", 2600); return; }
-            const ev = { id: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), by: currentUser, title: text, date: calSel };
+            const ev = { id: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), by: currentUser, title: text, date: day };
             if (/^\d{2}:\d{2}$/.test(time)) ev.time = time;
             db.events = calEvents().concat(ev); logAudit(`Added to the calendar: ${text.slice(0, 40)} (${FMT_DM.format(new Date(y, m - 1, d))})`, null, true); // calendar only: no notification
         }
-        calAddOpen = false; renderNotices(); renderCalendar(); executeActionWithSave(); showToast("EVENT ADDED", 1400);
+        navBack(); calSel = day; calMonth = new Date(y, m - 1, 1); renderNotices(); renderCalendar(); executeActionWithSave(); showToast("EVENT ADDED", 1400);
     }
 
     // ---- Automatic expenses (More → Automatic expenses): db.autos = [{id, by, text, amount, sym, involved, cats, freq, start, time, k, paused}]
@@ -3104,14 +3126,11 @@
     function openAuto() {
         if (document.activeElement) document.activeElement.blur();
         const menu = document.getElementById('sideMenu'); if (menu.classList.contains('open')) toggleMenu();
-        autoFormReset(); autoFormShow(false, true); renderAuto(); document.getElementById('autoOverlay').style.display = 'flex';
+        renderAuto(); document.getElementById('autoOverlay').style.display = 'flex';
     }
     function closeAuto() { document.getElementById('autoOverlay').style.display = 'none'; }
-    function autoFormShow(on, quiet) {
-        const box = document.getElementById('autoFormBox'), fab = document.getElementById('autoFab'); if (!box || !fab) return;
-        box.hidden = !on; fab.hidden = !!on;
-        if (on) { autoFormReset(); box.classList.remove('form-open'); void box.offsetWidth; if (!revealMotionOff()) box.classList.add('form-open'); box.scrollIntoView({ block: 'nearest', behavior: revealMotionOff() || quiet ? 'auto' : 'smooth' }); setTimeout(() => document.getElementById('autoText').focus(), 60); }
-    }
+    function openAutoForm() { autoFormReset(); document.getElementById('autoFormOverlay').style.display = 'flex'; catClamp('auto'); setTimeout(() => document.getElementById('autoText').focus(), 80); }
+    function closeAutoForm() { document.getElementById('autoFormOverlay').style.display = 'none'; }
     function autoFormReset() {
         document.getElementById('autoText').value = ''; catSetPicks('auto', []);
         const by = document.getElementById('autoBy'); by.innerHTML = houseUsers().map(u => `<option value="${escapeHTML(u)}"${u === currentUser ? ' selected' : ''}>${escapeHTML(u)}</option>`).join('');
@@ -3169,7 +3188,7 @@
         if (by !== currentUser) r.madeBy = currentUser;
         if (!Array.isArray(db.autos)) db.autos = [];
         db.autos.push(r); logAudit(`Set up an automatic expense: ${viewMoney().fmt(amount)} ${autoWhenText(r).toLowerCase()}`, null, true);
-        autoFormReset(); autoFormShow(false); renderAuto(); autoMenuSync(); executeActionWithSave(); showToast("SAVED", 1400);
+        navBack(); renderAuto(); autoMenuSync(); executeActionWithSave(); showToast("SAVED", 1400);
     }
     function autoCanEdit(r) { return r.by === currentUser || r.madeBy === currentUser || isAdmin(); }
     function autoPause(id) {
@@ -3647,7 +3666,7 @@
     }
     // ---- < > buttons on sideways pill rows: each row is wrapped once; the buttons show only while there's more that way ----
     const PILL_ROWS = '#catPills, #edCats, #autoCats, #exFilterRow, #searchFilters, .help-cats, #noticeFoot .composer-chips, .shop-suggest, #hashtagContainer, #mentionSuggest';
-    function pillArrowsScan() { document.querySelectorAll(PILL_ROWS).forEach(pillArrowsWrap); }
+    function pillArrowsScan() { /* rows wrap now: nothing to add */ }
     function pillArrowsWrap(el) {
         if (!el || el.dataset.psw || !el.parentNode) return; el.dataset.psw = '1';
         const wrap = document.createElement('div'); wrap.className = 'ps-wrap' + (el.classList.contains('help-cats') ? ' help-row' : '');
@@ -3661,7 +3680,8 @@
         if (window.MutationObserver) new MutationObserver(() => pillArrowsSync(el)).observe(el, { childList: true, attributes: true, attributeFilter: ['style', 'class'] });
         pillArrowsSync(el);
     }
-    function pillArrowsSync(el) {
+    function pillArrowsSync(el) { return; /* rows wrap now */ }
+    function pillArrowsSyncOld(el) {
         const w = el && el.parentElement; if (!w || !w.classList.contains('ps-wrap')) return;
         const hidden = getComputedStyle(el).display === 'none'; if (w.hidden !== hidden) w.hidden = hidden; // the row hides itself (e.g. no suggestions): so does its wrapper
         if (hidden) return;
@@ -3724,8 +3744,24 @@
         const guess = sel.size || !t || !t.value.trim() ? new Set() : new Set(expenseCategories(t.value).map(c => c.id));
         box.innerHTML = allCats().map(c => { const on = sel.has(c.id); return `<button type="button" class="cat-pill interactive-btn${!on && guess.has(c.id) ? ' guess' : ''}" aria-pressed="${on}" title="${c.custom ? 'Hold to delete' : escapeHTML(c.name)}" onmousedown="event.preventDefault()" onclick="catPillToggle(${jsArg(ctx)}, ${jsArg(c.id)})"${c.custom ? ` oncontextmenu="event.preventDefault(); catDelete(${jsArg(c.id)}, ${jsArg(ctx)})"` : ''}><span class="ce" aria-hidden="true">${escapeHTML(c.emo)}</span>${escapeHTML(c.name)}</button>`; }).join('')
             + `<button type="button" class="cat-pill add interactive-btn" onmousedown="event.preventDefault()" onclick="triggerHaptic(); catNew(${jsArg(ctx)})">＋ New</button>`;
-        box.scrollLeft = keepX; pillArrowsSync(box);
+        box.scrollLeft = keepX; catClamp(ctx);
     }
+    /* A long list of categories shows two rows and "Show all (n)"; a picked one further down opens it by itself */
+    const catAllOpen = { add: false, ed: false, auto: false };
+    function catClamp(ctx) {
+        const box = document.getElementById(CAT_BOX[ctx]); if (!box) return;
+        let more = box.nextElementSibling; if (!more || !more.classList.contains('pill-more')) { box.insertAdjacentHTML('afterend', `<button type="button" class="pill-more interactive-btn" onmousedown="event.preventDefault()" onclick="triggerHaptic(); catAllToggle('${ctx}')"></button>`); more = box.nextElementSibling; }
+        box.classList.remove('clamp');
+        const kids = [...box.children]; if (!kids.length || !box.offsetParent) { more.classList.remove('show'); return; }
+        const tops = [...new Set(kids.map(k => k.offsetTop))].sort((a, b) => a - b);
+        if (tops.length <= 2) { more.classList.remove('show'); return; }
+        const hidden = kids.filter(k => k.offsetTop > tops[1]);
+        if (!catAllOpen[ctx] && hidden.some(k => k.getAttribute('aria-pressed') === 'true')) catAllOpen[ctx] = true;
+        more.classList.add('show'); more.classList.toggle('open', catAllOpen[ctx]);
+        more.innerHTML = (catAllOpen[ctx] ? 'Show less' : `Show all (${hidden.length} more)`) + ico('chev');
+        if (!catAllOpen[ctx]) box.classList.add('clamp');
+    }
+    function catAllToggle(ctx) { catAllOpen[ctx] = !catAllOpen[ctx]; catClamp(ctx); }
     function catPillToggle(ctx, id) { triggerHaptic(); const s = catSel[ctx]; if (s.has(id)) s.delete(id); else if (s.size < 6) s.add(id); catPillsRender(ctx); }
     function catSetPicks(ctx, ids) { catSel[ctx] = new Set((Array.isArray(ids) ? ids : []).filter(id => catById(id))); catPillsRender(ctx); }
     /** Saved on an expense: the picked ids, or nothing (then it's guessed from the words) */
@@ -4911,7 +4947,7 @@
             updateAmtPreview(true); addBoxMotion(true);
         }
         const btn = document.getElementById('tabAddBtn'); btn.classList.remove('intro-glow'); safeSetStorage('has_seen_input', 'true');
-        navEnsureEntry(); document.getElementById('amtInput').focus();
+        navEnsureEntry(); document.getElementById('amtInput').focus(); catClamp('add');
     }
     /** cancel = the person backed out: an edit in progress is dropped, a new expense's text is kept as a draft */
     function closeAddBox(cancel = false) {
