@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.46.0">
+    <meta name="app-version" content="7.46.1">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -307,7 +307,14 @@
         .rsvp { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
         .rsvp .btn-pill { min-height: 30px; padding: 4px 12px; font-size: 0.78rem; gap: 4px; }
         .rsvp .btn-pill.on { background: var(--accent); color: var(--on-accent); border-color: transparent; }
-        .rsvp-who { display: inline-flex; margin-left: 2px; }
+        .rsvp-who { display: inline-flex; align-items: center; margin-left: 2px; min-height: 30px; padding: 0 4px; border: 0; background: none; color: var(--text-muted); font: inherit; font-size: 0.74rem; font-weight: 600; cursor: pointer; border-radius: 999px; }
+        .rsvp-pop { flex-direction: column; position: fixed; z-index: 12000; width: min(280px, calc(100vw - 16px)); max-height: 60vh; overflow-y: auto; padding: 12px 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.28); animation: pop-in 0.2s cubic-bezier(0.32, 0.72, 0, 1) both; }
+        .rsvp-pop h4 { margin: 0 0 6px; font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+        .rsvp-pop h4 + ul { margin: 0 0 10px; }
+        .rsvp-pop ul:last-child { margin-bottom: 0; }
+        .rsvp-pop ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+        .rsvp-pop li { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; color: var(--text-main); min-width: 0; }
+        .rsvp-pop li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .rsvp-who .avatar + .avatar { margin-left: -6px; }
         .cal-link-btns { display: flex; gap: 8px; flex-wrap: wrap; }
         .meter-sum { line-height: 1.55; font-size: 0.9rem; }
@@ -537,7 +544,7 @@
         .btn-pill { background: var(--surface-2); border: 1px solid var(--border); border-radius: 20px; padding: 6px 12px; font-size: 0.72rem; color: var(--text-main); cursor: pointer; font-weight: 600; white-space: nowrap; transition: 0.15s; }
         .btn-pill:active { transform: scale(0.96); }
         /* On a card inside a pop-up (card colour = surface-2), plain pills were the same colour as the card: lift them */
-        .login-card .btn-pill:not(.primary):not(.danger):not(.success), #sideMenu .btn-pill:not(.primary):not(.danger):not(.success) { background: var(--surface); border-color: var(--gs-border); }
+        .login-card .btn-pill:not(.primary):not(.danger):not(.success):not(.on), #sideMenu .btn-pill:not(.primary):not(.danger):not(.success):not(.on) { background: var(--surface); border-color: var(--gs-border); }
         .login-card .card .tag.muted, .login-card .card .tag:not(.danger):not(.success):not(.muted) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent); }
         .btn-pill.primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
         .btn-pill.danger { border-color: transparent; color: var(--danger); background: var(--danger-soft); }
@@ -2243,7 +2250,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.46.0";
+    const APP_VERSION = "7.46.1";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -2817,7 +2824,7 @@
         openSearch: 'searchOverlay', openInsights: 'insightsOverlay', openNotices: 'noticeOverlay', openShopping: 'shoppingOverlay',
         openRestore: 'restoreOverlay', openManageUsers: 'manageUsersOverlay', showEditHistory: 'historyOverlay', openNotifPrefs: 'historyOverlay',
         showMoveOut: 'historyOverlay', removeChoice: 'historyOverlay', showProfile: 'historyOverlay', openExport: 'historyOverlay', iouNew: 'historyOverlay', showHealthProblems: 'historyOverlay', openExpense: 'expenseOverlay', openPast: 'pastOverlay', openInbox: 'inboxOverlay', startExpenseEdit: 'expenseOverlay', openPhoto: 'photoOverlay', openDebts: 'debtsOverlay', openAdmin: 'adminOverlay', openAbout: 'aboutOverlay', openInvite: 'inviteOverlay', openAccount: 'accountOverlay', openFlats: 'flatsOverlay', openCalendar: 'calendarOverlay', calFormOpen: 'calAddOverlay', openAutoForm: 'autoFormOverlay', openExFilter: 'exFilterOverlay', openAuto: 'autoOverlay', openAway: 'historyOverlay', openRecap: 'historyOverlay', showCategoryExpenses: 'historyOverlay' };
-    const NAV_DIALOGS = { promptOverlay: 'closePrompt', confirmOverlay: 'closeConfirm', lightboxOverlay: 'closeLightbox', ctxOverlay: 'closeCtx' };
+    const NAV_DIALOGS = { reactPicker: 'reactPickerClose', promptOverlay: 'closePrompt', confirmOverlay: 'closeConfirm', lightboxOverlay: 'closeLightbox', ctxOverlay: 'closeCtx' };
     let navStack = []; // [{ id: sheet id or 'menu', child: the screen opened from it, scrolls: [[element, scrollTop]] }]
     let navBusy = false, navUserBack = false, navClickAttr = '';
     function navBack() { navUserBack = true; try { return navCloseTop(); } finally { navUserBack = false; } }
@@ -3464,7 +3471,7 @@
         const now = new Date(); calMonth = new Date(now.getFullYear(), now.getMonth(), 1); calSel = isoDay(Date.now()); calAddOpen = false;
         renderCalendar(); document.getElementById('calendarOverlay').style.display = 'flex';
     }
-    function closeCalendar() { document.getElementById('calendarOverlay').style.display = 'none'; }
+    function closeCalendar() { reactPickerClose(); document.getElementById('calendarOverlay').style.display = 'none'; }
     function calStep(dir) { triggerHaptic(); calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + dir, 1); renderCalendar(); }
     function calToday() { triggerHaptic(); const n = new Date(); calMonth = new Date(n.getFullYear(), n.getMonth(), 1); calSel = isoDay(Date.now()); renderCalendar(); }
     function calPick(iso) { triggerHaptic(); calSel = iso; const [y, m] = iso.split('-').map(Number); if (y !== calMonth.getFullYear() || m - 1 !== calMonth.getMonth()) calMonth = new Date(y, m - 1, 1); renderCalendar(); }
@@ -3563,13 +3570,38 @@
         const t = rsvpTarget(kind, id); if (!t || !currentUser) return '';
         const r = t.rsvp && typeof t.rsvp === 'object' && !Array.isArray(t.rsvp) ? t.rsvp : {};
         const yes = Object.keys(r).filter(u => r[u] === 1), no = Object.keys(r).filter(u => r[u] === 0), mine = r[currentUser];
+        const pop = document.getElementById('reactPicker'); if (pop && pop.dataset.k === kind + ':' + id) queueMicrotask(() => rsvpWhoFill(pop, kind, id)); // a housemate answered while it's open
         const btn = (v, label, list) => `<button type="button" class="btn-pill rsvp-btn interactive-btn${mine === v ? ' on' : ''}" aria-pressed="${mine === v}" onclick="event.stopPropagation(); triggerHaptic(); rsvpSet(${jsArg(kind)}, ${jsArg(id)}, ${v})">${mine === v ? ico('check').replace('<svg', '<svg width="12" height="12"') : ''}${label}${list.length ? ' · ' + list.length : ''}</button>`;
-        return `<div class="rsvp" onclick="event.stopPropagation()">${btn(1, 'Going', yes)}${btn(0, "Can't go", no)}${yes.length ? `<span class="rsvp-who" aria-label="Going: ${escapeHTML(yes.join(', '))}">${yes.slice(0, 5).map(u => avatarHTML(u, 'xs')).join('')}</span>` : ''}</div>`;
+        return `<div class="rsvp" onclick="event.stopPropagation()">${btn(1, 'Going', yes)}${btn(0, "Can't go", no)}${yes.length || no.length ? `<button type="button" class="rsvp-who interactive-btn" aria-label="Who's going" onclick="event.stopPropagation(); triggerHaptic(); rsvpWho(this, ${jsArg(kind)}, ${jsArg(id)})">${yes.length ? yes.slice(0, 5).map(u => avatarHTML(u, 'xs')).join('') : "Who's answered"}</button>` : ''}</div>`;
+    }
+    /* "Who's going": tapping the faces lists Going / Can't go / No answer yet (current housemates who haven't answered) */
+    let rsvpWhoShut = null; // { k, t }: the faces' own tap closed it - don't open it again on the same tap
+    function rsvpWho(anchor, kind, id) {
+        const k = kind + ':' + id; if (rsvpWhoShut && rsvpWhoShut.k === k && Date.now() - rsvpWhoShut.t < 400) { rsvpWhoShut = null; return; }
+        reactPickerClose();
+        const p = document.createElement('div'); p.id = 'reactPicker'; p.className = 'rsvp-pop'; p.dataset.k = k; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', "Who's going");
+        p.style.display = 'flex'; // counts as a pop-up (NAV_DIALOGS): the phone's Back closes it first
+        document.body.appendChild(p); if (!rsvpWhoFill(p, kind, id)) return;
+        const b = anchor.getBoundingClientRect();
+        p.style.left = Math.min(window.innerWidth - p.offsetWidth - 8, Math.max(8, b.left)) + 'px';
+        p.style.top = (b.bottom + 6 + p.offsetHeight < window.innerHeight - 8 ? b.bottom + 6 : Math.max(8, b.top - p.offsetHeight - 6)) + 'px';
+        navSyncHistory();
+        setTimeout(() => { document.addEventListener('pointerdown', reactOutside, true); window.addEventListener('scroll', reactPickerClose, true); }, 0);
+    }
+    function rsvpWhoFill(p, kind, id) {
+        if (!p.isConnected) return false;
+        const t = rsvpTarget(kind, id); if (!t) { reactPickerClose(); return false; } // deleted meanwhile
+        const r = t.rsvp && typeof t.rsvp === 'object' && !Array.isArray(t.rsvp) ? t.rsvp : {};
+        const yes = Object.keys(r).filter(u => r[u] === 1), no = Object.keys(r).filter(u => r[u] === 0), wait = houseUsers().filter(u => !(u in r));
+        const part = (title, list) => list.length ? `<h4>${title} · ${list.length}</h4><ul>${list.map(u => `<li>${avatarHTML(u, 'xs')}<span>${escapeHTML(u)}${u === currentUser ? ' (you)' : ''}</span></li>`).join('')}</ul>` : '';
+        const h = part('Going', yes) + part("Can't go", no) + part('No answer yet', wait);
+        if (p.innerHTML !== h) p.innerHTML = h;
+        return true;
     }
     function rsvpSet(kind, id, v) {
         const t = rsvpTarget(kind, id); if (!t || !currentUser) return;
         if (!t.rsvp || typeof t.rsvp !== 'object' || Array.isArray(t.rsvp)) t.rsvp = {};
-        if (t.rsvp[currentUser] === v) delete t.rsvp[currentUser]; else t.rsvp[currentUser] = v; // (an empty {} stays: deleting it would let another phone's answer bring this one back in the merge)
+        reactPickerClose(); if (t.rsvp[currentUser] === v) delete t.rsvp[currentUser]; else t.rsvp[currentUser] = v; // (an empty {} stays: deleting it would let another phone's answer bring this one back in the merge)
         renderCalendar(); renderNotices(); executeActionWithSave(); // not logged: answering notifies nobody
     }
     function rsvpClean(o) { if (!o || typeof o !== 'object' || Array.isArray(o)) return null; const out = {}; Object.keys(o).slice(0, 40).forEach(k => { if (k !== '__proto__' && k.length <= 40 && (o[k] === 1 || o[k] === 0)) out[k] = o[k]; }); return out; } // {} kept (see rsvpSet)
@@ -5003,9 +5035,14 @@
         p.style.top = Math.max(8, r.top - p.offsetHeight - 8) + 'px';
         setTimeout(() => { document.addEventListener('pointerdown', reactOutside, true); window.addEventListener('scroll', reactPickerClose, true); }, 0);
     }
-    function reactOutside(e) { if (!e.target.closest || !e.target.closest('#reactPicker')) reactPickerClose(); }
+    function reactOutside(e) {
+        if (e.target.closest && e.target.closest('#reactPicker')) return;
+        const p = document.getElementById('reactPicker'); rsvpWhoShut = p && p.dataset.k && e.target.closest && e.target.closest('.rsvp-who') ? { k: p.dataset.k, t: Date.now() } : null;
+        reactPickerClose();
+    }
     function reactPickerClose() {
         const p = document.getElementById('reactPicker'); if (p) p.remove();
+        if (p && p.style.display === 'flex') navSyncHistory(); // "Who's going" had its own Back step
         document.removeEventListener('pointerdown', reactOutside, true); window.removeEventListener('scroll', reactPickerClose, true);
     }
     function deleteNotice(id) {
@@ -7316,7 +7353,7 @@
     }, true);
     // Tap a picture in a list: that housemate's page
     document.addEventListener('click', (e) => {
-        if (selIds) return; const av = e.target.closest && e.target.closest('.avatar[data-who]'); if (!av) return;
+        if (selIds) return; const av = e.target.closest && e.target.closest('.avatar[data-who]'); if (!av || av.closest('.rsvp-who')) return; // the Going faces open "Who's going"
         if (!av.closest('.ex-row, .inbox-item, #auditList .card, #searchResults .card, .pay-card, .arc-who-row, .ex-hero, #debtsList .card, .sd-person, .seen-by, #noticeList .card')) return;
         e.stopPropagation(); e.preventDefault(); triggerHaptic(); showProfile(av.dataset.who);
     }, true);
