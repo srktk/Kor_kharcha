@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.44.0">
+    <meta name="app-version" content="7.45.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -2178,7 +2178,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.44.0";
+    const APP_VERSION = "7.45.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -2297,10 +2297,12 @@
     const FB_VER = '13.4.0';
     let fbP = null;
     function fb() {
-        if (!fbP) fbP = (async () => {
+        // At most 15 s (a stalled download has no time limit of its own, and the sheet would say "Loading..." for good);
+        // a late finish is harmless: the next try reuses the app it made
+        if (!fbP) fbP = Promise.race([(async () => {
             const [a, au] = await Promise.all([import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-app.js`), import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-auth.js`)]);
-            const auth = au.getAuth(a.initializeApp(FB_CONFIG)); await auth.authStateReady(); return { au, auth };
-        })().catch(e => { fbP = null; throw e; });
+            const auth = au.getAuth(a.getApps().length ? a.getApp() : a.initializeApp(FB_CONFIG)); await auth.authStateReady(); return { au, auth };
+        })(), new Promise((_, no) => setTimeout(() => no(Object.assign(new Error('slow'), { code: 'auth/network-request-failed' })), 15000))]).catch(e => { fbP = null; throw e; });
         return fbP;
     }
     const ACCT_ERR = { 'auth/invalid-credential': "Wrong email or password", 'auth/wrong-password': "Wrong email or password", 'auth/user-not-found': "Wrong email or password", 'auth/invalid-login-credentials': "Wrong email or password",
@@ -5154,22 +5156,29 @@
     }
     function confirmRestore(kind, id, when) {
         const pending = needsSync ? '<br><br><b style="color:var(--danger)">Changes on this phone that haven\'t synced yet will be lost.</b>' : '';
-        customConfirm(`Restore everything to <b>${when}</b>?<br><br>Anything added or changed after that will disappear for everyone.${pending}`, () => doRestore(kind, id));
+        customConfirm(`Restore everything to <b>${escapeHTML(when)}</b>?<br><br>Anything added or changed after that will disappear for everyone.${pending}`, () => doRestore(kind, id));
     }
     async function doRestore(kind, id) {
         if (testMode()) { showToast("NOT IN TEST MODE", 2500); return; }
         if (isSyncing) { showToast("SYNCING - TRY AGAIN IN A MOMENT", 2500); return; } // a save landing after the restore would confuse the version
         isSyncing = true; const loader = document.getElementById('loading'); loader.innerText = "RESTORING..."; loader.style.display = 'block';
+        let ownerMsg = '';
         try {
-            const res = await secureFetch(`${API_URL}/restore`, { method: 'POST', headers: apiHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ kind, id: kind === 'version' ? Number(id) : id, user: currentUser }) }, 20000);
+            // Only the flat's owner may restore: the server checks their sign-in (a flat not linked to an account yet skips it)
+            // (at most 8 s: syncing waits meanwhile, and a stalled download of the sign-in code has no time limit of its own)
+            const getAuth = (async () => { const { auth: a } = await fb(); return a.currentUser ? { Authorization: 'Bearer ' + await a.currentUser.getIdToken() } : {}; })().catch(() => ({}));
+            const auth = await Promise.race([getAuth, new Promise(r => setTimeout(() => r({}), 8000))]); // none: the server says what's missing
+            const res = await secureFetch(`${API_URL}/restore`, { method: 'POST', headers: apiHeaders(Object.assign({ 'Content-Type': 'application/json' }, auth)), body: JSON.stringify({ kind, id: kind === 'version' ? Number(id) : id, user: currentUser }) }, 20000);
+            if (res.status === 403) { const b = await res.json().catch(() => ({})); ownerMsg = b.error === 'owner_only' ? "Only the flat's owner can restore. You're signed in with another account" : b.error === 'signed_out' ? "Sign in as the flat's owner to restore" : ''; }
             if (!res.ok) throw new Error(String(res.status));
             const out = await res.json(); if (!out || !out.db) throw new Error('bad_response');
             clearTimeout(saveTimeout); clearTimeout(saveRetryTimer);
             db = out.db; initializeDB(); localDbLoaded = true; saveLocalBackup(); setDbVersion(out.version);
             setNeedsSync(false); offlineActionsCount = 0; updateOfflineBadge(); renderUsers(); if (currentUser) render();
             closeRestore(); showToast("BACKUP RESTORED", 3000);
-        } catch (e) { showToast("RESTORE FAILED - TRY AGAIN", 3000); }
+        } catch (e) { if (!ownerMsg) showToast("RESTORE FAILED - TRY AGAIN", 3000); }
         finally { isSyncing = false; loader.style.display = 'none'; loader.innerText = "SYNCING..."; }
+        if (ownerMsg) { closeRestore(); openAccount(); acctSay(ownerMsg, true); }
     }
     
     /** Where a Vault item is now: found again by its id and deletion time (by position only for items without an id) */
