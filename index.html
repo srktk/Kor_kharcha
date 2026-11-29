@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.46.1">
+    <meta name="app-version" content="7.47.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -315,6 +315,27 @@
         .rsvp-pop ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
         .rsvp-pop li { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; color: var(--text-main); min-width: 0; }
         .rsvp-pop li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .rsvp .cal-save { margin-left: auto; width: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+        .rsvp .cal-save svg { width: 16px; height: 16px; }
+        .event-chip .ev-who { display: inline-flex; flex-shrink: 0; }
+        .event-chip .ev-who .avatar + .avatar { margin-left: -6px; }
+        .ev-note { display: flex; gap: 12px; align-items: flex-start; }
+        .ev-note > .ev-main { flex: 1; min-width: 0; }
+        .ev-badge { flex-shrink: 0; width: 50px; text-align: center; border-radius: 14px; overflow: hidden; background: var(--surface); border: 1px solid var(--border); line-height: 1.1; }
+        .ev-badge small:first-child { display: block; padding: 3px 0; background: var(--accent); color: var(--on-accent); font-size: 0.6rem; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; }
+        .ev-badge b { display: block; font-size: 1.35rem; padding-top: 3px; color: var(--text-main); }
+        .ev-badge small:last-child { display: block; padding-bottom: 5px; font-size: 0.62rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; }
+        .ev-badge.past { opacity: 0.55; }
+        .ev-badge.past small:first-child { background: var(--text-muted); }
+        .poll-close-edit { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; color: var(--accent-strong); }
+        .poll-close-edit svg { width: 13px; height: 13px; }
+        .cal-view { margin-bottom: 10px; }
+        .saved-tick { position: absolute; right: -3px; bottom: -3px; width: 16px; height: 16px; border-radius: 50%; background: var(--success); color: #fff; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; border: 2px solid var(--surface); }
+        .saved-tick svg { width: 9px; height: 9px; stroke-width: 3.5; }
+        .saved-tick.on { animation: saved-tick 1.8s ease both; }
+        @keyframes saved-tick { 0% { opacity: 0; transform: scale(0.4); } 12% { opacity: 1; transform: scale(1.15); } 22% { transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; } }
+        .check-row { cursor: pointer; gap: 12px; }
+        .check-row input { width: 20px; height: 20px; margin: 0; flex-shrink: 0; accent-color: var(--accent); }
         .rsvp-who .avatar + .avatar { margin-left: -6px; }
         .cal-link-btns { display: flex; gap: 8px; flex-wrap: wrap; }
         .meter-sum { line-height: 1.55; font-size: 0.9rem; }
@@ -1829,6 +1850,7 @@
             <div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="refresh"></span><span class="ri-label">Updates<span class="ri-sub">The website updates by itself. On Android, install the newest app file when Shahzeb shares one.</span></span></div>
             <div id="aboutDevice" class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="user"></span><span class="ri-label">This phone<span id="aboutDeviceSub" class="ri-sub"></span></span></div>
         </div>
+        <div id="phoneChecks"></div>
         <div class="sheet-foot"><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); closeAbout()">Done</button></div>
     </div>
 </div>
@@ -2232,7 +2254,7 @@
         file: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>',
         download: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>', hash: '<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',
         help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 16.5h.01"/>',
-        calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+        calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', calplus: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 13v6M9 16h6"/>',
         camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
         image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
         receipt: '<path d="M5 3v18l2.5-1.5L10 21l2-1.5 2 1.5 2.5-1.5L19 21V3l-2.5 1.5L14 3l-2 1.5L10 3 7.5 4.5z"/><path d="M9 9h6M9 13h6"/>',
@@ -2250,7 +2272,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.46.1";
+    const APP_VERSION = "7.47.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -3435,7 +3457,22 @@
         const menu = document.getElementById('sideMenu'); if (menu.classList.contains('open')) toggleMenu();
         document.getElementById('aboutVersion').innerText = `Version ${APP_VERSION}${testMode() ? ' · test mode' : ''}`;
         document.getElementById('aboutDeviceSub').innerText = `${isNativeApp() ? 'Android app' : 'Website'} · signed in as ${currentUser || 'nobody'}`;
+        document.getElementById('phoneChecks').innerHTML = phoneChecksHTML();
         document.getElementById('aboutOverlay').style.display = 'flex';
+    }
+    /* Admins: things tests can't check, to try on a real phone after each update. Ticks stay on this phone and clear with a new version */
+    const PHONE_CHECKS = ['A payment reminder shows Pay and Settle up, and Pay opens the payment link', 'Tapping a notification opens the right screen',
+        'On the day of an event you said Going to, a reminder arrives in the morning', 'Add expense and Add event: the buttons stay above the keyboard',
+        'Changing your photo: drag and zoom work, and it saves', "Going / Can't go, and tapping the faces shows who's going", 'Add to my calendar opens your calendar app'];
+    function phoneChecksRead() { try { const st = JSON.parse(localStorage.getItem('phone_checks') || '{}'); return st && st.v === APP_VERSION && Array.isArray(st.done) ? st.done.filter(Number.isInteger) : []; } catch (e) { return []; } }
+    function phoneChecksHTML() {
+        if (!isAdmin()) return ''; const done = phoneChecksRead();
+        return `<div class="group-label">Check on a phone · ${done.length} of ${PHONE_CHECKS.length}</div><div class="group">${PHONE_CHECKS.map((t, i) => `<label class="row-item check-row"><input type="checkbox"${done.includes(i) ? ' checked' : ''} onchange="phoneCheck(${i}, this.checked)"><span class="ri-label">${escapeHTML(t)}</span></label>`).join('')}</div><p class="card-meta" style="margin:6px 4px 0;">Ticks stay on this phone and clear with each new version.</p>`;
+    }
+    function phoneCheck(i, on) {
+        const done = phoneChecksRead().filter(x => x !== i); if (on) done.push(i); triggerHaptic();
+        try { localStorage.setItem('phone_checks', JSON.stringify({ v: APP_VERSION, done })); } catch (e) {}
+        const box = document.getElementById('phoneChecks'), lab = box && box.querySelector('.group-label'); if (lab) lab.textContent = `Check on a phone · ${done.length} of ${PHONE_CHECKS.length}`;
     }
     function closeAbout() { document.getElementById('aboutOverlay').style.display = 'none'; }
     // ---- Taps land where they started. On phones the tap's target is worked out again when the finger lifts; if the page moved
@@ -3456,6 +3493,9 @@
     // ---- Calendar (More → Calendar): dated notes, IOUs due, away dates and upcoming automatic expenses, by month.
     //      Adding an event here makes a dated note (it shows on Notices and counts down on Home, like one added there). ----
     let calMonth = null, calSel = '', calAddOpen = false;
+    let calView = (() => { try { return localStorage.getItem('cal_view') === 'list' ? 'list' : 'month'; } catch (e) { return 'month'; } })(); // Month grid or a List of the next 3 months (per phone)
+    function calSetView(v) { if (v !== 'list' && v !== 'month') return; triggerHaptic(); calView = v; try { localStorage.setItem('cal_view', v); } catch (e) {} renderCalendar(); }
+    const calItemHTML = (it) => `<div class="card cal-item interactive-btn" role="button" onclick="triggerHaptic(); ${it.act}"><span class="ci-ic ${it.kind}" aria-hidden="true">${ico(CAL_IC[it.kind])}</span><div class="ci-main"><div class="ci-t">${escapeHTML(it.title)}</div><div class="ci-s">${escapeHTML(it.sub)}</div>${it.rsvp ? rsvpHTML(it.rsvp[0], it.rsvp[1]) : it.save ? `<div class="rsvp" onclick="event.stopPropagation()">${calSaveBtn('event', it.save)}</div>` : ''}</div></div>`;
     function calFormOpen() {
         const today = isoDay(Date.now()), d = calSel >= today ? calSel : today;
         document.getElementById('calTitle').value = ''; document.getElementById('calTime').value = ''; document.getElementById('calToNotes').checked = true; document.getElementById('calRepeat').value = ''; calRepeatSync();
@@ -3478,7 +3518,7 @@
     /** Everything dated between two days (YYYY-MM-DD, inclusive): { day: [items] } */
     function calItems(from, to) {
         const out = {}; const add = (day, it) => { if (day >= from && day <= to) (out[day] = out[day] || []).push(it); };
-        calEvents().forEach(e => calOccur(e, from, to).forEach(day => add(day, { kind: 'event', title: e.title.slice(0, 120), sub: (e.time ? e.time + ' · ' : '') + (CAL_REPEAT[e.repeat] ? CAL_REPEAT[e.repeat] + ' · ' : '') + 'Calendar · ' + (e.by || '?'), time: e.time || '', act: `calEventDelete(${jsArg(e.id)})`, rsvp: CAL_REPEAT[e.repeat] ? null : ['event', e.id], rep: CAL_REPEAT[e.repeat] ? e.id : '' })));
+        calEvents().forEach(e => calOccur(e, from, to).forEach(day => add(day, { kind: 'event', title: e.title.slice(0, 120), sub: (e.time ? e.time + ' · ' : '') + (CAL_REPEAT[e.repeat] ? CAL_REPEAT[e.repeat] + ' · ' : '') + 'Calendar · ' + (e.by || '?'), time: e.time || '', act: `calEventDelete(${jsArg(e.id)})`, rsvp: CAL_REPEAT[e.repeat] ? null : ['event', e.id], rep: CAL_REPEAT[e.repeat] ? e.id : '', save: e.id })));
         liveNotices().forEach(n => { if (n.event) add(n.event, { kind: 'note', title: String(n.text || '').split('\n')[0].slice(0, 120) || 'Event', sub: (n.eventTime ? n.eventTime + ' · ' : '') + 'Note by ' + (n.by || '?'), time: n.eventTime || '', act: `navCloseAll(); openNotices(${jsArg(n.id)})`, rsvp: ['note', n.id] }); });
         (Array.isArray(db.ious) ? db.ious : []).forEach(i => { if (i && i.due && !i.paid && (i.from === currentUser || i.to === currentUser)) add(String(i.due), { kind: 'iou', title: `${i.from} pays ${i.to} ${viewMoney().fmt(Number(i.amt) || 0)}`, sub: 'IOU due' + (i.note ? ' · ' + i.note : ''), act: 'navCloseAll(); openDebts()' }); });
         awayList().forEach(a => {
@@ -3504,7 +3544,18 @@
         const from = isoDay(cells[0].getTime()), to = isoDay(cells[41].getTime()), items = calItems(from, to), today = isoDay(Date.now());
         const title = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' }).format(first);
         const wds = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-        let h = `<div class="cal-head"><button class="cal-nav interactive-btn" aria-label="Previous month" onclick="calStep(-1)">${ico('chevl')}</button><b>${escapeHTML(title)}</b><button class="cal-nav interactive-btn" aria-label="Next month" onclick="calStep(1)">${ico('chev')}</button><button class="btn-pill interactive-btn" onclick="calToday()">Today</button></div>`;
+        const seg = `<div class="seg cal-view" role="tablist" aria-label="Calendar view">${[['month', 'Month'], ['list', 'List']].map(([v, l]) => `<button class="interactive-btn${calView === v ? ' active' : ''}" role="tab" aria-selected="${calView === v}" onclick="calSetView('${v}')">${l}</button>`).join('')}</div>`;
+        const linkBox = `<div class="group-label">On your phone's calendar</div><div id="calLinkBox" class="card cal-link">${calLinkHTML()}</div>`;
+        if (calView === 'list') { // everything in the next 3 months, day by day
+            const until = isoDay(Date.now() + 91 * 864e5), all = calItems(today, until), dayList = Object.keys(all).sort(), long = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' }), tmr = isoDay(Date.now() + 864e5);
+            let shown = 0, lh = seg;
+            for (const d of dayList) { if (shown >= 150) break; const its = all[d].slice(0, 150 - shown); shown += its.length; const [a, b, c] = d.split('-').map(Number);
+                lh += `<div class="group-label">${d === today ? 'Today · ' : d === tmr ? 'Tomorrow · ' : ''}${escapeHTML(long.format(new Date(a, b - 1, c)))}</div><div class="stack">${its.map(calItemHTML).join('')}</div>`; }
+            if (!dayList.length) lh += emptyState('calendar', 'Nothing in the next 3 months. Tap <b>Add event</b> to put something on.');
+            const total = dayList.reduce((k, d) => k + all[d].length, 0); if (total > shown) lh += `<div class="card-meta" style="text-align:center; margin-top:6px;">and ${total - shown} more</div>`;
+            body.innerHTML = lh + linkBox; return;
+        }
+        let h = seg + `<div class="cal-head"><button class="cal-nav interactive-btn" aria-label="Previous month" onclick="calStep(-1)">${ico('chevl')}</button><b>${escapeHTML(title)}</b><button class="cal-nav interactive-btn" aria-label="Next month" onclick="calStep(1)">${ico('chev')}</button><button class="btn-pill interactive-btn" onclick="calToday()">Today</button></div>`;
         h += `<div class="cal-grid" role="grid" aria-label="${escapeHTML(title)}">${wds.map(w => `<div class="cal-wd">${w}</div>`).join('')}` + cells.map(d => {
             const iso = isoDay(d.getTime()), its = items[iso] || [], kinds = [...new Set(its.map(x => x.kind))];
             return `<button class="cal-day interactive-btn${d.getMonth() !== m ? ' out' : ''}${iso === today ? ' today' : ''}${iso === calSel ? ' sel' : ''}" aria-label="${escapeHTML(FMT_DM.format(d))}${its.length ? `, ${its.length} event${its.length === 1 ? '' : 's'}` : ''}" aria-pressed="${iso === calSel}" onclick="calPick('${iso}')">${d.getDate()}<span class="cal-dots">${kinds.slice(0, 4).map(k => `<i class="${k}"></i>`).join('')}</span></button>`;
@@ -3513,11 +3564,11 @@
         const selD = (() => { const [a, b, c] = calSel.split('-').map(Number); return new Date(a, b - 1, c); })();
         const dayItems = calItems(calSel, calSel)[calSel] || [];
         h += `<div class="group-label">${escapeHTML(new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' }).format(selD))}</div>`;
-        h += dayItems.length ? '<div class="stack">' + dayItems.map(it => `<div class="card cal-item interactive-btn" role="button" onclick="triggerHaptic(); ${it.act}"><span class="ci-ic ${it.kind}" aria-hidden="true">${ico(CAL_IC[it.kind])}</span><div class="ci-main"><div class="ci-t">${escapeHTML(it.title)}</div><div class="ci-s">${escapeHTML(it.sub)}</div>${it.rsvp ? rsvpHTML(it.rsvp[0], it.rsvp[1]) : ''}</div></div>`).join('') + '</div>'
-            : `<div class="card-meta" style="margin:0 2px 4px;">Nothing on this day.</div>`;
-
         // Coming up: the next 60 days in one list
         const until = isoDay(Date.now() + 60 * 864e5), soon = calItems(today, until), days = Object.keys(soon).sort();
+        h += dayItems.length ? '<div class="stack">' + dayItems.map(calItemHTML).join('') + '</div>'
+            : days.length ? `<div class="card-meta" style="margin:0 2px 4px;">Nothing on this day.</div>` : emptyState('calendar', 'Nothing coming up. Tap <b>Add event</b> to put something on.');
+
         const rows = [], seenRep = new Set(); days.forEach(d => soon[d].forEach(it => { if (it.rep) { if (seenRep.has(it.rep)) return; seenRep.add(it.rep); } rows.push([d, it]); })); // a repeating event: just its next time
         if (rows.length) {
             const wd = new Intl.DateTimeFormat(undefined, { weekday: 'short' }), mo = new Intl.DateTimeFormat(undefined, { month: 'short' });
@@ -3525,7 +3576,7 @@
                 return `<div class="card cal-up interactive-btn" role="button" onclick="triggerHaptic(); ${it.act}"><span class="cu-date"><small>${escapeHTML(d === today ? 'Today' : wd.format(dt))}</small><b>${c}</b><small>${escapeHTML(mo.format(dt))}</small></span><span class="ci-ic ${it.kind}" aria-hidden="true">${ico(CAL_IC[it.kind])}</span><div class="ci-main"><div class="ci-t">${escapeHTML(it.title)}</div><div class="ci-s">${escapeHTML(it.sub)}</div></div></div>`; }).join('') + '</div>'
                 + (rows.length > 12 ? `<div class="card-meta" style="text-align:center; margin-top:6px;">and ${rows.length - 12} more</div>` : '');
         }
-        h += `<div class="group-label">On your phone's calendar</div><div id="calLinkBox" class="card cal-link">${calLinkHTML()}</div>`;
+        h += linkBox;
         body.innerHTML = h;
     }
     // ---- The calendar in Google / Apple / Outlook: a secret link to a feed of the events, dated notes and away dates ----
@@ -3572,9 +3623,37 @@
         const yes = Object.keys(r).filter(u => r[u] === 1), no = Object.keys(r).filter(u => r[u] === 0), mine = r[currentUser];
         const pop = document.getElementById('reactPicker'); if (pop && pop.dataset.k === kind + ':' + id) queueMicrotask(() => rsvpWhoFill(pop, kind, id)); // a housemate answered while it's open
         const btn = (v, label, list) => `<button type="button" class="btn-pill rsvp-btn interactive-btn${mine === v ? ' on' : ''}" aria-pressed="${mine === v}" onclick="event.stopPropagation(); triggerHaptic(); rsvpSet(${jsArg(kind)}, ${jsArg(id)}, ${v})">${mine === v ? ico('check').replace('<svg', '<svg width="12" height="12"') : ''}${label}${list.length ? ' · ' + list.length : ''}</button>`;
-        return `<div class="rsvp" onclick="event.stopPropagation()">${btn(1, 'Going', yes)}${btn(0, "Can't go", no)}${yes.length || no.length ? `<button type="button" class="rsvp-who interactive-btn" aria-label="Who's going" onclick="event.stopPropagation(); triggerHaptic(); rsvpWho(this, ${jsArg(kind)}, ${jsArg(id)})">${yes.length ? yes.slice(0, 5).map(u => avatarHTML(u, 'xs')).join('') : "Who's answered"}</button>` : ''}</div>`;
+        return `<div class="rsvp" onclick="event.stopPropagation()">${btn(1, 'Going', yes)}${btn(0, "Can't go", no)}${yes.length || no.length ? `<button type="button" class="rsvp-who interactive-btn" aria-label="Who's going" onclick="event.stopPropagation(); triggerHaptic(); rsvpWho(this, ${jsArg(kind)}, ${jsArg(id)})">${yes.length ? yes.slice(0, 5).map(u => avatarHTML(u, 'xs')).join('') : "Who's answered"}</button>` : ''}${calSaveBtn(kind, id)}</div>`;
     }
     /* "Who's going": tapping the faces lists Going / Can't go / No answer yet (current housemates who haven't answered) */
+    /* "Add to my calendar": one event as an .ics file (the Android app hands it to the share sheet) */
+    function calSaveBtn(kind, id) { return `<button type="button" class="btn-pill cal-save interactive-btn" aria-label="Add to my calendar" title="Add to my calendar" onclick="event.stopPropagation(); triggerHaptic(); calSaveOne(${jsArg(kind)}, ${jsArg(id)})">${ico('calplus')}</button>`; }
+    const ICS_LONDON = ['BEGIN:VTIMEZONE', 'TZID:Europe/London', 'BEGIN:DAYLIGHT', 'TZOFFSETFROM:+0000', 'TZOFFSETTO:+0100', 'TZNAME:BST', 'DTSTART:19700329T010000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU', 'END:DAYLIGHT',
+        'BEGIN:STANDARD', 'TZOFFSETFROM:+0100', 'TZOFFSETTO:+0000', 'TZNAME:GMT', 'DTSTART:19701025T020000', 'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU', 'END:STANDARD', 'END:VTIMEZONE'];
+    const ICS_FREQ = Object.assign(Object.create(null), { weekly: 'WEEKLY', monthly: 'MONTHLY', yearly: 'YEARLY' });
+    const icsText = (x) => String(x == null ? '' : x).replace(/[\x00-\x08\x0B-\x1F\x7F]/g, '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+    function icsFold(line) { const enc = new TextEncoder(), out = []; let cur = '', bytes = 0; for (const ch of line) { const b = enc.encode(ch).length; if (bytes + b > (out.length ? 74 : 75)) { out.push(cur); cur = ''; bytes = 0; } cur += ch; bytes += b; } out.push(cur); return out.join('\r\n '); }
+    function calIcsOne(kind, id) {
+        const ev = kind === 'event' ? calEvents().find(x => x.id === id) : null, n = kind === 'note' ? (db.notices || []).find(x => x && x.id === id && x.event) : null; if (!ev && !n) return null;
+        const day = String(ev ? ev.date : n.event), time = String((ev ? ev.time : n.eventTime) || ''), timed = /^\d{2}:\d{2}$/.test(time); if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+        const text = ev ? String(ev.title || '') : String(n.text || ''), title = text.split('\n')[0].trim().slice(0, 120) || 'Event';
+        const [y, m, d] = day.split('-').map(Number), next = new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10).replace(/-/g, ''), ymd = day.replace(/-/g, '');
+        const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//House Expenses//Event//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', ...(timed ? ICS_LONDON : []),
+            'BEGIN:VEVENT', 'UID:' + icsText(id) + '@house-expenses', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')];
+        if (timed) L.push(`DTSTART;TZID=Europe/London:${ymd}T${time.replace(':', '')}00`, 'DURATION:PT1H'); else L.push('DTSTART;VALUE=DATE:' + ymd, 'DTEND;VALUE=DATE:' + next);
+        L.push('SUMMARY:' + icsText(title));
+        const by = ev ? ev.by : n.by, desc = (text.length > title.length ? text.slice(0, 1000) + '\n\n' : '') + (by ? (ev ? 'Added by ' : 'Note by ') + by : '');
+        if (desc) L.push('DESCRIPTION:' + icsText(desc));
+        if (ev && ICS_FREQ[ev.repeat]) L.push('RRULE:FREQ=' + ICS_FREQ[ev.repeat]);
+        L.push('END:VEVENT', 'END:VCALENDAR');
+        return { ics: L.map(icsFold).join('\r\n') + '\r\n', title };
+    }
+    function calSaveOne(kind, id) {
+        const out = calIcsOne(kind, id); if (!out) { showToast("THAT EVENT IS GONE", 2000); return; }
+        const a = document.createElement('a'); a.download = (out.title.replace(/[^\w\- ]+/g, '').trim().slice(0, 40) || 'event') + '.ics';
+        a.href = URL.createObjectURL(new Blob([out.ics], { type: 'text/calendar;charset=utf-8' })); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        showToast(isNativeApp() ? "PICK YOUR CALENDAR APP TO ADD IT" : "OPEN THE FILE TO ADD IT TO YOUR CALENDAR", 2600);
+    }
     let rsvpWhoShut = null; // { k, t }: the faces' own tap closed it - don't open it again on the same tap
     function rsvpWho(anchor, kind, id) {
         const k = kind + ':' + id; if (rsvpWhoShut && rsvpWhoShut.k === k && Date.now() - rsvpWhoShut.t < 400) { rsvpWhoShut = null; return; }
@@ -3664,13 +3743,15 @@
         const k = METER_KINDS[meterKind], list = meterList(meterKind), use = meterUse(list), price = meterRateOf(meterKind), today = isoDay(Date.now()), money = viewMoney();
         let h = `<div class="seg" role="tablist">${Object.keys(METER_KINDS).map(id => `<button class="interactive-btn${id === meterKind ? ' active' : ''}" role="tab" aria-selected="${id === meterKind}" onclick="meterTab('${id}')">${METER_KINDS[id].name}</button>`).join('')}</div>`;
         const last = list[list.length - 1];
-        if (!last) h += `<div class="card"><p class="card-meta" style="margin:0;">No ${k.name.toLowerCase()} readings yet. Add the number on the meter today, then again in a week or a month to see how much the flat uses.</p></div>`;
+        if (!last) h += emptyState('gauge', `No ${k.name.toLowerCase()} readings yet. Add the number on the meter today, then again in a week or a month to see how much the flat uses.`);
         else {
             let t = `Last reading <b>${escapeHTML(FMT_N3.format(last.v))} ${k.unit}</b> on ${escapeHTML(dueLabel(last.day).date)}.`;
             if (use) {
                 const month = use.perDay * 30.4;
                 t += `<br>About <b>${escapeHTML(FMT_N1.format(use.perDay))} ${k.unit} a day</b> (over ${use.days} day${use.days === 1 ? '' : 's'}), so about ${escapeHTML(FMT_N1.format(month))} ${k.unit} a month.`;
-                if (price.unit || price.day) t += `<br>At your prices that's about <b>${escapeHTML(money.fmt(month * price.unit + 30.4 * price.day))} a month</b>.`;
+                if (price.unit || price.day) { t += `<br>At your prices that's about <b>${escapeHTML(money.fmt(month * price.unit + 30.4 * price.day))} a month</b>.`;
+                    const pv = list[list.length - 2], gd = pv ? meterDays(pv.day, last.day) : 0;
+                    if (gd > 0) t += `<br>Since the reading before (${escapeHTML(dueLabel(pv.day).date)}): about <b>${escapeHTML(money.fmt((last.v - pv.v) * price.unit + gd * price.day))}</b>.`; }
                 else t += `<br><span class="card-meta">Add your prices below to see what it costs.</span>`;
             } else t += `<br><span class="card-meta">Add another reading on a later day to see how much you use.</span>`;
             h += `<div class="card meter-sum">${t}</div>`;
@@ -3681,7 +3762,8 @@
             <button class="btn-glowing primary interactive-btn" style="width:100%; margin-top:8px;" onclick="triggerHaptic(); meterAdd()">Add reading</button></div>`;
         if (list.length) {
             const rows = list.map((m, i) => { const p = list[i - 1]; const d = p ? meterDays(p.day, m.day) : 0;
-                const since = p && d > 0 ? `+${FMT_N3.format(m.v - p.v)} ${k.unit} in ${d} day${d === 1 ? '' : 's'} · ${FMT_N1.format((m.v - p.v) / d)} a day` : 'First reading';
+                const cost = p && d > 0 && (price.unit || price.day) ? ` · about ${money.fmt((m.v - p.v) * price.unit + d * price.day)}` : '';
+                const since = p && d > 0 ? `+${FMT_N3.format(m.v - p.v)} ${k.unit} in ${d} day${d === 1 ? '' : 's'} · ${FMT_N1.format((m.v - p.v) / d)} a day${cost}` : 'First reading';
                 const mine = m.by === currentUser || isAdmin();
                 return `<div class="card"><div class="card-row" style="align-items:center;"><div style="min-width:0;"><div class="card-title">${escapeHTML(FMT_N3.format(m.v))} ${k.unit}</div><div class="card-meta" style="margin:0;">${escapeHTML(dueLabel(m.day).date)} · ${escapeHTML(since)}${m.by ? ' · ' + escapeHTML(m.by) : ''}</div></div>${mine ? `<button class="btn-pill danger interactive-btn" aria-label="Delete the reading of ${escapeHTML(dueLabel(m.day).date)}" onclick="triggerHaptic(); meterDelete(${jsArg(m.id)})">Delete</button>` : ''}</div></div>`; }).reverse();
             h += `<div class="group-label">Readings</div><div class="stack">${rows.slice(0, 60).join('')}</div>`;
@@ -4672,10 +4754,11 @@
         if (what === 'shopping' || what === 'shop') openShopping();
         else if (what === 'notices') openNotices();
         else if (what === 'settle') openDebts();
+        else if (what === 'calendar') openCalendar();
     }
     window.openShortcut = openShortcut;
-    // From a notification (the website: ?go=... or a message from the service worker): settle, shopping, notices, pay:<name>
-    const GO_RE = /^(settle|shopping|notices|pay:[^<>"'&\\/]{1,40})$/;
+    // From a notification (the website: ?go=... or a message from the service worker): settle, shopping, notices, calendar, pay:<name>
+    const GO_RE = /^(settle|shopping|notices|calendar|pay:[^<>"'&\\/]{1,40})$/;
     function openGo(go) { go = String(go || ''); if (GO_RE.test(go)) openShortcut(go); }
     window.openGo = openGo;
     (() => { try { const u = new URL(location.href), g = u.searchParams.get('go'); if (!g) return; u.searchParams.delete('go'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); openGo(g); } catch (e) {} })();
@@ -4727,7 +4810,7 @@
 
     // ---- Noticeboard: db.notices = [{id, t, by, text, pinned}] ----
     let editingNoticeId = null;
-    function linkify(text) { return escapeHTML(text).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener" style="color:var(--accent-strong); word-break:break-all;">$1</a>').replace(/\n/g, '<br>'); }
+    function linkify(text) { return String(text == null ? '' : text).replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').split('\n').map(escapeHTML).join('\n').replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener" style="color:var(--accent-strong); word-break:break-all;">$1</a>').replace(/\n/g, '<br>'); } // (escapeHTML drops line breaks: escape each line)
     // A note can remove itself after a while (n.exp): hidden from then on, and dropped from the house data at the next load
     function noticeLive(n) { return !n || !n.exp || n.exp > Date.now(); }
     function liveNotices() { return (db.notices || []).filter(noticeLive); }
@@ -4752,7 +4835,7 @@
         const list = liveNotices().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.t - a.t);
         setHTML(document.getElementById('noticeList'), !localDbLoaded ? skelCards(3) : list.length ? list.map(n => `<div class="card${n.pinned ? ' selected' : ''}${seenNoticeIds && !seenNoticeIds.has(n.id) ? ' enter' : ''}" data-nid="${escapeHTML(n.id)}">
                 ${n.pinned || n.exp || n.event || n.poll ? `<div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">${n.poll ? `<span class="tag">${ico('chart').replace('<svg', '<svg width="12" height="12"')}Poll</span>` : ''}${eventTagHTML(n)}${n.pinned ? `<span class="tag">${ico('pin').replace('<svg', '<svg width="12" height="12"')}Pinned</span>` : ''}${n.exp ? `<span class="tag muted">${ico('clock').replace('<svg', '<svg width="12" height="12"')}${expiryLabel(n.exp)}</span>` : ''}</div>` : ''}
-                <div class="card-text">${mentionify(linkify(n.text))}</div>${notePhotosHTML(n)}${pollHTML(n)}${n.event ? rsvpHTML('note', n.id) : ''}${reactsHTML(n)}${seenByHTML(n)}
+                ${n.event ? `<div class="ev-note">${evBadgeHTML(n.event)}<div class="ev-main"><div class="card-text">${mentionify(linkify(n.text))}</div></div></div>` : `<div class="card-text">${mentionify(linkify(n.text))}</div>`}${notePhotosHTML(n)}${pollHTML(n)}${n.event ? rsvpHTML('note', n.id) : ''}${reactsHTML(n)}${seenByHTML(n)}
                 <div class="card-row" style="margin-top:10px;"><span style="display:flex; align-items:center; gap:8px;" class="card-meta">${avatarHTML(n.by || '?', 'sm')}${escapeHTML(n.by || '')} · ${new Date(n.t).toLocaleDateString()}</span>
                 <span style="display:flex; gap:4px;"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); toggleNoticePin(${jsArg(n.id)})">${n.pinned ? 'Unpin' : 'Pin'}</button>${n.by === currentUser
                     ? `<button class="btn-pill interactive-btn" onclick="triggerHaptic(); editNotice(${jsArg(n.id)})">Edit</button><button class="btn-pill danger interactive-btn" onclick="triggerHaptic(); deleteNotice(${jsArg(n.id)})">Delete</button>`
@@ -4924,9 +5007,15 @@
         const d = dueLabel(event); const n = d.left;
         return { date: d.date, left: n === 'today' ? 'today' : n === 'tomorrow' ? 'tomorrow' : /late/.test(n) ? 'passed' : n, past: /late/.test(n) };
     }
-    function eventTagHTML(n) {
+    function eventTagHTML(n) { // (the day itself is on the badge beside the text)
         if (!n.event) return ''; const e = eventLeft(n.event);
-        return `<span class="tag${e.past ? ' muted' : ''}">${ico('calendar').replace('<svg', '<svg width="12" height="12"')}${escapeHTML(e.date)}${n.eventTime ? ' ' + escapeHTML(n.eventTime) : ''} · ${escapeHTML(e.left)}</span>`;
+        return `<span class="tag${e.past ? ' muted' : ''}">${ico('calendar').replace('<svg', '<svg width="12" height="12"')}${n.eventTime ? escapeHTML(n.eventTime) + ' · ' : ''}${escapeHTML(e.left)}</span>`;
+    }
+    const FMT_WD = new Intl.DateTimeFormat(undefined, { weekday: 'short' }), FMT_MO = new Intl.DateTimeFormat(undefined, { month: 'short' }), FMT_FULLDAY = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+    /** A little calendar page: weekday, day number, month */
+    function evBadgeHTML(day) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(String(day))) return ''; const [y, m, d] = day.split('-').map(Number), dt = new Date(y, m - 1, d); if (isNaN(dt)) return '';
+        return `<span class="ev-badge${day < isoDay(Date.now()) ? ' past' : ''}" role="img" aria-label="${escapeHTML(FMT_FULLDAY.format(dt))}"><small>${escapeHTML(FMT_WD.format(dt))}</small><b>${dt.getDate()}</b><small>${escapeHTML(FMT_MO.format(dt))}</small></span>`;
     }
     /** When voting closes, from the composer's choice ('' = never) */
     function pollCloseAt(v) {
@@ -4950,7 +5039,17 @@
             const inner = `<span class="poll-fill" style="width:${pct}%;"></span><span class="poll-txt">${mine === i ? ico('check').replace('<svg', '<svg width="13" height="13"') : ''}${escapeHTML(o)}</span><span class="poll-who">${who.slice(0, 4).map(u => avatarHTML(u, 'xs')).join('')}</span><span class="poll-n">${who.length}</span>`;
             return closed ? `<div class="poll-opt${mine === i ? ' mine' : ''}${top.includes(i) ? ' won' : ''}">${inner}</div>`
                 : `<button type="button" class="poll-opt interactive-btn${mine === i ? ' mine' : ''}" aria-pressed="${mine === i}" onclick="triggerHaptic(); pollVote(${jsArg(n.id)}, ${i})">${inner}</button>`; }).join('')}
-            <div class="card-meta" style="margin:2px 2px 0;">${meta}</div></div>`;
+            <div class="card-meta" style="margin:2px 2px 0;">${meta}${!closed && n.by === currentUser ? `<br><label class="btn-pill chip-select poll-close-edit interactive-btn">${ico('clock')}${p.closes ? 'Change closing time' : 'Set a closing time'}<select aria-label="Change when voting closes" onchange="pollSetClose(${jsArg(n.id)}, this.value); this.value = '';"><option value="">Pick a time</option><option value="1h">Close in 1 hour</option><option value="tonight">Close tonight at 10 pm</option><option value="1d">Close in 24 hours</option><option value="3d">Close in 3 days</option><option value="7d">Close in a week</option>${p.closes ? '<option value="never">Never close</option>' : ''}<option value="now">Close now</option></select></label>` : ''}</div></div>`;
+    }
+    /** The poll's maker changes when voting closes (only while it's open: a closed poll's result was already sent) */
+    function pollSetClose(id, v) {
+        const n = (db.notices || []).find(x => x && x.id === id); if (!v || !n || !n.poll || n.by !== currentUser) return;
+        if (pollClosed(n.poll)) { showToast("VOTING HAS CLOSED", 2000); renderNotices(); return; }
+        const q = String(n.text || '').split('\n')[0].slice(0, 40);
+        const apply = (c) => { if (c) n.poll.closes = c; else delete n.poll.closes; logAudit(`Changed when a poll closes: ${q}`, null, true); triggerHaptic(); renderNotices(); executeActionWithSave(); };
+        if (v === 'now') { customConfirm('Close voting now? Everyone gets the result.', () => apply(Date.now())); return; }
+        if (v === 'never') { apply(0); showToast("VOTING STAYS OPEN", 1800); return; }
+        const c = pollCloseAt(v); if (c) { apply(c); showToast("CLOSING TIME CHANGED", 1800); }
     }
     function pollVote(id, i) {
         const n = (db.notices || []).find(x => x.id === id); if (!n || !n.poll || !currentUser) return;
@@ -4980,13 +5079,15 @@
         let stand = ''; try { const t = outstandingFor(currentUser).total; const { fmt } = viewMoney(); stand = Math.abs(t) <= 0.01 ? "You're all square" : t < 0 ? `You owe ${fmt(-t)}` : `You're owed ${fmt(t)}`; } catch (e) {}
         return `<div class="since-card interactive-btn" role="button" onclick="triggerHaptic(); openInbox()"><span class="ev-ic">${ico('bell')}</span><div class="sc-main"><div class="sc-t">Since you last opened · ${escapeHTML(timeAgo(sinceFrom))}</div><div class="sc-s">${escapeHTML(parts.join(' · '))}${stand ? ' · <b>' + escapeHTML(stand) + '</b>' : ''}</div></div><button class="sc-x interactive-btn" aria-label="Hide" onclick="event.stopPropagation(); triggerHaptic(); sinceHidden = true; eventStripSync();">${ico('x')}</button></div>`;
     }
+    /** Home strip: the faces of who's going (up to 3) */
+    function evWhoHTML(n) { const r = n.rsvp && typeof n.rsvp === 'object' && !Array.isArray(n.rsvp) ? n.rsvp : {}; const yes = Object.keys(r).filter(u => r[u] === 1); return yes.length ? `<span class="ev-who" aria-label="${yes.length} going">${yes.slice(0, 3).map(u => avatarHTML(u, 'xs')).join('')}</span>` : ''; }
     /** Home: upcoming dated notes as a countdown strip under the balance card (next 60 days, soonest first) */
     function eventStripSync() {
         const el = document.getElementById('eventStrip'); if (!el) return;
         const today = isoDay(Date.now()), until = isoDay(Date.now() + 60 * 864e5);
         const list = liveNotices().filter(n => n && n.event && n.event >= today && n.event <= until).sort((a, b) => a.event < b.event ? -1 : 1).slice(0, 3);
         const since = sinceCardHTML();
-        setHTML(el, since + list.map(n => { const e = eventLeft(n.event); return `<button class="event-chip interactive-btn" onclick="triggerHaptic(); openNotices(${jsArg(n.id)})"><span class="ev-ic">${ico('calendar')}</span><span class="ev-t">${escapeHTML(n.text.split('\n')[0].slice(0, 60))}</span><span class="ev-left${e.left === 'today' || e.left === 'tomorrow' ? ' soon' : ''}">${escapeHTML(e.left === 'today' ? 'Today' : e.left === 'tomorrow' ? 'Tomorrow' : e.left)}</span></button>`; }).join(''));
+        setHTML(el, since + list.map(n => { const e = eventLeft(n.event); return `<button class="event-chip interactive-btn" onclick="triggerHaptic(); openNotices(${jsArg(n.id)})"><span class="ev-ic">${ico('calendar')}</span><span class="ev-t">${escapeHTML(n.text.split('\n')[0].slice(0, 60))}</span>${evWhoHTML(n)}<span class="ev-left${e.left === 'today' || e.left === 'tomorrow' ? ' soon' : ''}">${escapeHTML(e.left === 'today' ? 'Today' : e.left === 'tomorrow' ? 'Tomorrow' : e.left)}</span></button>`; }).join(''));
         el.style.display = list.length || since ? '' : 'none';
     }
     function expiryChipSync() { const s = document.getElementById('noticeExpiry'), l = document.getElementById('noticeExpiryLabel'); if (s && l && s.selectedIndex >= 0) l.textContent = s.options[s.selectedIndex].text; }
@@ -5022,18 +5123,20 @@
     }
     function reactUp() { if (reactHold) clearTimeout(reactHold.t); }
     function reactClick(id) {
-        const held = reactHold && reactHold.fired; reactHold = null; if (held) return; // the hold opened the picker
+        const held = reactHold && reactHold.fired; reactHold = null; if (held) { navSyncHistory(); return; } // the hold opened the picker (its Back step is added now, in the tap)
         triggerHaptic(); const n = (db.notices || []).find(x => x.id === id); setReact(id, myReact(n) ? null : '👍');
     }
     function reactPickerOpen(anchor, id) {
         reactPickerClose();
         const n = (db.notices || []).find(x => x.id === id); const cur = myReact(n); const r = anchor.getBoundingClientRect();
-        const p = document.createElement('div'); p.id = 'reactPicker'; p.className = 'react-picker'; p.setAttribute('role', 'menu');
+        const p = document.createElement('div'); p.id = 'reactPicker'; p.className = 'react-picker'; p.setAttribute('role', 'menu'); p.style.display = 'flex'; // a pop-up for Back (NAV_DIALOGS)
         p.innerHTML = REACTS.map((e, i) => `<button type="button" role="menuitem" class="${cur === e ? 'on' : ''}" style="animation-delay:${i * 30}ms" aria-label="React ${e}" onclick="triggerHaptic(); setReact(${jsArg(id)}, ${jsArg(e)}); reactPickerClose()">${e}</button>`).join('');
         document.body.appendChild(p);
         p.style.left = Math.min(window.innerWidth - p.offsetWidth - 8, Math.max(8, r.right - p.offsetWidth)) + 'px';
         p.style.top = Math.max(8, r.top - p.offsetHeight - 8) + 'px';
         setTimeout(() => { document.addEventListener('pointerdown', reactOutside, true); window.addEventListener('scroll', reactPickerClose, true); }, 0);
+        // Its Back step is added when the finger lifts (a tap: the browser keeps it; one added by the hold's timer could be skipped)
+        document.addEventListener('pointerup', () => { if (document.getElementById('reactPicker') === p) navSyncHistory(); }, { capture: true, once: true });
     }
     function reactOutside(e) {
         if (e.target.closest && e.target.closest('#reactPicker')) return;
@@ -5042,7 +5145,7 @@
     }
     function reactPickerClose() {
         const p = document.getElementById('reactPicker'); if (p) p.remove();
-        if (p && p.style.display === 'flex') navSyncHistory(); // "Who's going" had its own Back step
+        if (p && p.style.display === 'flex') navSyncHistory(); // it had its own Back step
         document.removeEventListener('pointerdown', reactOutside, true); window.removeEventListener('scroll', reactPickerClose, true);
     }
     function deleteNotice(id) {
@@ -5747,6 +5850,12 @@
 
     function executeActionWithSave() { applyAway(); if (!checkPayloadSize()) return; if (testMode()) { saveTestCopy(); return; } editSeq++; setNeedsSync(true); offlineActionsCount++; updateOfflineBadge(); saveData(); }
 
+    /** A small green tick on the sync button after each save that went through */
+    function savedTick() {
+        const w = document.getElementById('syncWrap'); if (!w) return;
+        let t = document.getElementById('savedTick'); if (!t) { t = document.createElement('span'); t.id = 'savedTick'; t.className = 'saved-tick'; t.setAttribute('aria-hidden', 'true'); t.innerHTML = ico('check'); w.appendChild(t); }
+        t.classList.remove('on'); void t.offsetWidth; t.classList.add('on');
+    }
     async function saveData(retryCount = 0) {
         // No outside "are we online" ping (it used the exchange-rate site: if that was down, nothing saved at all).
         // A failed save below is kept and retried every 15 s; the 'online' event retries too.
@@ -5766,7 +5875,7 @@
             const out = await res.json().catch(() => ({})); const ver = out.version || res.headers.get('X-Version');
             if (editSeq === seqAtStart) {
                 if (out.db && (out.db.expenses || out.db.users)) { db = out.db; initializeDB(); localDbLoaded = true; saveLocalBackup(); renderUsers(); if (currentUser) render(); } // others' changes merged in
-                setDbVersion(ver); setNeedsSync(false); offlineActionsCount = 0; updateOfflineBadge();
+                setDbVersion(ver); setNeedsSync(false); offlineActionsCount = 0; updateOfflineBadge(); savedTick();
             } else if (!out.db) { setDbVersion(ver); } // newer local changes are waiting; they're based on what we just saved
             // (merged + newer local changes: keep the old base so the next save merges again)
         })
