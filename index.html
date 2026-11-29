@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.43.0">
+    <meta name="app-version" content="7.44.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -456,6 +456,10 @@
         .chat-input-wrapper { display: flex; align-items: flex-end; flex-grow: 1; min-width: 0; position: relative; }
         #inputSection .chat-textarea { font-size: 17px !important; line-height: 1.35; padding: 10px 0; height: 92px; min-height: 92px !important; max-height: 180px; } /* at least 3 lines */
         #inputSection { padding-top: 16px !important; padding-bottom: 14px !important; }
+        /* Never taller than the space between the top bar and the tab bar (with the keyboard up that's small): it scrolls
+           inside instead of sliding under the top bar. The field you're typing in is kept in view (keepInAddBox). */
+        #inputSection { max-height: calc(var(--vis, 100dvh) - var(--tabbar-h) - 18px - env(safe-area-inset-bottom) - var(--topnav-h, 72px)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+        #inputSection::-webkit-scrollbar { display: none; }
         #inputSection > .add-chips { padding-bottom: 12px !important; }
         #inputSection > #amtPreview { padding-bottom: 8px !important; }
         #inputSection .chat-row { align-items: flex-end; }
@@ -501,7 +505,8 @@
         @media (prefers-reduced-transparency: reduce) { #tabGlass { background: var(--surface); } }
         .tab-badge { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--danger); color: #fff; font-size: 0.62rem; font-weight: 800; display: none; align-items: center; justify-content: center; border: 2px solid var(--bg); }
 
-        #hashtagAutocomplete { position: absolute; bottom: 100%; left: 10px; width: calc(100% - 20px); background: var(--surface); border: 1px solid var(--border); border-radius: 18px; margin-bottom: 8px; max-height: 160px; overflow-y: auto; display: none; flex-direction: column; z-index: 1000; box-shadow: var(--shadow-lg); }
+        body:not(.adding) #hashtagAutocomplete { display: none !important; }
+        #hashtagAutocomplete { position: fixed; left: 24px; width: calc(100% - 48px); background: var(--surface); border: 1px solid var(--border); border-radius: 18px; margin: 0; max-height: 160px; overflow-y: auto; display: none; flex-direction: column; z-index: 1000; box-shadow: var(--shadow-lg); }
         .autocomplete-item { padding: 12px 16px; color: var(--text-main); font-weight: 600; cursor: pointer; border-bottom: 1px solid var(--border); font-size: 16px !important; }
         .autocomplete-item:last-child { border-bottom: none; }
         .autocomplete-item:active { background: var(--surface-2); }
@@ -690,6 +695,12 @@
         .login-card.sheet.tall .sheet-body { flex: 1; min-height: 0; overflow-y: auto; }
         .sheet-foot { display: flex; gap: 10px; margin-top: 14px; }
         .sheet-foot > * { flex: 1; }
+        /* A pop-up's buttons stay at its bottom edge while the rest scrolls: with the keyboard up the pop-up is short, and
+           Cancel / Add had scrolled out of sight under it */
+        .sheet-overlay:not(.dock) > .login-card.sheet > .sheet-foot:last-child { position: sticky; bottom: calc(-18px - env(safe-area-inset-bottom)); z-index: 3; background: var(--surface);
+            margin: 14px -18px calc(-18px - env(safe-area-inset-bottom)); padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); }
+        .chat-btn.primary.is-close { background: var(--surface-2); color: var(--text-muted); box-shadow: none; }
+        .chat-btn.is-close svg { width: 20px; height: 20px; }
         .stack { display: flex; flex-direction: column; gap: 8px; }
         .card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; text-align: left; }
         .card.selected { border-color: var(--accent); background: var(--accent-soft); }
@@ -1448,7 +1459,7 @@
                 <div id="notePhotoStrip" class="note-photo-strip" style="display:none;" aria-label="Photos on this note"></div>
             <div id="noticeComposer" class="composer">
                 <textarea id="noticeInput" aria-label="New note" class="composer-input" rows="1" maxlength="1000" placeholder="Write a note... type @ to tag someone" oninput="growBox(this); mentionSuggest()"></textarea>
-                <button id="noticeSaveBtn" class="chat-btn primary interactive-btn" aria-label="Add note" onclick="triggerHaptic(); saveNotice()"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></button>
+                <button id="noticeSaveBtn" class="chat-btn primary interactive-btn" aria-label="Add note" onclick="triggerHaptic(); footSend('noticeFoot')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></button>
             </div>
             </div>
         </div>
@@ -1468,7 +1479,7 @@
             <div id="shopSuggest" class="shop-suggest" aria-label="Usual items"></div>
             <div class="composer">
                 <textarea id="shopInput" aria-label="New shopping items" class="composer-input" rows="1" maxlength="1000" placeholder="Add items, e.g. milk, eggs" oninput="growBox(this); shopSuggestSync()" onkeydown="if(event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); addShopItems(); }"></textarea>
-                <button id="shopAddBtn" class="chat-btn primary interactive-btn" aria-label="Add to the list" onclick="triggerHaptic(); addShopItems()"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></button>
+                <button id="shopAddBtn" class="chat-btn primary interactive-btn" aria-label="Add to the list" onclick="triggerHaptic(); footSend('shopFoot')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></button>
             </div>
         </div>
     </div>
@@ -2167,7 +2178,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.43.0";
+    const APP_VERSION = "7.44.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -2865,14 +2876,22 @@
 
     // ---- On-screen keyboard: body.kb-open while the visible viewport is clearly shorter than the full window ----
     (function () {
-        let full = window.innerHeight, lastKb = -1;
+        let full = window.innerHeight, lastKb = -1, lastVis = -1, lastNav = -1;
         const check = () => {
             const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
             full = Math.max(full, window.innerHeight, h);
             document.body.classList.toggle('kb-open', h < full - 120);
             // How much of the window the keyboard covers (its password / autofill bar included): sheets and dialogs end above it
             const vv = window.visualViewport;
-            const kb = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
+            // When the page itself got shorter for the keyboard (browsers: resizes-content; the Android app: its window ends
+            // above the keyboard), everything is already above it. Newer Android WebViews ALSO shrink the visible area by the
+            // keyboard then; counting that a second time squeezed pop-ups until their buttons were out of sight.
+            const shrunk = window.innerHeight < full - 120;
+            const kb = vv && !shrunk ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
+            const vis = window.innerHeight - kb; // the height really visible above the keyboard
+            if (vis !== lastVis) { lastVis = vis; document.documentElement.style.setProperty('--vis', vis + 'px'); }
+            const tn = document.getElementById('topNav'), nav = tn ? Math.round(tn.getBoundingClientRect().bottom) : 0;
+            if (nav > 0 && nav !== lastNav) { lastNav = nav; document.documentElement.style.setProperty('--topnav-h', nav + 'px'); }
             if (kb !== lastKb) { lastKb = kb; document.documentElement.style.setProperty('--kb', kb + 'px'); document.documentElement.classList.toggle('kb-cover', kb > 0); } // only on a change: it restyles the whole page
         };
         if (window.visualViewport) { window.visualViewport.addEventListener('resize', check); window.visualViewport.addEventListener('scroll', check); }
@@ -3675,10 +3694,20 @@
             (db.expenses||[]).forEach(ex => { let tMatch = (ex.desc || "").match(/#([\w-]+)/g); if(tMatch) tMatch.forEach(t => allTags.add(t)); });
             (db.archives||[]).forEach(arc => { if(arc.tag) allTags.add(arc.tag); (arc.details||[]).forEach(ex => { let tMatch = (ex.desc || "").match(/#([\w-]+)/g); if(tMatch) tMatch.forEach(t => allTags.add(t)); }); });
             let suggestions = Array.from(allTags).filter(t => t.toLowerCase().startsWith(currentTyping.toLowerCase()) && t !== currentTyping);
-            if (suggestions.length > 0) { dropdown.innerHTML = suggestions.map(t => `<div class="autocomplete-item" onclick="applyTag(${jsArg(t)}, ${jsArg(e.target.id)})">${escapeHTML(t)}</div>`).join(''); dropdown.style.display = 'flex'; } else { dropdown.style.display = 'none'; }
+            if (suggestions.length > 0) { dropdown.innerHTML = suggestions.map(t => `<div class="autocomplete-item" onclick="applyTag(${jsArg(t)}, ${jsArg(e.target.id)})">${escapeHTML(t)}</div>`).join(''); dropdown.style.display = 'flex'; tagDropPlace(dropdown, e.target); } else { dropdown.style.display = 'none'; }
         } else { dropdown.style.display = 'none'; }
     }
     
+    // On the page (not in the add box, which scrolls and would cut it off): above the field, or below it when there's no room
+    { const dd = document.getElementById('hashtagAutocomplete'); if (dd) document.body.appendChild(dd); }
+    function tagDropPlace(dd, field) {
+        const box = document.getElementById('inputSection').getBoundingClientRect(), r = field.getBoundingClientRect();
+        const navB = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topnav-h')) || 0;
+        const above = r.top - navB - 14, below = window.innerHeight - r.bottom - 14;
+        dd.style.left = (box.left + 10) + 'px'; dd.style.width = Math.max(120, box.width - 20) + 'px';
+        if (above >= 90 || above >= below) { dd.style.top = ''; dd.style.bottom = (window.innerHeight - r.top + 6) + 'px'; dd.style.maxHeight = Math.max(60, Math.min(160, above)) + 'px'; }
+        else { dd.style.bottom = ''; dd.style.top = (r.bottom + 6) + 'px'; dd.style.maxHeight = Math.max(60, Math.min(160, below)) + 'px'; }
+    }
     function applyTag(fullTag, targetId) { const input = document.getElementById(targetId); input.value = input.value.replace(/#([\w-]+)$/, fullTag); document.getElementById('hashtagAutocomplete').style.display = 'none'; input.focus(); }
     function toggleHashtag(tag) { if (editingId) { showToast("Finish editing before changing tags.", 3000); return; } if (activeHashtag === tag) { activeHashtag = null; } else { activeHashtag = tag; } render(); }
 
@@ -4045,8 +4074,26 @@
         }
         if (id === 'noticeFoot') noticeChipsSync();
         const t = f.querySelector('textarea'); if (t && !noFocus) t.focus();
-        pillArrowsSyncAll();
+        pillArrowsSyncAll(); footBtnSync(id);
     }
+    // The round button next to the text box: closes the box while there's nothing to send, sends once something is typed
+    const FOOT_SEND = { shopFoot: ['shopInput', 'shopAddBtn', 'Add to the list'], noticeFoot: ['noticeInput', 'noticeSaveBtn', 'Add note'] };
+    function footEmpty(id) {
+        const c = FOOT_SEND[id], t = c && document.getElementById(c[0]); if (t && t.value.trim()) return false;
+        if (id === 'noticeFoot') return !notePhotos.length && !editingNoticeId && document.getElementById('noticePollChip').getAttribute('aria-pressed') !== 'true';
+        return true;
+    }
+    function footBtnSync(id) {
+        const c = FOOT_SEND[id], b = c && document.getElementById(c[1]); if (!b) return;
+        const empty = footEmpty(id); if (b._send && b.classList.contains('is-close') === empty) return;
+        if (!b._send) b._send = b.innerHTML;
+        b.classList.toggle('is-close', empty); b.innerHTML = empty ? ico('x') : b._send; b.setAttribute('aria-label', empty ? 'Close' : c[2]);
+    }
+    function footSend(id) {
+        if (footEmpty(id)) { const a = document.activeElement; if (a && a.blur && FOOT_SEND[id] && a.id === FOOT_SEND[id][0]) a.blur(); footClose(id); return; }
+        if (id === 'shopFoot') addShopItems(); else saveNotice();
+    }
+    document.addEventListener('input', (e) => { const id = e.target && e.target.id; if (id === 'shopInput') footBtnSync('shopFoot'); else if (id === 'noticeInput') footBtnSync('noticeFoot'); });
     function footClose(id, instant) {
         const f = document.getElementById(id); if (!f || f.classList.contains('collapsed') || f.classList.contains('closing')) return;
         clearTimeout(f._ft); f.classList.remove('opening');
@@ -4106,7 +4153,16 @@
     function catPillToggle(ctx, id) { triggerHaptic(); const s = catSel[ctx]; if (s.has(id)) s.delete(id); else if (s.size < 6) s.add(id); catPillsRender(ctx); }
     function catSetPicks(ctx, ids) { catSel[ctx] = new Set((Array.isArray(ids) ? ids : []).filter(id => catById(id))); catPillsRender(ctx); }
     /** Saved on an expense: the picked ids, or nothing (then it's guessed from the words) */
-    function catApply(ex, ctx) { const ids = [...catSel[ctx]].filter(id => catById(id)).slice(0, 6); if (ids.length) ex.cats = ids; else delete ex.cats; }
+    function catApply(ex, ctx) {
+        const ids = [...catSel[ctx]].filter(id => catById(id)).slice(0, 6); if (ids.length) { ex.cats = ids; return; }
+        delete ex.cats; // nothing picked: worked out from the words (expenseCategories) - plus your own categories named in them
+        if (ctx !== 'add') return;
+        const text = String(ex.desc || '').toLowerCase(), own = customCats().filter(c => shopNameIn(c.name, text)); if (!own.length) return;
+        let rest = text; // what's left once your own categories' names are taken out
+        own.forEach(c => { const n = c.name.toLowerCase().trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'); try { rest = rest.replace(new RegExp('(^|[^\\p{L}\\p{N}])' + n + '(?=$|[^\\p{L}\\p{N}])', 'gu'), '$1 '); } catch (e) {} });
+        const words = (rest.replace(/#[\w-]+/g, ' ').match(/[a-zÀ-ɏ-]+/g) || []).filter(w => !CAT_FILLER.has(w) && w.replace(/-/g, '').length >= 2);
+        ex.cats = [...new Set([...own.map(c => c.id), ...(words.length ? expenseCategories(rest).map(c => c.id) : [])])].slice(0, 6);
+    }
     function catNew(ctx) {
         if (customCats().length >= CAT_MAX) { showToast(`UP TO ${CAT_MAX} CATEGORIES`, 2500); return; }
         customPrompt('New category - start with an emoji if you like (e.g. 🧻 Toiletries)', '', (val) => {
@@ -4516,7 +4572,7 @@
         const inside = foot.contains(document.activeElement);
         const set = document.getElementById('noticePinNew').getAttribute('aria-pressed') === 'true' || document.getElementById('noticePollChip').getAttribute('aria-pressed') === 'true'
             || !!document.getElementById('noticeDate').value || document.getElementById('noticeExpiry').value !== '0' || !!editingNoticeId || !!document.getElementById('noticeInput').value.trim() || notePhotos.length > 0;
-        foot.classList.toggle('show-chips', inside || set); pillArrowsSyncAll();
+        foot.classList.toggle('show-chips', inside || set); pillArrowsSyncAll(); footBtnSync('noticeFoot');
     }
     document.addEventListener('focusin', (e) => { if (e.target.closest && e.target.closest('#noticeFoot')) noticeChipsSync(); });
     document.addEventListener('focusout', (e) => { if (e.target.closest && e.target.closest('#noticeFoot')) setTimeout(noticeChipsSync, 120); });
@@ -4811,7 +4867,7 @@
         shopFreqCount(adding.map(r => shopQtyParse(r).text));
         let label = adding.join(', '); if (label.length > 38) label = label.slice(0, 36) + '…';
         logAudit('Added to shopping list', label, false, 'shop');
-        input.value = ''; input.style.height = ''; renderShopping(); executeActionWithSave();
+        input.value = ''; input.style.height = ''; footBtnSync('shopFoot'); renderShopping(); executeActionWithSave();
         if (adding.length < names.length) showToast(`LIST IS FULL - ADDED ${adding.length}`, 3000);
     }
     // "I'll get it": someone says they'll buy an item, so nobody else buys it too (s.claimBy). Not logged, like ticking.
@@ -4901,7 +4957,7 @@
         closeShopping();
         // Items go in the General Note (not the amount box: it adds up every number it sees, e.g. "6 eggs")
         let note = bought.map(shopLabel).join(', '); if (note.length > 200) note = note.slice(0, 199) + '…';
-        document.getElementById('groupNote').value = note; catSetPicks('add', ['groceries']);
+        document.getElementById('groupNote').value = note; catSetPicks('add', []); // categories come from the items (catApply) unless you pick some
         const el = document.getElementById('amtInput'); el.value = ''; el.style.height = '';
         showNow(document.getElementById('optionsMenu'), 'block'); setNoteChip(true); updateAmtPreview(true); openAddBox();
     }
@@ -5314,6 +5370,13 @@
        back into the bar when it closes (body.add-closing keeps the box drawn meanwhile). Opening again mid-way carries on
        from where the glass got to. Swapped straight for another screen: no motion (navSync). */
     var addMotion = []; // var: navSync (earlier in the page) can look at it before this line has run
+    function keepInAddBox(el) {
+        const box = document.getElementById('inputSection'); if (!el || !box || !box.contains(el) || box.scrollHeight <= box.clientHeight + 2) return;
+        const b = box.getBoundingClientRect(), r = el.getBoundingClientRect();
+        if (r.top < b.top + 10) box.scrollTop -= b.top + 10 - r.top; else if (r.bottom > b.bottom - 10) box.scrollTop += r.bottom - b.bottom + 10;
+    }
+    document.getElementById('inputSection').addEventListener('focusin', (e) => { setTimeout(() => keepInAddBox(e.target), 350); }); // after the keyboard is up
+    document.getElementById('inputSection').addEventListener('input', (e) => keepInAddBox(e.target));
     function addGlassBase(glass) { const h = glass.style.height; glass.style.height = ''; const base = glass.offsetHeight; glass.style.height = h; return base; }
     function addGlassFit() {
         const glass = document.getElementById('tabGlass'), box = document.getElementById('inputSection');
