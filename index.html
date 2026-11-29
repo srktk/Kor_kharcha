@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.45.0">
+    <meta name="app-version" content="7.46.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -70,6 +70,7 @@
             window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch((e) => console.warn('service worker failed', e)); });
             navigator.serviceWorker.addEventListener('message', (e) => {
                 if (e.data && e.data.type === 'push') { try { showToast(escapeHTML(String(e.data.body || 'New change')), 3000); loadData(true); } catch (err) {} }
+                if (e.data && e.data.type === 'go' && typeof window.openGo === 'function') window.openGo(e.data.go); // a notification's button, with the app already open
             });
         }
     </script>
@@ -303,6 +304,20 @@
         .cal-nav { width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--surface); color: var(--text-main); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
         .cal-nav svg { width: 18px; height: 18px; }
         .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+        .rsvp { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .rsvp .btn-pill { min-height: 30px; padding: 4px 12px; font-size: 0.78rem; gap: 4px; }
+        .rsvp .btn-pill.on { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+        .rsvp-who { display: inline-flex; margin-left: 2px; }
+        .rsvp-who .avatar + .avatar { margin-left: -6px; }
+        .cal-link-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+        .meter-sum { line-height: 1.55; font-size: 0.9rem; }
+        #meterBody .seg { margin-bottom: 12px; }
+        .cal-link-btns > a { flex: 1 1 140px; text-decoration: none; text-align: center; }
+        .poll-close { display: flex; align-items: center; gap: 8px; margin: 2px 4px 8px; font-size: 0.82rem; color: var(--text-muted); }
+        .poll-close .ic { display: inline-flex; width: 16px; height: 16px; }
+        .poll-close select { flex: 1; min-width: 0; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 12px; padding: 6px 10px; font: inherit; }
+        .poll.closed .poll-opt { cursor: default; }
+        .poll.closed .poll-opt.won { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
         .cal-wd { text-align: center; font-size: 0.64rem; font-weight: 800; letter-spacing: 0.3px; color: var(--text-muted); padding: 0 0 4px; }
         .cal-day { height: 38px; min-width: 0; border-radius: 10px; border: 0; background: var(--surface); color: var(--text-main); font: inherit; font-size: 0.8rem; font-weight: 650; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0; transition: background 0.15s, transform 0.12s; }
         .cal-day:active { transform: scale(0.92); }
@@ -1252,6 +1267,29 @@
         .acct-row-code { font-weight: 800; letter-spacing: 2px; font-size: 0.85rem; flex-shrink: 0; }
         .acct-pw { display: flex; gap: 8px; width: 100%; margin-top: 8px; }
         .acct-pw .chat-note { margin: 0; flex: 1; min-width: 0; }
+        .restore-owner { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); font-size: 0.85rem; line-height: 1.4; }
+        .restore-owner > svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--accent-strong); }
+        .restore-owner > span { flex: 1; min-width: 0; }
+        .restore-owner .btn-pill { flex-shrink: 0; }
+        .crop-stage { position: relative; width: min(78vw, 300px); aspect-ratio: 1; margin: 4px auto 12px; overflow: hidden; border-radius: 18px; background: #111; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; outline: none; }
+        .crop-stage:focus-visible { box-shadow: 0 0 0 3px var(--accent); }
+        .crop-stage:active { cursor: grabbing; }
+        .crop-stage img { position: absolute; left: 50%; top: 50%; max-width: none; transform-origin: 50% 50%; pointer-events: none; }
+        .crop-ring { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.5); border: 2px solid rgba(255, 255, 255, 0.9); pointer-events: none; }
+        .crop-tools { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+        .crop-tools input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
+        .crop-tools .btn-pill { min-width: 40px; justify-content: center; font-size: 1.05rem; }
+        .crop-tools .btn-pill svg { width: 17px; height: 17px; }
+        .acct-acts { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; margin-top: 8px; }
+        .acct-panel { width: 100%; margin-top: 10px; padding: 12px; border-radius: 16px; background: var(--surface-2); }
+        .acct-panel .acct-lead { margin-bottom: 10px; }
+        .acct-phone { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
+        .acct-phone .ri-label { flex: 1; min-width: 0; }
+        .pw-wrap { position: relative; display: block; width: 100%; }
+        .pw-wrap > input { width: 100%; padding-right: 46px !important; }
+        .pw-wrap > input[style*="text-align:center"] { padding-left: 46px !important; }
+        .pw-eye { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border: 0; border-radius: 12px; background: transparent; color: var(--text-muted); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .pw-eye svg { width: 19px; height: 19px; }
         #accountOverlay .row-item, #flatsOverlay .row-item { flex-wrap: wrap; }
         #accountOverlay .btn-pill, #flatsOverlay .btn-pill { flex-shrink: 0; }
         .invite-note { margin: 12px 4px 0; font-size: 0.74rem; line-height: 1.4; color: var(--text-muted); text-align: center; }
@@ -1448,7 +1486,7 @@
             <div id="mentionSuggest" style="display:none;" aria-label="Mention someone"></div>
             <div class="add-chips composer-chips">
                 <label id="noticePhotoChip" class="add-chip chip-select interactive-btn"><span class="ic" data-ic="camera"></span>Photo<input type="file" id="noticePhotoInput" accept="image/*" multiple aria-label="Add photos to the note" onchange="notePhotoPick(this)"></label>
-                <label class="add-chip chip-select interactive-btn"><span class="ic" data-ic="clock"></span><span id="noticeExpiryLabel">Keep forever</span><select id="noticeExpiry" aria-label="Remove the note after" onchange="this.dataset.touched = '1'; expiryChipSync()"><option value="0">Keep forever</option><option value="1">Remove after 1 day</option><option value="3">Remove after 3 days</option><option value="7">Remove after 1 week</option><option value="30">Remove after 1 month</option></select></label>
+                <label class="add-chip chip-select interactive-btn"><span class="ic" data-ic="clock"></span><span id="noticeExpiryLabel">Keep forever</span><select id="noticeExpiry" aria-label="Remove the note after" onchange="this.dataset.touched = '1'; expiryChipSync()"><option value="0">Keep forever</option><option value="1">Remove after 1 day</option><option value="3">Remove after 3 days</option><option value="sun">Remove after Sunday</option><option value="7">Remove after 1 week</option><option value="30">Remove after 1 month</option></select></label>
                 <button id="noticePinNew" type="button" class="add-chip interactive-btn" aria-pressed="false" onmousedown="event.preventDefault()" onclick="triggerHaptic(); setNoticePinChip(this.getAttribute('aria-pressed') !== 'true')"><span class="ic" data-ic="pin"></span>Pin to top</button>
                 <label id="noticeDateChip" class="add-chip chip-select interactive-btn"><span class="ic" data-ic="calendar"></span><span id="noticeDateLabel">Count</span><input type="date" id="noticeDate" aria-label="Event date (shows a countdown on Home)" onclick="try { this.showPicker(); } catch (e) {}" onchange="noticeDateSync()"></label>
                 <button id="noticePollChip" type="button" class="add-chip interactive-btn" aria-pressed="false" onmousedown="event.preventDefault()" onclick="triggerHaptic(); setPollChip(this.getAttribute('aria-pressed') !== 'true')"><span class="ic" data-ic="chart"></span>Poll</button>
@@ -1456,6 +1494,7 @@
             </div>
             <div id="noticeBox" class="notice-box">
                 <div id="pollFields" class="poll-fields" style="display:none;" aria-label="Poll answers"></div>
+                <label id="pollCloseRow" class="poll-close" style="display:none;"><span class="ic" data-ic="clock"></span><span>Voting closes</span><select id="pollCloses" aria-label="When voting closes"><option value="">Never</option><option value="1h">In 1 hour</option><option value="tonight">Tonight at 10 pm</option><option value="1d">In 24 hours</option><option value="3d">In 3 days</option><option value="7d">In a week</option></select></label>
                 <div id="notePhotoStrip" class="note-photo-strip" style="display:none;" aria-label="Photos on this note"></div>
             <div id="noticeComposer" class="composer">
                 <textarea id="noticeInput" aria-label="New note" class="composer-input" rows="1" maxlength="1000" placeholder="Write a note... type @ to tag someone" oninput="growBox(this); mentionSuggest()"></textarea>
@@ -1680,6 +1719,26 @@
         <button type="button" id="calFab" class="sheet-fab interactive-btn" aria-label="Add an event" onclick="triggerHaptic(); calFormOpen()"><span>Add event</span></button>
     </div>
 </div>
+<div id="cropOverlay" class="sheet-overlay" style="display:none; z-index:9500;">
+    <div class="login-card sheet">
+        <div class="sheet-head"><h2>Crop your photo</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); navBack()" data-ic="x"></button></div>
+        <p class="sheet-sub" style="margin-top:0;">Drag to move it. Pinch, scroll or use the slider to zoom. What's in the circle is kept.</p>
+        <div id="cropStage" class="crop-stage" tabindex="0" role="img" aria-label="Photo to crop. Arrow keys move it, plus and minus zoom."><img id="cropImg" alt="" draggable="false"><div class="crop-ring" aria-hidden="true"></div></div>
+        <div class="crop-tools">
+            <button class="btn-pill interactive-btn" aria-label="Zoom out" onclick="cropZoomBy(1 / 1.2)">−</button>
+            <input id="cropZoom" type="range" min="1" max="5" step="0.01" value="1" aria-label="Zoom" oninput="cropZoomAt(Number(this.value))">
+            <button class="btn-pill interactive-btn" aria-label="Zoom in" onclick="cropZoomBy(1.2)">+</button>
+            <button class="btn-pill interactive-btn" aria-label="Turn the photo" onclick="cropRotate()" data-ic="rotate"></button>
+        </div>
+        <div class="sheet-foot"><button class="btn-glowing interactive-btn" onclick="triggerHaptic(); navBack()">Cancel</button><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); cropSave()">Use photo</button></div>
+    </div>
+</div>
+<div id="meterOverlay" class="sheet-overlay" style="display:none;">
+    <div class="login-card sheet tall">
+        <div class="sheet-head"><h2>Meter readings</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeMeters()" data-ic="x"></button></div>
+        <div id="meterBody" class="sheet-body"></div>
+    </div>
+</div>
 <div id="calAddOverlay" class="sheet-overlay" style="display:none; z-index:9000;">
     <div class="login-card sheet">
         <div class="sheet-head"><h2 id="calAddTitle">New event</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); navBack()" data-ic="x"></button></div>
@@ -1690,7 +1749,9 @@
                 <label style="flex:1; min-width:0;"><span class="field-label">Date</span><input id="calDate" type="date" class="chat-note" onclick="try { this.showPicker(); } catch (e) {}"></label>
                 <label style="flex:1; min-width:0;"><span class="field-label">Time (optional)</span><input id="calTime" type="time" class="chat-note"></label>
             </div>
-            <label class="sw-row" style="margin-top:8px;"><span>Also add to Notices<small>Shows on the noticeboard with a countdown on Home</small></span><input id="calToNotes" type="checkbox" class="sw" role="switch" checked></label>
+            <label style="display:block; margin-top:4px;"><span class="field-label">Repeats</span><select id="calRepeat" class="chat-note" onchange="calRepeatSync()"><option value="">Never</option><option value="weekly">Every week</option><option value="monthly">Every month</option><option value="yearly">Every year</option></select></label>
+            <label id="calToNotesRow" class="sw-row" style="margin-top:8px;"><span>Also add to Notices<small>Shows on the noticeboard with a countdown on Home</small></span><input id="calToNotes" type="checkbox" class="sw" role="switch" checked></label>
+            <p id="calRepeatNote" class="card-meta" style="display:none; margin:8px 2px 0;">Repeating events stay on the calendar (not on Notices).</p>
         </div>
         <div class="sheet-foot"><button class="btn-glowing interactive-btn" onclick="triggerHaptic(); navBack()">Cancel</button><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); calAdd()">Add event</button></div>
     </div>
@@ -1848,6 +1909,7 @@
     <div class="login-card sheet">
         <div class="sheet-head"><h2>Restore Backup</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeRestore()" data-ic="x"></button></div>
         <p class="sheet-sub">Puts the whole house data back to an earlier point. Everyone is notified, and the restore itself can be undone from this list.</p>
+        <div id="restoreOwner" class="restore-owner" role="status" style="display:none;"></div>
         <div class="seg" role="tablist">
             <button id="restoreTabBackups" class="interactive-btn" onclick="triggerHaptic(); renderRestoreList('backup')">Daily</button>
             <button id="restoreTabVersions" class="interactive-btn" onclick="triggerHaptic(); renderRestoreList('version')">Recent saves</button>
@@ -1980,6 +2042,7 @@
         <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openInsights(); event.preventDefault();"><span class="ri-icon" data-ic="chart"></span><span class="ri-label">Insights</span></a>
         <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openAuditLog(); event.preventDefault();"><span class="ri-icon" data-ic="clipboard"></span><span class="ri-label">Audit Trail</span></a>
         <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openCalendar(); event.preventDefault();"><span class="ri-icon" data-ic="calendar"></span><span class="ri-label">Calendar</span></a>
+        <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openMeters(); event.preventDefault();"><span class="ri-icon" data-ic="gauge"></span><span class="ri-label">Meter readings</span></a>
         <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openAuto(); event.preventDefault();"><span class="ri-icon" data-ic="refresh"></span><span class="ri-label">Automatic expenses</span><span id="autoState" class="ri-end"></span></a>
         <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openInvite(); event.preventDefault();"><span class="ri-icon" data-ic="users"></span><span class="ri-label">Invite a housemate</span></a>
     </div>
@@ -2138,7 +2201,9 @@
 
     // ---- Line icons (24x24, stroke) used across the app: <span data-ic="name"> is filled on load, ico(name) in templates ----
     const ICONS = {
-        x: '<path d="M18 6 6 18M6 6l12 12"/>', text: '<path d="M4 7V5h16v2M9 19h6M12 5v14"/>', chevl: '<path d="m15 6-6 6 6 6"/>', rotate: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+        x: '<path d="M18 6 6 18M6 6l12 12"/>', gauge: '<path d="M5 18a8 8 0 1 1 14 0"/><path d="m12 14 4-5"/><circle cx="12" cy="14" r="1.4"/>',
+        eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', eyeoff: '<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+        crop: '<path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>', phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>', text: '<path d="M4 7V5h16v2M9 19h6M12 5v14"/>', chevl: '<path d="m15 6-6 6 6 6"/>', rotate: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
         user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', refresh: '<path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/>', arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', share: '<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/>', edit: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
         palette: '<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A5.6 5.6 0 0 0 22 9.8C22 5.5 17.5 2 12 2z"/>', chev: '<path d="m9 6 6 6-6 6"/>', plus: '<path d="M12 5v14M5 12h14"/>',
         home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
@@ -2178,14 +2243,14 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.45.0";
+    const APP_VERSION = "7.46.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
     // Trusted phone: once this phone has the right PIN, the server hands it a device token. Phones with one are never
     // caught by the wrong-PIN lockout, which covers a whole connection (a guest guessing on the home wifi).
     function deviceToken() { try { return localStorage.getItem('house_device') || ''; } catch (e) { return ''; } }
-    function apiHeaders(extra) { const t = deviceToken(), f = flatCode(); return Object.assign({ 'X-House-Key': houseKey() }, f && f !== 'HOUSE' ? { 'X-Flat': f } : {}, t ? { 'X-Device-Token': t } : { 'X-Want-Device': '1' }, extra || {}); }
+    function apiHeaders(extra) { const t = deviceToken(), f = flatCode(), u = typeof currentUser === 'string' && currentUser ? { 'X-House-User': encodeURIComponent(currentUser) } : {}; return Object.assign({ 'X-House-Key': houseKey() }, f && f !== 'HOUSE' ? { 'X-Flat': f } : {}, t ? { 'X-Device-Token': t } : { 'X-Want-Device': '1' }, u, extra || {}); }
     function noteDeviceToken(res) { try { const t = res && res.headers.get('X-Device-Token'); if (t && /^[0-9a-f]{64}$/.test(t)) localStorage.setItem('house_device', t); } catch (e) {} return res; }
     // Full-screen lock: nothing in the app is usable or visible until the house PIN is accepted by the server.
     let appLocked = false;
@@ -2311,7 +2376,7 @@
         'auth/popup-closed-by-user': '', 'auth/cancelled-popup-request': '', cancelled: '', not_approved: "Your email isn't approved yet. Ask the person who gave you the app", too_many_flats: "You already have 3 flats",
         busy: "Too many new flats today. Try again tomorrow", bad_name: "Give the flat a name", bad_admin: "Type your name", bad_password: "Flat password: 6 to 40 characters", too_many_people: "15 people at most",
         signed_out: "Sign in again", not_owner: "Only the flat's owner can do that", too_many_approvals: "You can approve 5 friends at most", not_flat_owner: "Start a flat first", bad_email: "Check the email address", not_yours: "Someone else approved that email",
-        has_owner: "This flat is already linked to someone's account", bad_pin: "This phone's flat password is out of date. Unlock the app again", locked: "Too many wrong passwords. Try again in an hour" };
+        has_owner: "This flat is already linked to someone's account", same_owner: "That's already you", they_have_too_many: "They already own 3 flats", confirm: "Type the flat code to confirm", first_house: "The first house can't be closed", bad_id: "That phone isn't on the list any more", bad_pin: "This phone's flat password is out of date. Unlock the app again", locked: "Too many wrong passwords. Try again in an hour" };
     const humanErr = (msg) => Object.assign(new Error(msg), { human: true }); // a message written for people, shown as is
     function acctErr(e) { if (e && e.human) return e.message; const c = String((e && (e.code || e.message)) || ''); return Object.prototype.hasOwnProperty.call(ACCT_ERR, c) ? ACCT_ERR[c] : /cancel/i.test(c) ? '' : "Something went wrong. Try again"; }
     const acctSay = (msg, bad) => flatSay('acctMsg', msg, bad);
@@ -2352,7 +2417,7 @@
                 </form>
                 <div class="acct-or">or</div>
                 <button class="btn-glowing interactive-btn" style="width:100%;" onclick="triggerHaptic(); acctGoogle()">Continue with Google</button>`;
-            return;
+            pwEyes(b); return;
         }
         const email = escapeHTML(user.email || '');
         const out = `<div class="group"><div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="user"></span><span class="ri-label">${email}<span class="ri-sub">Signed in</span></span><button class="btn-pill interactive-btn" onclick="triggerHaptic(); acctSignOut()">Sign out</button></div></div>`;
@@ -2370,8 +2435,7 @@
         if (canClaim) h += `<div class="group-label">This flat</div><p class="acct-lead">Link <b>${escapeHTML(flatLabel())}</b> to your account, so you can change its password and approve friends. Only the super admin can, and only once.</p>
                 <button class="btn-glowing primary interactive-btn" style="width:100%; margin-bottom:16px;" onclick="triggerHaptic(); acctClaim()">Link this flat to my account</button>`;
         if (flats.length) {
-            h += `<div class="group-label">Your flats</div><div class="group">` + flats.map(f => `<div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="home"></span><span class="ri-label">${escapeHTML(f.name || f.code)}<span class="ri-sub">Code ${escapeHTML(f.code)}</span></span><button class="btn-pill interactive-btn" onclick="triggerHaptic(); acctPwOpen(${jsArg(f.code)})">Change password</button>
-                <div id="acpwRow_${f.code}" class="acct-pw" style="display:none;"><input id="acpw_${f.code}" class="chat-note" placeholder="New password, 6+ characters" aria-label="New flat password" autocomplete="off" maxlength="40"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); acctChangePw(${jsArg(f.code)})">Save</button></div></div>`).join('') + `</div>`;
+            h += `<div class="group-label">Your flats</div><div class="group">` + flats.map(acctFlatHTML).join('') + `</div>`;
         }
         if (info.approved && flats.length < 3) {
             h += `<div class="group-label">Start a new flat</div>
@@ -2390,7 +2454,7 @@
             h += `<div class="group-label">Friends who can start a flat</div><div class="group">` + (mine.map(e => `<div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="users"></span><span class="ri-label">${escapeHTML(e)}</span><button class="btn-pill danger interactive-btn" onclick="triggerHaptic(); acctUnapprove(${jsArg(e)})">Remove</button></div>`).join('') || `<div class="row-item" style="cursor:default;"><span class="ri-label"><span class="ri-sub" style="margin:0;">Nobody yet. Approve up to 5 friends.</span></span></div>`) + `</div>
                 <form class="acct-form" onsubmit="event.preventDefault(); acctApprove();"><div class="acct-pw" style="margin:0;"><input id="apEmail" class="chat-note" type="email" placeholder="Friend's email" aria-label="Friend's email" autocapitalize="none" spellcheck="false"><button type="submit" class="btn-pill interactive-btn">Approve</button></div></form>`;
         }
-        b.innerHTML = h; fillIcons(b);
+        b.innerHTML = h; fillIcons(b); pwEyes(b);
     }
     async function acctSignIn(create) {
         const email = acctVal('acEmail').trim(), pass = acctVal('acPass');
@@ -2424,14 +2488,92 @@
     async function acctSignOut() {
         await acctBusy(async () => { const { au, auth } = await fb(); await au.signOut(auth); try { const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication; if (P) await P.signOut(); } catch (e) {} acctSay(''); await renderAccount(); });
     }
-    function acctPwOpen(code) { const r = document.getElementById('acpwRow_' + code); if (r) { r.style.display = r.style.display === 'none' ? 'flex' : 'none'; const i = document.getElementById('acpw_' + code); if (i) i.focus(); } }
+    /** Every password box gets an eye button to show / hide what's typed */
+    function pwEyes(root) {
+        (root || document).querySelectorAll('input[type=password]:not([data-eye])').forEach(inp => {
+            inp.dataset.eye = '1'; const cs = getComputedStyle(inp);
+            const wrap = document.createElement('span'); wrap.className = 'pw-wrap'; wrap.style.marginTop = cs.marginTop; wrap.style.marginBottom = cs.marginBottom;
+            inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(inp); inp.style.marginTop = '0'; inp.style.marginBottom = '0';
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'pw-eye interactive-btn'; b.setAttribute('aria-label', 'Show password'); b.setAttribute('aria-pressed', 'false'); b.innerHTML = ico('eye');
+            b.addEventListener('mousedown', (e) => e.preventDefault()); // the box keeps focus (and the keyboard stays up)
+            b.addEventListener('click', () => { const show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; b.innerHTML = ico(show ? 'eyeoff' : 'eye'); b.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); b.setAttribute('aria-pressed', String(show)); });
+            wrap.appendChild(b);
+        });
+    }
+    pwEyes(document); // the lock screen and Join a flat
+    /** One of your flats (code: [A-Z0-9] only): its tools open one at a time underneath */
+    function acctFlatHTML(f) {
+        const c = f.code, first = c === 'HOUSE', name = escapeHTML(f.name || c);
+        return `<div class="row-item acct-flat" style="cursor:default;"><span class="ri-icon" data-ic="home"></span><span class="ri-label">${name}<span class="ri-sub">Code ${c}</span></span>
+            <div class="acct-acts"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); acctPanel('${c}', 'pw')">Change password</button><button class="btn-pill interactive-btn" onclick="triggerHaptic(); acctPanel('${c}', 'ph')">Phones</button><button class="btn-pill interactive-btn" onclick="triggerHaptic(); acctPanel('${c}', 'tr')">Hand over</button>${first ? '' : `<button class="btn-pill danger interactive-btn" onclick="triggerHaptic(); acctPanel('${c}', 'cl')">Close flat</button>`}</div>
+            <div id="acpwRow_${c}" class="acct-pw" style="display:none;"><input id="acpw_${c}" class="chat-note" placeholder="New password, 6+ characters" aria-label="New flat password" autocomplete="off" maxlength="40"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); acctChangePw('${c}')">Save</button></div>
+            <div id="acphRow_${c}" class="acct-panel" style="display:none;"></div>
+            <div id="actrRow_${c}" class="acct-panel" style="display:none;"><p class="acct-lead">Moving out? Give ${name} to someone else's account. They become its owner (password, phones, restoring backups); you stop being it.</p><div class="acct-pw" style="margin:0;"><input id="actr_${c}" class="chat-note" type="email" placeholder="Their email" aria-label="New owner's email" autocapitalize="none" spellcheck="false"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); acctTransfer('${c}', ${jsArg(f.name || c)})">Hand over</button></div></div>
+            ${first ? '' : `<div id="acclRow_${c}" class="acct-panel" style="display:none;"><p class="acct-lead"><b>This deletes everything in ${name}</b>: expenses, notes, photos and backups, for everyone. It can't be undone. Type the code <b>${c}</b> to close it.</p><div class="acct-pw" style="margin:0;"><input id="accl_${c}" class="chat-note" placeholder="${c}" aria-label="Type the flat code to confirm" autocapitalize="characters" autocomplete="off" maxlength="6"><button class="btn-pill danger interactive-btn" onclick="triggerHaptic(); acctCloseFlat('${c}')">Close flat</button></div></div>`}</div>`;
+    }
+    function acctPanel(code, which) {
+        const ids = { pw: 'acpwRow_', ph: 'acphRow_', tr: 'actrRow_', cl: 'acclRow_' };
+        let opened = false;
+        Object.keys(ids).forEach(k => { const el = document.getElementById(ids[k] + code); if (!el) return; const show = k === which && el.style.display === 'none'; el.style.display = show ? (k === 'pw' ? 'flex' : 'block') : 'none'; if (show) opened = true; });
+        if (!opened) return;
+        if (which === 'ph') acctPhones(code);
+        const f = document.getElementById({ pw: 'acpw_', tr: 'actr_', cl: 'accl_' }[which] + code); if (f) f.focus();
+    }
+    function acctPwOpen(code) { acctPanel(code, 'pw'); }
+    /** A confirm box above the account sheet (which sits higher than the usual pop-ups) */
+    function acctConfirm(msg, fn) { document.getElementById('confirmOverlay').style.zIndex = '16000'; customConfirm(msg, fn); }
+    function agoLabel(t) { const d = Math.floor((Date.now() - Number(t)) / 864e5); return !isFinite(d) ? 'a while ago' : d <= 0 ? 'today' : d === 1 ? 'yesterday' : d < 14 ? d + ' days ago' : d < 60 ? Math.round(d / 7) + ' weeks ago' : FMT_DM.format(new Date(Number(t))); }
+    async function thisPhoneId(code) { // the start of this phone's token hash, to mark "this phone" in the list
+        // (another flat kept on this phone: its saved token, so you can't take your own phone off by mistake)
+        const t = code === (flatCode() || 'HOUSE') ? deviceToken() : String((savedFlats().find(f => f.code === code) || {}).device || ''); if (!/^[0-9a-f]{64}$/.test(t) || !crypto.subtle) return '';
+        try { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16); } catch (e) { return ''; }
+    }
+    async function acctPhones(code) {
+        const box = document.getElementById('acphRow_' + code); if (!box) return; box.innerHTML = `<p class="acct-lead">Loading...</p>`;
+        try {
+            const r = await acctApi(`/account/flats/${code}/phones`), me = await thisPhoneId(code);
+            const list = (Array.isArray(r.phones) ? r.phones : []).filter(p => p && /^[0-9a-f]{16}$/.test(String(p.id)));
+            box.innerHTML = !list.length ? `<p class="acct-lead">No phones stay signed in yet.</p>`
+                : `<p class="acct-lead">Phones that stay signed in. Take one off if it's lost or its owner moved out: it needs the password again (change the password too if they know it).</p>` + list.map(p => {
+                    const who = String(p.user || '').slice(0, 30), it = p.id === me;
+                    return `<div class="acct-phone"><span class="ri-icon" data-ic="phone"></span><span class="ri-label">${escapeHTML(who || 'Someone')}${it ? ' (this phone)' : ''}<span class="ri-sub">${escapeHTML(String(p.device || 'Phone').slice(0, 40))} · used ${escapeHTML(agoLabel(p.last))}</span></span>${it ? '' : `<button class="btn-pill danger interactive-btn" onclick="triggerHaptic(); acctPhoneRemove('${code}', '${p.id}', ${jsArg(who || 'this phone')})">Take off</button>`}</div>`; }).join('');
+            fillIcons(box);
+        } catch (e) { box.innerHTML = `<p class="acct-lead">${escapeHTML(acctErr(e) || "Couldn't load the phones")}</p>`; }
+    }
+    function acctPhoneRemove(code, id, who) {
+        acctConfirm(`Take <b>${escapeHTML(who)}</b>'s phone off? It will need the flat password again.`, () => acctBusy(async () => {
+            await acctApi(`/account/flats/${code}/phones/remove`, { id }); acctSay('Phone taken off'); await acctPhones(code);
+        }));
+    }
+    function acctTransfer(code, name) {
+        const email = acctVal('actr_' + code).trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return acctSay("Type their email address", true);
+        acctConfirm(`Hand <b>${escapeHTML(name)}</b> over to <b>${escapeHTML(email)}</b>? You won't be its owner any more. Check the email: only they can give it back.`, () => acctBusy(async () => {
+            await acctApi(`/account/flats/${code}/transfer`, { email }); acctSay(`Done. ${email} owns it now`); await renderAccount();
+        }));
+    }
+    function acctCloseFlat(code) {
+        if (acctVal('accl_' + code).trim().toUpperCase() !== code) return acctSay(`Type ${code} to close it`, true);
+        acctConfirm(`Close this flat <b>for good</b>? Everything in it is deleted for everyone.`, () => acctBusy(async () => {
+            const r = await acctApi(`/account/flats/${code}/close`, { confirm: code });
+            const here = code === flatCode(); setSavedFlats(savedFlats().filter(x => x.code !== code));
+            acctSay(`Flat closed${r && r.photos ? ` (${r.photos} photos deleted)` : ''}`);
+            if (here) { // its copy on this phone goes too (it was deleted for everyone); a clean start, with an empty code box
+                closeAccount(); setNeedsSync(false);
+                ['house_db_backup', 'house_db_flat', 'house_db_ver', 'house_needs_sync', 'house_unsynced', 'img_queue', 'house_device', 'house_user', 'house_key', 'house_flat'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+                try { sessionStorage.setItem('lock_msg', "This flat was closed. Join or start another one"); } catch (e) {}
+                location.replace(location.pathname);
+            } else await renderAccount();
+        }));
+    }
     async function acctChangePw(code) {
         const pw = acctVal('acpw_' + code).trim(); if (pw.length < 6 || pw.length > 40) return acctSay("Flat password: 6 to 40 characters", true);
         await acctBusy(async () => {
             await acctApi(`/account/flats/${code}/password`, { password: pw });
             if (houseKey() && code === (flatCode() || 'HOUSE')) { safeSetStorage('house_key', pw); try { localStorage.removeItem('house_device'); } catch (e) {} rememberFlat(); }
             else setSavedFlats(savedFlats().map(f => f.code === code ? Object.assign({}, f, { key: pw, device: '' }) : f));
-            acctSay("Password changed. Housemates need the new one on every phone");
+            if (code === (flatCode() || 'HOUSE')) calLinkUrl = ''; // the server made a new one
+            acctSay("Password changed. Housemates need the new one on every phone. The calendar link changed too");
         });
     }
     async function acctCreateFlat() {
@@ -2668,10 +2810,10 @@
     // and remembers it; Back (phone button / gesture) or the ✕ then returns to it, with its scroll position, instead of home.
     // One history entry ({nav:true}) sits above the page while anything is open, so Back on the home screen leaves the app.
     const NAV_SHEETS = { // sheet id → its close function, topmost first (historyOverlay sits above the others)
-        accountOverlay: 'closeAccount', flatsOverlay: 'closeFlats', calAddOverlay: 'closeCalForm', autoFormOverlay: 'closeAutoForm', historyOverlay: 'closeHistory', photoOverlay: 'closePhoto', expenseOverlay: 'closeExpense', inboxOverlay: 'closeInbox', restoreOverlay: 'closeRestore', trashOverlay: 'closeTrash', manageUsersOverlay: 'closeManageUsers', adminOverlay: 'closeAdmin', aboutOverlay: 'closeAbout', inviteOverlay: 'closeInvite', calendarOverlay: 'closeCalendar', exFilterOverlay: 'closeExFilter', autoOverlay: 'closeAuto', settingsOverlay: 'closeSettings',
+        cropOverlay: 'closeCrop', accountOverlay: 'closeAccount', flatsOverlay: 'closeFlats', calAddOverlay: 'closeCalForm', autoFormOverlay: 'closeAutoForm', historyOverlay: 'closeHistory', photoOverlay: 'closePhoto', expenseOverlay: 'closeExpense', inboxOverlay: 'closeInbox', restoreOverlay: 'closeRestore', trashOverlay: 'closeTrash', manageUsersOverlay: 'closeManageUsers', adminOverlay: 'closeAdmin', aboutOverlay: 'closeAbout', inviteOverlay: 'closeInvite', calendarOverlay: 'closeCalendar', meterOverlay: 'closeMeters', exFilterOverlay: 'closeExFilter', autoOverlay: 'closeAuto', settingsOverlay: 'closeSettings',
         helpOverlay: 'closeHelp', shoppingOverlay: 'closeShopping', noticeOverlay: 'closeNotices',
         insightsOverlay: 'closeInsights', searchOverlay: 'closeSearch', auditOverlay: 'closeAuditLog', pastOverlay: 'closePast', debtsOverlay: 'closeDebts' };
-    const NAV_OPENERS = { openHelp: 'helpOverlay', openAuditLog: 'auditOverlay', openSettings: 'settingsOverlay', openTrash: 'trashOverlay',
+    const NAV_OPENERS = { openMeters: 'meterOverlay', openCrop: 'cropOverlay', openHelp: 'helpOverlay', openAuditLog: 'auditOverlay', openSettings: 'settingsOverlay', openTrash: 'trashOverlay',
         openSearch: 'searchOverlay', openInsights: 'insightsOverlay', openNotices: 'noticeOverlay', openShopping: 'shoppingOverlay',
         openRestore: 'restoreOverlay', openManageUsers: 'manageUsersOverlay', showEditHistory: 'historyOverlay', openNotifPrefs: 'historyOverlay',
         showMoveOut: 'historyOverlay', removeChoice: 'historyOverlay', showProfile: 'historyOverlay', openExport: 'historyOverlay', iouNew: 'historyOverlay', showHealthProblems: 'historyOverlay', openExpense: 'expenseOverlay', openPast: 'pastOverlay', openInbox: 'inboxOverlay', startExpenseEdit: 'expenseOverlay', openPhoto: 'photoOverlay', openDebts: 'debtsOverlay', openAdmin: 'adminOverlay', openAbout: 'aboutOverlay', openInvite: 'inviteOverlay', openAccount: 'accountOverlay', openFlats: 'flatsOverlay', openCalendar: 'calendarOverlay', calFormOpen: 'calAddOverlay', openAutoForm: 'autoFormOverlay', openExFilter: 'exFilterOverlay', openAuto: 'autoOverlay', openAway: 'historyOverlay', openRecap: 'historyOverlay', showCategoryExpenses: 'historyOverlay' };
@@ -3136,7 +3278,7 @@
         document.getElementById('confirmMessage').innerHTML = msg; confirmAction = action; document.getElementById('confirmOverlay').style.display = 'flex';
         if (/delete|remove|restore|end month|leave/i.test(String(msg))) haptic('warn'); // something that's hard to undo
     }
-    function closeConfirm() { document.getElementById('confirmOverlay').style.display = 'none'; confirmAction = null; }
+    function closeConfirm() { const o = document.getElementById('confirmOverlay'); o.style.display = 'none'; o.style.zIndex = '10000'; confirmAction = null; }
     function executeConfirm() { if (confirmAction) confirmAction(); closeConfirm(); }
 
     function customPrompt(msg, defaultValue, action, inputMode = "text") {
@@ -3309,11 +3451,12 @@
     let calMonth = null, calSel = '', calAddOpen = false;
     function calFormOpen() {
         const today = isoDay(Date.now()), d = calSel >= today ? calSel : today;
-        document.getElementById('calTitle').value = ''; document.getElementById('calTime').value = ''; document.getElementById('calToNotes').checked = true;
+        document.getElementById('calTitle').value = ''; document.getElementById('calTime').value = ''; document.getElementById('calToNotes').checked = true; document.getElementById('calRepeat').value = ''; calRepeatSync();
         const di = document.getElementById('calDate'); di.min = today; di.value = d;
         document.getElementById('calAddOverlay').style.display = 'flex'; setTimeout(() => document.getElementById('calTitle').focus(), 80);
     }
     function closeCalForm() { document.getElementById('calAddOverlay').style.display = 'none'; }
+    function calRepeatSync() { const on = !!document.getElementById('calRepeat').value; document.getElementById('calToNotesRow').style.display = on ? 'none' : ''; document.getElementById('calRepeatNote').style.display = on ? '' : 'none'; }
     function calFormClose() { navBack(); }
     function openCalendar() {
         if (document.activeElement) document.activeElement.blur();
@@ -3328,8 +3471,8 @@
     /** Everything dated between two days (YYYY-MM-DD, inclusive): { day: [items] } */
     function calItems(from, to) {
         const out = {}; const add = (day, it) => { if (day >= from && day <= to) (out[day] = out[day] || []).push(it); };
-        calEvents().forEach(e => add(String(e.date), { kind: 'event', title: e.title.slice(0, 120), sub: (e.time ? e.time + ' · ' : '') + 'Calendar · ' + (e.by || '?'), time: e.time || '', act: `calEventDelete(${jsArg(e.id)})` }));
-        liveNotices().forEach(n => { if (n.event) add(n.event, { kind: 'note', title: String(n.text || '').split('\n')[0].slice(0, 120) || 'Event', sub: (n.eventTime ? n.eventTime + ' · ' : '') + 'Note by ' + (n.by || '?'), time: n.eventTime || '', act: `navCloseAll(); openNotices(${jsArg(n.id)})` }); });
+        calEvents().forEach(e => calOccur(e, from, to).forEach(day => add(day, { kind: 'event', title: e.title.slice(0, 120), sub: (e.time ? e.time + ' · ' : '') + (CAL_REPEAT[e.repeat] ? CAL_REPEAT[e.repeat] + ' · ' : '') + 'Calendar · ' + (e.by || '?'), time: e.time || '', act: `calEventDelete(${jsArg(e.id)})`, rsvp: CAL_REPEAT[e.repeat] ? null : ['event', e.id], rep: CAL_REPEAT[e.repeat] ? e.id : '' })));
+        liveNotices().forEach(n => { if (n.event) add(n.event, { kind: 'note', title: String(n.text || '').split('\n')[0].slice(0, 120) || 'Event', sub: (n.eventTime ? n.eventTime + ' · ' : '') + 'Note by ' + (n.by || '?'), time: n.eventTime || '', act: `navCloseAll(); openNotices(${jsArg(n.id)})`, rsvp: ['note', n.id] }); });
         (Array.isArray(db.ious) ? db.ious : []).forEach(i => { if (i && i.due && !i.paid && (i.from === currentUser || i.to === currentUser)) add(String(i.due), { kind: 'iou', title: `${i.from} pays ${i.to} ${viewMoney().fmt(Number(i.amt) || 0)}`, sub: 'IOU due' + (i.note ? ' · ' + i.note : ''), act: 'navCloseAll(); openDebts()' }); });
         awayList().forEach(a => {
             if (!a || typeof a.from !== 'string' || typeof a.to !== 'string') return;
@@ -3363,27 +3506,80 @@
         const selD = (() => { const [a, b, c] = calSel.split('-').map(Number); return new Date(a, b - 1, c); })();
         const dayItems = calItems(calSel, calSel)[calSel] || [];
         h += `<div class="group-label">${escapeHTML(new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' }).format(selD))}</div>`;
-        h += dayItems.length ? '<div class="stack">' + dayItems.map(it => `<div class="card cal-item interactive-btn" role="button" onclick="triggerHaptic(); ${it.act}"><span class="ci-ic ${it.kind}" aria-hidden="true">${ico(CAL_IC[it.kind])}</span><div class="ci-main"><div class="ci-t">${escapeHTML(it.title)}</div><div class="ci-s">${escapeHTML(it.sub)}</div></div></div>`).join('') + '</div>'
+        h += dayItems.length ? '<div class="stack">' + dayItems.map(it => `<div class="card cal-item interactive-btn" role="button" onclick="triggerHaptic(); ${it.act}"><span class="ci-ic ${it.kind}" aria-hidden="true">${ico(CAL_IC[it.kind])}</span><div class="ci-main"><div class="ci-t">${escapeHTML(it.title)}</div><div class="ci-s">${escapeHTML(it.sub)}</div>${it.rsvp ? rsvpHTML(it.rsvp[0], it.rsvp[1]) : ''}</div></div>`).join('') + '</div>'
             : `<div class="card-meta" style="margin:0 2px 4px;">Nothing on this day.</div>`;
 
         // Coming up: the next 60 days in one list
         const until = isoDay(Date.now() + 60 * 864e5), soon = calItems(today, until), days = Object.keys(soon).sort();
-        const rows = []; days.forEach(d => soon[d].forEach(it => rows.push([d, it])));
+        const rows = [], seenRep = new Set(); days.forEach(d => soon[d].forEach(it => { if (it.rep) { if (seenRep.has(it.rep)) return; seenRep.add(it.rep); } rows.push([d, it]); })); // a repeating event: just its next time
         if (rows.length) {
             const wd = new Intl.DateTimeFormat(undefined, { weekday: 'short' }), mo = new Intl.DateTimeFormat(undefined, { month: 'short' });
             h += `<div class="group-label">Coming up</div><div class="stack">` + rows.slice(0, 12).map(([d, it]) => { const [a, b, c] = d.split('-').map(Number), dt = new Date(a, b - 1, c);
                 return `<div class="card cal-up interactive-btn" role="button" onclick="triggerHaptic(); ${it.act}"><span class="cu-date"><small>${escapeHTML(d === today ? 'Today' : wd.format(dt))}</small><b>${c}</b><small>${escapeHTML(mo.format(dt))}</small></span><span class="ci-ic ${it.kind}" aria-hidden="true">${ico(CAL_IC[it.kind])}</span><div class="ci-main"><div class="ci-t">${escapeHTML(it.title)}</div><div class="ci-s">${escapeHTML(it.sub)}</div></div></div>`; }).join('') + '</div>'
                 + (rows.length > 12 ? `<div class="card-meta" style="text-align:center; margin-top:6px;">and ${rows.length - 12} more</div>` : '');
         }
+        h += `<div class="group-label">On your phone's calendar</div><div id="calLinkBox" class="card cal-link">${calLinkHTML()}</div>`;
         body.innerHTML = h;
     }
-    /* Events kept off the noticeboard: db.events = [{id, t, by, title, date, time}] - only on the calendar, until deleted */
-    const CAL_EVENTS_MAX = 500;
+    // ---- The calendar in Google / Apple / Outlook: a secret link to a feed of the events, dated notes and away dates ----
+    let calLinkUrl = '';
+    function calLinkHTML() {
+        if (testMode()) return `<p class="card-meta" style="margin:0;">Not in test mode.</p>`;
+        if (!calLinkUrl) return `<p class="card-meta" style="margin:0 0 10px;">See the flat's events, dated notes and away dates in Google, Apple or Outlook Calendar. They update by themselves.</p><button class="btn-glowing interactive-btn" style="width:100%;" onclick="triggerHaptic(); calLinkGet(false)">Get the link</button>`;
+        const web = calLinkUrl.replace(/^https:/, 'webcal:'), google = 'https://calendar.google.com/calendar/r?cid=' + encodeURIComponent(web);
+        return `<div class="cal-link-btns"><a class="btn-glowing primary interactive-btn" href="${escapeHTML(google)}" target="_blank" rel="noopener">Google Calendar</a><a class="btn-glowing interactive-btn" href="${escapeHTML(web)}">Apple / Outlook</a></div>
+            <div class="acct-pw" style="margin-top:10px;"><input id="calLinkField" class="chat-note" readonly value="${escapeHTML(calLinkUrl)}" aria-label="Calendar link" onclick="this.select()"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); calLinkCopy()">Copy</button></div>
+            <p class="card-meta" style="margin:8px 2px 0;">Anyone with this link can see these events, so share it only with housemates. Calendars check it every few hours. <button class="link-btn interactive-btn" onclick="triggerHaptic(); calLinkReset()">Make a new link</button></p>`;
+    }
+    async function calLinkGet(reset) {
+        const box = document.getElementById('calLinkBox');
+        try {
+            const res = await secureFetch(`${API_URL}/calendar-link`, { method: 'POST', headers: apiHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ reset: !!reset }) }, 10000);
+            if (!res.ok) throw new Error(String(res.status));
+            const out = await res.json(); if (!out || typeof out.url !== 'string' || !out.url.startsWith(API_URL + '/cal/')) throw new Error('bad_link');
+            calLinkUrl = out.url; if (box) { box.innerHTML = calLinkHTML(); }
+            if (reset) showToast("NEW LINK MADE - THE OLD ONE STOPS WORKING", 2600);
+        } catch (e) { showToast("COULDN'T GET THE LINK - ARE YOU ONLINE?", 2600); }
+    }
+    function calLinkReset() { customConfirm("Make a new calendar link? Calendars using the old one stop getting updates until they add the new one.", () => calLinkGet(true)); }
+    async function calLinkCopy() { try { await navigator.clipboard.writeText(calLinkUrl); showToast("LINK COPIED", 1500); } catch (e) { const f = document.getElementById('calLinkField'); if (f) f.select(); } }
+    /** The days (YYYY-MM-DD, from..to) a calendar event falls on: once, or every week / month / year from its date */
+    function calOccur(e, from, to) {
+        const d0 = String(e.date); if (!CAL_REPEAT[e.repeat]) return d0 >= from && d0 <= to ? [d0] : [];
+        const [y, m, d] = d0.split('-').map(Number), [fy, fm, fd] = from.split('-').map(Number), out = [];
+        const k0 = Math.max(0, e.repeat === 'weekly' ? Math.floor((new Date(fy, fm - 1, fd) - new Date(y, m - 1, d)) / (7 * 864e5)) - 1 : e.repeat === 'monthly' ? (fy - y) * 12 + (fm - m) - 1 : fy - y - 1);
+        for (let k = k0; k < k0 + 800 && out.length < 120; k++) {
+            let dt;
+            if (e.repeat === 'weekly') dt = new Date(y, m - 1, d + 7 * k);
+            else if (e.repeat === 'monthly') { dt = new Date(y, m - 1 + k, d); if (dt.getDate() !== d) continue; } // no 31st that month: skipped
+            else { dt = new Date(y + k, m - 1, d); if (dt.getMonth() !== m - 1) continue; } // 29 February: leap years only
+            const iso = isoDay(dt.getTime()); if (iso > to) break; if (iso >= from) out.push(iso);
+        }
+        return out;
+    }
+    // ---- Going / Can't go on a one-off calendar event (db.events) or a dated note: x.rsvp = { name: 1 going | 0 not } ----
+    function rsvpTarget(kind, id) { return kind === 'event' ? calEvents().find(x => x.id === id && !CAL_REPEAT[x.repeat]) : (db.notices || []).find(x => x && x.id === id && x.event); }
+    function rsvpHTML(kind, id) {
+        const t = rsvpTarget(kind, id); if (!t || !currentUser) return '';
+        const r = t.rsvp && typeof t.rsvp === 'object' && !Array.isArray(t.rsvp) ? t.rsvp : {};
+        const yes = Object.keys(r).filter(u => r[u] === 1), no = Object.keys(r).filter(u => r[u] === 0), mine = r[currentUser];
+        const btn = (v, label, list) => `<button type="button" class="btn-pill rsvp-btn interactive-btn${mine === v ? ' on' : ''}" aria-pressed="${mine === v}" onclick="event.stopPropagation(); triggerHaptic(); rsvpSet(${jsArg(kind)}, ${jsArg(id)}, ${v})">${mine === v ? ico('check').replace('<svg', '<svg width="12" height="12"') : ''}${label}${list.length ? ' · ' + list.length : ''}</button>`;
+        return `<div class="rsvp" onclick="event.stopPropagation()">${btn(1, 'Going', yes)}${btn(0, "Can't go", no)}${yes.length ? `<span class="rsvp-who" aria-label="Going: ${escapeHTML(yes.join(', '))}">${yes.slice(0, 5).map(u => avatarHTML(u, 'xs')).join('')}</span>` : ''}</div>`;
+    }
+    function rsvpSet(kind, id, v) {
+        const t = rsvpTarget(kind, id); if (!t || !currentUser) return;
+        if (!t.rsvp || typeof t.rsvp !== 'object' || Array.isArray(t.rsvp)) t.rsvp = {};
+        if (t.rsvp[currentUser] === v) delete t.rsvp[currentUser]; else t.rsvp[currentUser] = v; // (an empty {} stays: deleting it would let another phone's answer bring this one back in the merge)
+        renderCalendar(); renderNotices(); executeActionWithSave(); // not logged: answering notifies nobody
+    }
+    function rsvpClean(o) { if (!o || typeof o !== 'object' || Array.isArray(o)) return null; const out = {}; Object.keys(o).slice(0, 40).forEach(k => { if (k !== '__proto__' && k.length <= 40 && (o[k] === 1 || o[k] === 0)) out[k] = o[k]; }); return out; } // {} kept (see rsvpSet)
+    /* Events kept off the noticeboard: db.events = [{id, t, by, title, date, time, repeat?, rsvp?}] - only on the calendar, until deleted */
+    const CAL_EVENTS_MAX = 500, CAL_REPEAT = Object.assign(Object.create(null), { weekly: 'Every week', monthly: 'Every month', yearly: 'Every year' }); // no inherited keys: "constructor" isn't a repeat
     function calEvents() { return (Array.isArray(db.events) ? db.events : []).filter(e => e && typeof e.id === 'string' && typeof e.title === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(String(e.date))); }
     function calEventDelete(id) {
         const e = calEvents().find(x => x.id === id); if (!e) return;
         if (e.by !== currentUser && !isAdmin()) { showToast(`ONLY ${escapeHTML(e.by || 'WHO ADDED IT').toUpperCase()} OR AN ADMIN CAN DELETE IT`, 2500); return; }
-        customConfirm(`Delete <b>${escapeHTML(e.title)}</b> from the calendar?`, () => { db.events = calEvents().filter(x => x.id !== id); if (!db.events.length) delete db.events; logAudit(`Deleted a calendar event: ${e.title.slice(0, 40)}`, null, true); renderCalendar(); executeActionWithSave(); });
+        customConfirm(`Delete <b>${escapeHTML(e.title)}</b> from the calendar?${CAL_REPEAT[e.repeat] ? ` It repeats (${CAL_REPEAT[e.repeat].toLowerCase()}): all its dates go.` : ''}`, () => { db.events = calEvents().filter(x => x.id !== id); if (!db.events.length) delete db.events; logAudit(`Deleted a calendar event: ${e.title.slice(0, 40)}`, null, true); renderCalendar(); executeActionWithSave(); });
     }
     function calAdd() {
         const t = document.getElementById('calTitle'), text = String(t && t.value || '').replace(/\s+/g, ' ').trim().slice(0, 200);
@@ -3391,7 +3587,8 @@
         const day = String(document.getElementById('calDate').value || '');
         if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < isoDay(Date.now())) { showToast("PICK TODAY OR A LATER DAY", 2200); return; }
         const time = String(document.getElementById('calTime').value || ''); const [y, m, d] = day.split('-').map(Number);
-        const toNotes = document.getElementById('calToNotes') ? document.getElementById('calToNotes').checked : true;
+        const repeat = CAL_REPEAT[document.getElementById('calRepeat').value] ? document.getElementById('calRepeat').value : '';
+        const toNotes = !repeat && (document.getElementById('calToNotes') ? document.getElementById('calToNotes').checked : true); // repeating: calendar only
         if (toNotes) {
             if (!Array.isArray(db.notices)) db.notices = [];
             const note = { id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), by: currentUser, text, pinned: false, event: day, exp: new Date(y, m - 1, d + 2).getTime() }; // goes by itself after the day, like a dated note
@@ -3401,9 +3598,99 @@
             if (calEvents().length >= CAL_EVENTS_MAX) { showToast("THE CALENDAR IS FULL - DELETE OLD EVENTS", 2600); return; }
             const ev = { id: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), by: currentUser, title: text, date: day };
             if (/^\d{2}:\d{2}$/.test(time)) ev.time = time;
+            if (repeat) ev.repeat = repeat;
             db.events = calEvents().concat(ev); logAudit(`Added to the calendar: ${text.slice(0, 40)} (${FMT_DM.format(new Date(y, m - 1, d))})`, null, true); // calendar only: no notification
         }
         navBack(); calSel = day; calMonth = new Date(y, m - 1, 1); renderNotices(); renderCalendar(); executeActionWithSave(); showToast("EVENT ADDED", 1400);
+    }
+
+    // ---- Meter readings (More → Meter readings): db.meters = [{id, kind, v, day, by}] (the number on the meter that day),
+    //      db.meterRates = { kind: { unit: price per unit, day: standing charge per day } } in the house's currency ----
+    const METER_KINDS = Object.assign(Object.create(null), { electric: { name: 'Electricity', unit: 'kWh' }, gas: { name: 'Gas', unit: 'units' }, water: { name: 'Water', unit: 'm³' } }), METERS_MAX = 600;
+    const FMT_N1 = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }), FMT_N3 = new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 });
+    let meterKind = 'electric';
+    function meterList(kind) { return (Array.isArray(db.meters) ? db.meters : []).filter(m => m && m.kind === kind && isFinite(Number(m.v)) && /^\d{4}-\d{2}-\d{2}$/.test(String(m.day))).sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : a.v - b.v); }
+    function meterRateOf(kind) { const r = db.meterRates && db.meterRates[kind]; return { unit: r && isFinite(Number(r.unit)) ? Number(r.unit) : 0, day: r && isFinite(Number(r.day)) ? Number(r.day) : 0 }; }
+    function meterDays(a, b) { const p = (x) => { const [y, m, d] = x.split('-').map(Number); return Date.UTC(y, m - 1, d); }; return Math.round((p(b) - p(a)) / 864e5); }
+    /** Use per day over about the last month: { perDay, days } (null without two readings on different days) */
+    function meterUse(list) {
+        if (list.length < 2) return null;
+        const last = list[list.length - 1]; let prev = null;
+        for (let i = list.length - 2; i >= 0; i--) { const gap = meterDays(list[i].day, last.day); if (gap >= 1) { prev = list[i]; if (gap >= 28) break; } }
+        if (!prev) return null; const days = meterDays(prev.day, last.day);
+        return { perDay: (last.v - prev.v) / days, days };
+    }
+    function openMeters() {
+        if (document.activeElement) document.activeElement.blur();
+        const menu = document.getElementById('sideMenu'); if (menu.classList.contains('open')) toggleMenu();
+        renderMeters(); document.getElementById('meterOverlay').style.display = 'flex';
+    }
+    function closeMeters() { document.getElementById('meterOverlay').style.display = 'none'; }
+    function meterTab(kind) { if (!METER_KINDS[kind]) return; triggerHaptic(); meterKind = kind; renderMeters(); }
+    function renderMeters() {
+        const body = document.getElementById('meterBody'); if (!body) return;
+        const k = METER_KINDS[meterKind], list = meterList(meterKind), use = meterUse(list), price = meterRateOf(meterKind), today = isoDay(Date.now()), money = viewMoney();
+        let h = `<div class="seg" role="tablist">${Object.keys(METER_KINDS).map(id => `<button class="interactive-btn${id === meterKind ? ' active' : ''}" role="tab" aria-selected="${id === meterKind}" onclick="meterTab('${id}')">${METER_KINDS[id].name}</button>`).join('')}</div>`;
+        const last = list[list.length - 1];
+        if (!last) h += `<div class="card"><p class="card-meta" style="margin:0;">No ${k.name.toLowerCase()} readings yet. Add the number on the meter today, then again in a week or a month to see how much the flat uses.</p></div>`;
+        else {
+            let t = `Last reading <b>${escapeHTML(FMT_N3.format(last.v))} ${k.unit}</b> on ${escapeHTML(dueLabel(last.day).date)}.`;
+            if (use) {
+                const month = use.perDay * 30.4;
+                t += `<br>About <b>${escapeHTML(FMT_N1.format(use.perDay))} ${k.unit} a day</b> (over ${use.days} day${use.days === 1 ? '' : 's'}), so about ${escapeHTML(FMT_N1.format(month))} ${k.unit} a month.`;
+                if (price.unit || price.day) t += `<br>At your prices that's about <b>${escapeHTML(money.fmt(month * price.unit + 30.4 * price.day))} a month</b>.`;
+                else t += `<br><span class="card-meta">Add your prices below to see what it costs.</span>`;
+            } else t += `<br><span class="card-meta">Add another reading on a later day to see how much you use.</span>`;
+            h += `<div class="card meter-sum">${t}</div>`;
+        }
+        h += `<div class="group-label">Add a reading</div><div class="card"><div class="xf-row">
+            <label style="flex:1.3; min-width:0;"><span class="field-label">Number on the meter</span><input id="meterValue" class="chat-note" inputmode="decimal" autocomplete="off" placeholder="e.g. 12345.6" onkeydown="if (event.key === 'Enter') { event.preventDefault(); meterAdd(); }"></label>
+            <label style="flex:1; min-width:0;"><span class="field-label">Day</span><input id="meterDay" type="date" class="chat-note" value="${today}" max="${today}"></label></div>
+            <button class="btn-glowing primary interactive-btn" style="width:100%; margin-top:8px;" onclick="triggerHaptic(); meterAdd()">Add reading</button></div>`;
+        if (list.length) {
+            const rows = list.map((m, i) => { const p = list[i - 1]; const d = p ? meterDays(p.day, m.day) : 0;
+                const since = p && d > 0 ? `+${FMT_N3.format(m.v - p.v)} ${k.unit} in ${d} day${d === 1 ? '' : 's'} · ${FMT_N1.format((m.v - p.v) / d)} a day` : 'First reading';
+                const mine = m.by === currentUser || isAdmin();
+                return `<div class="card"><div class="card-row" style="align-items:center;"><div style="min-width:0;"><div class="card-title">${escapeHTML(FMT_N3.format(m.v))} ${k.unit}</div><div class="card-meta" style="margin:0;">${escapeHTML(dueLabel(m.day).date)} · ${escapeHTML(since)}${m.by ? ' · ' + escapeHTML(m.by) : ''}</div></div>${mine ? `<button class="btn-pill danger interactive-btn" aria-label="Delete the reading of ${escapeHTML(dueLabel(m.day).date)}" onclick="triggerHaptic(); meterDelete(${jsArg(m.id)})">Delete</button>` : ''}</div></div>`; }).reverse();
+            h += `<div class="group-label">Readings</div><div class="stack">${rows.slice(0, 60).join('')}</div>`;
+        }
+        h += `<div class="group-label">Prices (optional)</div><div class="card"><div class="xf-row">
+            <label style="flex:1; min-width:0;"><span class="field-label">Per ${k.unit === 'units' ? 'unit' : k.unit}</span><input id="meterUnit" class="chat-note" inputmode="decimal" autocomplete="off" placeholder="e.g. 0.25" value="${price.unit ? price.unit : ''}"></label>
+            <label style="flex:1; min-width:0;"><span class="field-label">Standing charge a day</span><input id="meterStand" class="chat-note" inputmode="decimal" autocomplete="off" placeholder="e.g. 0.60" value="${price.day ? price.day : ''}"></label></div>
+            <p class="card-meta" style="margin:6px 2px 8px;">From your bill, in £. Only used for the estimate.</p>
+            <button class="btn-glowing interactive-btn" style="width:100%;" onclick="triggerHaptic(); meterSavePrices()">Save prices</button></div>`;
+        body.innerHTML = h;
+    }
+    function meterNum(v) { const s = String(v == null ? '' : v).trim().replace(/\s+/g, '').replace(/,(?=\d{3}(\D|$))/g, '').replace(',', '.'); if (!/^\d+(\.\d+)?$/.test(s)) return NaN; return Number(s); }
+    function meterAdd() {
+        const k = METER_KINDS[meterKind], v = meterNum(document.getElementById('meterValue').value), day = String(document.getElementById('meterDay').value || '');
+        if (!isFinite(v) || v < 0 || v >= 1e9) { showToast("TYPE THE NUMBER ON THE METER", 2200); document.getElementById('meterValue').focus(); return; }
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day > isoDay(Date.now())) { showToast("PICK TODAY OR AN EARLIER DAY", 2200); return; }
+        const list = meterList(meterKind), before = list.filter(m => m.day < day).pop(), after = list.find(m => m.day > day);
+        if (list.some(m => m.day === day)) { showToast("THERE'S ALREADY A READING FOR THAT DAY - DELETE IT FIRST", 2800); return; }
+        if (before && v < before.v) { showToast(`LOWER THAN THE READING ON ${escapeHTML(dueLabel(before.day).date).toUpperCase()} - CHECK THE NUMBER`, 3000); return; }
+        if (after && v > after.v) { showToast(`HIGHER THAN THE READING ON ${escapeHTML(dueLabel(after.day).date).toUpperCase()} - CHECK THE NUMBER`, 3000); return; }
+        if (!Array.isArray(db.meters)) db.meters = [];
+        if (db.meters.length >= METERS_MAX) { showToast("TOO MANY READINGS - DELETE OLD ONES", 2600); return; }
+        db.meters.push({ id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind: meterKind, v: Math.round(v * 1000) / 1000, day, by: currentUser });
+        logAudit(`Added a ${k.name.toLowerCase()} meter reading (${FMT_N3.format(v)} ${k.unit})`, null, true); // quiet: no notification
+        renderMeters(); executeActionWithSave(); showToast("READING ADDED", 1400);
+    }
+    function meterDelete(id) {
+        const m = (db.meters || []).find(x => x && x.id === id); if (!m) return;
+        if (m.by !== currentUser && !isAdmin()) { showToast(`ONLY ${escapeHTML(m.by || 'WHO ADDED IT').toUpperCase()} OR AN ADMIN CAN DELETE IT`, 2500); return; }
+        customConfirm(`Delete the reading of <b>${escapeHTML(dueLabel(m.day).date)}</b>?`, () => { db.meters = db.meters.filter(x => x !== m); if (!db.meters.length) delete db.meters; logAudit('Deleted a meter reading', null, true); renderMeters(); executeActionWithSave(); });
+    }
+    function meterSavePrices() {
+        const read = (id) => { const raw = document.getElementById(id).value.trim(); if (!raw) return 0; const x = meterNum(raw); return isFinite(x) && x <= 1000 ? x : NaN; };
+        const unit = read('meterUnit'), day = read('meterStand');
+        if (!isFinite(unit) || !isFinite(day)) { showToast("PRICES ARE NUMBERS, E.G. 0.25", 2200); return; }
+        if (!db.meterRates || typeof db.meterRates !== 'object') db.meterRates = {};
+        const r = {}; if (unit) r.unit = unit; if (day) r.day = day;
+        if (Object.keys(r).length) db.meterRates[meterKind] = r; else delete db.meterRates[meterKind];
+        if (!Object.keys(db.meterRates).length) delete db.meterRates;
+        logAudit(`Updated the ${METER_KINDS[meterKind].name.toLowerCase()} prices`, null, true);
+        renderMeters(); executeActionWithSave(); showToast("PRICES SAVED", 1400);
     }
 
     // ---- Automatic expenses (More → Automatic expenses): db.autos = [{id, by, text, amount, sym, involved, cats, freq, start, time, k, paused}]
@@ -4335,12 +4622,31 @@
         if (!shareReady()) { pendingShortcut = what; return; }
         pendingShortcut = null;
         if (what === 'add' || what === 'log') { openQuickAdd(); return; }
+        const pay = /^pay:(.{1,40})$/.exec(String(what || ''));
+        if (pay) { // "Pay Ali" on a reminder: Settle up opens and presses Ali's Pay button (the same amount and link as there)
+            const to = pay[1]; navCloseAll(); openDebts();
+            const tapped = isNativeApp() || !!(navigator.userActivation && navigator.userActivation.isActive); // the app opens links itself; a browser only after a tap
+            setTimeout(() => {
+                // Ali's Pay buttons: the house bills, and each IOU you owe him. Only one: pressed for you; more: you pick
+                const all = [...document.querySelectorAll('#debtsOverlay button[data-pay]')].filter(x => x.dataset.pay === to), b = all[0];
+                if (!b) { showToast(`NOTHING TO PAY ${escapeHTML(to).toUpperCase()} RIGHT NOW`, 2600); return; }
+                if (tapped && all.length === 1) { b.click(); return; }
+                b.scrollIntoView({ block: 'center', behavior: revealMotionOff() ? 'auto' : 'smooth' }); b.focus({ preventScroll: true }); all.forEach(x => flashDone(x.closest('.card') || x));
+                showToast(all.length > 1 ? `YOU OWE ${escapeHTML(to).toUpperCase()} FOR MORE THAN ONE THING - TAP THE PAY YOU MEAN` : `TAP PAY TO OPEN ${escapeHTML(to).toUpperCase()}'S PAYMENT LINK`, 3200);
+            }, 350);
+            return;
+        }
         navCloseAll();
         if (what === 'shopping' || what === 'shop') openShopping();
         else if (what === 'notices') openNotices();
         else if (what === 'settle') openDebts();
     }
     window.openShortcut = openShortcut;
+    // From a notification (the website: ?go=... or a message from the service worker): settle, shopping, notices, pay:<name>
+    const GO_RE = /^(settle|shopping|notices|pay:[^<>"'&\\/]{1,40})$/;
+    function openGo(go) { go = String(go || ''); if (GO_RE.test(go)) openShortcut(go); }
+    window.openGo = openGo;
+    (() => { try { const u = new URL(location.href), g = u.searchParams.get('go'); if (!g) return; u.searchParams.delete('go'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); openGo(g); } catch (e) {} })();
 
     // ---- "I've paid" -> "Got it": the person who owes says they paid, the person owed confirms ----
     // Claims live next to paidStatus: db.payClaims[key] (current cycle, key may end in _#tag) or arc.payClaims[key].
@@ -4414,7 +4720,7 @@
         const list = liveNotices().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.t - a.t);
         setHTML(document.getElementById('noticeList'), !localDbLoaded ? skelCards(3) : list.length ? list.map(n => `<div class="card${n.pinned ? ' selected' : ''}${seenNoticeIds && !seenNoticeIds.has(n.id) ? ' enter' : ''}" data-nid="${escapeHTML(n.id)}">
                 ${n.pinned || n.exp || n.event || n.poll ? `<div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">${n.poll ? `<span class="tag">${ico('chart').replace('<svg', '<svg width="12" height="12"')}Poll</span>` : ''}${eventTagHTML(n)}${n.pinned ? `<span class="tag">${ico('pin').replace('<svg', '<svg width="12" height="12"')}Pinned</span>` : ''}${n.exp ? `<span class="tag muted">${ico('clock').replace('<svg', '<svg width="12" height="12"')}${expiryLabel(n.exp)}</span>` : ''}</div>` : ''}
-                <div class="card-text">${mentionify(linkify(n.text))}</div>${notePhotosHTML(n)}${pollHTML(n)}${reactsHTML(n)}${seenByHTML(n)}
+                <div class="card-text">${mentionify(linkify(n.text))}</div>${notePhotosHTML(n)}${pollHTML(n)}${n.event ? rsvpHTML('note', n.id) : ''}${reactsHTML(n)}${seenByHTML(n)}
                 <div class="card-row" style="margin-top:10px;"><span style="display:flex; align-items:center; gap:8px;" class="card-meta">${avatarHTML(n.by || '?', 'sm')}${escapeHTML(n.by || '')} · ${new Date(n.t).toLocaleDateString()}</span>
                 <span style="display:flex; gap:4px;"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); toggleNoticePin(${jsArg(n.id)})">${n.pinned ? 'Unpin' : 'Pin'}</button>${n.by === currentUser
                     ? `<button class="btn-pill interactive-btn" onclick="triggerHaptic(); editNotice(${jsArg(n.id)})">Edit</button><button class="btn-pill danger interactive-btn" onclick="triggerHaptic(); deleteNotice(${jsArg(n.id)})">Delete</button>`
@@ -4454,7 +4760,7 @@
         const event = /^\d{4}-\d{2}-\d{2}$/.test(document.getElementById('noticeDate').value) ? document.getElementById('noticeDate').value : '';
         // A dated note with no "remove after" goes by itself the day after the event
         const eventEnd = event ? (() => { const [y, m, d] = event.split('-').map(Number); return new Date(y, m - 1, d + 2).getTime(); })() : 0;
-        const exp = days ? Date.now() + days * 864e5 : (!sel.dataset.touched && eventEnd) ? eventEnd : 0;
+        const exp = sel.value === 'sun' ? afterSunday() : days ? Date.now() + days * 864e5 : (!sel.dataset.touched && eventEnd) ? eventEnd : 0;
         // Poll: the first line is the question, each next line an answer (none = Yes / No)
         const pollOn = document.getElementById('noticePollChip').getAttribute('aria-pressed') === 'true' && !(n && n.poll);
         let qText = text, poll = null;
@@ -4462,6 +4768,7 @@
             qText = text.replace(/\s+/g, ' ').slice(0, 300);
             let opts = pollAnswers(); if (opts.length < 2) opts = ['Yes', 'No'];
             poll = { opts, votes: {} };
+            const closes = pollCloseAt(document.getElementById('pollCloses').value); if (closes) poll.closes = closes;
         }
         if (n) {
             n.text = n.poll ? text.split(/\n+/)[0].trim().slice(0, 300) || n.text : text; n.t = Date.now(); n.by = currentUser; n.pinned = pin; n.seen = []; // changed: everyone reads it again
@@ -4484,6 +4791,8 @@
         const ms = document.getElementById('mentionSuggest'); if (ms) ms.style.display = 'none';
         cancelNoticeEdit(); renderNotices(); executeActionWithSave();
     }
+    /** Midnight at the end of the coming Sunday (today's, if it's Sunday) */
+    function afterSunday() { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); return d.getTime(); }
     function editNotice(id) {
         const n = (db.notices || []).find(x => x.id === id); if (!n || n.by !== currentUser || noteUploading) return; editingNoticeId = id; const input = document.getElementById('noticeInput'); input.value = n.text; growBox(input);
         document.getElementById('noticeSaveBtn').setAttribute('aria-label', 'Save note'); document.getElementById('noticeCancelEdit').style.display = ''; document.getElementById('noticeComposer').classList.add('editing');
@@ -4552,6 +4861,7 @@
         const box = document.getElementById('pollFields'); if (!box) return;
         if (on) { if (!box.children.length) { pollFieldAdd(true); pollFieldAdd(true); } box.style.display = 'flex'; }
         else { box.innerHTML = ''; box.style.display = 'none'; }
+        const cr = document.getElementById('pollCloseRow'); if (cr) { cr.style.display = on ? '' : 'none'; if (!on) document.getElementById('pollCloses').value = ''; }
         const nb = document.getElementById('noticeBox'); if (nb) nb.classList.toggle('poll-on', !!on);
         noticeChipsSync();
     }
@@ -4586,16 +4896,33 @@
         if (!n.event) return ''; const e = eventLeft(n.event);
         return `<span class="tag${e.past ? ' muted' : ''}">${ico('calendar').replace('<svg', '<svg width="12" height="12"')}${escapeHTML(e.date)}${n.eventTime ? ' ' + escapeHTML(n.eventTime) : ''} · ${escapeHTML(e.left)}</span>`;
     }
+    /** When voting closes, from the composer's choice ('' = never) */
+    function pollCloseAt(v) {
+        const now = Date.now(), H = 3600e3;
+        if (v === '1h') return now + H; if (v === '1d') return now + 24 * H; if (v === '3d') return now + 72 * H; if (v === '7d') return now + 168 * H;
+        if (v === 'tonight') { const d = new Date(); d.setHours(22, 0, 0, 0); if (d.getTime() <= now + 5 * 60e3) d.setDate(d.getDate() + 1); return d.getTime(); }
+        return 0;
+    }
+    /** "closes in 40 min" / "closes in 5 h" / "closes in 3 days" */
+    function pollLeft(t) { const ms = t - Date.now(), m = Math.round(ms / 60000), h = Math.round(ms / 3600000); return ms < 90 * 60000 ? `closes in ${Math.max(1, m)} min` : h < 36 ? `closes in ${h} h` : `closes in ${Math.round(ms / 864e5)} days`; }
+    const pollClosed = (p) => !!(p && Number(p.closes) > 0 && Number(p.closes) <= Date.now());
     function pollHTML(n) {
         const p = n.poll; if (!p || !Array.isArray(p.opts)) return '';
         const votes = p.votes && typeof p.votes === 'object' ? p.votes : {}; const voters = Object.keys(votes).filter(u => Number.isInteger(votes[u]) && votes[u] >= 0 && votes[u] < p.opts.length);
-        const mine = votes[currentUser]; const total = voters.length;
-        return `<div class="poll">${p.opts.map((o, i) => { const who = voters.filter(u => votes[u] === i); const pct = total ? Math.round(who.length / total * 100) : 0;
-            return `<button type="button" class="poll-opt interactive-btn${mine === i ? ' mine' : ''}" aria-pressed="${mine === i}" onclick="triggerHaptic(); pollVote(${jsArg(n.id)}, ${i})"><span class="poll-fill" style="width:${pct}%;"></span><span class="poll-txt">${mine === i ? ico('check').replace('<svg', '<svg width="13" height="13"') : ''}${escapeHTML(o)}</span><span class="poll-who">${who.slice(0, 4).map(u => avatarHTML(u, 'xs')).join('')}</span><span class="poll-n">${who.length}</span></button>`; }).join('')}
-            <div class="card-meta" style="margin:2px 2px 0;">${total} vote${total === 1 ? '' : 's'}${(db.users || []).length ? ` of ${(db.users || []).length}` : ''} · tap to vote, tap again to take it back</div></div>`;
+        const mine = votes[currentUser]; const total = voters.length, closed = pollClosed(p);
+        const counts = p.opts.map((o, i) => voters.filter(u => votes[u] === i).length), max = Math.max(0, ...counts);
+        const top = max ? counts.map((c, i) => c === max ? i : -1).filter(i => i >= 0) : [];
+        const meta = closed ? (!total ? 'Voting closed · nobody voted' : top.length > 1 ? `Voting closed · a tie (${max} vote${max === 1 ? '' : 's'} each)` : `Voting closed · "${escapeHTML(p.opts[top[0]])}" won with ${max} of ${total}`)
+            : `${total} vote${total === 1 ? '' : 's'}${(db.users || []).length ? ` of ${(db.users || []).length}` : ''}${p.closes ? ' · ' + pollLeft(Number(p.closes)) : ''} · tap to vote, tap again to take it back`;
+        return `<div class="poll${closed ? ' closed' : ''}">${p.opts.map((o, i) => { const who = voters.filter(u => votes[u] === i); const pct = total ? Math.round(who.length / total * 100) : 0;
+            const inner = `<span class="poll-fill" style="width:${pct}%;"></span><span class="poll-txt">${mine === i ? ico('check').replace('<svg', '<svg width="13" height="13"') : ''}${escapeHTML(o)}</span><span class="poll-who">${who.slice(0, 4).map(u => avatarHTML(u, 'xs')).join('')}</span><span class="poll-n">${who.length}</span>`;
+            return closed ? `<div class="poll-opt${mine === i ? ' mine' : ''}${top.includes(i) ? ' won' : ''}">${inner}</div>`
+                : `<button type="button" class="poll-opt interactive-btn${mine === i ? ' mine' : ''}" aria-pressed="${mine === i}" onclick="triggerHaptic(); pollVote(${jsArg(n.id)}, ${i})">${inner}</button>`; }).join('')}
+            <div class="card-meta" style="margin:2px 2px 0;">${meta}</div></div>`;
     }
     function pollVote(id, i) {
         const n = (db.notices || []).find(x => x.id === id); if (!n || !n.poll || !currentUser) return;
+        if (pollClosed(n.poll)) { showToast("VOTING HAS CLOSED", 2000); renderNotices(); return; }
         if (!n.poll.votes || typeof n.poll.votes !== 'object' || Array.isArray(n.poll.votes)) n.poll.votes = {};
         if (n.poll.votes[currentUser] === i) delete n.poll.votes[currentUser]; else n.poll.votes[currentUser] = i;
         renderNotices(); executeActionWithSave(); // not logged: voting notifies nobody
@@ -4653,8 +4980,7 @@
     function setReact(id, emoji) {
         const n = (db.notices || []).find(x => x.id === id); if (!n || !currentUser) return;
         if (!n.reacts || typeof n.reacts !== 'object' || Array.isArray(n.reacts)) n.reacts = {};
-        if (!emoji || n.reacts[currentUser] === emoji) delete n.reacts[currentUser]; else n.reacts[currentUser] = emoji;
-        if (!Object.keys(n.reacts).length) delete n.reacts;
+        if (!emoji || n.reacts[currentUser] === emoji) delete n.reacts[currentUser]; else n.reacts[currentUser] = emoji; // (an empty {} stays, as with Going / Can't go)
         renderNotices(); executeActionWithSave();
     }
     function reactDown(ev, id) {
@@ -5126,7 +5452,57 @@
         closeSettings(); 
         restoreCache = { backup: null, version: null };
         document.getElementById('restoreOverlay').style.display = 'flex';
-        renderRestoreList('backup');
+        renderRestoreList('backup'); restoreOwnerSync();
+    }
+    // Only the flat's owner can restore (the server checks): say who's signed in before anyone picks a backup.
+    // restoreBlock: '' = fine or not known yet (the server decides), 'signin' = nobody signed in, 'other' = someone else is
+    const RESTORE_MSG = { signin: "Sign in as the flat's owner to restore", other: "Only the flat's owner can restore. You're signed in with another account" };
+    let restoreBlock = '', restoreOwnerSeq = 0;
+    async function restoreOwnerSync() {
+        const el = document.getElementById('restoreOwner'); if (!el) return; const seq = ++restoreOwnerSeq; restoreBlock = '';
+        el.style.display = 'none'; if (testMode()) return;
+        const say = (h) => { if (seq === restoreOwnerSeq) { el.innerHTML = h; el.style.display = ''; } };
+        const unsure = `<span class="card-meta" style="margin:0;">Couldn't check who's signed in. Restoring needs the flat owner's account.</span>`;
+        try { // a flat nobody has linked to an account yet restores as before: nothing to say
+            const res = await secureFetch(`${API_URL}/owner`, { headers: apiHeaders() }, 8000); const o = res.ok ? await res.json() : null;
+            if (seq !== restoreOwnerSeq) return; if (o && o.owned === false) return;
+        } catch (e) { if (seq !== restoreOwnerSeq) return; }
+        say(`<span class="card-meta" style="margin:0;">Checking who's signed in...</span>`);
+        let user;
+        try { user = await Promise.race([fb().then(x => x.auth.currentUser), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 8000))]); } catch (e) { say(unsure); return; }
+        if (seq !== restoreOwnerSeq) return;
+        if (!user) { restoreBlock = 'signin'; say(`${ico('lock')}<span>Only the flat's owner can restore. Sign in with their account first.</span><button class="btn-pill primary interactive-btn" onclick="triggerHaptic(); restoreSignIn()">Sign in</button>`); return; }
+        try {
+            const me = await acctApi('/account/me'); if (seq !== restoreOwnerSeq) return;
+            const mine = Array.isArray(me.flats) && me.flats.some(f => f && f.code === (flatCode() || 'HOUSE')); restoreBlock = mine ? '' : 'other';
+            say(mine ? `${ico('check')}<span>Signed in as <b>${escapeHTML(user.email || '')}</b>, the flat's owner.</span>`
+                : `${ico('lock')}<span><b>${escapeHTML(user.email || '')}</b> isn't this flat's owner, so it can't restore.</span><button class="btn-pill interactive-btn" onclick="triggerHaptic(); restoreSignIn()">Switch</button>`);
+        } catch (e) { say(unsure); }
+    }
+    function restoreSignIn(msg) { closeRestore(); openAccount(); if (msg) acctSay(msg, true); }
+    /** What restoring this copy would change for everyone, compared with the data now (HTML, names escaped) */
+    function restoreDiffHTML(snap) {
+        if (!snap || typeof snap !== 'object' || Array.isArray(snap)) return '';
+        const idOf = (x) => x && typeof x === 'object' ? (x.id != null ? 'i' + x.id : x.start != null ? 'a' + x.start + '|' + x.end + '|' + (x.tag || '') : null) : null;
+        const kinds = [['expenses', 'expense', 'expenses'], ['shopping', 'shopping item', 'shopping items'], ['notices', 'note', 'notes'], ['events', 'calendar event', 'calendar events'], ['ious', 'IOU', 'IOUs'], ['archives', 'past cycle', 'past cycles']];
+        const lines = [];
+        kinds.forEach(([f, one, many]) => {
+            const map = (l) => new Map((Array.isArray(l) ? l : []).map(x => [idOf(x), x]).filter(([k]) => k));
+            const now = map(db[f]), then = map(snap[f]); let gone = 0, back = 0, changed = 0;
+            now.forEach((x, k) => { if (!then.has(k)) gone++; else if (JSON.stringify(x) !== JSON.stringify(then.get(k))) changed++; });
+            then.forEach((x, k) => { if (!now.has(k)) back++; });
+            const w = (n) => `${n} ${n === 1 ? one : many}`, parts = [];
+            if (gone) parts.push(`<b>${w(gone)}</b> disappear${gone === 1 ? 's' : ''}`);
+            if (back) parts.push(`${w(back)} come${back === 1 ? 's' : ''} back`);
+            if (changed && f === 'expenses') parts.push(`${w(changed)} change${changed === 1 ? 's' : ''} back`);
+            if (parts.length) lines.push(parts.join(', '));
+        });
+        const uNow = Array.isArray(db.users) ? db.users : [], uThen = Array.isArray(snap.users) ? snap.users.filter(u => typeof u === 'string') : [];
+        const lost = uNow.filter(u => !uThen.includes(u)), found = uThen.filter(u => !uNow.includes(u));
+        if (lost.length) lines.push(`<b>${escapeHTML(lost.join(', '))}</b> ${lost.length === 1 ? 'is' : 'are'} taken off the housemates`);
+        if (found.length) lines.push(`${escapeHTML(found.join(', '))} ${found.length === 1 ? 'comes' : 'come'} back as housemate${found.length === 1 ? '' : 's'}`);
+        if (typeof snap.startDate === 'string' && snap.startDate !== db.startDate) { let d = snap.startDate; try { d = formatNiceDate(snap.startDate); } catch (e) {} lines.push(`The current cycle goes back to the one from ${escapeHTML(String(d))}`); }
+        return lines.length ? `What changes for everyone:<br>• ${lines.join('<br>• ')}` : `Nothing in the expenses, lists, notes or calendar changes (only settings might).`;
     }
     function closeRestore() { document.getElementById('restoreOverlay').style.display = 'none'; }
     async function renderRestoreList(kind) {
@@ -5154,9 +5530,19 @@
             return `<div class="card"><div class="card-row"><div><div class="card-title">${escapeHTML(when)}</div><div class="card-meta">${sub}</div></div>${btn}</div></div>`;
         }).join('');
     }
-    function confirmRestore(kind, id, when) {
+    let restoreChecking = false;
+    async function confirmRestore(kind, id, when) {
+        if (restoreBlock) { restoreSignIn(RESTORE_MSG[restoreBlock]); return; }
+        if (restoreChecking) return; restoreChecking = true;
+        let diff = ''; const loader = document.getElementById('loading');
+        if (!isSyncing) { loader.innerText = "CHECKING..."; loader.style.display = 'block'; }
+        try { // the copy itself, to say what restoring it changes
+            const res = await secureFetch(`${API_URL}/${kind === 'backup' ? 'backups' : 'versions'}/${encodeURIComponent(id)}`, { headers: apiHeaders() }, 12000);
+            if (res.ok) diff = restoreDiffHTML(await res.json());
+        } catch (e) { /* offline or slow: confirm without the list */ }
+        finally { restoreChecking = false; if (!isSyncing) { loader.style.display = 'none'; loader.innerText = "SYNCING..."; } }
         const pending = needsSync ? '<br><br><b style="color:var(--danger)">Changes on this phone that haven\'t synced yet will be lost.</b>' : '';
-        customConfirm(`Restore everything to <b>${escapeHTML(when)}</b>?<br><br>Anything added or changed after that will disappear for everyone.${pending}`, () => doRestore(kind, id));
+        customConfirm(`Restore everything to <b>${escapeHTML(when)}</b>?<br><br>${diff || 'Anything added or changed after that will disappear for everyone.'}${pending}`, () => doRestore(kind, id));
     }
     async function doRestore(kind, id) {
         if (testMode()) { showToast("NOT IN TEST MODE", 2500); return; }
@@ -5169,7 +5555,7 @@
             const getAuth = (async () => { const { auth: a } = await fb(); return a.currentUser ? { Authorization: 'Bearer ' + await a.currentUser.getIdToken() } : {}; })().catch(() => ({}));
             const auth = await Promise.race([getAuth, new Promise(r => setTimeout(() => r({}), 8000))]); // none: the server says what's missing
             const res = await secureFetch(`${API_URL}/restore`, { method: 'POST', headers: apiHeaders(Object.assign({ 'Content-Type': 'application/json' }, auth)), body: JSON.stringify({ kind, id: kind === 'version' ? Number(id) : id, user: currentUser }) }, 20000);
-            if (res.status === 403) { const b = await res.json().catch(() => ({})); ownerMsg = b.error === 'owner_only' ? "Only the flat's owner can restore. You're signed in with another account" : b.error === 'signed_out' ? "Sign in as the flat's owner to restore" : ''; }
+            if (res.status === 403) { const b = await res.json().catch(() => ({})); ownerMsg = b.error === 'owner_only' ? RESTORE_MSG.other : b.error === 'signed_out' ? RESTORE_MSG.signin : ''; }
             if (!res.ok) throw new Error(String(res.status));
             const out = await res.json(); if (!out || !out.db) throw new Error('bad_response');
             clearTimeout(saveTimeout); clearTimeout(saveRetryTimer);
@@ -5268,14 +5654,15 @@
         const controller = new AbortController(); const id = setTimeout(() => controller.abort(), timeoutMs);
         try {
             const response = await fetch(url, { ...options, signal: controller.signal, cache: 'no-store', headers: { ...options.headers, 'Pragma': 'no-cache', 'Cache-Control': 'no-cache' } }); clearTimeout(id); noteDeviceToken(response);
+            if (response.status === 401 && String(url).startsWith(API_URL)) { const b = await response.clone().json().catch(() => ({})); if (b && b.error === 'removed') { try { localStorage.removeItem('house_device'); } catch (e) {} phoneRemoved = true; } }
             const contentType = response.headers.get("content-type"); if (contentType && contentType.indexOf("text/html") !== -1 && !url.includes('api.imgbb')) { throw new Error("CAPTIVE_PORTAL_DETECTED"); } return response;
         } catch (error) { clearTimeout(id); throw error; }
     }
 
-    let flatLinkShown = false;
+    let flatLinkShown = false, phoneRemoved = false;
     async function loadData(force = false) {
         if (flatMoved()) return; // another tab switched flats: this one is reloading
-        if (!houseKey()) { showLock(); return; }
+        if (!houseKey()) { let m = ''; try { m = sessionStorage.getItem('lock_msg') || ''; sessionStorage.removeItem('lock_msg'); } catch (e) {} showLock(m.slice(0, 120)); return; } // (lock_msg: why the page started again)
         if (testMode()) { if (!localDbLoaded) loadLocalBackup(); else { renderUsers(); if (currentUser) render(); } runPendingQuickAdd(); return; } // test mode: the server is never asked
         if (isSyncing) return; if (!force && Date.now() - lastSyncTime < 2500) return;
         lastSyncTime = Date.now(); isSyncing = true;
@@ -5285,7 +5672,7 @@
         const syncIcon = document.getElementById('syncIconElement'); if(syncIcon) syncIcon.classList.add('spin');
         try {
             const res = await secureFetch(`${API_URL}/db`, { headers: apiHeaders() });
-            if (res.status === 401) { const b = await res.json().catch(() => ({})); throw new Error(b.error === 'locked' ? "LOCKED" : b.error === 'no_flat' ? "NOFLAT" : "AUTH"); }
+            if (res.status === 401) { const b = await res.json().catch(() => ({})); throw new Error(b.error === 'locked' ? "LOCKED" : b.error === 'no_flat' ? "NOFLAT" : b.error === 'removed' ? "REMOVED" : "AUTH"); }
             if (res.status === 429) throw new Error("429"); if (!res.ok) throw new Error("HTTP_API_ERROR");
             hideLock();
             const data = await res.json(); const targetData = data.record ? data.record : data;
@@ -5313,7 +5700,8 @@
             sinceInit(); eventStripSync(); flatUiSync(); rememberFlat();
             if (linkFlat && linkFlat !== (flatCode() || 'HOUSE') && !flatLinkShown) { flatLinkShown = true; setTimeout(openFlats, 600); } // an invite to another flat
         } catch (e) {
-            if (e.message === "AUTH") { forgetHouseKey(); showLock("Wrong password. Try again"); }
+            if (e.message === "AUTH") { forgetHouseKey(); showLock(phoneRemoved ? "The flat's owner took this phone off. Type the password to join again" : "Wrong password. Try again"); phoneRemoved = false; }
+            else if (e.message === "REMOVED") { phoneRemoved = false; forgetHouseKey(); showLock("The flat's owner took this phone off. Type the password to join again"); }
             else if (e.message === "NOFLAT") { forgetHouseKey(); showLock("No flat has that code. Check it and try again"); } // (the code stays stored: typing another one starts clean there)
             else if (e.message === "LOCKED") { showLock("Too many wrong PINs on this network. Try again in an hour"); }
             else if (e.message === "429") { setTimeout(() => { loadData(true); }, 1500); } else if (e.message === "HTTP_API_ERROR") { showToast("CLOUD SERVER OFFLINE", 3000); loadLocalBackup(); } else { showToast("OFFLINE - LOCAL MODE", 2000); loadLocalBackup(); }
@@ -5345,7 +5733,7 @@
             } else if (!out.db) { setDbVersion(ver); } // newer local changes are waiting; they're based on what we just saved
             // (merged + newer local changes: keep the old base so the next save merges again)
         })
-        .catch((e) => { if (e.message === "AUTH") { setNeedsSync(true); forgetHouseKey(); showLock("Wrong PIN. Try again"); } else if (e.message === "429" && retryCount < 2) { setTimeout(() => { saveData(retryCount + 1); }, 1500 * (retryCount + 1)); } else { if (e.message === "REJECTED") { setNeedsSync(false); offlineActionsCount = 0; updateOfflineBadge(); showToast("SERVER REFUSED THAT SAVE - RELOADING", 3000); setTimeout(() => loadData(true), 500); } else { setNeedsSync(true); scheduleSaveRetry(15000); } } })
+        .catch((e) => { if (e.message === "AUTH") { setNeedsSync(true); forgetHouseKey(); showLock(phoneRemoved ? "The flat's owner took this phone off. Type the password to join again" : "Wrong PIN. Try again"); phoneRemoved = false; } else if (e.message === "429" && retryCount < 2) { setTimeout(() => { saveData(retryCount + 1); }, 1500 * (retryCount + 1)); } else { if (e.message === "REJECTED") { setNeedsSync(false); offlineActionsCount = 0; updateOfflineBadge(); showToast("SERVER REFUSED THAT SAVE - RELOADING", 3000); setTimeout(() => loadData(true), 500); } else { setNeedsSync(true); scheduleSaveRetry(15000); } } })
         .finally(() => { if(syncIcon) syncIcon.classList.remove('spin'); isSyncing = false; document.body.style.overscrollBehavior = ''; if (editSeq !== seqAtStart) { clearTimeout(saveTimeout); saveTimeout = setTimeout(() => { saveData(); }, 1500); } });
     }
 
@@ -5570,7 +5958,7 @@
             const c0 = claims[mine ? settleKey(currentUser, n) : settleKey(n, currentUser)], claim = c0 && Math.abs(c0.amt - v) <= 0.01 ? c0 : null;
             let actions, banner = '';
             if (mine) {
-                actions = `<button class="btn-pill primary interactive-btn" aria-label="Pay ${escapeHTML(n)}" onclick="triggerHaptic(); payNow(${jsArg(n)}, ${(v * rate).toFixed(2)})">Pay</button>`
+                actions = `<button class="btn-pill primary interactive-btn" data-pay="${escapeHTML(n)}" aria-label="Pay ${escapeHTML(n)}" onclick="triggerHaptic(); payNow(${jsArg(n)}, ${(v * rate).toFixed(2)})">Pay</button>`
                     + (claim ? `<span class="tag muted">Waiting for ${escapeHTML(n)}</span>` : `<button class="btn-pill interactive-btn" aria-label="Tell ${escapeHTML(n)} I've paid" onclick="triggerHaptic(); claimSettle(${jsArg(n)})">I've paid</button>`);
             } else {
                 actions = `<button class="btn-pill interactive-btn" aria-label="Remind ${escapeHTML(n)}" onclick="sendNudge(${jsArg(n)}, ${v * rate}, ${jsArg(sym)})">Remind</button>`
@@ -5830,6 +6218,9 @@
             // Automatic expenses (who pays, who set it up, the split), calendar events, categories and the "left" list follow the new name too
             (db.autos || []).forEach(r => { if (!r) return; if (r.by === oldName) r.by = n; if (r.madeBy === oldName) r.madeBy = n; if (Array.isArray(r.involved)) r.involved = swapIn(r.involved); });
             (db.events || []).forEach(e => { if (e && e.by === oldName) e.by = n; });
+            const moveRsvp = (x) => { const r = x && x.rsvp; if (r && typeof r === 'object' && oldName in r && !(n in r)) { r[n] = r[oldName]; delete r[oldName]; } };
+            (db.events || []).forEach(moveRsvp); (db.notices || []).forEach(moveRsvp);
+            (db.meters || []).forEach(m => { if (m && m.by === oldName) m.by = n; });
             (db.cats || []).forEach(c => { if (c && c.by === oldName) c.by = n; });
             if (Array.isArray(db.leaving)) db.leaving = swapIn(db.leaving);
             (db.auditLog || []).forEach(a => { if (!a) return; a.who = swapIn(a.who); if (Array.isArray(a.to)) a.to = swapIn(a.to); else if (a.to === oldName) a.to = n; });
@@ -6336,8 +6727,24 @@
         if (db.events != null) {
             const seenEv = new Set();
             db.events = items(db.events).filter(e => typeof e.id === 'string' && /^v[a-z0-9]{3,24}$/.test(e.id) && !seenEv.has(e.id) && seenEv.add(e.id) && typeof e.title === 'string' && e.title.trim() && /^\d{4}-\d{2}-\d{2}$/.test(String(e.date))).slice(-CAL_EVENTS_MAX);
-            db.events.forEach(e => { e.title = e.title.slice(0, 200); if (e.time != null && !/^\d{2}:\d{2}$/.test(String(e.time))) delete e.time; if (e.by != null && typeof e.by !== 'string') delete e.by; });
+            db.events.forEach(e => { e.title = e.title.slice(0, 200); if (e.time != null && !/^\d{2}:\d{2}$/.test(String(e.time))) delete e.time; if (e.by != null && typeof e.by !== 'string') delete e.by;
+                if (e.repeat != null && !CAL_REPEAT[e.repeat]) delete e.repeat; if (e.rsvp != null) { const r = rsvpClean(e.rsvp); if (r && !e.repeat) e.rsvp = r; else delete e.rsvp; } });
             if (!db.events.length) delete db.events;
+        }
+        if (db.meters != null) {
+            const seenM = new Set();
+            db.meters = items(db.meters).filter(m => typeof m.id === 'string' && /^m[a-z0-9]{3,24}$/.test(m.id) && !seenM.has(m.id) && seenM.add(m.id) && typeof m.kind === 'string' && !!METER_KINDS[m.kind] && /^\d{4}-\d{2}-\d{2}$/.test(String(m.day)) && isFinite(Number(m.v)) && Number(m.v) >= 0 && Number(m.v) < 1e9).slice(-METERS_MAX);
+            db.meters.forEach(m => { m.v = Number(m.v); if (m.by != null && typeof m.by !== 'string') delete m.by; });
+            if (!db.meters.length) delete db.meters;
+        }
+        if (db.meterRates != null) {
+            if (!isObj(db.meterRates)) delete db.meterRates;
+            else {
+                Object.keys(db.meterRates).forEach(k => { const r = db.meterRates[k]; if (!METER_KINDS[k] || !isObj(r)) { delete db.meterRates[k]; return; }
+                    Object.keys(r).forEach(f => { const x = Number(r[f]); if ((f === 'unit' || f === 'day') && isFinite(x) && x > 0 && x <= 1000) r[f] = x; else delete r[f]; });
+                    if (!Object.keys(r).length) delete db.meterRates[k]; });
+                if (!Object.keys(db.meterRates).length) delete db.meterRates;
+            }
         }
         if (db.autos != null) {
             db.autos = items(db.autos).filter(autoValid).slice(0, AUTO_MAX);
@@ -6369,6 +6776,8 @@
         // Notes can expire (n.exp, a time): only a real number counts
         db.notices.forEach(n => { if (n && n.photos != null) { const ph = Array.isArray(n.photos) && n.photos.every(notePhotoOk) ? n.photos.slice(0, NOTE_MAX_PHOTOS) : []; if (ph.length) { n.photos = ph; if (!Array.isArray(n.photoDel) || n.photoDel.length !== ph.length || !n.photoDel.every(d => typeof d === 'string')) delete n.photoDel; } else { delete n.photos; delete n.photoDel; } } });
         db.notices.forEach(n => { if (n.exp != null) { const e = Number(n.exp); if (isFinite(e) && e > 0) n.exp = e; else delete n.exp; } });
+        // Going / Can't go (dated notes) and a poll's closing time
+        db.notices.forEach(n => { if (n.rsvp != null) { const r = rsvpClean(n.rsvp); if (r && n.event) n.rsvp = r; else delete n.rsvp; } if (isObj(n.poll) && n.poll.closes != null) { const c = Number(n.poll.closes); if (isFinite(c) && c > 0) n.poll.closes = c; else delete n.poll.closes; } });
         if (db.settleClaims != null) { db.settleClaims = objOr(db.settleClaims); Object.keys(db.settleClaims).forEach(k => { const c = db.settleClaims[k]; if (!isObj(c) || typeof c.by !== 'string' || !isFinite(Number(c.amt))) delete db.settleClaims[k]; else c.amt = Number(c.amt); }); }
         db.archives = items(db.archives);
         db.archives.forEach(a => {
@@ -6518,32 +6927,92 @@
         document.getElementById('photoSub').innerText = has ? 'Everyone in the house sees this next to your name.' : 'Add a photo so housemates can spot your expenses at a glance.';
         const set = document.getElementById('myPhotoState'); if (set) set.innerHTML = avatarHTML(currentUser, 'sm');
     }
-    /** Centre-square crop to 128 px JPEG (~5 KB) */
-    function makeAvatar(file) {
+    async function onAvatarPicked(input) {
+        const file = input.files && input.files[0]; input.value = ''; if (!file || !currentUser) return;
+        cropOpen(file); // you pick the part to keep
+    }
+    function setAvatar(data) {
+        if (!currentUser || !AVATAR_RE.test(String(data || ''))) return;
+        db.avatars[currentUser] = data;
+        logAudit("Updated profile photo", null, true);
+        renderUsers(); render(); renderPhotoSheet(); executeActionWithSave(); showToast("PHOTO SAVED", 1500);
+    }
+    // ---- Cropping a new photo: drag to move, pinch / scroll / slider to zoom, turn in quarter turns; the circle is kept.
+    //      crop = { src: canvas, w, h, z: zoom 1-5, x, y: offset of the photo's centre from the square's centre (px), r: degrees } ----
+    let crop = null;
+    async function cropOpen(file) {
+        const src = await cropSource(file); if (!src) { showToast("COULDN'T USE THAT PHOTO", 2500); return; }
+        crop = { src, w: src.width, h: src.height, z: 1, x: 0, y: 0, r: 0 };
+        const img = document.getElementById('cropImg'); img.src = src.toDataURL('image/jpeg', 0.92); img.style.width = crop.w + 'px'; img.style.height = crop.h + 'px';
+        document.getElementById('cropZoom').value = '1';
+        openCrop(); requestAnimationFrame(cropDraw); setTimeout(() => { const st = document.getElementById('cropStage'); if (st) st.focus({ preventScroll: true }); }, 60);
+    }
+    function openCrop() { document.getElementById('cropOverlay').style.display = 'flex'; }
+    function closeCrop() { document.getElementById('cropOverlay').style.display = 'none'; crop = null; const i = document.getElementById('cropImg'); if (i) i.removeAttribute('src'); }
+    /** The picked photo, at most 1200 px on its longest side (quick to move around; the saved photo is 192 px) */
+    function cropSource(file) {
         return new Promise((resolve) => {
             if (!file || !/^image\//.test(file.type || 'image/')) { resolve(null); return; }
             const url = URL.createObjectURL(file); const img = new Image();
             img.onload = () => {
                 try {
-                    const side = Math.min(img.naturalWidth, img.naturalHeight); const sx = (img.naturalWidth - side) / 2, sy = (img.naturalHeight - side) / 2;
-                    const c = document.createElement('canvas'); c.width = c.height = 128; const ctx = c.getContext('2d');
-                    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 128, 128); ctx.imageSmoothingQuality = 'high';
-                    ctx.drawImage(img, sx, sy, side, side, 0, 0, 128, 128);
-                    let out = c.toDataURL('image/jpeg', 0.82); if (out.length > 30000) out = c.toDataURL('image/jpeg', 0.6);
-                    resolve(AVATAR_RE.test(out) ? out : null);
+                    const k = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+                    c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+                    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(img, 0, 0, c.width, c.height);
+                    resolve(c);
                 } catch (e) { resolve(null); } finally { URL.revokeObjectURL(url); }
             };
             img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
             img.src = url;
         });
     }
-    async function onAvatarPicked(input) {
-        const file = input.files && input.files[0]; input.value = ''; if (!file || !currentUser) return;
-        const data = await makeAvatar(file);
-        if (!data) { showToast("COULDN'T USE THAT PHOTO", 2500); return; }
-        db.avatars[currentUser] = data;
-        logAudit("Updated profile photo", null, true);
-        renderUsers(); render(); renderPhotoSheet(); executeActionWithSave(); showToast("PHOTO SAVED", 1500);
+    /** At zoom 1 the photo just covers the square (a turned photo swaps its width and height) */
+    function cropBase() { const st = document.getElementById('cropStage'), S = (st && st.clientWidth) || 300, turned = crop.r % 180 !== 0, w = turned ? crop.h : crop.w, h = turned ? crop.w : crop.h; return { S, k: Math.max(S / w, S / h), w, h }; }
+    function cropDraw() {
+        if (!crop) return; const { S, k, w, h } = cropBase();
+        const mx = Math.max(0, (w * k * crop.z - S) / 2), my = Math.max(0, (h * k * crop.z - S) / 2); // never a gap at the edges
+        crop.x = Math.min(mx, Math.max(-mx, crop.x)); crop.y = Math.min(my, Math.max(-my, crop.y));
+        document.getElementById('cropImg').style.transform = `translate(-50%, -50%) translate(${crop.x}px, ${crop.y}px) rotate(${crop.r}deg) scale(${k * crop.z})`;
+    }
+    /** Zoom to z, keeping the point (px, py from the centre) where it is */
+    function cropZoomAt(z, px = 0, py = 0) {
+        if (!crop || !isFinite(z)) return; z = Math.min(5, Math.max(1, z)); const f = z / crop.z;
+        crop.x = px + (crop.x - px) * f; crop.y = py + (crop.y - py) * f; crop.z = z;
+        document.getElementById('cropZoom').value = String(z); cropDraw();
+    }
+    function cropZoomBy(f) { triggerHaptic(); if (crop) cropZoomAt(crop.z * f); }
+    function cropRotate() { triggerHaptic(); if (!crop) return; crop.r = (crop.r + 90) % 360; const t = crop.x; crop.x = -crop.y; crop.y = t; cropDraw(); }
+    (function () {
+        const st = document.getElementById('cropStage'); if (!st) return; const pts = new Map(); let last = null;
+        const centre = () => { const r = st.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+        const now = () => { const p = [...pts.values()]; if (p.length >= 2) return { x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2, d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) }; return p.length ? { x: p[0].x, y: p[0].y, d: 0 } : null; };
+        st.addEventListener('pointerdown', (e) => { if (!crop) return; try { st.setPointerCapture(e.pointerId); } catch (err) {} pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); last = now(); e.preventDefault(); });
+        st.addEventListener('pointermove', (e) => {
+            if (!crop || !pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); const n = now(); if (!n || !last) { last = n; return; }
+            crop.x += n.x - last.x; crop.y += n.y - last.y;
+            if (n.d && last.d) { const [cx, cy] = centre(); cropZoomAt(crop.z * n.d / last.d, n.x - cx, n.y - cy); } else cropDraw();
+            last = n;
+        });
+        const up = (e) => { pts.delete(e.pointerId); last = now(); };
+        st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up); st.addEventListener('lostpointercapture', up); // (closed mid-drag: that finger is forgotten too)
+        st.addEventListener('wheel', (e) => { if (!crop) return; e.preventDefault(); const [cx, cy] = centre(); cropZoomAt(crop.z * Math.exp(-e.deltaY * 0.0015), e.clientX - cx, e.clientY - cy); }, { passive: false });
+        st.addEventListener('keydown', (e) => {
+            if (!crop) return; const m = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }[e.key];
+            if (m) { crop.x += m[0]; crop.y += m[1]; cropDraw(); e.preventDefault(); }
+            else if (e.key === '+' || e.key === '=') { cropZoomAt(crop.z * 1.15); e.preventDefault(); }
+            else if (e.key === '-') { cropZoomAt(crop.z / 1.15); e.preventDefault(); }
+        });
+    })();
+    /** The circle as a 192 px JPEG (a few KB: it lives in the house data) */
+    function cropSave() {
+        if (!crop || !currentUser) return;
+        const { S, k } = cropBase(), O = 192, c = document.createElement('canvas'); c.width = c.height = O; const ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, O, O); ctx.imageSmoothingQuality = 'high';
+        ctx.translate(O / 2, O / 2); ctx.scale(O / S, O / S); ctx.translate(crop.x, crop.y); ctx.rotate(crop.r * Math.PI / 180); ctx.scale(k * crop.z, k * crop.z);
+        ctx.drawImage(crop.src, -crop.w / 2, -crop.h / 2);
+        let out = c.toDataURL('image/jpeg', 0.82); if (out.length > 20000) out = c.toDataURL('image/jpeg', 0.7); if (out.length > 20000) out = c.toDataURL('image/jpeg', 0.55); // every photo is in every save and load
+        if (!AVATAR_RE.test(out) || out.length >= 60000) { showToast("COULDN'T USE THAT PHOTO", 2500); return; }
+        navBack(); setAvatar(out);
     }
     function removeAvatar() {
         customConfirm("Remove your photo? Your initial will show instead.", () => {
@@ -6962,12 +7431,13 @@
     // ---- Private IOUs (Settle Up): money between two people, kept out of the house split ----
     function iouSectionHTML() {
         if (!currentUser) return '';
-        const { fmt } = viewMoney();
+        const { fmt, rate } = viewMoney();
         const mine = (Array.isArray(db.ious) ? db.ious : []).filter(i => i && (i.from === currentUser || i.to === currentUser));
         const list = mine.filter(i => !i.paid).concat(mine.filter(i => i.paid).slice(0, 5));
         const card = (i) => {
             const iOwe = i.from === currentUser, other = iOwe ? i.to : i.from, amt = Number(i.amt) || 0;
-            const acts = i.paid ? '' : (!iOwe ? `<button class="btn-pill primary interactive-btn" onclick="triggerHaptic(); iouPaid(${jsArg(i.id)})">Paid back</button>` : '') + (i.by === currentUser ? `<button class="btn-pill danger interactive-btn" onclick="triggerHaptic(); iouDelete(${jsArg(i.id)})">Delete</button>` : '');
+            const acts = i.paid ? '' : (!iOwe ? `<button class="btn-pill primary interactive-btn" onclick="triggerHaptic(); iouPaid(${jsArg(i.id)})">Paid back</button>`
+                : `<button class="btn-pill primary interactive-btn" data-pay="${escapeHTML(other)}" aria-label="Pay ${escapeHTML(other)} for this IOU" onclick="triggerHaptic(); payNow(${jsArg(other)}, ${(amt * rate).toFixed(2)})">Pay</button>`) +(i.by === currentUser ? `<button class="btn-pill danger interactive-btn" onclick="triggerHaptic(); iouDelete(${jsArg(i.id)})">Delete</button>` : '');
             return `<div class="card"${i.paid ? ' style="opacity:0.6;"' : ''}><div class="card-row" style="align-items:center;"><div style="display:flex; gap:10px; align-items:center; min-width:0;">${avatarHTML(other, 'sm')}<div style="min-width:0;"><div class="card-title">${iOwe ? `You owe ${escapeHTML(other)}` : `${escapeHTML(other)} owes you`}</div><div class="card-meta" style="margin:0;">${i.note ? escapeHTML(i.note) + ' · ' : ''}${new Date(i.t).toLocaleDateString()}${i.paid ? ' · paid back' : ''}</div>${i.due && !i.paid ? (() => { const d = dueLabel(i.due); return `<div class="due-tag ${d.cls}">${ico('clock')}Settle by ${escapeHTML(d.date)} · ${escapeHTML(d.left)}</div>`; })() : ''}</div></div><div class="card-amt" style="color:${i.paid ? 'var(--text-muted)' : iOwe ? 'var(--danger)' : 'var(--success)'};">${escapeHTML(fmt(amt))}</div></div>${acts ? `<div class="card-actions" style="margin-top:8px;">${acts}</div>` : ''}</div>`;
         };
         return `<div class="group-label" style="margin-top:16px; display:flex; align-items:center; justify-content:space-between;">Private IOUs<button class="btn-pill interactive-btn" style="text-transform:none; letter-spacing:0;" onclick="triggerHaptic(); iouNew()">+ New</button></div><div class="stack">`

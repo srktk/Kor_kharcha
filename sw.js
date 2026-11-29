@@ -1,6 +1,6 @@
 // House Expenses service worker: offline copy of the page + web push notifications.
 // Bump CACHE_NAME together with APP_VERSION in index.html.
-const CACHE_NAME = 'house-expenses-v7.45.0';
+const CACHE_NAME = 'house-expenses-v7.46.0';
 const APP_SHELL = ['./', 'index.html', 'manifest.json', 'icon-512.png', 'fonts/inter.woff2'];
 
 self.addEventListener('install', (e) => {
@@ -49,22 +49,34 @@ self.addEventListener('push', (e) => {
     // Open pages refresh their data straight away
     const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     wins.forEach((w) => w.postMessage({ type: 'push', title, body }));
+    // Buttons (7.46): where tapping leads, e.g. "Pay Ali" / "Settle up" on a reminder
+    const go = typeof d.go === 'string' && GO_RE.test(d.go) ? d.go : '';
+    const actions = (Array.isArray(d.actions) ? d.actions : []).filter((a) => a && typeof a.title === 'string' && typeof a.action === 'string' && GO_RE.test(a.action))
+      .slice(0, 2).map((a) => ({ action: a.action, title: a.title.slice(0, 30) }));
     await self.registration.showNotification(title, {
       body,
       icon: 'icon-512.png',
       badge: 'icon-512.png',
-      data: { url: self.registration.scope },
+      data: { url: self.registration.scope, go },
+      actions,
     });
   })());
 });
 
+const GO_RE = /^(settle|shopping|notices|pay:[^<>"'&\/]{1,40})$/;
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  const target = (e.notification.data && e.notification.data.url) || self.registration.scope;
+  const data = e.notification.data || {};
+  // A button goes where it says; tapping the notification itself never pays anyone: a payment reminder opens Settle up
+  const tap = GO_RE.test(data.go || '') ? (data.go.startsWith('pay:') ? 'settle' : data.go) : '';
+  const go = GO_RE.test(e.action || '') ? e.action : tap;
+  const base = data.url || self.registration.scope;
   e.waitUntil((async () => {
     const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const w of wins) { if (w.url.startsWith(self.registration.scope) && 'focus' in w) return w.focus(); }
-    return self.clients.openWindow(target);
+    for (const w of wins) {
+      if (w.url.startsWith(self.registration.scope) && 'focus' in w) { await w.focus(); if (go) w.postMessage({ type: 'go', go }); return; }
+    }
+    return self.clients.openWindow(go ? new URL('index.html?go=' + encodeURIComponent(go), base).href : base);
   })());
 });
 
