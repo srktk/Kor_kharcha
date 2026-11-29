@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.39.0">
+    <meta name="app-version" content="7.40.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -286,8 +286,11 @@
         /* Sideways pill rows get < > buttons while there's more to see that way */
         .ps-wrap { position: relative; min-width: 0; flex-shrink: 0; width: 100%; }
         .ps-wrap[hidden] { display: none !important; }
-        .ps-arr { position: absolute; top: 50%; z-index: 3; width: 28px; height: 28px; margin-top: -14px; padding: 0; border: 1px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--text-main); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.16); opacity: 0; pointer-events: none; transform: scale(0.7); transition: opacity 0.18s, transform 0.18s; }
-        .ps-arr svg { width: 16px; height: 16px; }
+        .ps-arr { position: absolute; top: 50%; z-index: 3; width: 30px; height: 30px; margin-top: -15px; padding: 0; border: 2px solid var(--gs-bg, var(--surface)); border-radius: 50%; background: var(--accent); color: var(--on-accent, #fff); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 3px 12px color-mix(in srgb, var(--accent) 45%, transparent), 0 1px 3px rgba(0,0,0,0.25); opacity: 0; pointer-events: none; transform: scale(0.7); transition: opacity 0.18s, transform 0.18s; }
+        .ps-arr svg { width: 17px; height: 17px; stroke-width: 3; }
+        .ps-wrap.can-r > :first-child { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); }
+        .ps-wrap.can-l > :first-child { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 44px), transparent); }
+        .ps-wrap.can-l.can-r > :first-child { -webkit-mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent); }
         .ps-arr.l { left: -4px; } .ps-arr.r { right: -4px; }
         .ps-wrap.can-l .ps-arr.l, .ps-wrap.can-r .ps-arr.r { opacity: 1; pointer-events: auto; transform: scale(1); }
         .ps-arr:active { transform: scale(0.88) !important; }
@@ -296,11 +299,11 @@
         /* Calendar */
         .cal-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
         .cal-head b { flex: 1; font-size: 1.05rem; text-align: center; }
-        .cal-nav { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--surface); color: var(--text-main); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+        .cal-nav { width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--surface); color: var(--text-main); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
         .cal-nav svg { width: 18px; height: 18px; }
-        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
         .cal-wd { text-align: center; font-size: 0.64rem; font-weight: 800; letter-spacing: 0.3px; color: var(--text-muted); padding: 0 0 4px; }
-        .cal-day { aspect-ratio: 1; min-width: 0; border-radius: 12px; border: 0; background: var(--surface); color: var(--text-main); font: inherit; font-size: 0.84rem; font-weight: 650; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; transition: background 0.15s, transform 0.12s; }
+        .cal-day { height: 38px; min-width: 0; border-radius: 10px; border: 0; background: var(--surface); color: var(--text-main); font: inherit; font-size: 0.8rem; font-weight: 650; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0; transition: background 0.15s, transform 0.12s; }
         .cal-day:active { transform: scale(0.92); }
         .cal-day.out { opacity: 0.35; }
         .cal-day.today { box-shadow: inset 0 0 0 2px var(--accent); color: var(--accent-strong); }
@@ -314,16 +317,22 @@
         .cal-day.sel .cal-dots i { background: var(--on-accent, #fff); }
         .cal-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin: 10px 0 2px; font-size: 0.68rem; color: var(--text-muted); font-weight: 600; }
         .cal-key span { display: inline-flex; align-items: center; gap: 5px; }
-        .cal-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
-        .cal-item .ci-ic { width: 32px; height: 32px; flex-shrink: 0; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; color: #fff; }
-        .cal-item .ci-ic svg { width: 17px; height: 17px; }
-        .cal-item .ci-ic.note { background: var(--accent); } .cal-item .ci-ic.iou { background: #f59e0b; } .cal-item .ci-ic.away { background: #8b5cf6; } .cal-item .ci-ic.auto { background: #22c55e; }
-        .cal-item .ci-main { flex: 1; min-width: 0; }
-        .cal-item .ci-t { font-weight: 700; font-size: 0.9rem; overflow-wrap: anywhere; }
-        .cal-item .ci-s { font-size: 0.72rem; color: var(--text-muted); margin-top: 1px; }
+        .cal-item, .cal-up { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
+        .cal-up .ci-ic, .cal-item .ci-ic { width: 32px; height: 32px; flex-shrink: 0; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; color: #fff; }
+        .cal-up .ci-ic svg, .cal-item .ci-ic svg { width: 17px; height: 17px; }
+        .ci-ic.note { background: var(--accent); } .ci-ic.iou { background: #f59e0b; } .ci-ic.away { background: #8b5cf6; } .ci-ic.auto { background: #22c55e; }
+        .ci-main { flex: 1; min-width: 0; }
+        .ci-t { font-weight: 700; font-size: 0.9rem; overflow-wrap: anywhere; }
+        .ci-s { font-size: 0.72rem; color: var(--text-muted); margin-top: 1px; }
         .cal-add { display: flex; flex-direction: column; gap: 8px; }
-        .cal-add .row { display: flex; gap: 8px; }
-        .cal-add .row > * { flex: 1; min-width: 0; }
+        .cal-add .row { display: flex; align-items: center; gap: 8px; }
+        .cal-add .row input[type="time"] { flex: 1; min-width: 0; max-width: 150px; }
+        .cal-add .row .btn-pill { flex: none; margin-left: auto; white-space: nowrap; }
+        .cal-add .btn-pill svg { width: 15px; height: 15px; }
+        .cal-up { display: flex; align-items: center; gap: 10px; padding: 9px 12px; }
+        .cal-up .cu-date { flex-shrink: 0; width: 44px; text-align: center; border-radius: 10px; background: var(--surface-2, var(--input-bg)); padding: 4px 0; line-height: 1.1; }
+        .cal-up .cu-date b { display: block; font-size: 1rem; }
+        .cal-up .cu-date small { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.4px; color: var(--text-muted); text-transform: uppercase; }
         /* Automatic expenses */
         .auto-form { display: flex; flex-direction: column; gap: 6px; }
         .auto-form .field-label { margin: 6px 0 0; }
@@ -557,6 +566,9 @@
         .pay-people .avatar { width: 34px; height: 34px; font-size: 0.85rem; box-shadow: 0 0 0 2px var(--surface-2); }
         .pay-arrow { width: 22px; height: 22px; margin: 0 -3px; z-index: 1; border-radius: 50%; background: var(--surface); border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); }
         .pay-arrow svg { width: 12px; height: 12px; }
+        .pay-arrow.owe { color: var(--danger) !important; background: color-mix(in srgb, var(--danger) 14%, var(--surface)); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+        .pay-arrow.owed { color: var(--success) !important; background: color-mix(in srgb, var(--success) 14%, var(--surface)); border-color: color-mix(in srgb, var(--success) 45%, transparent); }
+        .pay-arrow.owe svg, .pay-arrow.owed svg { stroke-width: 2.8; }
         .pay-names { flex: 1; min-width: 0; font-size: 0.88rem; line-height: 1.35; overflow-wrap: anywhere; }
         .pay-names small { display: block; font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
         .pay-amt { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -873,6 +885,15 @@
         .stack-section:not(.expanded) .head-extra { display: none; }
         .stack-section > .collapsible-content { padding: 0 !important; margin-top: 3px; }
         .stack-section .ex-search { margin: 0; }
+        .icon-chip.on { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent-strong); }
+        .xf-sec { margin: 0 0 14px; }
+        .xf-sec .field-label { margin: 0 0 8px; }
+        .xf-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+        .xf-pills .cat-pill .avatar { width: 20px; height: 20px; font-size: 0.55rem; margin-left: -4px; }
+        .xf-row { display: flex; align-items: center; gap: 8px; }
+        .xf-row input { flex: 1; min-width: 0; }
+        .xf-seg { width: 100%; }
+        .xf-x { margin-left: 2px; font-size: 0.7rem; opacity: 0.8; }
         .ex-tools { display: flex; align-items: center; gap: 8px; }
         .ex-tools > .ex-search { flex: 1; min-width: 0; }
         .ex-filter-btn { position: relative; flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; border: 1px solid transparent; background: var(--input-bg); color: var(--text-main); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; transition: background 0.18s, color 0.18s; }
@@ -1032,10 +1053,25 @@
         .settle-diagram > .pay-card .pay-names { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .settle-diagram > .pay-card .pay-top { flex: 1 0 auto !important; max-width: 100%; } /* names stay whole on one line; the buttons drop below when there's no room */
         .shop-item { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; }
-        .shop-group { display: flex; flex-direction: column; padding: 10px 12px 4px; }
-        .shop-group > .shop-top { margin-bottom: 2px; }
-        .shop-item.sub { padding: 8px 0; border-top: 1px solid var(--border); }
-        .shop-group > .shop-top + .shop-item.sub { border-top: 0; padding-top: 4px; }
+        .choice-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; width: 100%; padding: 14px 16px; border-radius: 18px; border: 1px solid var(--border); background: var(--surface); color: var(--text-main); font: inherit; text-align: left; cursor: pointer; }
+        .choice-btn b { font-size: 0.95rem; } .choice-btn small { font-size: 0.76rem; color: var(--text-muted); line-height: 1.35; }
+        .choice-btn:active { transform: scale(0.98); }
+        .shop-group { display: flex; flex-direction: column; padding: 8px 12px; }
+        .shop-grp-head { display: flex; align-items: center; gap: 10px; }
+        .sg-toggle { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+        .sg-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+        .sg-title { font-weight: 700; font-size: 0.98rem; }
+        .sg-meta { font-weight: 600; font-size: 0.72rem; color: var(--text-muted); }
+        .sg-names { font-size: 0.78rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sg-chev { width: 18px; height: 18px; flex-shrink: 0; color: var(--text-muted); display: inline-flex; transition: transform 0.22s; }
+        .sg-chev svg { width: 18px; height: 18px; }
+        .shop-group.open .sg-chev { transform: rotate(90deg); }
+        .shop-group.open > .shop-grp-head { padding-bottom: 4px; }
+        .shop-group.done { opacity: 0.6; }
+        .shop-group.done .sg-names { text-decoration: line-through; }
+        @media (prefers-reduced-motion: reduce) { .sg-chev { transition: none; } }
+        .shop-item.sub { padding: 8px 0 8px 34px; border-top: 1px solid var(--border); }
+        .shop-item.sub .shop-row2 { padding-left: 32px; }
         .shop-item.sub .shop-icons { margin-right: -4px; }
         .shop-item.sub.claimed { box-shadow: none; }
         .shop-item.sub.claimed .shop-text { color: var(--accent-strong); }
@@ -1135,8 +1171,12 @@
         /* The text box hides behind a round + button; tapping it opens the box out of the button */
         .foot-fab { display: none; }
         .fab-foot.collapsed > :not(.foot-fab) { display: none !important; }
-        .fab-foot.collapsed { align-items: flex-end; min-height: 56px; }
-        .fab-foot.collapsed > .foot-fab { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; background: var(--accent); color: var(--on-accent, #fff); cursor: pointer; box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 45%, transparent), 0 2px 6px rgba(0,0,0,0.18); animation: fab-pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .sheet-overlay.dock > .login-card.sheet { position: relative; }
+        .fab-foot.collapsed { position: absolute; right: 16px; bottom: calc(var(--tabbar-h) + 14px); z-index: 6; min-height: 0; margin: 0 !important; width: auto; }
+        .login-card:has(> .fab-foot.collapsed) > .sheet-body { padding-bottom: 76px; }
+        .login-card:has(> .fab-foot.collapsed) > #shopBoughtActions { margin-right: 68px; min-height: 56px; align-items: center; }
+        .login-card:has(> .fab-foot.collapsed) > #shopBoughtActions .btn-glowing { white-space: nowrap; font-size: 0.82rem; padding-left: 8px; padding-right: 8px; }
+        .fab-foot.collapsed > .foot-fab { flex: none !important; display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; background: var(--accent); color: var(--on-accent, #fff); cursor: pointer; box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 45%, transparent), 0 2px 6px rgba(0,0,0,0.18); animation: fab-pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
         .foot-fab svg { width: 26px; height: 26px; transition: transform 0.25s; }
         .foot-fab:active { transform: scale(0.9); }
         .fab-foot.opening > .composer { animation: fab-grow 0.38s cubic-bezier(0.32, 0.72, 0, 1); }
@@ -1556,6 +1596,13 @@
     </div>
 </div>
 
+<div id="exFilterOverlay" class="sheet-overlay" style="display:none;">
+    <div class="login-card sheet tall">
+        <div class="sheet-head"><h2>Filter &amp; sort</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeExFilter()" data-ic="x"></button></div>
+        <div id="exFilterBody" class="sheet-body"></div>
+        <div class="sheet-foot"><button class="btn-glowing interactive-btn" style="flex:1;" onclick="triggerHaptic(); exFilterPick('clear')">Clear all</button><button id="exFilterGo" class="btn-glowing primary interactive-btn" style="flex:1.4;" onclick="triggerHaptic(); closeExFilter()">Show</button></div>
+    </div>
+</div>
 <div id="calendarOverlay" class="sheet-overlay" style="display:none;">
     <div class="login-card sheet tall">
         <div class="sheet-head"><h2>Calendar</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeCalendar()" data-ic="x"></button></div>
@@ -1583,8 +1630,10 @@
                     <button type="button" data-f="once" role="radio" onclick="autoFreqPick('once')">Once</button><button type="button" data-f="daily" role="radio" onclick="autoFreqPick('daily')">Daily</button><button type="button" data-f="weekly" role="radio" onclick="autoFreqPick('weekly')">Weekly</button><button type="button" data-f="monthly" role="radio" onclick="autoFreqPick('monthly')">Monthly</button>
                 </div>
                 <div class="auto-when">
-                    <label><span class="field-label" id="autoDateLabel">Starting</span><input id="autoDate" type="date" class="chat-note" onclick="try { this.showPicker(); } catch (e) {}"></label>
-                    <label><span class="field-label">Time</span><input id="autoTime" type="time" class="chat-note" value="09:00"></label>
+                    <label id="autoDateWrap"><span class="field-label">Date</span><input id="autoDate" type="date" class="chat-note" onclick="try { this.showPicker(); } catch (e) {}" onchange="autoHintSync()"></label>
+                    <label id="autoDayWrap"><span class="field-label">Day of the month</span><select id="autoDay" class="chat-note" onchange="autoHintSync()"></select></label>
+                    <label id="autoWdWrap"><span class="field-label">Day of the week</span><select id="autoWd" class="chat-note" onchange="autoHintSync()"><option value="0">Monday</option><option value="1">Tuesday</option><option value="2">Wednesday</option><option value="3">Thursday</option><option value="4">Friday</option><option value="5">Saturday</option><option value="6">Sunday</option></select></label>
+                    <label><span class="field-label">Time</span><input id="autoTime" type="time" class="chat-note" value="09:00" onchange="autoHintSync()"></label>
                 </div>
                 <div id="autoHint" class="card-meta" style="margin:2px 2px 0;"></div>
                 <button class="btn-glowing primary interactive-btn" style="margin-top:12px;" onclick="triggerHaptic(); autoSave()">Save</button>
@@ -1907,10 +1956,13 @@
         <div class="flow-header gs-card gs-head">
             <div class="gs-title-row interactive-btn" onclick="toggleSection(this.parentElement)">
                 <h3 class="flow-title">Current Expenses <span id="exSearchCount" class="count-badge" style="display:none;"></span></h3>
+                <div class="title-tools">
+                    <button id="exFilterBtn" class="icon-chip interactive-btn" aria-label="Filter and sort" title="Filter and sort" onclick="event.stopPropagation(); triggerHaptic(); openExFilter()"><span class="ic" data-ic="filter"></span><span id="exFilterCount" class="ic-badge"></span></button>
                 <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
             </div>
             <div class="head-extra">
-                <div class="ex-tools"><label id="exSearchBox" class="ex-search"><span class="ic" data-ic="search"></span><input id="exSearch" type="search" placeholder="Search this cycle" aria-label="Search current expenses" autocomplete="off" enterkeyhint="search" data-1p-ignore="true" data-lpignore="true" oninput="exSearchInput()" onkeydown="if (event.key === 'Escape') { exSearchClear(); }"><button type="button" class="ex-search-x interactive-btn" aria-label="Clear search" onclick="triggerHaptic(); exSearchClear()" data-ic="x"></button></label><button type="button" id="exFilterBtn" class="ex-filter-btn interactive-btn" aria-label="Filter expenses" aria-expanded="false" onclick="triggerHaptic(); exFilterToggle()"><span class="ic" data-ic="filter"></span><i class="ef-dot" aria-hidden="true"></i></button></div>
+                <div class="ex-tools"><label id="exSearchBox" class="ex-search"><span class="ic" data-ic="search"></span><input id="exSearch" type="search" placeholder="Search this cycle" aria-label="Search current expenses" autocomplete="off" enterkeyhint="search" data-1p-ignore="true" data-lpignore="true" oninput="exSearchInput()" onkeydown="if (event.key === 'Escape') { exSearchClear(); }"><button type="button" class="ex-search-x interactive-btn" aria-label="Clear search" onclick="triggerHaptic(); exSearchClear()" data-ic="x"></button></label></div>
                 <div id="exFilterRow" class="ex-filter-row" role="group" aria-label="Filters" style="display:none;"></div>
             </div>
         </div>
@@ -2008,7 +2060,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.39.0";
+    const APP_VERSION = "7.40.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -2236,13 +2288,13 @@
     // and remembers it; Back (phone button / gesture) or the ✕ then returns to it, with its scroll position, instead of home.
     // One history entry ({nav:true}) sits above the page while anything is open, so Back on the home screen leaves the app.
     const NAV_SHEETS = { // sheet id → its close function, topmost first (historyOverlay sits above the others)
-        historyOverlay: 'closeHistory', photoOverlay: 'closePhoto', expenseOverlay: 'closeExpense', inboxOverlay: 'closeInbox', restoreOverlay: 'closeRestore', trashOverlay: 'closeTrash', manageUsersOverlay: 'closeManageUsers', adminOverlay: 'closeAdmin', aboutOverlay: 'closeAbout', inviteOverlay: 'closeInvite', calendarOverlay: 'closeCalendar', autoOverlay: 'closeAuto', settingsOverlay: 'closeSettings',
+        historyOverlay: 'closeHistory', photoOverlay: 'closePhoto', expenseOverlay: 'closeExpense', inboxOverlay: 'closeInbox', restoreOverlay: 'closeRestore', trashOverlay: 'closeTrash', manageUsersOverlay: 'closeManageUsers', adminOverlay: 'closeAdmin', aboutOverlay: 'closeAbout', inviteOverlay: 'closeInvite', calendarOverlay: 'closeCalendar', exFilterOverlay: 'closeExFilter', autoOverlay: 'closeAuto', settingsOverlay: 'closeSettings',
         helpOverlay: 'closeHelp', shoppingOverlay: 'closeShopping', noticeOverlay: 'closeNotices',
         insightsOverlay: 'closeInsights', searchOverlay: 'closeSearch', auditOverlay: 'closeAuditLog', pastOverlay: 'closePast', debtsOverlay: 'closeDebts' };
     const NAV_OPENERS = { openHelp: 'helpOverlay', openAuditLog: 'auditOverlay', openSettings: 'settingsOverlay', openTrash: 'trashOverlay',
         openSearch: 'searchOverlay', openInsights: 'insightsOverlay', openNotices: 'noticeOverlay', openShopping: 'shoppingOverlay',
         openRestore: 'restoreOverlay', openManageUsers: 'manageUsersOverlay', showEditHistory: 'historyOverlay', openNotifPrefs: 'historyOverlay',
-        showMoveOut: 'historyOverlay', showProfile: 'historyOverlay', openExport: 'historyOverlay', iouNew: 'historyOverlay', showHealthProblems: 'historyOverlay', openExpense: 'expenseOverlay', openPast: 'pastOverlay', openInbox: 'inboxOverlay', startExpenseEdit: 'expenseOverlay', openPhoto: 'photoOverlay', openDebts: 'debtsOverlay', openAdmin: 'adminOverlay', openAbout: 'aboutOverlay', openInvite: 'inviteOverlay', openCalendar: 'calendarOverlay', openAuto: 'autoOverlay', openAway: 'historyOverlay', openRecap: 'historyOverlay', showCategoryExpenses: 'historyOverlay' };
+        showMoveOut: 'historyOverlay', removeChoice: 'historyOverlay', showProfile: 'historyOverlay', openExport: 'historyOverlay', iouNew: 'historyOverlay', showHealthProblems: 'historyOverlay', openExpense: 'expenseOverlay', openPast: 'pastOverlay', openInbox: 'inboxOverlay', startExpenseEdit: 'expenseOverlay', openPhoto: 'photoOverlay', openDebts: 'debtsOverlay', openAdmin: 'adminOverlay', openAbout: 'aboutOverlay', openInvite: 'inviteOverlay', openCalendar: 'calendarOverlay', openExFilter: 'exFilterOverlay', openAuto: 'autoOverlay', openAway: 'historyOverlay', openRecap: 'historyOverlay', showCategoryExpenses: 'historyOverlay' };
     const NAV_DIALOGS = { promptOverlay: 'closePrompt', confirmOverlay: 'closeConfirm', lightboxOverlay: 'closeLightbox', ctxOverlay: 'closeCtx' };
     let navStack = []; // [{ id: sheet id or 'menu', child: the screen opened from it, scrolls: [[element, scrollTop]] }]
     let navBusy = false, navUserBack = false, navClickAttr = '';
@@ -2799,7 +2851,7 @@
         const aw = awayList(); const active = db.activeUsers && db.activeUsers.length ? db.activeUsers : (db.users || []);
         db.expenses.forEach(ex => {
             if (!ex || typeof ex !== 'object' || ex.awayOff) return;
-            const isDefault = !Array.isArray(ex.involved) || !ex.involved.length || ex.involved.length >= (db.users || []).length;
+            const isDefault = !splitIsCustom(ex);
             if (!isDefault && !ex.awayAdj) return; // a split someone picked
             const day = exIsoDate(ex);
             const away = day ? active.filter(u => aw.some(a => a.who === u && a.from <= day && day <= a.to)) : [];
@@ -2846,6 +2898,21 @@
         document.getElementById('aboutOverlay').style.display = 'flex';
     }
     function closeAbout() { document.getElementById('aboutOverlay').style.display = 'none'; }
+    // ---- Taps land where they started. On phones the tap's target is worked out again when the finger lifts; if the page moved
+    //      in between (the keyboard opening or closing, a list redrawing) it could press whatever slid under the finger - e.g.
+    //      tapping the Note field closed the whole add box. A click is dropped when it isn't on (or around) the element the
+    //      finger went down on. Clicks made by code (el.click()), keyboard presses and label → input clicks are left alone. ----
+    (function () {
+        let down = null, downT = 0;
+        document.addEventListener('pointerdown', (e) => { down = e.target; downT = Date.now(); }, true);
+        document.addEventListener('click', (e) => {
+            if (!e.isTrusted || e.detail === 0 || !down || Date.now() - downT > 1500 || !(e.target instanceof Element) || !(down instanceof Element)) return; // detail 0: Enter / Space or a form submitting itself
+            if (!down.isConnected) return; // redrawn under the finger: nothing to compare with
+            const t = e.target; if (t === down || t.contains(down) || down.contains(t)) return;
+            const lab = down.closest('label'); if (lab && (lab.contains(t) || lab.control === t)) return;
+            e.preventDefault(); e.stopImmediatePropagation();
+        }, true);
+    })();
     // ---- Calendar (More → Calendar): dated notes, IOUs due, away dates and upcoming automatic expenses, by month.
     //      Adding an event here makes a dated note (it shows on Notices and counts down on Home, like one added there). ----
     let calMonth = null, calSel = '';
@@ -2901,6 +2968,15 @@
         h += calSel >= today ? `<div class="group-label">Add an event</div><div class="card cal-add"><input id="calTitle" class="chat-note" maxlength="200" placeholder="What's happening? e.g. Landlord visit" autocomplete="off" onkeydown="if (event.key === 'Enter') { event.preventDefault(); calAdd(); }">
             <div class="row"><input id="calTime" type="time" class="chat-note" aria-label="Time (optional)"><button class="btn-pill primary interactive-btn" onclick="triggerHaptic(); calAdd()">${ico('check')}Add on ${escapeHTML(FMT_DM.format(selD))}</button></div>
             <div class="card-meta" style="margin:0 2px;">It's added to Notices too, with a countdown on Home.</div></div>` : '';
+        // Coming up: the next 60 days in one list
+        const until = isoDay(Date.now() + 60 * 864e5), soon = calItems(today, until), days = Object.keys(soon).sort();
+        const rows = []; days.forEach(d => soon[d].forEach(it => rows.push([d, it])));
+        if (rows.length) {
+            const wd = new Intl.DateTimeFormat(undefined, { weekday: 'short' }), mo = new Intl.DateTimeFormat(undefined, { month: 'short' });
+            h += `<div class="group-label">Coming up</div><div class="stack">` + rows.slice(0, 12).map(([d, it]) => { const [a, b, c] = d.split('-').map(Number), dt = new Date(a, b - 1, c);
+                return `<div class="card cal-up interactive-btn" role="button" onclick="triggerHaptic(); ${it.act}"><span class="cu-date"><small>${escapeHTML(d === today ? 'Today' : wd.format(dt))}</small><b>${c}</b><small>${escapeHTML(mo.format(dt))}</small></span><span class="ci-ic ${it.kind}" aria-hidden="true">${ico(CAL_IC[it.kind])}</span><div class="ci-main"><div class="ci-t">${escapeHTML(it.title)}</div><div class="ci-s">${escapeHTML(it.sub)}</div></div></div>`; }).join('') + '</div>'
+                + (rows.length > 12 ? `<div class="card-meta" style="text-align:center; margin-top:6px;">and ${rows.length - 12} more</div>` : '');
+        }
         body.innerHTML = h;
     }
     function calAdd() {
@@ -2921,7 +2997,7 @@
     //      phones doing it together make one expense, not two. ----
     const AUTO_FREQ = ['once', 'daily', 'weekly', 'monthly'], AUTO_MAX = 40;
     let autoFreq = 'monthly';
-    function autoValid(r) { return !!r && typeof r === 'object' && typeof r.id === 'string' && /^a[a-z0-9]{3,24}$/.test(r.id) && typeof r.by === 'string' && isFinite(Number(r.amount)) && Number(r.amount) > 0 && AUTO_FREQ.includes(r.freq) && /^\d{4}-\d{2}-\d{2}$/.test(String(r.start)) && /^\d{2}:\d{2}$/.test(String(r.time)); }
+    function autoValid(r) { return !!r && typeof r === 'object' && typeof r.id === 'string' && /^a[a-z0-9]{3,24}$/.test(r.id) && typeof r.by === 'string' && isFinite(Number(r.amount)) && Number(r.amount) > 0 && Number(r.amount) <= 1e10 && AUTO_FREQ.includes(r.freq) && /^\d{4}-\d{2}-\d{2}$/.test(String(r.start)) && /^\d{2}:\d{2}$/.test(String(r.time)); }
     function autoRules() { return (Array.isArray(db.autos) ? db.autos : []).filter(autoValid); }
     /** When occurrence number k is due (ms), or Infinity (a one-off already done) */
     function autoOcc(r, k) {
@@ -2933,7 +3009,7 @@
     }
     function autoTime(t) { return new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
     function autoWhenText(r) {
-        const [y, m, d] = String(r.start).split('-').map(Number), start = new Date(y, m - 1, d);
+        const [y, m, d] = String(r.start).split('-').map(Number), start = new Date(y, m - 1, Math.min(d, new Date(y, m, 0).getDate()));
         const ord = (n) => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
         if (r.freq === 'daily') return `Every day at ${r.time}`;
         if (r.freq === 'weekly') return `Every ${new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(start)} at ${r.time}`;
@@ -2943,18 +3019,20 @@
     /** Add every automatic expense that's due. Runs after the data loads and every minute while the app is open. */
     function autoRun() {
         if (!localDbLoaded || !currentUser || !Array.isArray(db.autos) || !db.autos.length || !Array.isArray(db.expenses)) return;
-        const now = Date.now(); let added = 0, moved = false;
-        autoRules().forEach(r => {
+        const now = Date.now(); let added = 0, moved = false; const house = houseUsers();
+        const have = new Set([].concat(db.expenses, db.trash || [], ...(db.archives || []).map(a => Array.isArray(a && a.details) ? a.details : [])).filter(e => e && e.id).map(e => e.id));
+        autoRules().slice(0, AUTO_MAX).forEach(r => {
             if (r.paused) return;
-            for (let g = 0; g < 62; g++) { // a phone that was away for months adds at most 62 at once
+            for (let g = 0; g < 62 && added < 200; g++) { // a phone that was away for months adds at most 62 of one at once
                 const k = Math.max(0, Math.floor(Number(r.k) || 0)), at = autoOcc(r, k); if (!(at <= now)) break;
                 const id = `auto_${r.id}_${k}`;
-                if ((db.users || []).includes(r.by) && !db.expenses.some(e => e.id === id) && !(db.trash || []).some(e => e && e.id === id)) {
+                // not for someone who left; times more than 40 days back are skipped, not added (same rules as the server)
+                if (house.includes(r.by) && at > now - 40 * 864e5 && !have.has(id)) {
                     const d = new Date(at), date = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
-                    const inv = (Array.isArray(r.involved) ? r.involved : []).filter(u => (db.users || []).includes(u));
+                    const inv = (Array.isArray(r.involved) ? r.involved : []).filter(u => house.includes(u));
                     const ex = { id, timestamp: at, name: r.by, amount: Math.round(Number(r.amount) * 100) / 100, desc: String(r.text || ''), involved: inv, originalSym: r.sym || viewMoney().sym, receipt: null, receiptDelete: null, date, auto: r.id };
                     const cats = (Array.isArray(r.cats) ? r.cats : []).filter(c => catById(c)); if (cats.length) ex.cats = cats;
-                    db.expenses.push(ex); added++;
+                    db.expenses.push(ex); have.add(id); added++;
                 }
                 r.k = k + 1; moved = true;
                 if (r.freq === 'once') break;
@@ -2975,17 +3053,40 @@
     function closeAuto() { document.getElementById('autoOverlay').style.display = 'none'; }
     function autoFormReset() {
         document.getElementById('autoText').value = ''; catSetPicks('auto', []);
-        const by = document.getElementById('autoBy'); by.innerHTML = (db.users || []).map(u => `<option value="${escapeHTML(u)}"${u === currentUser ? ' selected' : ''}>${escapeHTML(u)}</option>`).join('');
+        const by = document.getElementById('autoBy'); by.innerHTML = houseUsers().map(u => `<option value="${escapeHTML(u)}"${u === currentUser ? ' selected' : ''}>${escapeHTML(u)}</option>`).join('');
         const active = db.activeUsers && db.activeUsers.length ? db.activeUsers : (db.users || []);
-        document.getElementById('autoSplit').innerHTML = (db.users || []).map(u => { const on = active.includes(u); return `<button type="button" class="btn-pill interactive-btn${on ? ' primary' : ''}" data-u="${escapeHTML(u)}" aria-pressed="${on}" onclick="triggerHaptic(); this.classList.toggle('primary'); this.setAttribute('aria-pressed', this.classList.contains('primary'))">${escapeHTML(u)}</button>`; }).join('');
-        document.getElementById('autoDate').value = isoDay(Date.now()); document.getElementById('autoTime').value = '09:00';
+        document.getElementById('autoSplit').innerHTML = houseUsers().map(u => { const on = active.includes(u); return `<button type="button" class="btn-pill interactive-btn${on ? ' primary' : ''}" data-u="${escapeHTML(u)}" aria-pressed="${on}" onclick="triggerHaptic(); this.classList.toggle('primary'); this.setAttribute('aria-pressed', this.classList.contains('primary'))">${escapeHTML(u)}</button>`; }).join('');
+        const now = new Date(); document.getElementById('autoDate').value = isoDay(Date.now()); document.getElementById('autoTime').value = '09:00';
+        const ord = (n) => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
+        const day = document.getElementById('autoDay'); day.innerHTML = Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}">${ord(i + 1)}</option>`).join(''); day.value = String(now.getDate());
+        document.getElementById('autoWd').value = String((now.getDay() + 6) % 7);
         autoFreqPick('monthly', true); pillArrowsScan();
     }
     function autoFreqPick(f, quiet) {
         if (!AUTO_FREQ.includes(f)) return; if (!quiet) triggerHaptic(); autoFreq = f;
         document.querySelectorAll('#autoFreq button').forEach(b => { const on = b.dataset.f === f; b.classList.toggle('active', on); b.setAttribute('aria-checked', String(on)); });
-        document.getElementById('autoDateLabel').textContent = f === 'once' ? 'Date' : 'Starting';
-        document.getElementById('autoHint').textContent = f === 'monthly' ? 'Every month on the same day (the last day in shorter months).' : f === 'weekly' ? 'Every week on the same weekday.' : f === 'daily' ? 'Every day at that time.' : 'Just once, at that date and time.';
+        document.getElementById('autoDateWrap').style.display = f === 'once' ? '' : 'none';
+        document.getElementById('autoDayWrap').style.display = f === 'monthly' ? '' : 'none';
+        document.getElementById('autoWdWrap').style.display = f === 'weekly' ? '' : 'none';
+        autoHintSync();
+    }
+    /** The schedule picked in the form: { freq, start, time }, start being the first day it can happen */
+    function autoDraft() {
+        const time = document.getElementById('autoTime').value || '09:00', now = new Date();
+        const ymd = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        if (autoFreq === 'once') return { freq: 'once', start: document.getElementById('autoDate').value, time };
+        if (autoFreq === 'monthly') { const d = Math.min(31, Math.max(1, Number(document.getElementById('autoDay').value) || 1)); return { freq: 'monthly', start: ymd(now.getFullYear(), now.getMonth(), d), time }; } // the 31st in a 30-day month = the 30th
+        if (autoFreq === 'weekly') { const wd = Number(document.getElementById('autoWd').value) || 0, ahead = (wd - (now.getDay() + 6) % 7 + 7) % 7; const t = new Date(now.getFullYear(), now.getMonth(), now.getDate() + ahead); return { freq: 'weekly', start: isoDay(t.getTime()), time }; }
+        return { freq: 'daily', start: isoDay(Date.now()), time };
+    }
+    /** Under the form: what was picked, in words, and when the first one will be added */
+    function autoHintSync() {
+        const el = document.getElementById('autoHint'); if (!el) return; const r = autoDraft();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(r.start) || !/^\d{2}:\d{2}$/.test(r.time)) { el.textContent = ''; return; }
+        let k = 0; const now = Date.now(); while (k < 400 && autoOcc(r, k) <= now) { if (r.freq === 'once') { el.textContent = 'That time has passed - pick a later one.'; return; } k++; }
+        const first = autoOcc(r, k);
+        const short = r.freq === 'monthly' && Number(r.start.slice(8)) >= 29 ? ' (the last day in shorter months)' : '';
+        el.textContent = `${autoWhenText(r)}${short} · first one ${new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(first))}, ${autoTime(first)}`;
     }
     function autoSave() {
         const raw = String(document.getElementById('autoText').value || '').substring(0, 500).trim();
@@ -2997,7 +3098,7 @@
         if (!picked.length) { showToast("Pick at least one person.", 3000); return; }
         const active = db.activeUsers && db.activeUsers.length ? db.activeUsers : db.users;
         const involved = picked.length === active.length && active.every(u => picked.includes(u)) ? [] : picked;
-        const start = document.getElementById('autoDate').value, time = document.getElementById('autoTime').value || '09:00';
+        const { start, time } = autoDraft();
         if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || !/^\d{2}:\d{2}$/.test(time)) { showToast("PICK A DATE AND TIME", 2500); return; }
         if (autoRules().length >= AUTO_MAX) { showToast(`UP TO ${AUTO_MAX} AUTOMATIC EXPENSES`, 2500); return; }
         const r = { id: 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: Date.now(), by, text: raw, amount, sym, involved, freq: autoFreq, start, time, k: 0 };
@@ -3202,7 +3303,14 @@
         const desc = (ex.desc || '').replace(/\s+/g, ' ').trim();
         return `${viewMoney().fmt(ex.amount)}${desc ? ' · ' + escapeHTML(desc.length > 40 ? desc.slice(0, 40) + '…' : desc) : ''}`;
     }
-    function splitLabel(involved) { return (involved && involved.length > 0 && involved.length < db.users.length) ? involved.join(', ') : 'Everyone active'; }
+    function splitLabel(involved, ex) { return (involved && involved.length > 0 && splitIsCustom(ex || { involved })) ? involved.join(', ') : 'Everyone active'; }
+    /** A split someone picked (not "everyone"): it leaves out at least one housemate, or it was fixed when someone left the house.
+        (It used to compare counts: removing a housemate could then turn an old 3-of-4 split into "everyone".) */
+    function splitIsCustom(e) {
+        const inv = e && Array.isArray(e.involved) ? e.involved : []; if (!inv.length) return false;
+        if (e.fixedSplit === true) return true;
+        return !(db.users || []).every(u => inv.includes(u));
+    }
     function editedTag(ex) {
         if (!ex.edited) return '';
         if (Array.isArray(ex.history) && ex.history.length) return ` · <button class="link-btn interactive-btn" style="font-size:inherit;" onclick="event.stopPropagation(); triggerHaptic(); showEditHistory(${jsArg(ex.id)})">(Edited · history)</button>`;
@@ -3258,7 +3366,7 @@
         countEl.innerText = hits.length === 0 ? 'No matches' : hits.length > 100 ? `${hits.length} matches · showing the newest 100` : `${hits.length} match${hits.length === 1 ? '' : 'es'}`;
         out.innerHTML = sectionsHTML(hits.slice(0, 100), h => h.cycle, ({ ex, cycle, fallbackDate }) => {
             const exSym = ex.originalSym || viewMoney().sym;
-            const custom = ex.involved && ex.involved.length > 0 && ex.involved.length < db.users.length;
+            const custom = ex.involved && ex.involved.length > 0 && splitIsCustom(ex);
             const receiptStr = typeof ex.receipt === 'string' ? `${jsArg(ex.receipt)}` : jsArg(JSON.stringify(ex.receipt));
             return `<div class="card"><div style="display:flex; gap:12px; align-items:flex-start;">${avatarHTML(ex.name, 'sm')}<div style="flex:1; min-width:0;">
                 <div class="card-row" style="align-items:flex-start;"><div class="card-title">${formatDescDisplay(ex.desc, exSym) || escapeHTML(ex.name)}</div><div class="card-amt">${fmt(ex.amount)}</div></div>
@@ -3294,7 +3402,7 @@
         let paid = 0, share = 0, count = 0, biggest = null; const months = Array(12).fill(0);
         settlementLedgers().forEach(L => L.expenses.forEach(ex => {
             const t = when(ex); if (t < from) return;
-            const inv = (ex.involved && ex.involved.length > 0 && ex.involved.length < db.users.length) ? ex.involved : (L.active || db.users);
+            const inv = (ex.involved && ex.involved.length > 0 && splitIsCustom(ex)) ? ex.involved : (L.active || db.users);
             if (inv.includes(me)) share += ex.amount / Math.max(inv.length, 1);
             if (ex.name !== me) return;
             paid += ex.amount; count++; if (!biggest || ex.amount > biggest.amount) biggest = ex;
@@ -3332,7 +3440,7 @@
         const months = Array(12).fill(0), paid = {}, share = {}; let total = 0; const yr = rows.filter(r => new Date(r.t).getFullYear() === insightsYear);
         yr.forEach(({ ex, t, active }) => {
             months[new Date(t).getMonth()] += ex.amount; total += ex.amount; paid[ex.name] = (paid[ex.name] || 0) + ex.amount;
-            const inv = (ex.involved && ex.involved.length > 0 && ex.involved.length < db.users.length) ? ex.involved : active;
+            const inv = (ex.involved && ex.involved.length > 0 && splitIsCustom(ex)) ? ex.involved : active;
             inv.forEach(u => { share[u] = (share[u] || 0) + ex.amount / Math.max(inv.length, 1); });
         });
         const used = months.filter(m => m > 0).length || 1; const mmax = Math.max(...months, 0.01); const now = new Date();
@@ -3392,36 +3500,89 @@
         catCache.set(key, hits); return hits;
     }
     function expenseCategory(desc) { return expenseCategories(desc)[0]; }
-    // ---- Current Expenses filter: who paid, category (any of the picked), has a receipt. Filters stay until cleared. ----
-    const exF = { who: new Set(), cat: new Set(), receipt: false, open: false };
-    function exFilterOn() { return exF.who.size > 0 || exF.cat.size > 0 || exF.receipt; }
+    // ---- Current Expenses: Filter & sort sheet (the icon next to the section's arrow). Picks inside a section are "any of";
+    //      sections combine ("paid by Sohail" AND "groceries"). What's on shows as chips under the search box, each with ✕. ----
+    const exF = { who: new Set(), with: new Set(), cat: new Set(), receipt: false, auto: false, edited: false, custom: false, min: '', max: '', from: '', to: '', sort: 'new' };
+    let exShownCount = 0;
+    const EX_SORTS = { new: 'Newest', old: 'Oldest', high: 'Highest', low: 'Lowest' };
+    function exFilterOn() { return exF.who.size > 0 || exF.with.size > 0 || exF.cat.size > 0 || exF.receipt || exF.auto || exF.edited || exF.custom || exF.min !== '' || exF.max !== '' || !!exF.from || !!exF.to; }
+    function exFilterCount() { return exF.who.size + exF.with.size + exF.cat.size + [exF.receipt, exF.auto, exF.edited, exF.custom, exF.min !== '' || exF.max !== '', !!(exF.from || exF.to), exF.sort !== 'new'].filter(Boolean).length; }
     function exFilterMatch(ex) {
+        const { rate } = viewMoney();
         if (exF.who.size && !exF.who.has(ex.name)) return false;
+        if (exF.with.size) { const inv = splitIsCustom(ex) ? ex.involved : (db.activeUsers || []); if (![...exF.with].some(u => inv.includes(u))) return false; }
         if (exF.cat.size && !exCats(ex).some(c => exF.cat.has(c.group || c.id) || exF.cat.has(c.id))) return false;
         if (exF.receipt && !ex.receipt) return false;
+        if (exF.auto && !ex.auto) return false;
+        if (exF.edited && !ex.edited) return false;
+        if (exF.custom && !splitIsCustom(ex)) return false;
+        const amt = (Number(ex.amount) || 0) * rate;
+        if (exF.min !== '' && amt < Number(exF.min) - 0.004) return false;
+        if (exF.max !== '' && amt > Number(exF.max) + 0.004) return false;
+        if (exF.from || exF.to) { const d = exIsoDate(ex); if (!d || (exF.from && d < exF.from) || (exF.to && d > exF.to)) return false; }
         return true;
     }
-    function exFilterToggle() { exF.open = !exF.open; render(); if (exF.open) { const r = document.getElementById('exFilterRow'); if (r) r.scrollLeft = 0; } }
-    function exFilterPick(kind, v) {
-        triggerHaptic();
-        if (kind === 'receipt') exF.receipt = !exF.receipt;
-        else if (kind === 'clear') { exF.who.clear(); exF.cat.clear(); exF.receipt = false; }
-        else { const set = exF[kind]; if (set.has(v)) set.delete(v); else set.add(v); }
-        render();
+    function exFilterSort(list) {
+        if (exF.sort === 'old') return list.slice().sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+        if (exF.sort === 'high') return list.slice().sort((a, b) => b.amount - a.amount);
+        if (exF.sort === 'low') return list.slice().sort((a, b) => a.amount - b.amount);
+        return list;
     }
-    function exFilterRender(exps) {
-        const row = document.getElementById('exFilterRow'), btn = document.getElementById('exFilterBtn'); if (!row || !btn) return;
-        const on = exFilterOn(); btn.classList.toggle('active', on); btn.setAttribute('aria-expanded', String(exF.open));
-        row.style.display = exF.open ? 'flex' : 'none'; if (!exF.open) return;
-        const keepX = row.scrollLeft;
-        const who = [...new Set([...(db.activeUsers || []), ...exps.map(e => e.name)].filter(Boolean))];
+    function openExFilter() { renderExFilterBody(); document.getElementById('exFilterOverlay').style.display = 'flex'; }
+    function closeExFilter() { document.getElementById('exFilterOverlay').style.display = 'none'; }
+    function exFilterPick(kind, v) {
+        if (kind === 'clear') { ['who', 'with', 'cat'].forEach(k => exF[k].clear()); Object.assign(exF, { receipt: false, auto: false, edited: false, custom: false, min: '', max: '', from: '', to: '', sort: 'new' }); }
+        else if (kind === 'sort') { if (EX_SORTS[v]) exF.sort = v; }
+        else if (['receipt', 'auto', 'edited', 'custom'].includes(kind)) exF[kind] = !exF[kind];
+        else if (['min', 'max'].includes(kind)) { const n = String(v || '').replace(/,/g, '.').trim(); exF[kind] = n === '' || !isFinite(Number(n)) ? '' : String(Math.max(0, Number(n))); }
+        else if (['from', 'to'].includes(kind)) exF[kind] = /^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? String(v) : '';
+        else if (exF[kind] instanceof Set) { if (exF[kind].has(v)) exF[kind].delete(v); else exF[kind].add(v); }
+        triggerHaptic(); render();
+        if (document.getElementById('exFilterOverlay').style.display === 'flex') renderExFilterBody(['min', 'max', 'from', 'to'].includes(kind));
+    }
+    /** The sheet's sections. keepInputs: a number or date was just typed - only the counts and pills are redrawn */
+    function renderExFilterBody(keepInputs) {
+        const body = document.getElementById('exFilterBody'); if (!body) return; const { sym } = viewMoney();
+        const exps = exContextList();
+        const who = [...new Set([...houseUsers(), ...exps.map(e => e.name)].filter(Boolean))];
         const cats = []; exps.forEach(e => exCats(e).forEach(c => { const k = c.group || c.id; if (!cats.includes(k)) cats.push(k); })); exF.cat.forEach(k => { if (!cats.includes(k)) cats.push(k); });
-        const pill = (kind, v, label, onState) => `<button type="button" class="cat-pill interactive-btn" aria-pressed="${onState}" onclick="exFilterPick(${jsArg(kind)}, ${jsArg(v)})">${label}</button>`;
-        row.innerHTML = (on ? `<button type="button" class="cat-pill clear interactive-btn" onclick="exFilterPick('clear')">${ico('x').replace('<svg', '<svg width="14" height="14"')}Clear</button>` : '')
-            + who.map(u => pill('who', u, avatarHTML(u, 'xs') + escapeHTML(u), exF.who.has(u))).join('')
-            + cats.map(k => { const c = catById(k); return c ? pill('cat', k, `<span class="ce" aria-hidden="true">${escapeHTML(c.emo)}</span>${escapeHTML(c.name)}`, exF.cat.has(k)) : ''; }).join('')
-            + pill('receipt', '', `${ico('receipt').replace('<svg', '<svg width="14" height="14"')}Has receipt`, exF.receipt);
-        row.scrollLeft = keepX;
+        const pill = (kind, v, label, on) => `<button type="button" class="cat-pill interactive-btn" aria-pressed="${on}" onclick="exFilterPick(${jsArg(kind)}, ${jsArg(v)})">${label}</button>`;
+        const person = (kind) => who.map(u => pill(kind, u, avatarHTML(u, 'xs') + escapeHTML(u), exF[kind].has(u))).join('');
+        const go = document.getElementById('exFilterGo'); if (go) go.textContent = `Show ${exShownCount} expense${exShownCount === 1 ? '' : 's'}`;
+        if (keepInputs && body.querySelector('.xf-sec')) {
+            body.querySelectorAll('[data-xf]').forEach(el => { const k = el.dataset.xf; el.innerHTML = k === 'sort' ? xfSortHTML() : k === 'cat' ? cats.map(c => { const x = catById(c); return x ? pill('cat', c, `<span class="ce" aria-hidden="true">${escapeHTML(x.emo)}</span>${escapeHTML(x.name)}`, exF.cat.has(c)) : ''; }).join('') : k === 'flags' ? xfFlagsHTML(pill) : person(k); });
+            return;
+        }
+        const sec = (title, key, inner) => `<div class="xf-sec"><div class="field-label">${title}</div><div class="xf-pills" data-xf="${key}">${inner}</div></div>`;
+        body.innerHTML = sec('Sort by', 'sort', xfSortHTML())
+            + sec('Paid by', 'who', person('who'))
+            + sec('Split with', 'with', person('with'))
+            + sec('Category', 'cat', cats.map(c => { const x = catById(c); return x ? pill('cat', c, `<span class="ce" aria-hidden="true">${escapeHTML(x.emo)}</span>${escapeHTML(x.name)}`, exF.cat.has(c)) : ''; }).join('') || '<span class="card-meta">No expenses yet.</span>')
+            + `<div class="xf-sec"><div class="field-label">Amount (${escapeHTML(sym)})</div><div class="xf-row"><input type="number" inputmode="decimal" min="0" step="0.01" class="chat-note" placeholder="From" aria-label="Lowest amount" value="${escapeHTML(exF.min)}" oninput="exFilterPick('min', this.value)"><span aria-hidden="true">–</span><input type="number" inputmode="decimal" min="0" step="0.01" class="chat-note" placeholder="To" aria-label="Highest amount" value="${escapeHTML(exF.max)}" oninput="exFilterPick('max', this.value)"></div></div>`
+            + `<div class="xf-sec"><div class="field-label">Date</div><div class="xf-row"><input type="date" class="chat-note" aria-label="From" value="${escapeHTML(exF.from)}" onchange="exFilterPick('from', this.value)"><span aria-hidden="true">–</span><input type="date" class="chat-note" aria-label="To" value="${escapeHTML(exF.to)}" onchange="exFilterPick('to', this.value)"></div></div>`
+            + sec('Only show', 'flags', xfFlagsHTML(pill));
+    }
+    function xfSortHTML() { return `<div class="seg xf-seg" role="radiogroup" aria-label="Sort by">${Object.keys(EX_SORTS).map(k => `<button type="button" role="radio" aria-checked="${exF.sort === k}" class="${exF.sort === k ? 'active' : ''}" onclick="exFilterPick('sort', '${k}')">${EX_SORTS[k]}</button>`).join('')}</div>`; }
+    function xfFlagsHTML(pill) { return pill('receipt', '', `${ico('receipt').replace('<svg', '<svg width="14" height="14"')}Has receipt`, exF.receipt) + pill('custom', '', 'Not split with everyone', exF.custom) + pill('auto', '', `${ico('refresh').replace('<svg', '<svg width="14" height="14"')}Automatic`, exF.auto) + pill('edited', '', 'Edited', exF.edited); }
+    /** This cycle's expenses on screen before filtering (the open hashtag, or the normal bills; "My view" counts) */
+    function exContextList() {
+        return (db.expenses || []).filter(ex => { const m = (ex.desc || '').match(/#([\w-]+)/); const inCtx = activeHashtag ? (m && m[0] === activeHashtag) : !m; return inCtx && (!myViewActive || ex.name === currentUser); });
+    }
+    /** Under the search box: what's on, each with ✕ */
+    function exFilterRender() {
+        const row = document.getElementById('exFilterRow'), badge = document.getElementById('exFilterCount'), btn = document.getElementById('exFilterBtn'); if (!row) return;
+        const n = exFilterCount(); if (badge) badge.textContent = n ? String(n) : ''; if (btn) btn.classList.toggle('on', n > 0);
+        const { sym } = viewMoney(); const chips = [];
+        const chip = (label, kind, v) => chips.push(`<button type="button" class="cat-pill interactive-btn" aria-pressed="true" aria-label="Remove filter: ${escapeHTML(label.replace(/<[^>]+>/g, ''))}" onclick="exFilterPick(${jsArg(kind)}, ${jsArg(v)})">${label}<span class="xf-x" aria-hidden="true">✕</span></button>`);
+        if (exF.sort !== 'new') chip(`Sort: ${EX_SORTS[exF.sort]}`, 'sort', 'new');
+        exF.who.forEach(u => chip(`Paid by ${escapeHTML(u)}`, 'who', u));
+        exF.with.forEach(u => chip(`With ${escapeHTML(u)}`, 'with', u));
+        exF.cat.forEach(k => { const c = catById(k); chip(`${c ? escapeHTML(c.emo) + ' ' + escapeHTML(c.name) : 'Category'}`, 'cat', k); });
+        if (exF.min !== '' || exF.max !== '') chips.push(`<button type="button" class="cat-pill interactive-btn" aria-pressed="true" onclick="exF.min = ''; exF.max = ''; exFilterPick('min', '')">${escapeHTML(exF.min !== '' ? sym + exF.min : '…')} – ${escapeHTML(exF.max !== '' ? sym + exF.max : '…')}<span class="xf-x" aria-hidden="true">✕</span></button>`);
+        if (exF.from || exF.to) chips.push(`<button type="button" class="cat-pill interactive-btn" aria-pressed="true" onclick="exF.from = ''; exFilterPick('to', '')">${escapeHTML(exF.from ? dueLabel(exF.from).date : '…')} – ${escapeHTML(exF.to ? dueLabel(exF.to).date : '…')}<span class="xf-x" aria-hidden="true">✕</span></button>`);
+        if (exF.receipt) chip('Has receipt', 'receipt'); if (exF.custom) chip('Not split with everyone', 'custom'); if (exF.auto) chip('Automatic', 'auto'); if (exF.edited) chip('Edited', 'edited');
+        row.style.display = chips.length ? 'flex' : 'none';
+        row.innerHTML = chips.length ? chips.join('') + `<button type="button" class="cat-pill clear interactive-btn" onclick="exFilterPick('clear')">Clear all</button>` : '';
     }
     // ---- < > buttons on sideways pill rows: each row is wrapped once; the buttons show only while there's more that way ----
     const PILL_ROWS = '#catPills, #edCats, #autoCats, #exFilterRow, #searchFilters, .help-cats, #noticeFoot .composer-chips, .shop-suggest, #hashtagContainer, #mentionSuggest';
@@ -3478,12 +3639,12 @@
     window.addEventListener('resize', () => pillArrowsSyncAll(), { passive: true });
     /* ---- Your own categories (db.cats = [{id, name, emo, by}], shared by the house) and picked ones (ex.cats = [ids]).
        An expense with picked categories uses them; one without is still guessed from its words. ---- */
-    const CAT_MAX = 30, CAT_NAME_MAX = 24, CAT_ORDER = ['groceries', 'meat', 'electricity', 'gas', 'internet'];
+    const CAT_MAX = 30, CAT_NAME_MAX = 24, CAT_ORDER = ['electricity', 'gas', 'groceries', 'internet'];
     const CAT_EMO_RE = /^[\p{Extended_Pictographic}\p{Emoji_Component}\u200d\ufe0f\u20e3]{1,12}$/u;
     function customCats() { return (Array.isArray(db.cats) ? db.cats : []).filter(c => c && typeof c.id === 'string' && typeof c.name === 'string'); }
     function allCats() {
         const own = customCats().map(c => ({ id: c.id, name: c.name, emo: typeof c.emo === 'string' && CAT_EMO_RE.test(c.emo) ? c.emo : '🏷️', words: [], custom: true, by: c.by }));
-        return CAT_ORDER.map(id => CATEGORIES.find(c => c.id === id)).concat(own);
+        return CAT_ORDER.map(id => CATEGORIES.find(c => c.id === id)).concat(own, CATEGORIES.filter(c => c.id === 'meat')); // meat last
     }
     function catById(id) { return allCats().find(c => c.id === id); }
     /** An expense's categories: the ones picked for it, else guessed from its words */
@@ -3585,7 +3746,7 @@
         const paid = {}, share = {}; (db.users || []).forEach(u => { paid[u] = 0; share[u] = 0; });
         c.expenses.forEach(ex => {
             paid[ex.name] = (paid[ex.name] || 0) + ex.amount;
-            const inv = (ex.involved && ex.involved.length > 0 && ex.involved.length < db.users.length) ? ex.involved : c.active;
+            const inv = (ex.involved && ex.involved.length > 0 && splitIsCustom(ex)) ? ex.involved : c.active;
             inv.forEach(u => { share[u] = (share[u] || 0) + ex.amount / Math.max(inv.length, 1); });
         });
         const people = Object.keys(paid).filter(u => paid[u] > 0 || share[u] > 0).sort((a, b) => paid[b] - paid[a]);
@@ -4158,7 +4319,7 @@
                 <span class="shop-fold-box" aria-hidden="true">${ico('check')}</span><b>Bought (${bought.length})</b>
                 <span class="shop-fold-names">${escapeHTML(bought.map(x => x.text).join(', '))}</span><span class="shop-fold-chev" aria-hidden="true">${ico('chev')}</span></button>` : '';
         document.getElementById('shopList').innerHTML = !localDbLoaded ? skelCards(3) : list.length
-            ? shopGroupsHTML(toBuy, cardHTML) + fold + (shopBoughtOpen ? bought.map(s => cardHTML(s)).join('') : '')
+            ? shopGroupsHTML(toBuy, cardHTML) + fold + (shopBoughtOpen ? shopGroupsHTML(bought, cardHTML) : '')
             : emptyState('cart', 'Nothing to buy. Add items below, separated by commas.');
         document.getElementById('shopBoughtActions').style.display = all.some(x => x.done) ? 'flex' : 'none';
         if (localDbLoaded) seenShopIds = new Set(all.map(x => x.id)); // items added after this slide in
@@ -4166,18 +4327,37 @@
         if (all.some(x => x && x.na) && document.getElementById('shoppingOverlay').style.display === 'flex') shopMarkSeen(); // synced in while the list is open
     }
     let shopBoughtOpen = false;
-    /** Items typed together (same s.grp) and next to each other share one card: who added them and when, then a row each */
+    /** Items typed together (same s.grp) and next to each other share one card: folded by default (a tap opens it), with one
+        tick for all of them. Bought groups (in the Bought fold) work the same way - unticking the group puts them all back. */
+    const shopGrpOpen = new Set();
+    function shopGrpToggle(g) { if (shopGrpOpen.has(g)) shopGrpOpen.delete(g); else shopGrpOpen.add(g); renderShopping(); }
     function shopGroupsHTML(list, cardHTML) {
         let out = '';
         for (let i = 0; i < list.length;) {
             const g = list[i].grp; let j = i + 1;
-            if (g) while (j < list.length && list[j].grp === g) j++;
+            if (g) while (j < list.length && list[j].grp === g && !!list[j].done === !!list[i].done) j++;
             if (j - i < 2) { out += cardHTML(list[i]); i++; continue; }
-            const part = list.slice(i, j), first = part[0], isNew = seenShopIds && part.some(x => !seenShopIds.has(x.id));
-            out += `<div class="shop-group card${isNew ? ' enter' : ''}"><div class="shop-top"><span class="shop-meta">${avatarHTML(first.by || '?', 'xs')}${escapeHTML(first.by || '')}${isNaN(new Date(first.t)) ? '' : ' · ' + FMT_DM.format(new Date(first.t))} · ${part.length} items</span></div>${part.map(x => cardHTML(x, true)).join('')}</div>`;
+            const part = list.slice(i, j).sort((a, b) => (a.t || 0) - (b.t || 0)), first = part[0], isNew = seenShopIds && part.some(x => !seenShopIds.has(x.id)); // in the order they were typed
+            const open = shopGrpOpen.has(g), allDone = part.every(x => x.done), names = part.map(x => x.text).join(', ');
+            const who = allDone && first.doneBy ? 'Bought by ' + first.doneBy : (first.by || '');
+            const head = `<div class="shop-grp-head"><input type="checkbox" class="tick-box" aria-label="${allDone ? 'Not bought' : 'Bought'}: all ${part.length} - ${escapeHTML(names)}" ${allDone ? 'checked' : ''} onchange="tickThen(this, () => shopGroupTick(${jsArg(JSON.stringify(part.map(x => x.id)))}, ${!allDone}))">`
+                + `<button type="button" class="sg-toggle interactive-btn" aria-expanded="${open}" aria-label="${open ? 'Fold' : 'Open'} ${part.length} items: ${escapeHTML(names)}" onclick="triggerHaptic(); shopGrpToggle(${jsArg(g)})"><span class="sg-main"><span class="sg-title">${part.length} items<span class="sg-meta"> · ${escapeHTML(who)}${isNaN(new Date(first.t)) ? '' : ' · ' + FMT_DM.format(new Date(first.t))}</span></span><span class="sg-names">${escapeHTML(names)}</span></span><span class="sg-chev" aria-hidden="true">${ico('chev')}</span></button></div>`;
+            out += `<div class="shop-group card${open ? ' open' : ''}${allDone ? ' done' : ''}${isNew ? ' enter' : ''}">${head}${open ? part.map(x => cardHTML(x, true)).join('') : ''}</div>`;
             i = j;
         }
         return out;
+    }
+    /** One tick for a whole group: all bought (except ones someone else said they'd get, or not available), or all back on the list */
+    function shopGroupTick(idsJson, done) {
+        let ids = []; try { ids = JSON.parse(idsJson); } catch (e) { return; }
+        let skipped = 0;
+        (db.shopping || []).filter(x => ids.includes(x.id) && !!x.done !== done).forEach(s => {
+            if (done) { if (shopLocked(s) || s.na) { skipped++; return; } shopTellClaimer(s, 'bought'); s.done = true; s.doneBy = currentUser; }
+            else { s.done = false; delete s.doneBy; }
+        });
+        renderShopping(); executeActionWithSave();
+        if (done) flashDone(document.querySelector('#shopList .shop-fold'));
+        if (skipped) showToast(`${skipped} LEFT ON THE LIST - SOMEONE ELSE IS GETTING ${skipped === 1 ? 'IT' : 'THEM'}`, 2600);
     }
     function shopFoldToggle() { shopBoughtOpen = !shopBoughtOpen; renderShopping(); }
     function addShopItems() {
@@ -4733,7 +4913,7 @@
         const receiptArg = typeof ex.receipt === 'string' ? jsArg(ex.receipt) : jsArg(JSON.stringify(ex.receipt));
         let html = `<div class="ex-hero">${avatarHTML(ex.name, 'lg')}<div class="ex-amt">${amt}</div><div class="ex-desc">${formatDescDisplay(ex.desc, exSym) || escapeHTML(ex.name)}</div><div class="card-meta" style="margin:0;">Paid by <b>${escapeHTML(ex.name)}</b> · ${formatNiceDate(ex.date || db.startDate)}${when ? ' · ' + when : ''}</div></div>`;
         html += `<div class="group">`;
-        html += `<div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="users">${ico('users')}</span><span class="ri-label">Split<span class="ri-sub">${escapeHTML(splitLabel(ex.involved))}</span></span></div>`;
+        html += `<div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="users">${ico('users')}</span><span class="ri-label">Split<span class="ri-sub">${escapeHTML(splitLabel(ex.involved, ex))}</span></span></div>`;
         if (receipts) html += `<div class="row-item interactive-btn" role="button" aria-label="View Receipt" onclick="triggerHaptic(); viewImg(${receiptArg})"><span class="ri-icon">${ico('image')}</span><span class="ri-label">Receipt${receipts > 1 ? 's' : ''}<span class="ri-sub">${receipts} photo${receipts > 1 ? 's' : ''}</span></span><span class="ic">${ico('chev')}</span></div>`;
         if (ex.edited) html += `<div class="row-item interactive-btn" role="button" onclick="triggerHaptic(); showEditHistory(${jsArg(ex.id)})"><span class="ri-icon">${ico('clock')}</span><span class="ri-label">Edited<span class="ri-sub">${Array.isArray(ex.history) && ex.history.length ? 'See earlier versions' : 'No earlier versions saved'}</span></span><span class="ic">${ico('chev')}</span></div>`;
         html += `</div><div class="ex-actions"><button class="btn-pill interactive-btn" aria-label="Share Expense" onclick="triggerHaptic(); copyExpense(${jsArg(ex.id)})">${ico('share')}Share</button>`;
@@ -4893,7 +5073,7 @@
         }
         // The whole house: the fewest payments that would clear every debt, in every cycle
         const plan = housePlan();
-        if (plan.length) html += `<div class="group-label" style="margin-top:16px;">Whole house · ${plan.length} payment${plan.length === 1 ? '' : 's'} clear everything</div><div class="card house-plan">${plan.map(t => `<div class="hp-row${t.from === currentUser || t.to === currentUser ? ' me' : ''}">${avatarHTML(t.from, 'xs')}<b>${escapeHTML(t.from)}</b><span class="pay-arrow">${ico('arrow')}</span>${avatarHTML(t.to, 'xs')}<b>${escapeHTML(t.to)}</b><span class="hp-amt">${fmt(t.amt)}</span></div>`).join('')}</div>`;
+        if (plan.length) html += `<div class="group-label" style="margin-top:16px;">Whole house · ${plan.length} payment${plan.length === 1 ? '' : 's'} clear everything</div><div class="card house-plan">${plan.map(t => `<div class="hp-row${t.from === currentUser || t.to === currentUser ? ' me' : ''}">${avatarHTML(t.from, 'xs')}<b>${escapeHTML(t.from)}</b><span class="pay-arrow${t.from === currentUser ? ' owe' : t.to === currentUser ? ' owed' : ''}">${ico('arrow')}</span>${avatarHTML(t.to, 'xs')}<b>${escapeHTML(t.to)}</b><span class="hp-amt">${fmt(t.amt)}</span></div>`).join('')}</div>`;
         if (names.length) html += `<div class="card-meta" style="text-align:center; margin-top:12px;">"Settled" marks every payment between the two of you as paid, in every cycle. To mark just one, use Settlements or Past cycles.</div>`;
         html += iouSectionHTML();
         el.innerHTML = html; countUps(el);
@@ -5081,11 +5261,12 @@
         list.innerHTML = db.users.map(u => {
             const role = isSuper(u) ? '<span class="tag">Super admin</span>' : isAdmin(u) ? '<span class="tag">Admin</span>' : '';
             const btn = (label, fn, cls = '') => `<button class="btn-pill interactive-btn${cls}" onclick="triggerHaptic(); ${fn}(${jsArg(u)})">${label}</button>`;
+            const left = isLeaving(u);
             const acts = btn('Move-out', 'showMoveOut')
-                + (canManage(u, 'rename') ? btn('Rename', 'editUser') : '')
-                + (canManage(u, 'remove') ? btn('Remove', 'deleteUser', ' danger') : '')
+                + (!left && canManage(u, 'rename') ? btn('Rename', 'editUser') : '')
+                + (canManage(u, 'remove') ? (left ? btn('Remove now', 'removeNowForce', ' danger') : btn('Remove', 'deleteUser', ' danger')) : '')
                 + (isSuper() && !isSuper(u) ? (isAdmin(u) ? btn('Remove admin', 'unAdmin') : btn('Make admin', 'mkAdmin')) + btn('Make super admin', 'makeSuper') : '');
-            return `<div class="card"><div style="display:flex; align-items:center; gap:12px;">${avatarHTML(u)}<div class="card-title" style="flex:1; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">${escapeHTML(u)}${role}${(db.activeUsers || []).includes(u) ? '' : ' <span class="tag muted">away</span>'}</div></div><div class="card-actions">${acts}</div></div>`;
+            return `<div class="card"><div style="display:flex; align-items:center; gap:12px;">${avatarHTML(u)}<div class="card-title" style="flex:1; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">${escapeHTML(u)}${role}${isLeaving(u) ? ' <span class="tag danger">left · settling up</span>' : (db.activeUsers || []).includes(u) ? '' : ' <span class="tag muted">away</span>'}</div></div><div class="card-actions">${acts}</div></div>`;
         }).join('') + `<div class="card-meta" style="text-align:center; margin-top:4px;">${isSuper() ? "You're the super admin: you can manage admins." : 'Admins can only be renamed or removed by the super admin (' + escapeHTML(superAdmin()) + ').'}</div>`;
         document.getElementById('addHousemateBtn').style.display = isAdmin() ? 'flex' : 'none';
     }
@@ -5154,28 +5335,112 @@
             for (let i = 0; i < contexts.length; i++) {
                 let ctx = contexts[i]; let ctxEx = validExpenses.filter(e => { let match = (e.desc || "").match(/#([\w-]+)/); if(ctx) return match && match[0] === ctx; return !match; });
                 let balances = {}; db.users.forEach(u => balances[u] = 0);
-                ctxEx.forEach(e => { balances[e.name] = Math.round((balances[e.name] + e.amount) * 100) / 100; let involved = (e.involved && e.involved.length > 0 && e.involved.length < db.users.length) ? e.involved : db.activeUsers; let activeCount = Math.max(involved.length, 1); let perHead = Math.round((e.amount / activeCount) * 100) / 100; involved.forEach(u => { balances[u] = Math.round((balances[u] - perHead) * 100) / 100; }); });
+                ctxEx.forEach(e => { balances[e.name] = Math.round((balances[e.name] + e.amount) * 100) / 100; let involved = (e.involved && e.involved.length > 0 && splitIsCustom(e)) ? e.involved : db.activeUsers; let activeCount = Math.max(involved.length, 1); let perHead = Math.round((e.amount / activeCount) * 100) / 100; involved.forEach(u => { balances[u] = Math.round((balances[u] - perHead) * 100) / 100; }); });
                 if (Math.abs(balances[name]) > 0.05) return true;
             }
             return false;
         };
-        const canDelete = !unsettled(name);
-        if (!canDelete) { showToast(`Cannot remove ${escapeHTML(name)}. Balance must be settled in all tags.`, 4000); return; }
+        // Money still to settle (this cycle, hashtag bills or past cycles): admins choose what happens to this cycle's share
+        if (unsettled(name) || Object.values(outstandingFor(name).people).some(p => Math.abs(p.net) > 0.01)) { removeChoice(name); return; }
         customConfirm(`Remove ${escapeHTML(name)} from housemates? Past expenses are kept.`, () => {
             if (!db.users.includes(name)) { openManageUsers(); return; } // already renamed or removed on another phone
-            if (db.users.length <= 1 || unsettled(name)) { showToast(`Cannot remove ${escapeHTML(name)} right now - check their balance.`, 4000); openManageUsers(); return; } // changed while the question was open
-            const idx = db.users.indexOf(name); if (idx > -1) db.users.splice(idx, 1); const aIdx = db.activeUsers.indexOf(name); if (aIdx > -1) db.activeUsers.splice(aIdx, 1);
-            if (db.payLinks) delete db.payLinks[name];
-            if (db.avatars) delete db.avatars[name];
-            if (Array.isArray(db.admins)) db.admins = db.admins.filter(a => a !== name);
-            logAudit("Removed User", name); if (currentUser === name) { executeActionWithSave(); closeManageUsers(); logout(); } else { renderUsers(); openManageUsers(); render(); executeActionWithSave(); }
+            if (db.users.length <= 1) { openManageUsers(); return; }
+            if (unsettled(name)) { removeChoice(name); return; } // changed while the question was open
+            removeUserNow(name);
+            if (currentUser === name) { closeManageUsers(); logout(); } else { renderUsers(); openManageUsers(); render(); }
         });
+    }
+    /* ---- A housemate leaving with money still open. Past cycles and old debts never change. For this cycle the admin picks:
+       "Share it out" - their share of this cycle's bills goes to everyone else, or
+       "Keep their share" - this cycle's bills stay split as they are.
+       Either way, while anything is still owed to or by them they stay as "left" (db.leaving): not in the name picker, not in new
+       splits, and removed by themselves once everything between them and the house is settled. ---- */
+    function leavingList() { return (Array.isArray(db.leaving) ? db.leaving : []).filter(u => (db.users || []).includes(u)); }
+    function isLeaving(u) { return leavingList().includes(u); }
+    /** The people in the house now (those who left but still have money open are not) */
+    function houseUsers() { const l = leavingList(); return (db.users || []).filter(u => !l.includes(u)); }
+    function removeChoice(name) {
+        const { fmt } = viewMoney(); const o = outstandingFor(name);
+        const lines = Object.keys(o.people).filter(n => Math.abs(o.people[n].net) > 0.01).map(n => { const v = o.people[n].net; return v < 0 ? `${name} owes ${n} ${fmt(-v)}` : `${n} owes ${name} ${fmt(v)}`; });
+        const inCycle = (db.expenses || []).some(e => e && (e.name === name || (splitIsCustom(e) ? e.involved.includes(name) : (db.activeUsers || []).includes(name))));
+        const opt = (fn, title, sub, cls = '') => `<button class="choice-btn interactive-btn${cls}" onclick="triggerHaptic(); ${fn}(${jsArg(name)})"><b>${title}</b><small>${sub}</small></button>`;
+        document.getElementById('historyOverlay').querySelector('h2').innerText = `Remove ${name}`;
+        document.getElementById('historyList').innerHTML = `<p class="sheet-sub" style="margin-top:0;"><b>${escapeHTML(name)}</b> still has money to settle. Past cycles and old debts stay exactly as they are.</p>
+            ${lines.length ? `<div class="card">${lines.map(l => `<div class="card-meta" style="margin:2px 0;">${escapeHTML(l)}</div>`).join('')}</div>` : ''}
+            <div class="group-label">This cycle</div><div class="stack">
+            ${inCycle ? opt('removeShareOut', 'Share their part out', `Their share of this cycle's bills is split between everyone else. What they paid is still owed to them.`) : ''}
+            ${opt('removeKeep', inCycle ? 'Keep their share' : 'Remove them', inCycle ? `This cycle stays split as it is. They show as "left" until they've settled up, then they're removed by themselves.` : `They show as "left" until they've settled up, then they're removed by themselves.`)}
+            </div>
+            <button class="btn-glowing interactive-btn" style="margin-top:14px;" onclick="triggerHaptic(); navBack()">Cancel</button>`;
+        closeManageUsers(); document.getElementById('historyOverlay').style.display = 'flex';
+    }
+    function removeStart(name) {
+        if (!canManage(name, 'remove') || !(db.users || []).includes(name) || houseUsers().length <= 1) { showToast("THEY CAN'T BE REMOVED", 2200); return false; }
+        return true;
+    }
+    /** "Share it out": they leave this cycle's splits (a bill only they were in stays theirs) */
+    function removeShareOut(name) {
+        if (!removeStart(name)) return;
+        (db.expenses || []).forEach(e => {
+            if (!e || !splitIsCustom(e) || !e.involved.includes(name)) return;
+            const rest = e.involved.filter(u => u !== name); if (rest.length) { e.involved = rest; e.awayOff = true; }
+        });
+        removeLeave(name, 'their share of this cycle was split between everyone else');
+    }
+    /** "Keep their share": this cycle's bills that include them are fixed as they are now */
+    function removeKeep(name) {
+        if (!removeStart(name)) return;
+        const active = db.activeUsers && db.activeUsers.length ? db.activeUsers : db.users;
+        (db.expenses || []).forEach(e => {
+            if (!e) return;
+            if (e.awayAdj && splitIsCustom(e)) { if (e.involved.includes(name)) { e.fixedSplit = true; e.awayOff = true; delete e.awayAdj; } return; } // away dates would redo it without them
+            if (splitIsCustom(e) || !active.includes(name)) return;
+            e.involved = active.slice(); e.fixedSplit = true; e.awayOff = true; delete e.awayAdj;
+        });
+        removeLeave(name, 'this cycle stays split as it was');
+    }
+    function removeLeave(name, how) {
+        db.activeUsers = (db.activeUsers || []).filter(u => u !== name); if (!db.activeUsers.length) db.activeUsers = houseUsers().filter(u => u !== name);
+        if (!Array.isArray(db.leaving)) db.leaving = []; if (!db.leaving.includes(name)) db.leaving.push(name);
+        if (Array.isArray(db.admins)) db.admins = db.admins.filter(a => a !== name);
+        logAudit(`${name} left the house (${how}) - removed once they've settled up`, name);
+        navBack(); leavingSweep(true); renderUsers(); render(); executeActionWithSave();
+        if (document.getElementById('manageUsersOverlay').style.display === 'flex') openManageUsersList();
+    }
+    /** Take someone off for good. Splits that leave somebody out are fixed first, so taking a name off the list can never
+        turn an old split into "everyone" (past cycles keep their numbers). */
+    function removeUserNow(name, auto) {
+        const all = [].concat(db.expenses || [], db.trash || [], ...(db.archives || []).map(a => Array.isArray(a && a.details) ? a.details : []));
+        all.forEach(e => { if (e && splitIsCustom(e)) e.fixedSplit = true; });
+        db.users = (db.users || []).filter(u => u !== name); db.activeUsers = (db.activeUsers || []).filter(u => u !== name);
+        if (!db.activeUsers.length) db.activeUsers = [...houseUsers()];
+        if (Array.isArray(db.leaving)) { db.leaving = db.leaving.filter(u => u !== name); if (!db.leaving.length) delete db.leaving; }
+        if (db.payLinks) delete db.payLinks[name];
+        if (db.avatars) delete db.avatars[name];
+        if (Array.isArray(db.admins)) db.admins = db.admins.filter(a => a !== name);
+        logAudit(auto ? `${name} settled up and was removed from the house` : "Removed User", name);
+        executeActionWithSave();
+    }
+    /** Those who left are removed by themselves once nothing is owed to or by them anywhere */
+    let leavingBusy = false;
+    function leavingSweep(quiet) {
+        if (leavingBusy || !localDbLoaded || !currentUser) return; const l = leavingList(); if (!l.length) return;
+        leavingBusy = true;
+        try {
+            const done = l.filter(u => !Object.values(outstandingFor(u).people).some(p => Math.abs(p.net) > 0.01));
+            done.forEach(u => removeUserNow(u, true));
+            if (done.length && !quiet) { renderUsers(); render(); }
+        } finally { leavingBusy = false; }
+    }
+    function removeNowForce(name) {
+        if (!canManage(name, 'remove')) return;
+        customConfirm(`Remove ${escapeHTML(name)} for good now? What's still open with them stays in the past cycles and Settle Up, under their name.`, () => { removeUserNow(name); renderUsers(); openManageUsersList(); render(); });
     }
 
     function userTileHTML(name) { return `<button class="user-tile interactive-btn" onclick="triggerHaptic(); login(${jsArg(name)})">${avatarHTML(name, 'xl')}<span class="ut-name">${escapeHTML(name)}</span></button>`; }
     function renderUsers() {
         const btns = document.getElementById('userButtons'); if (!btns) return; btns.innerHTML = '';
-        let usersList = defaultUsers; if (db && Array.isArray(db.users) && db.users.length > 0) usersList = db.users;
+        let usersList = defaultUsers; if (db && Array.isArray(db.users) && db.users.length > 0) usersList = houseUsers();
         let validUsersFound = false;
         usersList.forEach(u => {
             try {
@@ -5568,6 +5833,8 @@
         if (db.minVer && typeof db.minVer.v !== 'string') delete db.minVer;
         if (db.admins != null) { db.admins = names(db.admins); if (!db.admins.length) delete db.admins; }
         if (db.superAdmin != null && typeof db.superAdmin !== 'string') delete db.superAdmin;
+        if (db.leaving != null) { db.leaving = names(db.leaving).filter(u => db.users.includes(u)); if (!db.leaving.length) delete db.leaving; }
+        db.expenses.concat(db.trash).forEach(e => { if (e.fixedSplit != null && e.fixedSplit !== true) delete e.fixedSplit; });
         if (db.away != null) { db.away = items(db.away).filter(a => typeof a.who === 'string' && typeof a.from === 'string' && typeof a.to === 'string'); }
         if (Array.isArray(db.ious)) db.ious.forEach(i => { if (i && typeof i === 'object' && i.due != null && !/^\d{4}-\d{2}-\d{2}$/.test(String(i.due))) delete i.due; });
         // Notes can expire (n.exp, a time): only a real number counts
@@ -5635,7 +5902,7 @@
         if (mathV >= 2) {
             expenses.forEach(e => {
                 balances[e.name] = (balances[e.name] || 0) + e.amount;
-                const involved = (e.involved && e.involved.length > 0 && e.involved.length < db.users.length) ? e.involved : active;
+                const involved = (e.involved && e.involved.length > 0 && splitIsCustom(e)) ? e.involved : active;
                 const share = e.amount / Math.max(involved.length, 1);
                 involved.forEach(u => { balances[u] = (balances[u] || 0) - share; });
             });
@@ -5651,7 +5918,7 @@
         }
         expenses.forEach(e => {
             if (balances[e.name] === undefined) balances[e.name] = 0; balances[e.name] = Math.round((balances[e.name] + e.amount) * 100) / 100;
-            let involved = (e.involved && e.involved.length > 0 && e.involved.length < db.users.length) ? e.involved : active;
+            let involved = (e.involved && e.involved.length > 0 && splitIsCustom(e)) ? e.involved : active;
             let activeCount = Math.max(involved.length, 1); let perHead = Math.round((e.amount / activeCount) * 100) / 100;
             involved.forEach(u => { if (balances[u] === undefined) balances[u] = 0; balances[u] = Math.round((balances[u] - perHead) * 100) / 100; });
         });
@@ -5690,7 +5957,7 @@
     }
 
     function toggleActiveUser(u) {
-        triggerHaptic(); if (!db.activeUsers) db.activeUsers = [...db.users];
+        triggerHaptic(); if (!db.activeUsers) db.activeUsers = [...houseUsers()]; if (isLeaving(u)) return;
         const idx = db.activeUsers.indexOf(u);
         if (idx > -1) { if (db.activeUsers.length === 1) { showToast("At least 1 must be active.", 3000); return; } db.activeUsers.splice(idx, 1); } 
         else { db.activeUsers.push(u); }
@@ -6387,10 +6654,11 @@
         requestAnimationFrame(() => fadeEndSync(null));
         const { sym, rate } = viewMoney();
         document.getElementById('startDateDisplay').innerText = formatNiceDate(db.startDate);
-        if (!db.activeUsers || db.activeUsers.length === 0) db.activeUsers = [...db.users];
+        if (!db.activeUsers || db.activeUsers.length === 0) db.activeUsers = [...houseUsers()];
+        if (db.leaving) setTimeout(() => leavingSweep(), 0);
         
         const chkContainer = document.getElementById('cycleSplitCheckboxes');
-        setHTML(chkContainer, db.users.map(u => {
+        setHTML(chkContainer, houseUsers().map(u => {
             const isChecked = db.activeUsers.includes(u); const opac = isChecked ? '1' : '0.4';
             return `<button class="btn-pill interactive-btn" onclick="toggleActiveUser(${jsArg(u)})" style="display:inline-flex; align-items:center; gap:6px; padding:4px 12px 4px 4px; opacity:${opac}; ${isChecked ? 'border-color:var(--accent); background:var(--accent-soft);' : ''}">${avatarHTML(u, 'sm')}${escapeHTML(u)}</button>`;
         }).join(''));
@@ -6435,6 +6703,8 @@
         if (q) displayExpenses = displayExpenses.filter(ex => exMatches(ex, q, sym, rate));
         exFilterRender(contextExpenses); const fOn = exFilterOn();
         if (fOn) displayExpenses = displayExpenses.filter(exFilterMatch);
+        displayExpenses = exFilterSort(displayExpenses); exShownCount = displayExpenses.length;
+        const exNoDays = exF.sort === 'high' || exF.sort === 'low'; // sorted by amount: one list, no day headings
         const sBox = document.getElementById('exSearchBox'); if (sBox) { sBox.style.display = allShown || q ? '' : 'none'; sBox.classList.toggle('has-q', !!exQuery); }
         const sCount = document.getElementById('exSearchCount'); if (sCount) { sCount.style.display = q || fOn ? 'inline-block' : 'none'; sCount.textContent = q || fOn ? `${displayExpenses.length} of ${allShown}` : ''; }
         const fBtn = document.getElementById('exFilterBtn'); if (fBtn) fBtn.style.display = allShown || fOn ? '' : 'none';
@@ -6448,10 +6718,11 @@
             let listHtml = ''; let currentGroupDate = null;
             displayExpenses.forEach((ex, renderIndex) => {
                 const exSym = ex.originalSym || sym, descText = formatDescText(ex.desc, exSym);
-                let splitNote = ""; let involvedArr = (ex.involved && ex.involved.length > 0 && ex.involved.length < db.users.length) ? ex.involved : null;
+                let splitNote = ""; let involvedArr = (ex.involved && ex.involved.length > 0 && splitIsCustom(ex)) ? ex.involved : null;
                 if (involvedArr) { splitNote = `<div style="font-size:0.72rem; color:var(--accent-strong); margin-top:3px; font-weight:600;">Split: ${escapeHTML(involvedArr.join(', '))}</div>`; }
                 let exDate = ex.date || db.startDate || "Unknown Date";
-                if (exDate !== currentGroupDate) { listHtml += `${currentGroupDate === null ? '' : '</div>'}<div class="gs-card ex-day"><div class="ex-day-date">${formatNiceDate(exDate)}</div>`; currentGroupDate = exDate; }
+                const groupKey = exNoDays ? '_' : exDate;
+                if (groupKey !== currentGroupDate) { listHtml += `${currentGroupDate === null ? '' : '</div>'}<div class="gs-card ex-day"><div class="ex-day-date">${exNoDays ? (exF.sort === 'high' ? 'Highest first' : 'Lowest first') : formatNiceDate(exDate)}</div>`; currentGroupDate = groupKey; }
                 const amtStr = `${sym}${money2(ex.amount * rate)}`;
                 const flags = (ex.receipt ? `<span class="rc-badge" title="Has a receipt photo" aria-label="Has a receipt photo">${ico('receipt')}Receipt</span>` : '') + (ex.auto ? '<span>· Automatic</span>' : '') + (ex.edited ? '<span>· Edited</span>' : '') + (unsynced().has(ex.id) ? '<span class="unsync-flag">· Waiting to sync</span>' : '');
                 // Who paid is the title; what it was (amounts and note) sits underneath
@@ -6523,7 +6794,7 @@
     /** "From → To" payment card used in Settlements and Past cycles */
     function payCardHTML(from, to, verb, amountText, meta, settled, actions, claimHtml, key) {
         const mine = currentUser && (from === currentUser || to === currentUser);
-        return `<div class="pay-card timeline-item${settled ? ' settled' : ''}${mine ? ' mine' : ''}" data-key="${escapeHTML(key || '')}"><div class="pay-top"><div class="pay-people">${avatarHTML(from, 'sm')}<span class="pay-arrow">${ico('arrow')}</span>${avatarHTML(to, 'sm')}</div><div class="pay-names"><b>${escapeHTML(from)}</b> ${verb} <b>${escapeHTML(to)}</b>${meta ? `<small>${meta}</small>` : ''}</div><div class="pay-amt${settled ? '' : ' owed'}">${amountText}</div></div>${actions ? `<div class="card-actions">${actions}</div>` : ''}${claimHtml || ''}</div>`;
+        return `<div class="pay-card timeline-item${settled ? ' settled' : ''}${mine ? ' mine' : ''}" data-key="${escapeHTML(key || '')}"><div class="pay-top"><div class="pay-people">${avatarHTML(from, 'sm')}<span class="pay-arrow${settled ? ' done' : from === currentUser ? ' owe' : to === currentUser ? ' owed' : ''}" title="${settled ? 'Paid' : from === currentUser ? 'You pay' : to === currentUser ? 'You get paid' : ''}">${ico('arrow')}</span>${avatarHTML(to, 'sm')}</div><div class="pay-names"><b>${escapeHTML(from)}</b> ${verb} <b>${escapeHTML(to)}</b>${meta ? `<small>${meta}</small>` : ''}</div><div class="pay-amt${settled ? '' : ' owed'}">${amountText}</div></div>${actions ? `<div class="card-actions">${actions}</div>` : ''}${claimHtml || ''}</div>`;
     }
     function flashPayCard(key) { flashDone(Array.from(document.querySelectorAll('.pay-card, .up-row')).find(el => el.dataset.key === key)); }
     function toggleFullPaid(key, totalBaseAmt) {
@@ -6921,7 +7192,7 @@
         let rawDesc = ex.desc || '', note = ''; const noteMatch = rawDesc.match(/^\[(.*?)\] \n (.*)/); if (noteMatch) { note = noteMatch[1]; rawDesc = noteMatch[2]; }
         const exCur = expenseCurrency(ex); if (!(extractAmount(rawDesc) > 0)) rawDesc = `${(ex.amount * exCur.rate).toFixed(2)} ${rawDesc}`.trim(); // no number in the text: start from the amount
         const active = db.activeUsers && db.activeUsers.length ? db.activeUsers : db.users;
-        const inv = (ex.involved && ex.involved.length > 0 && ex.involved.length < db.users.length) ? ex.involved : active;
+        const inv = (ex.involved && ex.involved.length > 0 && splitIsCustom(ex)) ? ex.involved : active;
         document.querySelector('#expenseOverlay h2').innerText = 'Edit expense';
         document.getElementById('expenseDetail').innerHTML = `<label class="field-label" for="edAmt">Amount and details</label>
             <textarea id="edAmt" class="chat-note" rows="2" style="resize:none; min-height:76px; line-height:1.4;"></textarea>
@@ -6931,7 +7202,7 @@
             <div class="field-label" style="margin-top:12px;">Category</div>
             <div id="edCats" class="cat-pills" role="group" aria-label="Categories (pick one or more)"></div>
             <div class="field-label" style="margin-top:12px;">Split between</div>
-            <div id="edSplit" style="display:flex; flex-wrap:wrap; gap:8px;">${db.users.map(u => { const on = inv.includes(u); return `<button type="button" class="btn-pill interactive-btn${on ? ' primary' : ''}" data-u="${escapeHTML(u)}" aria-pressed="${on}" onclick="triggerHaptic(); this.classList.toggle('primary'); this.setAttribute('aria-pressed', this.classList.contains('primary'))">${escapeHTML(u)}</button>`; }).join('')}</div>
+            <div id="edSplit" style="display:flex; flex-wrap:wrap; gap:8px;">${db.users.filter(u => !isLeaving(u) || inv.includes(u)).map(u => { const on = inv.includes(u); return `<button type="button" class="btn-pill interactive-btn${on ? ' primary' : ''}" data-u="${escapeHTML(u)}" aria-pressed="${on}" onclick="triggerHaptic(); this.classList.toggle('primary'); this.setAttribute('aria-pressed', this.classList.contains('primary'))">${escapeHTML(u)}</button>`; }).join('')}</div>
             <div class="ex-actions"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); cancelExpenseEdit()">Cancel</button><button class="btn-pill primary interactive-btn" aria-label="Save Expense" onclick="triggerHaptic(); saveExpenseEdit(${jsArg(ex.id)})">${ico('check')}Save</button></div>`;
         const ta = document.getElementById('edAmt'); ta.value = rawDesc; document.getElementById('edNote').value = note; catSetPicks('ed', ex.cats); pillArrowsScan();
         ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
@@ -6949,7 +7220,7 @@
         const active = db.activeUsers && db.activeUsers.length ? db.activeUsers : db.users;
         const involved = (picked.length === active.length && active.every(u => picked.includes(u))) ? [] : picked; // everyone active = the default split
         const desc = note ? `[${note}] \n ${raw}` : raw;
-        const sameSplit = JSON.stringify((Array.isArray(ex.involved) && ex.involved.length < db.users.length ? ex.involved : []).slice().sort()) === JSON.stringify(involved.slice().sort());
+        const sameSplit = JSON.stringify((Array.isArray(ex.involved) && splitIsCustom(ex) ? ex.involved : []).slice().sort()) === JSON.stringify(involved.slice().sort());
         const oldCats = JSON.stringify(ex.cats || []); const probe = {}; catApply(probe, 'ed'); const sameCats = oldCats === JSON.stringify(probe.cats || []);
         if (Math.abs(ex.amount - baseAmt) < 0.005 && ex.desc === desc && sameSplit) {
             if (sameCats) { cancelExpenseEdit(); return; }
@@ -6980,7 +7251,7 @@
         const sym = document.getElementById('currency').value; const rate = (rates[sym] && rates[sym] > 0) ? rates[sym] : 1;
         const header = ['Date', 'Name', 'Amount', 'Currency', 'Description', 'Split Between', 'Status', 'Receipt URL'];
         const expenseRow = (e, defaultDate, status) => {
-            const custom = e.involved && e.involved.length > 0 && e.involved.length < db.users.length;
+            const custom = e.involved && e.involved.length > 0 && splitIsCustom(e);
             const split = custom ? e.involved.join(' | ') : 'Active Cycle Default';
             const receipt = Array.isArray(e.receipt) ? e.receipt.join(' | ') : (e.receipt || 'None');
             return csvRow([e.date || defaultDate, e.name, (e.amount * rate).toFixed(2), sym, (e.desc || '').replace(/\r?\n/g, ' '), split, status, receipt]);
@@ -7002,7 +7273,7 @@
         const cur = document.getElementById('currency').value, sym = curSymbols[cur]; const rate = (rates[cur] && rates[cur] > 0) ? rates[cur] : 1; const exSym = ex.originalSym || sym; 
         let cleanDesc = formatDescText(ex.desc, exSym).split('•').map(part => '• ' + part.trim()).join('\n').replace(/^• \[/g, '['); 
         let txt = `Expense logged by ${ex.name}:\nAmount: ${sym}${(ex.amount * rate).toFixed(2)}\nDetails:\n${cleanDesc}`;
-        let involvedArr = (ex.involved && ex.involved.length > 0 && ex.involved.length < db.users.length) ? ex.involved : null; if (involvedArr) { txt += `\nSplit Between: ${involvedArr.join(', ')}`; }
+        let involvedArr = (ex.involved && ex.involved.length > 0 && splitIsCustom(ex)) ? ex.involved : null; if (involvedArr) { txt += `\nSplit Between: ${involvedArr.join(', ')}`; }
         if (navigator.share) { navigator.share({ title: 'House Expense', text: txt }).catch(async e => { await copyToClipboard(txt); showToast("Copied to Clipboard!", 2000); }); } else { await copyToClipboard(txt); showToast("Copied to Clipboard!", 2000); }
     }
     
@@ -7023,7 +7294,7 @@
         let balances = {}; db.users.forEach(u => balances[u] = 0); let active = db.activeUsers || db.users; 
         contextExpenses.forEach(e => { 
             if (balances[e.name] === undefined) balances[e.name] = 0; balances[e.name] += e.amount; 
-            let involved = (e.involved && e.involved.length > 0 && e.involved.length < db.users.length) ? e.involved : active; let perHead = e.amount / Math.max(involved.length, 1);
+            let involved = (e.involved && e.involved.length > 0 && splitIsCustom(e)) ? e.involved : active; let perHead = e.amount / Math.max(involved.length, 1);
             involved.forEach(u => { if (balances[u] === undefined) balances[u] = 0; balances[u] -= perHead; });
         }); 
         
@@ -7126,7 +7397,7 @@
             // (Old versions kept only the newest 15 archives and silently deleted the rest, unpaid debts included.
             //  The data grows ~8.5 KB per cycle, so everything is kept; the health card watches the size.)
             db.shopping = []; pendingShopIds = []; // a new cycle starts with an empty shopping list
-            db.expenses = []; db.paidStatus = {}; db.payClaims = {}; db.mathV = 2; db.startDate = endDateStr; db.activeUsers = [...db.users]; activeHashtag = null;
+            db.expenses = []; db.paidStatus = {}; db.payClaims = {}; db.mathV = 2; db.startDate = endDateStr; db.activeUsers = [...houseUsers()]; activeHashtag = null;
             logAudit("Ended Month"); render(); executeActionWithSave(); isArchiving = false;
             const recapArc = db.archives.find(a => a && !a.tag && a.end === endDateStr) || db.archives[0];
             if (recapArc) setTimeout(() => openRecap(recapArc), 380); // once the question box has gone
