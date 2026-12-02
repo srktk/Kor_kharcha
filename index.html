@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <!-- Security policy: even if some text slipped through unescaped, the page can only talk to its own server and load
          scripts from here and cdnjs, so nothing can be sent to another site. ('unsafe-inline' is needed by the inline
          onclick handlers.) Add any new outside address here or it will be blocked. -->
@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.48.0">
+    <meta name="app-version" content="7.49.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -81,9 +81,9 @@
 
         :root {
             --bg: #f2f4f7; --surface: #ffffff; --surface-2: #f6f7f9; --text-main: #0d1321; --text-muted: #5e6779;
-            --border: #e3e6ec; --accent: #0d9488; --accent-strong: #0b7c72; --on-accent: #ffffff; --accent-glow: rgba(13, 148, 136, 0.14);
+            --border: #e3e6ec; --accent: #0b8076; --accent-strong: #0b7c72; --on-accent: #ffffff; --accent-glow: rgba(13, 148, 136, 0.14); /* (#0b8076: white text on it passes 4.5:1) */
             --accent-soft: rgba(13, 148, 136, 0.10);
-            --danger: #e5484d; --danger-soft: rgba(229, 72, 77, 0.10); --success: #16a34a; --input-bg: #eef1f5;
+            --danger: #c62828; --danger-soft: rgba(229, 72, 77, 0.10); --success: #15803d; --input-bg: #eef1f5;
             --nav-bg: rgba(242, 244, 247, 0.86);
             --hero-gradient: linear-gradient(140deg, #0b6b64 0%, #0d9488 48%, #2f7fd8 125%);
             --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 6px 20px rgba(16, 24, 40, 0.06);
@@ -368,6 +368,7 @@
         .ci-ic.note { background: var(--accent); } .ci-ic.event { background: #0ea5e9; } .ci-ic.iou { background: #f59e0b; } .ci-ic.away { background: #8b5cf6; } .ci-ic.auto { background: #22c55e; }
         .ci-main { flex: 1; min-width: 0; }
         .ci-t { font-weight: 700; font-size: 0.9rem; overflow-wrap: anywhere; }
+        .ci-btn { display: block; width: 100%; padding: 0; margin: 0; border: 0; background: none; color: inherit; font-family: inherit; line-height: inherit; text-align: start; cursor: pointer; }
         .ci-s { font-size: 0.72rem; color: var(--text-muted); margin-top: 1px; }
         .cal-add { display: flex; flex-direction: column; gap: 8px; }
         .cal-add .row { display: flex; align-items: center; gap: 8px; }
@@ -525,6 +526,7 @@
         .tab { background: none; border: none; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 0.68rem; font-weight: 600; cursor: pointer; position: relative; isolation: isolate; border-radius: 26px; }
         .tab svg { width: 22px; height: 22px; }
         .tab.active { color: var(--accent); }
+        html:not([data-theme="dark"]) .tab.active { color: color-mix(in srgb, var(--accent-strong) 80%, black); } /* small text on the tinted pill */
         /* ---- "Glass" tab bar, like the iPhone's (the only tab bar since 7.21; the Classic one is gone).
            A floating capsule of frosted glass: strong blur, a bright rim and sheen, a soft shadow. The + sits inside it,
            Home has a glass pill behind it, and a pressed tab shows a glass bubble under the finger. ---- */
@@ -645,7 +647,7 @@
         html:not([data-accent]) .swatch[data-accent="teal"], html[data-accent="blue"] .swatch[data-accent="blue"], html[data-accent="purple"] .swatch[data-accent="purple"], html[data-accent="orange"] .swatch[data-accent="orange"] { box-shadow: 0 0 0 2px var(--sw); }
         html[data-accent="blue"] { --accent: #2563eb; --accent-strong: #1d4ed8; --accent-glow: rgba(37, 99, 235, 0.14); --accent-soft: rgba(37, 99, 235, 0.10); --hero-gradient: linear-gradient(140deg, #1e3a8a 0%, #2563eb 50%, #7c3aed 130%); }
         html[data-accent="purple"] { --accent: #7c3aed; --accent-strong: #6d28d9; --accent-glow: rgba(124, 58, 237, 0.14); --accent-soft: rgba(124, 58, 237, 0.10); --hero-gradient: linear-gradient(140deg, #4c1d95 0%, #7c3aed 50%, #db2777 130%); }
-        html[data-accent="orange"] { --accent: #ea580c; --accent-strong: #c2410c; --accent-glow: rgba(234, 88, 12, 0.14); --accent-soft: rgba(234, 88, 12, 0.10); --hero-gradient: linear-gradient(140deg, #9a3412 0%, #ea580c 50%, #e11d48 130%); }
+        html[data-accent="orange"] { --accent: #c2410c; --accent-strong: #9a3412; --accent-glow: rgba(234, 88, 12, 0.14); --accent-soft: rgba(234, 88, 12, 0.10); --hero-gradient: linear-gradient(140deg, #9a3412 0%, #ea580c 50%, #e11d48 130%); }
         html[data-theme="dark"][data-accent="blue"] { --accent: #60a5fa; --accent-strong: #93c5fd; --on-accent: #04122e; --accent-glow: rgba(96, 165, 250, 0.22); --accent-soft: rgba(96, 165, 250, 0.12); --hero-gradient: linear-gradient(140deg, #172554 0%, #1d4ed8 55%, #6d28d9 135%); }
         html[data-theme="dark"][data-accent="purple"] { --accent: #a78bfa; --accent-strong: #c4b5fd; --on-accent: #1e0b3d; --accent-glow: rgba(167, 139, 250, 0.22); --accent-soft: rgba(167, 139, 250, 0.12); --hero-gradient: linear-gradient(140deg, #2e1065 0%, #6d28d9 55%, #be185d 135%); }
         html[data-theme="dark"][data-accent="orange"] { --accent: #fb923c; --accent-strong: #fdba74; --on-accent: #2a1003; --accent-glow: rgba(251, 146, 60, 0.22); --accent-soft: rgba(251, 146, 60, 0.12); --hero-gradient: linear-gradient(140deg, #431407 0%, #c2410c 55%, #be123c 135%); }
@@ -809,6 +811,22 @@
         .status-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
         .skel-row { justify-content: space-between; } .acct-skel { display: flex; justify-content: space-between; gap: 10px; padding: 10px 2px; }
         .store-row { padding-top: 0; } .store-row .bar { flex: 1; } .store-row .btn-pill { flex-shrink: 0; }
+        .mchart-row { display: grid; grid-template-columns: 74px 1fr auto; align-items: center; gap: 10px; padding: 5px 0; font-size: 0.82rem; }
+        .mchart-m { color: var(--text-muted); font-weight: 600; } .mchart-v { font-weight: 700; text-align: right; white-space: nowrap; }
+        .mchart-v small { display: block; font-weight: 500; color: var(--text-muted); font-size: 0.7rem; }
+        .meter-photo-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+        .meter-photo-row img { width: 44px; height: 44px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); }
+        .meter-thumb { width: 40px; height: 40px; padding: 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--input-bg); flex-shrink: 0; cursor: pointer; }
+        .meter-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .lang-select { width: 100%; margin-top: 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text-main); font: inherit; font-size: 16px; }
+        .lock-lang { display: flex; align-items: center; justify-content: center; gap: 6px; margin: -14px auto 14px; color: var(--text-muted); }
+        .lock-lang [data-ic] svg, .lock-lang svg { width: 16px; height: 16px; }
+        .lock-lang select { border: 1px solid var(--border); background: var(--input-bg); color: var(--text-main); border-radius: 20px; padding: 6px 10px; font: inherit; font-size: 16px; max-width: 70%; }
+        #afLang { font-size: 16px; }
+        /* Urdu and Pashto: each piece of text runs right to left (and lines up on the right) inside its box; the layout stays */
+        html[data-rtl] body :is(p, h1, h2, h3, h4, label, small, b, strong, span, div, button, li, a, option, select, td, th) { unicode-bidi: plaintext; }
+        html[data-rtl] body { line-height: 1.55; }
+        html[data-rtl] #heroTotalLabel { text-align: left; } /* (the day badge sits on the right) */
         .health-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
         .health-row:last-child { border-bottom: none; }
         .health-row .hv { font-weight: 600; text-align: right; }
@@ -1108,6 +1126,9 @@
         [data-theme="dark"] .ex-row .unsync-flag { color: #fbbf24; }
         .ex-row.unsynced .item-title::after { content: ''; display: inline-block; width: 7px; height: 7px; margin-left: 7px; border-radius: 50%; background: #f59e0b; vertical-align: middle; animation: unsync-pulse 1.6s ease-in-out infinite; }
         @keyframes unsync-pulse { 50% { opacity: 0.3; } }
+        #noticeList .card.unsynced, #shopList .unsynced { position: relative; }
+        #noticeList .card.unsynced::after, #shopList .unsynced::after { content: ''; position: absolute; top: 9px; right: 9px; width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; animation: unsync-pulse 1.6s ease-in-out infinite; pointer-events: none; }
+        @media (prefers-reduced-motion: reduce) { #noticeList .card.unsynced::after, #shopList .unsynced::after { animation: none; } }
         /* ---- Any accent colour: extra presets and the colour picker set --cu (data-accent="custom") ---- */
         html[data-accent="custom"] { --accent: var(--cu); --accent-strong: color-mix(in srgb, var(--cu) 82%, black); --on-accent: var(--cu-on); --accent-glow: color-mix(in srgb, var(--cu) 14%, transparent); --accent-soft: color-mix(in srgb, var(--cu) 10%, transparent); --hero-gradient: linear-gradient(140deg, color-mix(in srgb, var(--cu) 58%, black) 0%, var(--cu) 50%, color-mix(in srgb, var(--cu) 55%, #7c3aed) 130%); }
         html[data-theme="dark"][data-accent="custom"] { --accent: color-mix(in srgb, var(--cu) 72%, white); --accent-strong: color-mix(in srgb, var(--cu) 48%, white); --on-accent: color-mix(in srgb, var(--cu) 20%, black); --accent-glow: color-mix(in srgb, var(--cu) 24%, transparent); --accent-soft: color-mix(in srgb, var(--cu) 15%, transparent); --hero-gradient: linear-gradient(140deg, color-mix(in srgb, var(--cu) 28%, black) 0%, color-mix(in srgb, var(--cu) 78%, black) 55%, color-mix(in srgb, var(--cu) 50%, #6d28d9) 135%); }
@@ -1193,6 +1214,10 @@
         .react-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
         .react-btn svg { width: 16px; height: 16px; }
         .react-btn.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+        .note-acts { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; min-width: 0; flex: 0 1 auto; }
+        .note-admin-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; }
+        .note-admin-btn svg { width: 16px; height: 16px; }
+        #noticeList .card.hidden-note { opacity: 0.62; border-style: dashed; }
         .mute-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; }
         .mute-btn svg { width: 16px; height: 16px; }
         .mute-btn.on { color: var(--text-muted); border-style: dashed; }
@@ -1330,7 +1355,7 @@
         .invite-foot > button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
         .invite-foot .ic svg { width: 17px; height: 17px; }
         #noticePhotoChip.on { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-strong); }
-        #noticePhotoChip input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+        #noticePhotoChip input, .meter-photo-row input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
         .note-photo-strip { display: flex; gap: 8px; padding: 2px 2px 8px; overflow-x: auto; scrollbar-width: none; }
         .np-thumb { position: relative; flex-shrink: 0; width: 64px; height: 64px; border-radius: 12px; overflow: hidden; background: var(--surface-2); }
         .np-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -1393,6 +1418,10 @@
         .cat-row.interactive-btn::after { content: '›'; color: var(--text-muted); font-size: 1.2rem; margin-left: -4px; }
         .cat-badge { width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; background: var(--accent-soft); font-size: 1rem; }
         .cat-mid { flex: 1; min-width: 0; }
+        .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+        .cat-who { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+        .cat-who-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 2px; border-radius: 999px; background: var(--input-bg); font-size: 0.7rem; font-weight: 700; color: var(--text-main); white-space: nowrap; }
+        .cat-who-pill .avatar { width: 18px !important; height: 18px !important; min-width: 18px; font-size: 0.58rem !important; line-height: 18px; border-width: 0 !important; box-shadow: none !important; }
         .cat-name { font-size: 0.86rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .cat-bar { height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--text-muted) 16%, transparent); margin-top: 6px; overflow: hidden; max-width: 160px; }
         .cat-bar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
@@ -1685,7 +1714,7 @@
         <div class="group-label">Flat</div>
         <div class="group">
             <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); flatRename(); event.preventDefault();"><span class="ri-icon" data-ic="home"></span><span class="ri-label">Flat name<span id="setFlatName" class="ri-sub"></span></span></a>
-            <div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="lock"></span><span class="ri-label">Flat code<span class="ri-sub">Housemates type it with the password</span></span><span id="setFlatCode" class="acct-row-code"></span><button class="btn-pill interactive-btn" onclick="triggerHaptic(); copyFlatCode()">Copy</button></div>
+            <div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="lock"></span><span class="ri-label">Flat code<span class="ri-sub">Housemates type it with the password</span></span><span id="setFlatCode" translate="no" class="acct-row-code"></span><button class="btn-pill interactive-btn" onclick="triggerHaptic(); copyFlatCode()">Copy</button></div>
             <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openAccount(); event.preventDefault();"><span class="ri-icon" data-ic="shield"></span><span class="ri-label">Flat owner<span class="ri-sub">Change the password, start a flat, approve friends</span></span></a>
             <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openFlats(); event.preventDefault();"><span class="ri-icon" data-ic="swap"></span><span class="ri-label">Switch or join a flat</span></a>
         </div>
@@ -1695,6 +1724,10 @@
             <div class="row-item" style="cursor:default; flex-wrap:wrap;">
                 <span class="ri-icon" data-ic="moon"></span><span class="ri-label">Theme<span class="ri-sub">System follows your phone's dark mode</span></span>
                 <div class="seg" role="tablist" aria-label="Theme" style="width:100%; margin:8px 0 0;"><button data-theme-mode="system" class="interactive-btn" onclick="setThemeMode('system')">System</button><button data-theme-mode="light" class="interactive-btn" onclick="setThemeMode('light')">Light</button><button data-theme-mode="dark" class="interactive-btn" onclick="setThemeMode('dark')">Dark</button></div>
+            </div>
+            <div class="row-item" style="cursor:default; flex-wrap:wrap;">
+                <span class="ri-icon" data-ic="globe"></span><span class="ri-label">Language<span class="ri-sub">Only on this phone</span></span>
+                <select id="langSelect" class="lang-select interactive-btn" translate="no" aria-label="Language" onchange="triggerHaptic(); setLang(this.value)"></select>
             </div>
             <div class="row-item" style="cursor:default; flex-wrap:wrap;">
                 <span class="ri-icon" data-ic="text"></span><span class="ri-label">Text size<span class="ri-sub">Only on this phone</span></span>
@@ -1886,7 +1919,7 @@
             <button id="trashBtn" class="row-item interactive-btn" onclick="triggerHaptic(); openTrash();"><span class="ri-icon" data-ic="trash"></span><span class="ri-label">Recovery Vault<span class="ri-sub">Bring back deleted expenses</span></span><span class="ri-end" data-ic="chev"></span></button>
             <div class="row-item" style="cursor:default;">
                 <span class="ri-icon" data-ic="clock"></span><span class="ri-label">Keep deleted items for</span>
-                <select id="trashExpirySelect" class="interactive-btn" onchange="triggerHaptic(); updateTrashExpiry()">
+                <select id="trashExpirySelect" class="interactive-btn" aria-label="How long deleted expenses stay in the Vault" onchange="triggerHaptic(); updateTrashExpiry()">
                     <option value="7">7 days</option>
                     <option value="14">14 days</option>
                     <option value="30">30 days</option>
@@ -2005,8 +2038,9 @@
 
 <div id="lockOverlay" style="position:fixed; inset:0; background:var(--bg); z-index:15000; display:none; align-items:center; justify-content:center; overscroll-behavior:contain;">
     <form class="login-card" style="width:calc(100% - 40px); max-width:360px; text-align:center; padding:32px 22px;" onsubmit="event.preventDefault(); unlockApp();">
+        <label class="lock-lang"><span data-ic="globe" aria-hidden="true"></span><select id="lockLang" translate="no" aria-label="Language / زبان" onchange="triggerHaptic(); setLang(this.value)"></select></label>
         <img src="icon-512.png" alt="" class="lock-logo">
-        <h2 style="margin:0 0 6px; font-size:1.4rem;">House Expenses</h2>
+        <h2 style="margin:0 0 6px; font-size:1.4rem;" translate="no">House Expenses</h2>
         <p id="lockMessage" style="margin:0 0 20px; font-size:0.92rem; color:var(--text-muted); line-height:1.45;">Enter your flat code and password</p>
         <input id="lockCode" aria-label="Flat code" placeholder="Flat code" class="chat-note" maxlength="8" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="next" style="margin-bottom:10px; text-align:center; font-size:1.15rem; font-weight:700; letter-spacing:4px; text-transform:uppercase;">
         <input type="password" id="lockInput" placeholder="Password" aria-label="Flat password" class="chat-note" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" style="margin-bottom:14px; text-align:center; font-size:1.3rem; font-weight:700; letter-spacing:6px;" autocomplete="off">
@@ -2249,6 +2283,7 @@
         search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', chart: '<path d="M5 20V11M12 20V4M19 20v-6"/>',
         clipboard: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11h6M9 15h4"/>',
         bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+        globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
         bellOff: '<path d="M8.7 3A6 6 0 0 1 18 8a21 21 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.7 4.7 0 0 1 .3-1.7"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/><path d="m2 2 20 20"/>',
         moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
         gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
@@ -2278,7 +2313,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.48.0";
+    const APP_VERSION = "7.49.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -2479,6 +2514,8 @@
                     <input id="afMe" class="chat-note" placeholder="Your name" aria-label="Your name" maxlength="30" autocomplete="off">
                     <textarea id="afMates" class="chat-note" placeholder="Housemates' names, one per line (you can add more later)" aria-label="Housemates' names"></textarea>
                     <input id="afPass" class="chat-note" placeholder="Flat password, 6+ characters (you'll tell housemates)" aria-label="Flat password" maxlength="40" autocomplete="off">
+                    <label class="field-label" for="afLang">Language (new phones in the flat start in it)</label>
+                    <select id="afLang" class="chat-note" translate="no">${langOptionsHTML(langNow())}</select>
                     <button type="submit" class="btn-glowing primary interactive-btn">Start flat</button>
                 </form>`;
         } else if (!info.approved && !canClaim) {
@@ -2613,13 +2650,14 @@
     }
     async function acctCreateFlat() {
         const name = acctVal('afName').trim(), me = sanitizeName(acctVal('afMe')), pw = acctVal('afPass').trim();
-        const mates = acctVal('afMates').split(/[\n,]/).map(x => sanitizeName(x)).filter(Boolean);
+        const mates = acctVal('afMates').split(/[\n,]/).map(x => sanitizeName(x)).filter(Boolean), lang = langOk(acctVal('afLang')) ? acctVal('afLang') : 'en';
         if (!name) return acctSay("Give the flat a name", true);
         if (!me) return acctSay("Type your name", true);
         if (pw.length < 6) return acctSay("Flat password: at least 6 characters", true);
         await acctBusy(async () => {
-            const r = await acctApi('/account/flats', { name, adminName: me, housemates: mates, password: pw });
+            const r = await acctApi('/account/flats', { name, adminName: me, housemates: mates, password: pw, lang });
             if (!FLAT_RE.test(r.code)) throw new Error('bad_code');
+            if (lang !== langNow()) await setLang(lang, { reload: false }); // this phone too (the flat opens with a reload)
             acctSay(`Flat started. Its code is ${r.code}. Opening it...`);
             setTimeout(() => { if (!enterFlat(r.code, pw, me, '', appLocked)) acctSay(`Flat started (code ${r.code}). Open it from Your flats once your changes are saved`); }, 900);
         });
@@ -2792,6 +2830,132 @@
     const defaultUsers = ["Shahzeb", "Samad", "Abubakar", "Sohail", "Mansoor"];
 
     let db = { startDate: "", expenses: [], archives: [], paidStatus: {}, users: [], activeUsers: [], trash: [], auditLog: [] };
+    // ---- Languages (7.49). The app is written in English; for another language each piece of text on screen is swapped
+    //      for its translation as it appears (a MutationObserver), from a pack in lang/<id>.json kept on this phone.
+    //      Keys may hold {0} {1}...: numbers, amounts and housemates' names are lifted out, so "Sohail added £12" finds
+    //      "{0} added {1}". What people typed (notes, items, descriptions) is never in a pack, so it stays as written.
+    //      The choice is per phone (house_lang); a flat started in a language (db.lang) opens new phones in it. ----
+    const LANGS = [
+        { id: 'en', name: 'English', sub: 'English' },
+        { id: 'ur-Latn', name: 'Roman Urdu', sub: 'Urdu in English letters' },
+        { id: 'ps-Latn', name: 'Roman Pashto', sub: 'Pashto in English letters' },
+        { id: 'ur', name: 'اردو', sub: 'Urdu', rtl: true },
+        { id: 'ps', name: 'پښتو', sub: 'Pashto', rtl: true },
+    ];
+    const langOk = (id) => LANGS.some(l => l.id === id);
+    function langPicked() { try { const v = localStorage.getItem('house_lang') || ''; return langOk(v) ? v : ''; } catch (e) { return ''; } }
+    function langNow() { const p = langPicked(); if (p) return p; const f = db && typeof db.lang === 'string' ? db.lang : ''; return langOk(f) ? f : 'en'; }
+    function langOptionsHTML(sel) { return LANGS.map(l => `<option value="${l.id}"${l.id === sel ? ' selected' : ''}>${l.name}${l.name !== l.sub ? ' · ' + l.sub : ''}</option>`).join(''); }
+    let l10nFlatTried = false;
+    let L10N = null; // { id, exact: Map, lc: Map } for the language on screen
+    function langPackRead(id) { try { const o = JSON.parse(localStorage.getItem('house_lang_pack') || 'null'); return o && o.id === id && o.v === APP_VERSION && o.d && typeof o.d === 'object' ? o.d : null; } catch (e) { return null; } }
+    async function langPackLoad(id) {
+        if (id === 'en') return {};
+        const have = langPackRead(id); if (have) return have;
+        const res = await fetch(`lang/${id}.json?v=${APP_VERSION}`, { cache: 'no-cache' }); if (!res.ok) throw new Error('HTTP ' + res.status);
+        const d = await res.json(); if (!d || typeof d !== 'object') throw new Error('bad pack');
+        safeSetStorage('house_lang_pack', JSON.stringify({ id, v: APP_VERSION, d })); return d;
+    }
+    /** Change this phone's language: the pack is fetched (once), then the app reopens in it */
+    async function setLang(id, { reload = true } = {}) {
+        if (!langOk(id)) return false;
+        try { await langPackLoad(id); } catch (e) { showToast("COULDN'T DOWNLOAD THAT LANGUAGE - TRY AGAIN ONLINE", 3000); langSelectsSync(); return false; }
+        safeSetStorage('house_lang', id);
+        if (reload) location.reload();
+        return true;
+    }
+    function langSelectsSync() { ['langSelect', 'lockLang'].forEach(i => { const el = document.getElementById(i); if (el) el.innerHTML = langOptionsHTML(langNow()); }); }
+    const L10N_SKIP = 'script, style, textarea, svg, [translate="no"], .card-text, .np-thumb, .shop-text, .poll-opt'; // (what people typed)
+    const L10N_ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
+    let l10nNames = null, l10nNamesKey = '';
+    function l10nNameRe() {
+        const u = (db && Array.isArray(db.users) ? db.users : []).filter(x => typeof x === 'string' && x.length > 1);
+        const k = u.join('\u0001'); if (k === l10nNamesKey) return l10nNames;
+        l10nNamesKey = k; l10nNames = u.length ? new RegExp('(?<![\\p{L}\\p{N}])(' + u.slice().sort((a, b) => b.length - a.length).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\p{L}\\p{N}])', 'gu') : null;
+        return l10nNames;
+    }
+    // Dates ("Fri, 5 Dec 2026", "December 5", "22nd Nov 2026, 10:30 AM"), amounts and numbers, and names are lifted out
+    const L10N_MON = '(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?';
+    const L10N_DATE = new RegExp(`(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,? )?(?:\\d{1,2}(?:st|nd|rd|th)? ${L10N_MON}|${L10N_MON} \\d{1,2}(?:st|nd|rd|th)?|${L10N_MON} \\d{4})(?:,? \\d{4})?(?:,? \\d{1,2}:\\d{2}(?:\\s?[AP]M)?)?(?![\\p{L}\\p{N}])`, 'gu');
+    const L10N_NUM = /(?<![\p{L}\d])(?:[£$€₹]|Rs\.?\s?|PKR\s?)?[-−+]?\d+(?:[.,:/]\d+)*(?:st|nd|rd|th)?(?:\s?(?:[£$€]|kWh|m³|GB|MB|KB|%|AM|PM|am|pm))?(?![\p{L}\d])/gu;
+    /** t -> { tpl: t with {0} {1}... (in the order they appear), vals: what they stand for } */
+    function l10nSplit(t) {
+        const vals = [], mark = (m) => '\u0001' + String.fromCharCode(0xE000 + vals.push(m) - 1) + '\u0001';
+        let tpl = t.replace(L10N_DATE, mark);
+        const re = l10nNameRe(); if (re) tpl = tpl.replace(re, mark);
+        tpl = tpl.replace(L10N_NUM, mark);
+        const order = []; tpl = tpl.replace(/\u0001([-])\u0001/g, (_, c) => '{' + (order.push(c.charCodeAt(0) - 0xE000) - 1) + '}');
+        return { tpl, vals: order.map(i => vals[i]) };
+    }
+    /** Words only (month and day names, AM/PM): each run of letters from the pack's word list, or null if one isn't there */
+    function l10nWords(t) {
+        if (!L10N || !L10N.words) return null; let ok = true, any = false;
+        const out = t.replace(/\p{L}+/gu, (w) => { const v = L10N.words.get(w.toLowerCase()); if (v == null) { ok = false; return w; } any = true; return v; });
+        return ok && any ? (L10N.rtl ? out.replace(/,/g, '،') : out).replace(/\s{2,}/g, ' ').trim() : null;
+    }
+    /** The pack's text for one piece of English, or null */
+    function l10nText(raw) {
+        if (!L10N) return null;
+        const t = raw.replace(/\s+/g, ' ').trim(); if (!t || !/\p{L}/u.test(t)) return null;
+        const caps = t.length > 1 && t === t.toUpperCase() && /[A-Z]/.test(t);
+        const fit = (out) => (caps && !L10N.rtl ? out.toUpperCase() : out);
+        let hit = L10N.exact.get(t); if (hit == null) hit = L10N.lc.get(t.toLowerCase());
+        if (hit != null) return fit(hit);
+        const { tpl, vals } = l10nSplit(t);
+        if (vals.length) {
+            if (tpl.replace(/\{\d+\}/g, '').replace(/[\s·,:;()\-–→/+]/g, '') === '') { // only values (a date, "5 Dec – 9 Dec"): words
+                let changed = false; const o = tpl.replace(/\{(\d+)\}/g, (m, i) => { const v = vals[Number(i)], w = /\p{L}/u.test(v) ? l10nWords(v) : null; if (w != null) changed = true; return w != null ? w : v; });
+                return changed ? o : null;
+            }
+            let out = L10N.exact.get(tpl); if (out == null) out = L10N.lc.get(tpl.toLowerCase());
+            if (out != null) return fit(out.replace(/\{(\d+)\}/g, (m, i) => { const v = vals[Number(i)]; if (v == null) return m; const w = /\p{L}/u.test(v) && !(l10nNameRe() && new RegExp('^' + l10nNameRe().source + '$', 'u').test(v)) ? l10nWords(v) : null; return w != null ? w : v; }));
+        }
+        return l10nWords(t);
+    }
+    /** (for the translation tools) the key a piece of English is looked up by: as is, or with {0} {1}... lifted out */
+    function l10nKey(raw) {
+        const t = String(raw).replace(/\s+/g, ' ').trim(); if (!t || !/\p{L}/u.test(t)) return null;
+        const { tpl } = l10nSplit(t);
+        return /\p{L}/u.test(tpl) ? { text: t, key: tpl } : null;
+    }
+    const l10nOut = new WeakMap(); // node -> the text we put there (so our own change isn't translated again)
+    function l10nNode(n) {
+        if (l10nOut.get(n) === n.data) return;
+        const p = n.parentElement; if (!p || p.closest(L10N_SKIP)) return;
+        const out = l10nText(n.data); if (out == null) return;
+        const lead = n.data.match(/^\s*/)[0], trail = n.data.match(/\s*$/)[0], v = lead + out + trail;
+        l10nOut.set(n, v); if (n.data !== v) n.data = v;
+    }
+    const l10nAttrOut = new WeakMap();
+    function l10nAttr(el, a) {
+        const v = el.getAttribute(a); if (!v) return; const done = l10nAttrOut.get(el); if (done && done[a] === v) return;
+        if (el.closest(L10N_SKIP)) return;
+        const out = l10nText(v); if (out == null) return;
+        const m = done || {}; m[a] = out; l10nAttrOut.set(el, m); if (v !== out) el.setAttribute(a, out);
+    }
+    function l10nTree(root) {
+        if (!L10N || !root) return;
+        if (root.nodeType === 3) { l10nNode(root); return; }
+        if (root.nodeType !== 1 || root.closest(L10N_SKIP)) return;
+        const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) l10nNode(n);
+        L10N_ATTRS.forEach(a => { if (root.hasAttribute(a)) l10nAttr(root, a); root.querySelectorAll('[' + a + ']').forEach(el => l10nAttr(el, a)); });
+    }
+    function l10nStart() {
+        const id = langNow(); if (id === 'en') return;
+        const d = langPackRead(id); if (!d) { langPackLoad(id).then(() => location.reload(), () => {}); return; } // (the flat's language, not here yet)
+        const exact = new Map(), lc = new Map();
+        Object.keys(d).forEach(k => { if (typeof d[k] === 'string' && d[k] && k !== '__words') { const kk = k.replace(/\s+/g, ' ').trim(); exact.set(kk, d[k]); lc.set(kk.toLowerCase(), d[k]); } });
+        const words = new Map(); const w = d.__words && typeof d.__words === 'object' ? d.__words : {}; Object.keys(w).forEach(k => { if (typeof w[k] === 'string') words.set(k.toLowerCase(), w[k]); });
+        const L = LANGS.find(l => l.id === id); L10N = { id, exact, lc, words, rtl: !!L.rtl };
+        document.documentElement.lang = id; if (L.rtl) document.documentElement.setAttribute('data-rtl', '');
+        l10nTree(document.body);
+        new MutationObserver((ms) => { for (const m of ms) {
+            if (m.type === 'childList') m.addedNodes.forEach(l10nTree);
+            else if (m.type === 'characterData') l10nNode(m.target);
+            else if (m.type === 'attributes') l10nAttr(m.target, m.attributeName);
+        } }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: L10N_ATTRS });
+    }
+
     let currentUser = localStorage.getItem('house_user') || "";
     let activeHashtag = null;
     let prevTotalAmount = 0;
@@ -3501,7 +3665,7 @@
     let calMonth = null, calSel = '', calAddOpen = false;
     let calView = (() => { try { return localStorage.getItem('cal_view') === 'list' ? 'list' : 'month'; } catch (e) { return 'month'; } })(); // Month grid or a List of the next 3 months (per phone)
     function calSetView(v) { if (v !== 'list' && v !== 'month') return; triggerHaptic(); calView = v; try { localStorage.setItem('cal_view', v); } catch (e) {} renderCalendar(); }
-    const calItemHTML = (it) => `<div class="card cal-item interactive-btn" role="button" onclick="triggerHaptic(); ${it.act}"><span class="ci-ic ${it.kind}" aria-hidden="true">${ico(CAL_IC[it.kind])}</span><div class="ci-main"><div class="ci-t">${escapeHTML(it.title)}</div><div class="ci-s">${escapeHTML(it.sub)}</div>${it.rsvp ? rsvpHTML(it.rsvp[0], it.rsvp[1]) : it.save ? `<div class="rsvp" onclick="event.stopPropagation()">${calSaveBtn('event', it.save)}</div>` : ''}</div></div>`;
+    const calItemHTML = (it) => `<div class="card cal-item interactive-btn" onclick="triggerHaptic(); ${it.act}"><span class="ci-ic ${it.kind}" aria-hidden="true">${ico(CAL_IC[it.kind])}</span><div class="ci-main"><button type="button" class="ci-t ci-btn" onclick="event.stopPropagation(); triggerHaptic(); ${it.act}">${escapeHTML(it.title)}</button><div class="ci-s">${escapeHTML(it.sub)}</div>${it.rsvp ? rsvpHTML(it.rsvp[0], it.rsvp[1]) : it.save ? `<div class="rsvp" onclick="event.stopPropagation()">${calSaveBtn('event', it.save)}</div>` : ''}</div></div>`;
     function calFormOpen() {
         const today = isoDay(Date.now()), d = calSel >= today ? calSel : today;
         document.getElementById('calTitle').value = ''; document.getElementById('calTime').value = ''; document.getElementById('calToNotes').checked = true; document.getElementById('calRepeat').value = ''; calRepeatSync();
@@ -3563,7 +3727,7 @@
             body.innerHTML = lh + linkBox; return;
         }
         let h = seg + `<div class="cal-head"><button class="cal-nav interactive-btn" aria-label="Previous month" onclick="calStep(-1)">${ico('chevl')}</button><b>${escapeHTML(title)}</b><button class="cal-nav interactive-btn" aria-label="Next month" onclick="calStep(1)">${ico('chev')}</button><button class="btn-pill interactive-btn" onclick="calToday()">Today</button></div>`;
-        h += `<div class="cal-grid" role="grid" aria-label="${escapeHTML(title)}">${wds.map(w => `<div class="cal-wd">${w}</div>`).join('')}` + cells.map(d => {
+        h += `<div class="cal-grid" role="group" aria-label="${escapeHTML(title)}">${wds.map(w => `<div class="cal-wd">${w}</div>`).join('')}` + cells.map(d => {
             const iso = isoDay(d.getTime()), its = items[iso] || [], kinds = [...new Set(its.map(x => x.kind))];
             return `<button class="cal-day interactive-btn${d.getMonth() !== m ? ' out' : ''}${iso === today ? ' today' : ''}${iso === calSel ? ' sel' : ''}" aria-label="${escapeHTML(FMT_DM.format(d))}${its.length ? `, ${its.length} event${its.length === 1 ? '' : 's'}` : ''}" aria-pressed="${iso === calSel}" onclick="calPick('${iso}')">${d.getDate()}<span class="cal-dots">${kinds.slice(0, 4).map(k => `<i class="${k}"></i>`).join('')}</span></button>`;
         }).join('') + '</div>';
@@ -3738,6 +3902,26 @@
         if (!prev) return null; const days = meterDays(prev.day, last.day);
         return { perDay: (last.v - prev.v) / days, days };
     }
+    /** Use per calendar month, spread evenly over the days between readings: [{ ym, use, days }] newest first (at most 6) */
+    function meterMonths(list) {
+        const by = new Map();
+        for (let i = 1; i < list.length; i++) {
+            const p = list[i - 1], m = list[i], d = meterDays(p.day, m.day); if (d <= 0 || d > 400) continue;
+            const rate = (m.v - p.v) / d, [y, mo, dd] = p.day.split('-').map(Number);
+            for (let k = 0; k < d; k++) { const t = new Date(Date.UTC(y, mo - 1, dd + k)), ym = t.toISOString().slice(0, 7); const e = by.get(ym) || { ym, use: 0, days: 0 }; e.use += rate; e.days++; by.set(ym, e); }
+        }
+        return [...by.values()].sort((a, b) => a.ym < b.ym ? 1 : -1).slice(0, 6);
+    }
+    function meterChartHTML(list, k, price, money) {
+        const months = meterMonths(list); if (months.length < 1) return '';
+        const max = Math.max(...months.map(x => x.use)) || 1, nowYm = isoDay(Date.now()).slice(0, 7), fm = new Intl.DateTimeFormat(undefined, { month: 'short', year: 'numeric' });
+        const rows = months.map(x => {
+            const [y, m] = x.ym.split('-').map(Number), full = new Date(y, m, 0).getDate(), part = x.days < full;
+            const cost = price.unit || price.day ? ` · ${money.fmt(x.use * price.unit + x.days * price.day)}` : '';
+            return `<div class="mchart-row"><span class="mchart-m">${escapeHTML(fm.format(new Date(y, m - 1, 1)))}</span><div class="bar"><i style="width:${Math.max(2, x.use / max * 100).toFixed(1)}%;"></i></div><span class="mchart-v">${escapeHTML(FMT_N1.format(x.use))} ${k.unit}${escapeHTML(cost)}${part ? `<small>${x.ym === nowYm ? 'so far' : x.days + ' days'}</small>` : ''}</span></div>`;
+        }).join('');
+        return `<div class="group-label">Use by month</div><div class="card mchart" role="img" aria-label="${escapeHTML(k.name)} use by month">${rows}<p class="card-meta" style="margin:8px 0 0;">Worked out from your readings, spread evenly over the days between them.</p></div>`;
+    }
     function openMeters() {
         if (document.activeElement) document.activeElement.blur();
         const menu = document.getElementById('sideMenu'); if (menu.classList.contains('open')) toggleMenu();
@@ -3763,17 +3947,19 @@
                 else t += `<br><span class="card-meta">Add your prices below to see what it costs.</span>`;
             } else t += `<br><span class="card-meta">Add another reading on a later day to see how much you use.</span>`;
             h += `<div class="card meter-sum">${t}</div>`;
+            h += meterChartHTML(list, k, price, money);
         }
         h += `<div class="group-label">Add a reading</div><div class="card"><div class="xf-row">
             <label style="flex:1.3; min-width:0;"><span class="field-label">Number on the meter</span><input id="meterValue" class="chat-note" inputmode="decimal" autocomplete="off" placeholder="e.g. 12345.6" onkeydown="if (event.key === 'Enter') { event.preventDefault(); meterAdd(); }"></label>
             <label style="flex:1; min-width:0;"><span class="field-label">Day</span><input id="meterDay" type="date" class="chat-note" value="${today}" max="${today}"></label></div>
+            <div class="meter-photo-row">${meterPhoto ? `<img src="${escapeHTML(meterPhoto)}" alt="Photo of the meter"><button type="button" class="btn-pill interactive-btn" onclick="triggerHaptic(); meterPhoto = null; renderMeters()">Remove photo</button>` : `<label class="btn-pill chip-select interactive-btn" style="display:inline-flex; align-items:center; gap:6px;">${ico('camera').replace('<svg', '<svg width="15" height="15"')}Add a photo<input type="file" accept="image/*" aria-label="Add a photo of the meter" onchange="meterPhotoPick(this)"></label><span class="card-meta" style="margin:0;">Optional, as proof</span>`}</div>
             <button class="btn-glowing primary interactive-btn" style="width:100%; margin-top:8px;" onclick="triggerHaptic(); meterAdd()">Add reading</button></div>`;
         if (list.length) {
             const rows = list.map((m, i) => { const p = list[i - 1]; const d = p ? meterDays(p.day, m.day) : 0;
                 const cost = p && d > 0 && (price.unit || price.day) ? ` · about ${money.fmt((m.v - p.v) * price.unit + d * price.day)}` : '';
                 const since = p && d > 0 ? `+${FMT_N3.format(m.v - p.v)} ${k.unit} in ${d} day${d === 1 ? '' : 's'} · ${FMT_N1.format((m.v - p.v) / d)} a day${cost}` : 'First reading';
                 const mine = m.by === currentUser || isAdmin();
-                return `<div class="card"><div class="card-row" style="align-items:center;"><div style="min-width:0;"><div class="card-title">${escapeHTML(FMT_N3.format(m.v))} ${k.unit}</div><div class="card-meta" style="margin:0;">${escapeHTML(dueLabel(m.day).date)} · ${escapeHTML(since)}${m.by ? ' · ' + escapeHTML(m.by) : ''}</div></div>${mine ? `<button class="btn-pill danger interactive-btn" aria-label="Delete the reading of ${escapeHTML(dueLabel(m.day).date)}" onclick="triggerHaptic(); meterDelete(${jsArg(m.id)})">Delete</button>` : ''}</div></div>`; }).reverse();
+                return `<div class="card"><div class="card-row" style="align-items:center;"><div style="min-width:0;"><div class="card-title">${escapeHTML(FMT_N3.format(m.v))} ${k.unit}</div><div class="card-meta" style="margin:0;">${escapeHTML(dueLabel(m.day).date)} · ${escapeHTML(since)}${m.by ? ' · ' + escapeHTML(m.by) : ''}</div></div><span style="display:flex; align-items:center; gap:8px;">${meterPhotoHTML(m)}${mine ? `<button class="btn-pill danger interactive-btn" aria-label="Delete the reading of ${escapeHTML(dueLabel(m.day).date)}" onclick="triggerHaptic(); meterDelete(${jsArg(m.id)})">Delete</button>` : ''}</span></div></div>`; }).reverse();
             h += `<div class="group-label">Readings</div><div class="stack">${rows.slice(0, 60).join('')}</div>`;
         }
         h += `<div class="group-label">Prices (optional)</div><div class="card"><div class="xf-row">
@@ -3783,8 +3969,22 @@
             <button class="btn-glowing interactive-btn" style="width:100%;" onclick="triggerHaptic(); meterSavePrices()">Save prices</button></div>`;
         body.innerHTML = h;
     }
+    let meterPhoto = null, meterAdding = false; // the photo picked for the next reading (a small JPEG data URL)
+    async function meterPhotoPick(input) {
+        const f = input.files && input.files[0]; input.value = ''; if (!f) return;
+        if (!f.type.startsWith('image/') || f.size > 15 * 1024 * 1024) { showToast("THAT PHOTO CAN'T BE USED", 2200); return; }
+        const keep = { v: (document.getElementById('meterValue') || {}).value || '', d: (document.getElementById('meterDay') || {}).value || '' };
+        const data = await compressImage(f); if (!data) return;
+        meterPhoto = data; renderMeters();
+        const vi = document.getElementById('meterValue'), di = document.getElementById('meterDay'); if (vi) vi.value = keep.v; if (di && keep.d) di.value = keep.d; // (typed before picking)
+    }
+    function meterPhotoHTML(m) {
+        if (!notePhotoOk(m.photo)) return '';
+        return `<button type="button" class="meter-thumb interactive-btn" aria-label="Open the photo of the meter" onclick="viewImg(${jsArg(JSON.stringify([m.photo]))}, 0)"><img src="${escapeHTML(m.photo)}" alt="" loading="lazy" decoding="async"></button>`;
+    }
     function meterNum(v) { const s = String(v == null ? '' : v).trim().replace(/\s+/g, '').replace(/,(?=\d{3}(\D|$))/g, '').replace(',', '.'); if (!/^\d+(\.\d+)?$/.test(s)) return NaN; return Number(s); }
-    function meterAdd() {
+    async function meterAdd() {
+        if (meterAdding) return;
         const k = METER_KINDS[meterKind], v = meterNum(document.getElementById('meterValue').value), day = String(document.getElementById('meterDay').value || '');
         if (!isFinite(v) || v < 0 || v >= 1e9) { showToast("TYPE THE NUMBER ON THE METER", 2200); document.getElementById('meterValue').focus(); return; }
         if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day > isoDay(Date.now())) { showToast("PICK TODAY OR AN EARLIER DAY", 2200); return; }
@@ -3794,14 +3994,24 @@
         if (after && v > after.v) { showToast(`HIGHER THAN THE READING ON ${escapeHTML(dueLabel(after.day).date).toUpperCase()} - CHECK THE NUMBER`, 3000); return; }
         if (!Array.isArray(db.meters)) db.meters = [];
         if (db.meters.length >= METERS_MAX) { showToast("TOO MANY READINGS - DELETE OLD ONES", 2600); return; }
-        db.meters.push({ id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind: meterKind, v: Math.round(v * 1000) / 1000, day, by: currentUser });
+        const reading = { id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind: meterKind, v: Math.round(v * 1000) / 1000, day, by: currentUser };
+        if (meterPhoto) { // uploaded first; if that fails the reading is still added, without it
+            meterAdding = true; const loader = document.getElementById('loading'); if (!isSyncing) { loader.innerText = "UPLOADING PHOTO..."; loader.style.display = 'block'; }
+            try { if (testMode()) throw new Error('test'); const up = await uploadImageData(meterPhoto); if (notePhotoOk(up.url)) { reading.photo = up.url; reading.photoDel = up.delete_url || ''; } }
+            catch (e) { showToast("THE PHOTO DIDN'T UPLOAD - READING ADDED WITHOUT IT", 3000); }
+            finally { meterAdding = false; if (!isSyncing) { loader.style.display = 'none'; loader.innerText = "SYNCING..."; } }
+            if (meterList(meterKind).some(m => m.day === day)) return; // someone else's reading for that day arrived meanwhile
+            meterPhoto = null;
+        }
+        if (!Array.isArray(db.meters)) db.meters = [];
+        db.meters.push(reading);
         logAudit(`Added a ${k.name.toLowerCase()} meter reading (${FMT_N3.format(v)} ${k.unit})`, null, true); // quiet: no notification
         renderMeters(); executeActionWithSave(); showToast("READING ADDED", 1400);
     }
     function meterDelete(id) {
         const m = (db.meters || []).find(x => x && x.id === id); if (!m) return;
         if (m.by !== currentUser && !isAdmin()) { showToast(`ONLY ${escapeHTML(m.by || 'WHO ADDED IT').toUpperCase()} OR AN ADMIN CAN DELETE IT`, 2500); return; }
-        customConfirm(`Delete the reading of <b>${escapeHTML(dueLabel(m.day).date)}</b>?`, () => { db.meters = db.meters.filter(x => x !== m); if (!db.meters.length) delete db.meters; logAudit('Deleted a meter reading', null, true); renderMeters(); executeActionWithSave(); });
+        customConfirm(`Delete the reading of <b>${escapeHTML(dueLabel(m.day).date)}</b>?`, () => { db.meters = db.meters.filter(x => x !== m); if (!db.meters.length) delete db.meters; if (m.photoDel) deleteNotePhoto(m.photoDel); logAudit('Deleted a meter reading', null, true); renderMeters(); executeActionWithSave(); });
     }
     function meterSavePrices() {
         const read = (id) => { const raw = document.getElementById(id).value.trim(); if (!raw) return 0; const x = meterNum(raw); return isFinite(x) && x <= 1000 ? x : NaN; };
@@ -4659,7 +4869,9 @@
     let catLists = []; // the expense lists behind the category cards on screen (tap a row to see them)
     function categoryBarsHtml(exps, opts = {}) {
         const { fmt } = viewMoney(); const sums = {}; let total = 0;
-        exps.forEach(ex => { const cs = exCats(ex), a = Number(ex.amount) || 0; cs.forEach(c => { const k = c.group || c.id; sums[k] = (sums[k] || 0) + a / cs.length; }); total += a; }); // a mixed expense is shared between its categories
+        const byWho = {}; // category -> person -> what they paid in it
+        exps.forEach(ex => { const cs = exCats(ex), a = Number(ex.amount) || 0; cs.forEach(c => { const k = c.group || c.id; sums[k] = (sums[k] || 0) + a / cs.length; if (ex.name) { const w = byWho[k] = byWho[k] || {}; w[ex.name] = (w[ex.name] || 0) + a / cs.length; } }); total += a; }); // a mixed expense is shared between its categories
+        const pills = (k) => { const w = byWho[k] || {}, ppl = Object.keys(w).filter(u => w[u] > 0.004).sort((a, b) => w[b] - w[a]); return ppl.length ? `<div class="cat-who">${ppl.map(u => `<span class="cat-who-pill" title="${escapeHTML(u)} paid ${escapeHTML(fmt(w[u]))}">${avatarHTML(u, 'xs')}<span class="sr-only">${escapeHTML(u)}</span>${escapeHTML(fmt(w[u]))}</span>`).join('')}</div>` : ''; };
         const rows = Object.keys(sums).filter(k => sums[k] > 0).sort((a, b) => (a === 'other') - (b === 'other') || sums[b] - sums[a]);
         if (!rows.length || !total) return '';
         const max = Math.max(...rows.map(k => sums[k]), 0.01);
@@ -4667,7 +4879,7 @@
         const click = opts.click !== false; if (catLists.length > 40) catLists = []; const listId = catLists.push(exps) - 1;
         return `<div class="group-label">${opts.title || 'By category'}</div><div class="cat-card">` + rows.map(k => {
             const c = catById(k); const name = c ? c.name : 'Other', emo = escapeHTML(c ? c.emo : '•');
-            return `<div class="cat-row${click ? ' interactive-btn' : ''}"${click ? ` role="button" aria-label="${escapeHTML(name)} expenses" onclick="triggerHaptic(); showCategoryExpenses(${listId}, ${jsArg(k)})"` : ''}><span class="cat-badge" aria-hidden="true">${emo}</span><div class="cat-mid"><div class="cat-name">${escapeHTML(name)}</div><div class="cat-bar"><i style="width:${Math.max(3, sums[k] / max * 100).toFixed(1)}%;"></i></div></div><div class="cat-amt"><b>${escapeHTML(fmt(sums[k]))}</b><span>${Math.round(sums[k] / total * 100)}%</span></div></div>`;
+            return `<div class="cat-row${click ? ' interactive-btn' : ''}"${click ? ` role="button" aria-label="${escapeHTML(name)} expenses" onclick="triggerHaptic(); showCategoryExpenses(${listId}, ${jsArg(k)})"` : ''}><span class="cat-badge" aria-hidden="true">${emo}</span><div class="cat-mid"><div class="cat-name">${escapeHTML(name)}</div>${pills(k)}<div class="cat-bar"><i style="width:${Math.max(3, sums[k] / max * 100).toFixed(1)}%;"></i></div></div><div class="cat-amt"><b>${escapeHTML(fmt(sums[k]))}</b><span>${Math.round(sums[k] / total * 100)}%</span></div></div>`;
         }).join('') + '</div>';
     }
     /** Tap a category: its expenses (newest first) with the total */
@@ -4812,6 +5024,16 @@
             }, 350);
             return;
         }
+        const got = /^gotit:(.{1,40})$/.exec(String(what || ''));
+        if (got) { // "Got it" on an "I've paid" notification: straight to confirming it (one more tap, so it's never by accident)
+            const from = got[1]; navCloseAll();
+            const a = inboxEntries().find(x => x && x.by === from && pendingClaimFor(x)), pc = a && pendingClaimFor(a);
+            if (!pc) { openDebts(); showToast(`NOTHING FROM ${escapeHTML(from).toUpperCase()} TO CONFIRM`, 2600); return; }
+            if (pc.settle) { settleWith(from, true); return; }
+            const claim = getClaim(a.trg, pc.arcIdx); if (!claim) { openDebts(); return; }
+            customConfirm(`Got <b>${viewMoney().fmt(claim.amt)}</b> from <b>${escapeHTML(from)}</b>?`, () => confirmClaim(a.trg, pc.arcIdx));
+            return;
+        }
         navCloseAll();
         if (what === 'shopping' || what === 'shop') openShopping();
         else if (what === 'notices') openNotices();
@@ -4821,7 +5043,7 @@
     }
     window.openShortcut = openShortcut;
     // From a notification (the website: ?go=... or a message from the service worker): settle, shopping, notices, calendar, meters, pay:<name>
-    const GO_RE = /^(settle|shopping|notices|calendar|meters|pay:[^<>"'&\\/]{1,40})$/;
+    const GO_RE = /^(settle|shopping|notices|calendar|meters|gotit:[^<>"'&\\/]{1,40}|pay:[^<>"'&\\/]{1,40})$/;
     function openGo(go) { go = String(go || ''); if (GO_RE.test(go)) openShortcut(go); }
     window.openGo = openGo;
     (() => { try { const u = new URL(location.href), g = u.searchParams.get('go'); if (!g) return; u.searchParams.delete('go'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); openGo(g); } catch (e) {} })();
@@ -4876,7 +5098,8 @@
     function linkify(text) { return String(text == null ? '' : text).replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').split('\n').map(escapeHTML).join('\n').replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener" style="color:var(--accent-strong); word-break:break-all;">$1</a>').replace(/\n/g, '<br>'); } // (escapeHTML drops line breaks: escape each line)
     // A note can remove itself after a while (n.exp): hidden from then on, and dropped from the house data at the next load
     function noticeLive(n) { return !n || !n.exp || n.exp > Date.now(); }
-    function liveNotices() { return (db.notices || []).filter(noticeLive); }
+    function noteHidden(n) { return !!(n && n.hidden && typeof n.hidden === 'object'); }
+    function liveNotices() { return (db.notices || []).filter(n => noticeLive(n) && !noteHidden(n)); }
     function expiryLabel(exp) {
         const ms = exp - Date.now(), h = Math.round(ms / 3600000), d = Math.round(ms / 864e5);
         return ms < 3600000 ? 'Goes within the hour' : h < 36 ? `Goes in ${h} h` : `Goes in ${d} days`;
@@ -4895,16 +5118,17 @@
     }
     function closeNotices() { cancelNoticeEdit(); reactPickerClose(); document.getElementById('noticeOverlay').style.display = 'none'; }
     function renderNotices() {
-        const list = liveNotices().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.t - a.t);
-        setHTML(document.getElementById('noticeList'), !localDbLoaded ? skelCards(3) : list.length ? list.map(n => `<div class="card${n.pinned ? ' selected' : ''}${seenNoticeIds && !seenNoticeIds.has(n.id) ? ' enter' : ''}" data-nid="${escapeHTML(n.id)}">
-                ${n.pinned || n.exp || n.event || n.poll || noteMutedByMe(n) ? `<div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">${noteMutedByMe(n) ? `<span class="tag muted">${ico('bellOff').replace('<svg', '<svg width="12" height="12"')}Muted</span>` : ''}${n.poll ? `<span class="tag">${ico('chart').replace('<svg', '<svg width="12" height="12"')}Poll</span>` : ''}${eventTagHTML(n)}${n.pinned ? `<span class="tag">${ico('pin').replace('<svg', '<svg width="12" height="12"')}Pinned</span>` : ''}${n.exp ? `<span class="tag muted">${ico('clock').replace('<svg', '<svg width="12" height="12"')}${expiryLabel(n.exp)}</span>` : ''}</div>` : ''}
+        const list = liveNotices().concat(isAdmin() ? (db.notices || []).filter(n => noticeLive(n) && noteHidden(n)) : []).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.t - a.t);
+        setHTML(document.getElementById('noticeList'), !localDbLoaded ? skelCards(3) : list.length ? list.map(n => `<div class="card${n.pinned ? ' selected' : ''}${noteHidden(n) ? ' hidden-note' : ''}${seenNoticeIds && !seenNoticeIds.has(n.id) ? ' enter' : ''}" data-nid="${escapeHTML(n.id)}">
+                ${n.pinned || n.exp || n.event || n.poll || noteMutedByMe(n) || noteHidden(n) ? `<div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">${noteHidden(n) ? `<span class="tag danger">${ico('eyeoff').replace('<svg', '<svg width="12" height="12"')}Hidden by ${escapeHTML(n.hidden.by || 'an admin')} · only admins see it</span>` : ''}${noteMutedByMe(n) ? `<span class="tag muted">${ico('bellOff').replace('<svg', '<svg width="12" height="12"')}Muted</span>` : ''}${n.poll ? `<span class="tag">${ico('chart').replace('<svg', '<svg width="12" height="12"')}Poll</span>` : ''}${eventTagHTML(n)}${n.pinned ? `<span class="tag">${ico('pin').replace('<svg', '<svg width="12" height="12"')}Pinned</span>` : ''}${n.exp ? `<span class="tag muted">${ico('clock').replace('<svg', '<svg width="12" height="12"')}${expiryLabel(n.exp)}</span>` : ''}</div>` : ''}
                 ${n.event ? `<div class="ev-note">${evBadgeHTML(n.event)}<div class="ev-main"><div class="card-text">${mentionify(linkify(n.text))}</div></div></div>` : `<div class="card-text">${mentionify(linkify(n.text))}</div>`}${notePhotosHTML(n)}${pollHTML(n)}${n.event ? rsvpHTML('note', n.id) : ''}${reactsHTML(n)}${seenByHTML(n)}
                 <div class="card-row" style="margin-top:10px;"><span style="display:flex; align-items:center; gap:8px;" class="card-meta">${avatarHTML(n.by || '?', 'sm')}${escapeHTML(n.by || '')} · ${new Date(n.t).toLocaleDateString()}</span>
-                <span style="display:flex; gap:4px;"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); toggleNoticePin(${jsArg(n.id)})">${n.pinned ? 'Unpin' : 'Pin'}</button>${n.by === currentUser
+                <span class="note-acts"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); toggleNoticePin(${jsArg(n.id)})">${n.pinned ? 'Unpin' : 'Pin'}</button>${n.by === currentUser
                     ? `<button class="btn-pill interactive-btn" onclick="triggerHaptic(); editNotice(${jsArg(n.id)})">Edit</button><button class="btn-pill danger interactive-btn" onclick="triggerHaptic(); deleteNotice(${jsArg(n.id)})">Delete</button>`
-                    : muteBtnHTML(n) + reactBtnHTML(n)}</span></div></div>`).join('')
+                    : muteBtnHTML(n) + reactBtnHTML(n) + (isAdmin() ? noteAdminBtnsHTML(n) : '')}</span></div></div>`).join('')
             : emptyState('pin', 'No notes yet. Add the Wi-Fi password, bin day or anything everyone should know.'));
         if (localDbLoaded) seenNoticeIds = new Set((db.notices || []).map(n => n.id)); // notes added after this slide in
+        unsyncedMarks();
         updateNoticeCount(); renderSideCol(); eventStripSync();
     }
     async function saveNotice() {
@@ -5160,6 +5384,21 @@
     // ---- Mute one note (n.mute = { name: 1 }): no more notifications about it for you (edits, its poll result, its morning
     //      reminder). Only changes your own name in it; not logged, so nobody is told. ----
     function noteMutedByMe(n) { return !!(n && n.mute && typeof n.mute === 'object' && n.mute[currentUser] === 1); }
+    // ---- Admins can hide someone else's note (n.hidden = { by, t }: gone for everyone else, nobody is notified; Show brings
+    //      it back) or delete it ----
+    function noteAdminBtnsHTML(n) {
+        const h = noteHidden(n);
+        return `<button class="btn-pill note-admin-btn interactive-btn" aria-label="${h ? 'Show this note to everyone again' : 'Hide this note from everyone'}" onclick="triggerHaptic(); toggleNoteHidden(${jsArg(n.id)})">${ico(h ? 'eye' : 'eyeoff')}</button>`
+            + `<button class="btn-pill danger note-admin-btn interactive-btn" aria-label="Delete this note" onclick="triggerHaptic(); deleteNotice(${jsArg(n.id)})">${ico('trash')}</button>`;
+    }
+    function toggleNoteHidden(id) {
+        const n = (db.notices || []).find(x => x && x.id === id); if (!n || !isAdmin()) return;
+        const hide = !noteHidden(n);
+        const go = () => { if (hide) n.hidden = { by: currentUser, t: Date.now() }; else delete n.hidden;
+            logAudit(`${hide ? 'Hid' : 'Showed again'} ${n.by || 'someone'}'s note: ${String(n.text || '').slice(0, 40)}`, null, true); // quiet: nobody is notified
+            renderNotices(); executeActionWithSave(); showToast(hide ? "HIDDEN - ONLY ADMINS SEE IT NOW" : "EVERYONE SEES IT AGAIN", 2200); };
+        if (hide) customConfirm(`Hide ${escapeHTML(n.by || 'this')}'s note from everyone?<br><span style="font-size:0.8rem; font-weight:500; color:var(--text-muted);">Only admins still see it, and can show it again. Nobody is notified.</span>`, go); else go();
+    }
     function muteBtnHTML(n) {
         const on = noteMutedByMe(n);
         return `<button class="btn-pill mute-btn interactive-btn${on ? ' on' : ''}" aria-pressed="${on}" aria-label="${on ? 'Muted - tap to get notifications about this note again' : 'Mute this note'}" onclick="triggerHaptic(); toggleNoteMute(${jsArg(n.id)})">${ico(on ? 'bellOff' : 'bell')}</button>`;
@@ -5225,8 +5464,8 @@
         document.removeEventListener('pointerdown', reactOutside, true); window.removeEventListener('scroll', reactPickerClose, true);
     }
     function deleteNotice(id) {
-        const n = (db.notices || []).find(x => x.id === id); if (!n || n.by !== currentUser) return;
-        customConfirm("Delete this note for everyone?", () => { [].concat(n.photoDel || []).forEach(deleteNotePhoto); db.notices = db.notices.filter(x => x.id !== id); logAudit(`Deleted a note: ${n.text.slice(0, 40)}`); if (editingNoticeId === id) cancelNoticeEdit(); renderNotices(); executeActionWithSave(); });
+        const n = (db.notices || []).find(x => x.id === id); if (!n || (n.by !== currentUser && !isAdmin())) return;
+        customConfirm(n.by === currentUser ? "Delete this note for everyone?" : `Delete ${escapeHTML(n.by || 'this')}'s note for everyone?`, () => { [].concat(n.photoDel || []).forEach(deleteNotePhoto); db.notices = db.notices.filter(x => x.id !== id); logAudit(`Deleted a note: ${n.text.slice(0, 40)}`); if (editingNoticeId === id) cancelNoticeEdit(); renderNotices(); executeActionWithSave(); });
     }
 
     // ---- Shopping list: db.shopping = [{id, t, by, text, done, doneBy}] ----
@@ -5237,6 +5476,24 @@
     function updateShopCount() { const el = document.getElementById('shopCount'); if (!el) return; const n = (db.shopping || []).filter(x => !x.done && !x.na).length; el.innerText = n; el.style.display = n ? 'inline-block' : 'none'; setTabBadge('tabShopBadge', n); feedShopWidget(); }
     // Android shopping list widget: what's still to buy, newest first, with who's getting it
     let lastShopWidgetSig = '', lastShopWidgetT = 0;
+    // ---- "Coming up" widget (Android app): the next events and dated notes, with who's going ----
+    let lastEvWidgetSig = '', lastEvWidgetT = 0;
+    function feedEventWidget() {
+        if (!isNativeApp() || typeof window.updateEventWidget !== 'function' || !localDbLoaded || !currentUser) return;
+        try {
+            const all = calItems(isoDay(Date.now()), isoDay(Date.now() + 45 * 864e5)), items = [];
+            Object.keys(all).sort().forEach(day => all[day].forEach(it => {
+                if (items.length >= 8 || (it.kind !== 'event' && it.kind !== 'note')) return;
+                const [y, m, d] = day.split('-').map(Number), tm = /^\d{2}:\d{2}$/.test(it.time || '') ? it.time.split(':').map(Number) : null;
+                const src = it.rsvp ? (it.rsvp[0] === 'event' ? db.events : db.notices) : null, x = Array.isArray(src) ? src.find(v => v && v.id === it.rsvp[1]) : null;
+                const r = x && x.rsvp && typeof x.rsvp === 'object' ? x.rsvp : {}, going = Object.keys(r).filter(u => r[u] === 1);
+                items.push({ t: new Date(y, m - 1, d, tm ? tm[0] : 12, tm ? tm[1] : 0).getTime(), allDay: !tm, title: it.title, sub: going.length ? `${going.length} going${going.includes(currentUser) ? " · you're going" : ''}` : '' });
+            }));
+            const sig = JSON.stringify(items); if (sig === lastEvWidgetSig && Date.now() - lastEvWidgetT < 60000) return;
+            lastEvWidgetSig = sig; lastEvWidgetT = Date.now();
+            window.updateEventWidget({ items, t: Date.now() });
+        } catch (e) { console.warn('event widget update failed', e); }
+    }
     function feedShopWidget() { // not "updateShopWidget": that is the name native-shim.js gives the bridge
         if (!isNativeApp() || typeof window.updateShopWidget !== 'function' || !localDbLoaded) return;
         try {
@@ -5361,7 +5618,7 @@
             : emptyState('cart', 'Nothing to buy. Add items below, separated by commas.');
         document.getElementById('shopBoughtActions').style.display = all.some(x => x.done) ? 'flex' : 'none';
         if (localDbLoaded) seenShopIds = new Set(all.map(x => x.id)); // items added after this slide in
-        updateShopCount(); renderSideCol(); shopSuggestSync();
+        updateShopCount(); renderSideCol(); shopSuggestSync(); unsyncedMarks();
         if (all.some(x => x && x.na) && document.getElementById('shoppingOverlay').style.display === 'flex') shopMarkSeen(); // synced in while the list is open
     }
     let shopBoughtOpen = false;
@@ -5585,11 +5842,15 @@
         if (!currentUser) return;
         const p = (db.notifPrefs && db.notifPrefs[currentUser]) || { scope: 'all', minAmount: 0 }; const { sym, rate } = viewMoney();
         const opt = (v, title, sub) => `<label class="choice interactive-btn"><input type="radio" name="notifScope" value="${v}" ${p.scope === v ? 'checked' : ''}><span class="ch-text"><b>${title}</b><small>${sub}</small></span></label>`;
+        const ev = p.ev === 'hour' || p.ev === 'off' ? p.ev : 'morning';
+        const evOpt = (v, title, sub) => `<label class="choice interactive-btn"><input type="radio" name="notifEv" value="${v}" ${ev === v ? 'checked' : ''}><span class="ch-text"><b>${title}</b><small>${sub}</small></span></label>`;
         document.getElementById('historyOverlay').querySelector('h2').innerText = 'What Notifies Me';
         document.getElementById('historyList').innerHTML = `<div class="group-label">Tell me about</div><div class="group">` + opt('all', 'Everything', 'Every expense, payment and change in the house.')
             + opt('mine', 'Only things involving me', "Expenses you paid or are part of, payments to or from you, plus house-wide things (new cycle, housemates, notes, restores).") + `</div>`
             + `<div class="group-label" style="margin-top:12px;">Filters</div><div class="group"><label class="choice" style="align-items:center;"><span class="ch-text"><b>Skip small expenses</b><small>Under this amount (0 = never skip). Payments always notify.</small></span><span style="display:flex; align-items:center; gap:4px; font-weight:700;">${escapeHTML(sym)}<input id="notifMinAmt" class="mini-input" type="number" inputmode="decimal" min="0" step="1" value="${p.minAmount ? Math.round(p.minAmount * rate * 100) / 100 : 0}"></span></label>`
             + `<label class="choice interactive-btn" style="align-items:center;"><span class="ch-text"><b>Shopping list additions</b><small>When someone adds items to the shopping list.</small></span><input id="notifShopping" type="checkbox" ${p.shopping === false ? '' : 'checked'}></label></div>`
+            + `<div class="group-label" style="margin-top:12px;">Events you're going to</div><div class="group">`
+            + evOpt('morning', 'The morning of', 'At 9am on the day.') + evOpt('hour', 'An hour before', 'For events with a time. Events without one still remind you in the morning.') + evOpt('off', 'No reminders', "You still see them in the calendar.") + `</div>`
             + `<button class="btn-glowing primary interactive-btn" style="margin-top:8px;" onclick="triggerHaptic(); saveNotifPrefs()">Save</button>`;
         document.getElementById('historyOverlay').style.display = 'flex';
     }
@@ -5599,8 +5860,9 @@
         const minAmount = isFinite(local) && local > 0 ? Math.round(local / rate * 100) / 100 : 0;
         if (!db.notifPrefs) db.notifPrefs = {};
         const shopping = document.getElementById('notifShopping').checked;
-        if (scope === 'all' && !minAmount && shopping) delete db.notifPrefs[currentUser];
-        else { db.notifPrefs[currentUser] = { scope, minAmount }; if (!shopping) db.notifPrefs[currentUser].shopping = false; }
+        const ev = (document.querySelector('input[name="notifEv"]:checked') || {}).value; const evSet = ev === 'hour' || ev === 'off' ? ev : '';
+        if (scope === 'all' && !minAmount && shopping && !evSet) delete db.notifPrefs[currentUser];
+        else { db.notifPrefs[currentUser] = { scope, minAmount }; if (!shopping) db.notifPrefs[currentUser].shopping = false; if (evSet) db.notifPrefs[currentUser].ev = evSet; }
         logAudit("Changed notification settings", null, true); executeActionWithSave(); navBack(); showToast("NOTIFICATION SETTINGS SAVED", 2000);
     }
 
@@ -5838,6 +6100,7 @@
 
     function setNeedsSync(val) {
         needsSync = val; safeSetStorage('house_needs_sync', val);
+        if (!val) syncSigTake(); else unsyncedMarks();
         if (!val && unsynced().size) { unsynced().clear(); safeSetStorage('house_unsynced', '[]'); document.querySelectorAll('#expenseList .ex-row.unsynced').forEach(r => { r.classList.remove('unsynced'); const f = r.querySelector('.unsync-flag'); if (f) f.remove(); }); }
     }
     function saveLocalBackup() { if (!localDbLoaded || flatMoved()) return; if (testMode()) { saveTestCopy(); return; } safeSetStorage('house_db_backup', JSON.stringify(db)); safeSetStorage('house_db_flat', TAB_FLAT || 'HOUSE'); } // never replace a real backup with the empty startup copy
@@ -5870,12 +6133,13 @@
         const controller = new AbortController(); const id = setTimeout(() => controller.abort(), timeoutMs);
         try {
             const response = await fetch(url, { ...options, signal: controller.signal, cache: 'no-store', headers: { ...options.headers, 'Pragma': 'no-cache', 'Cache-Control': 'no-cache' } }); clearTimeout(id); noteDeviceToken(response);
-            if (response.status === 401 && String(url).startsWith(API_URL)) { const b = await response.clone().json().catch(() => ({})); if (b && b.error === 'removed') { try { localStorage.removeItem('house_device'); } catch (e) {} phoneRemoved = true; } }
+            if (response.status === 401 && String(url).startsWith(API_URL)) { const b = await response.clone().json().catch(() => ({})); if (b && (b.error === 'removed' || b.error === 'expired')) { try { localStorage.removeItem('house_device'); } catch (e) {} phoneRemoved = b.error; } }
             const contentType = response.headers.get("content-type"); if (contentType && contentType.indexOf("text/html") !== -1 && !url.includes('api.imgbb')) { throw new Error("CAPTIVE_PORTAL_DETECTED"); } return response;
         } catch (error) { clearTimeout(id); throw error; }
     }
 
-    let flatLinkShown = false, phoneRemoved = false;
+    let flatLinkShown = false, phoneRemoved = false; // 'removed' (the owner took it off) or 'expired' (unused for 3 months)
+    function phoneGoneMsg() { return phoneRemoved === 'expired' ? "This phone wasn't used for 3 months. Type the flat password again" : "The flat's owner took this phone off. Type the password to join again"; }
     async function loadData(force = false) {
         if (flatMoved()) return; // another tab switched flats: this one is reloading
         if (!houseKey()) { let m = ''; try { m = sessionStorage.getItem('lock_msg') || ''; sessionStorage.removeItem('lock_msg'); } catch (e) {} showLock(m.slice(0, 120)); return; } // (lock_msg: why the page started again)
@@ -5888,7 +6152,7 @@
         const syncIcon = document.getElementById('syncIconElement'); if(syncIcon) syncIcon.classList.add('spin');
         try {
             const res = await secureFetch(`${API_URL}/db`, { headers: apiHeaders() });
-            if (res.status === 401) { const b = await res.json().catch(() => ({})); throw new Error(b.error === 'locked' ? "LOCKED" : b.error === 'no_flat' ? "NOFLAT" : b.error === 'removed' ? "REMOVED" : "AUTH"); }
+            if (res.status === 401) { const b = await res.json().catch(() => ({})); throw new Error(b.error === 'locked' ? "LOCKED" : b.error === 'no_flat' ? "NOFLAT" : b.error === 'removed' || b.error === 'expired' ? "REMOVED" : "AUTH"); }
             if (res.status === 429) throw new Error("429"); if (!res.ok) throw new Error("HTTP_API_ERROR");
             hideLock();
             const data = await res.json(); const targetData = data.record ? data.record : data;
@@ -5904,7 +6168,7 @@
                 }
                 else { db = targetData; localDbLoaded = true; setDbVersion(res.headers.get('X-Version')); }
             } else { showToast("INITIALIZING NEW VAULT...", 3000); initializeDB(); localDbLoaded = true; pushLocalChanges = true; }
-            initializeDB(); 
+            initializeDB(); if (!needsSync && !pushLocalChanges) syncSigTake(); // what the server has now
             if (db.notices.some(n => !noticeLive(n))) { db.notices.filter(n => !noticeLive(n)).forEach(n => [].concat(n.photoDel || []).forEach(deleteNotePhoto)); db.notices = db.notices.filter(noticeLive); executeActionWithSave(); } // notes past their "remove after" time
             setTimeout(() => { try { autoRun(); autoMenuSync(); } catch (e) {} }, 0); // automatic expenses that came due
             if (db.trash && Array.isArray(db.trash)) { const purgeMs = trashExpiryDays * 24 * 60 * 60 * 1000; let originalLength = db.trash.length; db.trash = db.trash.filter(item => (Date.now() - item.deletedAt) < purgeMs); if (db.trash.length !== originalLength) executeActionWithSave(); }
@@ -5916,8 +6180,8 @@
             sinceInit(); eventStripSync(); flatUiSync(); rememberFlat();
             if (linkFlat && linkFlat !== (flatCode() || 'HOUSE') && !flatLinkShown) { flatLinkShown = true; setTimeout(openFlats, 600); } // an invite to another flat
         } catch (e) {
-            if (e.message === "AUTH") { forgetHouseKey(); showLock(phoneRemoved ? "The flat's owner took this phone off. Type the password to join again" : "Wrong password. Try again"); phoneRemoved = false; }
-            else if (e.message === "REMOVED") { phoneRemoved = false; forgetHouseKey(); showLock("The flat's owner took this phone off. Type the password to join again"); }
+            if (e.message === "AUTH") { forgetHouseKey(); showLock(phoneRemoved ? phoneGoneMsg() : "Wrong password. Try again"); phoneRemoved = false; }
+            else if (e.message === "REMOVED") { const m = phoneGoneMsg(); phoneRemoved = false; forgetHouseKey(); showLock(m); }
             else if (e.message === "NOFLAT") { forgetHouseKey(); showLock("No flat has that code. Check it and try again"); } // (the code stays stored: typing another one starts clean there)
             else if (e.message === "LOCKED") { showLock("Too many wrong PINs on this network. Try again in an hour"); }
             else if (e.message === "429") { setTimeout(() => { loadData(true); }, 1500); } else if (e.message === "HTTP_API_ERROR") { showToast("CLOUD SERVER OFFLINE", 3000); loadLocalBackup(); } else { showToast("OFFLINE - LOCAL MODE", 2000); loadLocalBackup(); }
@@ -5955,7 +6219,7 @@
             } else if (!out.db) { setDbVersion(ver); } // newer local changes are waiting; they're based on what we just saved
             // (merged + newer local changes: keep the old base so the next save merges again)
         })
-        .catch((e) => { if (e.message === "AUTH") { setNeedsSync(true); forgetHouseKey(); showLock(phoneRemoved ? "The flat's owner took this phone off. Type the password to join again" : "Wrong PIN. Try again"); phoneRemoved = false; } else if (e.message === "429" && retryCount < 2) { setTimeout(() => { saveData(retryCount + 1); }, 1500 * (retryCount + 1)); } else { if (e.message === "REJECTED") { setNeedsSync(false); offlineActionsCount = 0; updateOfflineBadge(); showToast("SERVER REFUSED THAT SAVE - RELOADING", 3000); setTimeout(() => loadData(true), 500); } else { setNeedsSync(true); scheduleSaveRetry(15000); } } })
+        .catch((e) => { if (e.message === "AUTH") { setNeedsSync(true); forgetHouseKey(); showLock(phoneRemoved ? phoneGoneMsg() : "Wrong PIN. Try again"); phoneRemoved = false; } else if (e.message === "429" && retryCount < 2) { setTimeout(() => { saveData(retryCount + 1); }, 1500 * (retryCount + 1)); } else { if (e.message === "REJECTED") { setNeedsSync(false); offlineActionsCount = 0; updateOfflineBadge(); showToast("SERVER REFUSED THAT SAVE - RELOADING", 3000); setTimeout(() => loadData(true), 500); } else { setNeedsSync(true); scheduleSaveRetry(15000); } } })
         .finally(() => { if(syncIcon) syncIcon.classList.remove('spin'); isSyncing = false; document.body.style.overscrollBehavior = ''; if (editSeq !== seqAtStart) { clearTimeout(saveTimeout); saveTimeout = setTimeout(() => { saveData(); }, 1500); } });
     }
 
@@ -6435,7 +6699,7 @@
             // IOUs, notes (who wrote / saw them), shopping and the private log lines: the renamed person kept seeing none of theirs
             const swapIn = (list) => Array.isArray(list) ? list.map(u => u === oldName ? n : u) : list;
             (db.ious || []).forEach(i => { if (!i) return; ['from', 'to', 'by'].forEach(f => { if (i[f] === oldName) i[f] = n; }); });
-            (db.notices || []).forEach(x => { if (!x) return; if (x.by === oldName) x.by = n; x.seen = swapIn(x.seen); if (x.reacts && typeof x.reacts === 'object' && oldName in x.reacts) { x.reacts[n] = x.reacts[oldName]; delete x.reacts[oldName]; } const v = x.poll && x.poll.votes; if (v && typeof v === 'object' && oldName in v) { v[n] = v[oldName]; delete v[oldName]; } });
+            (db.notices || []).forEach(x => { if (!x) return; if (x.by === oldName) x.by = n; if (x.hidden && typeof x.hidden === 'object' && x.hidden.by === oldName) x.hidden.by = n; x.seen = swapIn(x.seen); if (x.reacts && typeof x.reacts === 'object' && oldName in x.reacts) { x.reacts[n] = x.reacts[oldName]; delete x.reacts[oldName]; } const v = x.poll && x.poll.votes; if (v && typeof v === 'object' && oldName in v) { v[n] = v[oldName]; delete v[oldName]; } });
             (db.shopping || []).forEach(x => { if (!x) return; if (x.by === oldName) x.by = n; if (x.doneBy === oldName) x.doneBy = n; if (x.naBy === oldName) x.naBy = n; if (x.claimBy === oldName) x.claimBy = n; if (x.naSeen) x.naSeen = swapIn(x.naSeen); });
             // Automatic expenses (who pays, who set it up, the split), calendar events, categories and the "left" list follow the new name too
             (db.autos || []).forEach(r => { if (!r) return; if (r.by === oldName) r.by = n; if (r.madeBy === oldName) r.madeBy = n; if (Array.isArray(r.involved)) r.involved = swapIn(r.involved); });
@@ -6615,7 +6879,7 @@
         const re = new RegExp('(' + words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
         return text.split(re).map((part, i) => i % 2 ? `<mark>${escapeHTML(part)}</mark>` : escapeHTML(part)).join('');
     }
-    function formatDescDisplay(desc, origSym = '') { return escapeHTML(formatDescText(desc, origSym)); }
+    function formatDescDisplay(desc, origSym = '') { const t = escapeHTML(formatDescText(desc, origSym)); return t ? '<span translate="no">' + t + '</span>' : ''; } // (what people typed: never translated)
     /** The description as plain text with amounts marked (formatDescDisplay is the same, made safe for HTML) */
     function formatDescText(desc, origSym = '') {
         if (!desc) return "";
@@ -6956,7 +7220,7 @@
         if (db.meters != null) {
             const seenM = new Set();
             db.meters = items(db.meters).filter(m => typeof m.id === 'string' && /^m[a-z0-9]{3,24}$/.test(m.id) && !seenM.has(m.id) && seenM.add(m.id) && typeof m.kind === 'string' && !!METER_KINDS[m.kind] && /^\d{4}-\d{2}-\d{2}$/.test(String(m.day)) && isFinite(Number(m.v)) && Number(m.v) >= 0 && Number(m.v) < 1e9).slice(-METERS_MAX);
-            db.meters.forEach(m => { m.v = Number(m.v); if (m.by != null && typeof m.by !== 'string') delete m.by; });
+            db.meters.forEach(m => { m.v = Number(m.v); if (m.by != null && typeof m.by !== 'string') delete m.by; if (m.photo != null && !notePhotoOk(m.photo)) { delete m.photo; delete m.photoDel; } if (m.photoDel != null && typeof m.photoDel !== 'string') delete m.photoDel; });
             if (!db.meters.length) delete db.meters;
         }
         if (db.meterRates != null) {
@@ -6999,6 +7263,7 @@
         db.notices.forEach(n => { if (n && n.photos != null) { const ph = Array.isArray(n.photos) && n.photos.every(notePhotoOk) ? n.photos.slice(0, NOTE_MAX_PHOTOS) : []; if (ph.length) { n.photos = ph; if (!Array.isArray(n.photoDel) || n.photoDel.length !== ph.length || !n.photoDel.every(d => typeof d === 'string')) delete n.photoDel; } else { delete n.photos; delete n.photoDel; } } });
         db.notices.forEach(n => { if (n.exp != null) { const e = Number(n.exp); if (isFinite(e) && e > 0) n.exp = e; else delete n.exp; } });
         // Going / Can't go (dated notes) and a poll's closing time
+        db.notices.forEach(n => { if (n.hidden != null) { const h = n.hidden; if (isObj(h) && typeof h.by === 'string' && h.by) n.hidden = { by: h.by.slice(0, 40), t: Number(h.t) || 0 }; else delete n.hidden; } }); // hidden by an admin
         db.notices.forEach(n => { if (n.mute != null) { const m = rsvpClean(n.mute); if (m) { Object.keys(m).forEach(k => { if (m[k] !== 1) delete m[k]; }); n.mute = m; } else delete n.mute; } }); // muted by (name: 1)
         db.notices.forEach(n => { if (n.rsvp != null) { const r = rsvpClean(n.rsvp); if (r && n.event) n.rsvp = r; else delete n.rsvp; } if (isObj(n.poll) && n.poll.closes != null) { const c = Number(n.poll.closes); if (isFinite(c) && c > 0) n.poll.closes = c; else delete n.poll.closes; } });
         if (db.settleClaims != null) { db.settleClaims = objOr(db.settleClaims); Object.keys(db.settleClaims).forEach(k => { const c = db.settleClaims[k]; if (!isObj(c) || typeof c.by !== 'string' || !isFinite(Number(c.amt))) delete db.settleClaims[k]; else c.amt = Number(c.amt); }); }
@@ -7017,6 +7282,7 @@
         db.trash.forEach(ex => { const d = Number(ex.deletedAt); ex.deletedAt = isFinite(d) && d > 0 ? d : Date.now(); });
         db.paidStatus = paid(objOr(db.paidStatus)); if (db.payClaims != null) db.payClaims = claims(objOr(db.payClaims));
         if (db.notifPrefs != null) db.notifPrefs = objOr(db.notifPrefs);
+        if (db.lang != null && (db.lang === 'en' || !langOk(db.lang))) delete db.lang; // the flat's language (7.49)
         if (typeof db.startDate !== 'string') db.startDate = String(db.startDate);
         followRename();
     }
@@ -7550,6 +7816,25 @@
         if (!unsynced.s) { let a = []; try { a = JSON.parse(localStorage.getItem('house_unsynced') || '[]'); } catch (e) {} unsynced.s = new Set(Array.isArray(a) ? a.filter(x => typeof x === 'string') : []); }
         return unsynced.s;
     }
+    // ---- Notes and shopping items not synced yet: each one is compared with how it was at the last sync (a short hash per
+    //      id, kept on this phone), so any change - new, edited, ticked, reacted to - gets the same amber dot as expenses ----
+    function itemHash(x) { const t = JSON.stringify(x) || ''; let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+    var syncSig = null; // (var: render code may run before this line)
+    function syncSigGet() { if (syncSig == null) { try { const o = JSON.parse(localStorage.getItem('house_synced_sig') || 'null'); syncSig = o && typeof o === 'object' && !Array.isArray(o) ? o : false; } catch (e) { syncSig = false; } } return syncSig; }
+    function syncSigTake() {
+        if (!localDbLoaded) return;
+        const o = {}; [db.notices, db.shopping].forEach(l => (Array.isArray(l) ? l : []).forEach(x => { if (x && typeof x.id === 'string') o[x.id] = itemHash(x); }));
+        syncSig = o; safeSetStorage('house_synced_sig', JSON.stringify(o)); unsyncedMarks();
+    }
+    /** Amber dots on the notes and shopping items that changed since the last sync (none when all is saved, or not known) */
+    function unsyncedMarks() {
+        const sig = needsSync ? syncSigGet() : null;
+        const mark = (sel, list, attr) => document.querySelectorAll(sel).forEach(el => {
+            const x = sig ? list.find(v => v && v.id === el.getAttribute(attr)) : null, on = !!x && sig[x.id] !== itemHash(x);
+            el.classList.toggle('unsynced', on); if (on) el.setAttribute('title', 'Not synced yet'); else if (el.getAttribute('title') === 'Not synced yet') el.removeAttribute('title');
+        });
+        mark('#noticeList .card[data-nid]', db.notices || [], 'data-nid'); mark('#shopList [data-sid]', db.shopping || [], 'data-sid');
+    }
     function unsyncedAdd(id) { unsynced().add(id); safeSetStorage('house_unsynced', JSON.stringify([...unsynced()])); }
 
     // ---- Swipe sideways between the bottom tabs: Home ⇄ Shopping ⇄ Notices ⇄ More ----
@@ -7876,6 +8161,8 @@
     function render() {
         requestAnimationFrame(() => fadeEndSync(null));
         if (localDbLoaded) { const cb = document.getElementById('calBody'), mb = document.getElementById('meterBody'); if (cb && cb.dataset.skel) renderCalendar(); if (mb && mb.dataset.skel) renderMeters(); } // were waiting for the data
+        feedEventWidget();
+        if (!L10N && !l10nFlatTried && localDbLoaded && !langPicked() && langOk(db.lang) && db.lang !== 'en') { l10nFlatTried = true; try { l10nStart(); } catch (e) {} } // the flat's language
         const { sym, rate } = viewMoney();
         document.getElementById('startDateDisplay').innerText = formatNiceDate(db.startDate);
         if (!db.activeUsers || db.activeUsers.length === 0) db.activeUsers = [...houseUsers()];
@@ -8784,6 +9071,17 @@
     try { const c = localStorage.getItem('house_currency'); if (c && curSymbols[c]) document.getElementById('currency').value = c; } catch (e) {} // before the first render
     swipeViews(document.querySelector('#pastOverlay .login-card'), (d) => { const i = PAST_VIEWS.indexOf(pastShownTab()) + d; if (i < 0 || i >= PAST_VIEWS.length || (PAST_VIEWS[i] === 'unpaid' && document.getElementById('pastSegUnpaid').style.display === 'none')) return; triggerHaptic(); setPastTab(PAST_VIEWS[i]); });
     swipeViews(document.querySelector('#insightsOverlay .login-card'), (d) => { const m = d > 0 ? 'year' : 'month'; if (m !== insightsMode) setInsightsMode(m); });
+    // ---- Screen readers: buttons in a row of tabs (.seg and the like) are tabs, chosen = .active (kept in step as it moves) ----
+    (function () {
+        const syncTab = (b) => { if (!b || b.tagName !== 'BUTTON') return; if (b.getAttribute('role') !== 'tab') b.setAttribute('role', 'tab'); const on = String(b.classList.contains('active')); if (b.getAttribute('aria-selected') !== on) b.setAttribute('aria-selected', on); };
+        const syncIn = (root) => { if (root.nodeType !== 1) return; if (root.matches('[role=tablist]')) Array.from(root.children).forEach(syncTab); root.querySelectorAll('[role=tablist] > button').forEach(syncTab); };
+        syncIn(document.body);
+        new MutationObserver((ms) => { for (const m of ms) {
+            if (m.type === 'attributes') { const p = m.target.parentElement; if (p && p.getAttribute('role') === 'tablist') syncTab(m.target); }
+            else m.addedNodes.forEach(syncIn);
+        } }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+    })();
+    try { l10nStart(); } catch (e) { console.warn('language', e); } langSelectsSync();
     navInstall(); // after every function above exists
     navSyncHistory(); // drop history entries left over from before a reload
     applyTheme(); // again now the Settings / menu controls exist

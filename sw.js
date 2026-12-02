@@ -1,6 +1,6 @@
 // House Expenses service worker: offline copy of the page + web push notifications.
 // Bump CACHE_NAME together with APP_VERSION in index.html.
-const CACHE_NAME = 'house-expenses-v7.48.0';
+const CACHE_NAME = 'house-expenses-v7.49.0';
 const APP_SHELL = ['./', 'index.html', 'manifest.json', 'icon-512.png', 'fonts/inter.woff2'];
 
 self.addEventListener('install', (e) => {
@@ -63,12 +63,12 @@ self.addEventListener('push', (e) => {
   })());
 });
 
-const GO_RE = /^(settle|shopping|notices|calendar|meters|pay:[^<>"'&\/]{1,40})$/;
+const GO_RE = /^(settle|shopping|notices|calendar|meters|gotit:[^<>"'&\/]{1,40}|pay:[^<>"'&\/]{1,40})$/;
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   const data = e.notification.data || {};
   // A button goes where it says; tapping the notification itself never pays anyone: a payment reminder opens Settle up
-  const tap = GO_RE.test(data.go || '') ? (data.go.startsWith('pay:') ? 'settle' : data.go) : '';
+  const tap = GO_RE.test(data.go || '') ? (/^(pay|gotit):/.test(data.go) ? 'settle' : data.go) : '';
   const go = GO_RE.test(e.action || '') ? e.action : tap;
   const base = data.url || self.registration.scope;
   e.waitUntil((async () => {
