@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.49.0">
+    <meta name="app-version" content="7.49.1">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -1421,6 +1421,7 @@
         .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
         .cat-who { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
         .cat-who-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 2px; border-radius: 999px; background: var(--input-bg); font-size: 0.7rem; font-weight: 700; color: var(--text-main); white-space: nowrap; }
+        .recap-hero .cat-who { margin-top: 10px; gap: 6px; } .recap-hero .cat-who-pill { background: rgba(255, 255, 255, 0.18); color: inherit; font-size: 0.78rem; padding: 3px 10px 3px 3px; }
         .cat-who-pill .avatar { width: 18px !important; height: 18px !important; min-width: 18px; font-size: 0.58rem !important; line-height: 18px; border-width: 0 !important; box-shadow: none !important; }
         .cat-name { font-size: 0.86rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .cat-bar { height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--text-muted) 16%, transparent); margin-top: 6px; overflow: hidden; max-width: 160px; }
@@ -2313,7 +2314,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.49.0";
+    const APP_VERSION = "7.49.1";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -2879,8 +2880,8 @@
     const L10N_DATE = new RegExp(`(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,? )?(?:\\d{1,2}(?:st|nd|rd|th)? ${L10N_MON}|${L10N_MON} \\d{1,2}(?:st|nd|rd|th)?|${L10N_MON} \\d{4})(?:,? \\d{4})?(?:,? \\d{1,2}:\\d{2}(?:\\s?[AP]M)?)?(?![\\p{L}\\p{N}])`, 'gu');
     const L10N_NUM = /(?<![\p{L}\d])(?:[£$€₹]|Rs\.?\s?|PKR\s?)?[-−+]?\d+(?:[.,:/]\d+)*(?:st|nd|rd|th)?(?:\s?(?:[£$€]|kWh|m³|GB|MB|KB|%|AM|PM|am|pm))?(?![\p{L}\d])/gu;
     /** t -> { tpl: t with {0} {1}... (in the order they appear), vals: what they stand for } */
-    function l10nSplit(t) {
-        const vals = [], mark = (m) => '\u0001' + String.fromCharCode(0xE000 + vals.push(m) - 1) + '\u0001';
+    function l10nSplit(t, pre = []) { // (pre: values already marked in t, e.g. the bold parts of a line)
+        const vals = pre.slice(), mark = (m) => '\u0001' + String.fromCharCode(0xE000 + vals.push(m) - 1) + '\u0001';
         let tpl = t.replace(L10N_DATE, mark);
         const re = l10nNameRe(); if (re) tpl = tpl.replace(re, mark);
         tpl = tpl.replace(L10N_NUM, mark);
@@ -2918,6 +2919,38 @@
         const { tpl } = l10nSplit(t);
         return /\p{L}/u.test(tpl) ? { text: t, key: tpl } : null;
     }
+    // ---- A line mixing text and bold / small parts ("owes <b>Ali</b>", "Tap <b>Add event</b> to put something on") is
+    //      translated whole, the parts as {0} {1}..., so the words can go in the other language's order. The parts keep
+    //      their own look, and their own text is translated on its own. Lines the pack doesn't have go piece by piece. ----
+    const L10N_INLINE = /^(B|STRONG|I|EM|U|SMALL|A|CODE|MARK|SPAN)$/;
+    const L10N_INLINE_SEL = 'b, strong, i, em, u, small, a, code, mark, span';
+    function l10nMixedOf(el) {
+        let hasText = false, hasEl = false, t = ''; const els = [];
+        for (const c of el.childNodes) {
+            if (c.nodeType === 3) { if (l10nOut.has(c)) return null; t += c.data; if (/\p{L}/u.test(c.data)) hasText = true; }
+            else if (c.nodeType === 1) {
+                if (!L10N_INLINE.test(c.tagName) || c.children.length) return null;
+                t += '\u0001' + String.fromCharCode(0xE000 + els.length) + '\u0001'; els.push(c); if (/[\p{L}\p{N}]/u.test(c.textContent)) hasEl = true; // (an empty icon alone doesn't make a line)
+            } else if (c.nodeType !== 8) return null;
+        }
+        return hasText && hasEl ? { t: t.replace(/\s+/g, ' ').trim(), els } : null;
+    }
+    function l10nMixedKey(el) { const m = l10nMixedOf(el); if (!m) return null; const k = l10nSplit(m.t, m.els).tpl; return /\p{L}/u.test(k.replace(/\{\d+\}/g, '')) ? k : null; }
+    const l10nMixedDone = new WeakMap();
+    function l10nMixed(el) {
+        if (!L10N || l10nMixedDone.get(el) === el.textContent) return;
+        const m = l10nMixedOf(el); if (!m) return;
+        const { tpl, vals } = l10nSplit(m.t, m.els);
+        let out = L10N.exact.get(tpl); if (out == null) out = L10N.lc.get(tpl.toLowerCase()); if (out == null) return;
+        const nodes = [];
+        out.split(/(\{\d+\})/).forEach(part => {
+            const ph = /^\{(\d+)\}$/.exec(part);
+            if (ph) { const v = vals[Number(ph[1])]; if (v == null) return; if (typeof v === 'string') { const w = /\p{L}/u.test(v) ? l10nWords(v) : null; nodes.push(document.createTextNode(w != null ? w : v)); } else nodes.push(v); }
+            else if (part) nodes.push(document.createTextNode(part));
+        });
+        nodes.forEach(n => { if (n.nodeType === 3) l10nOut.set(n, n.data); });
+        el.replaceChildren(...nodes); l10nMixedDone.set(el, el.textContent);
+    }
     const l10nOut = new WeakMap(); // node -> the text we put there (so our own change isn't translated again)
     function l10nNode(n) {
         if (l10nOut.get(n) === n.data) return;
@@ -2937,6 +2970,8 @@
         if (!L10N || !root) return;
         if (root.nodeType === 3) { l10nNode(root); return; }
         if (root.nodeType !== 1 || root.closest(L10N_SKIP)) return;
+        const mixed = new Set(); root.querySelectorAll(L10N_INLINE_SEL).forEach(c => { const p = c.parentElement; if (p && p.nodeType === 1 && !p.closest(L10N_SKIP)) mixed.add(p); });
+        mixed.forEach(l10nMixed); // (whole lines first, then what's left piece by piece)
         const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) l10nNode(n);
         L10N_ATTRS.forEach(a => { if (root.hasAttribute(a)) l10nAttr(root, a); root.querySelectorAll('[' + a + ']').forEach(el => l10nAttr(el, a)); });
     }
@@ -4869,9 +4904,7 @@
     let catLists = []; // the expense lists behind the category cards on screen (tap a row to see them)
     function categoryBarsHtml(exps, opts = {}) {
         const { fmt } = viewMoney(); const sums = {}; let total = 0;
-        const byWho = {}; // category -> person -> what they paid in it
-        exps.forEach(ex => { const cs = exCats(ex), a = Number(ex.amount) || 0; cs.forEach(c => { const k = c.group || c.id; sums[k] = (sums[k] || 0) + a / cs.length; if (ex.name) { const w = byWho[k] = byWho[k] || {}; w[ex.name] = (w[ex.name] || 0) + a / cs.length; } }); total += a; }); // a mixed expense is shared between its categories
-        const pills = (k) => { const w = byWho[k] || {}, ppl = Object.keys(w).filter(u => w[u] > 0.004).sort((a, b) => w[b] - w[a]); return ppl.length ? `<div class="cat-who">${ppl.map(u => `<span class="cat-who-pill" title="${escapeHTML(u)} paid ${escapeHTML(fmt(w[u]))}">${avatarHTML(u, 'xs')}<span class="sr-only">${escapeHTML(u)}</span>${escapeHTML(fmt(w[u]))}</span>`).join('')}</div>` : ''; };
+        exps.forEach(ex => { const cs = exCats(ex), a = Number(ex.amount) || 0; cs.forEach(c => { const k = c.group || c.id; sums[k] = (sums[k] || 0) + a / cs.length; }); total += a; }); // a mixed expense is shared between its categories
         const rows = Object.keys(sums).filter(k => sums[k] > 0).sort((a, b) => (a === 'other') - (b === 'other') || sums[b] - sums[a]);
         if (!rows.length || !total) return '';
         const max = Math.max(...rows.map(k => sums[k]), 0.01);
@@ -4879,7 +4912,7 @@
         const click = opts.click !== false; if (catLists.length > 40) catLists = []; const listId = catLists.push(exps) - 1;
         return `<div class="group-label">${opts.title || 'By category'}</div><div class="cat-card">` + rows.map(k => {
             const c = catById(k); const name = c ? c.name : 'Other', emo = escapeHTML(c ? c.emo : '•');
-            return `<div class="cat-row${click ? ' interactive-btn' : ''}"${click ? ` role="button" aria-label="${escapeHTML(name)} expenses" onclick="triggerHaptic(); showCategoryExpenses(${listId}, ${jsArg(k)})"` : ''}><span class="cat-badge" aria-hidden="true">${emo}</span><div class="cat-mid"><div class="cat-name">${escapeHTML(name)}</div>${pills(k)}<div class="cat-bar"><i style="width:${Math.max(3, sums[k] / max * 100).toFixed(1)}%;"></i></div></div><div class="cat-amt"><b>${escapeHTML(fmt(sums[k]))}</b><span>${Math.round(sums[k] / total * 100)}%</span></div></div>`;
+            return `<div class="cat-row${click ? ' interactive-btn' : ''}"${click ? ` role="button" aria-label="${escapeHTML(name)} expenses" onclick="triggerHaptic(); showCategoryExpenses(${listId}, ${jsArg(k)})"` : ''}><span class="cat-badge" aria-hidden="true">${emo}</span><div class="cat-mid"><div class="cat-name">${escapeHTML(name)}</div><div class="cat-bar"><i style="width:${Math.max(3, sums[k] / max * 100).toFixed(1)}%;"></i></div></div><div class="cat-amt"><b>${escapeHTML(fmt(sums[k]))}</b><span>${Math.round(sums[k] / total * 100)}%</span></div></div>`;
         }).join('') + '</div>';
     }
     /** Tap a category: its expenses (newest first) with the total */
@@ -4889,7 +4922,11 @@
         const share = (ex) => { const cs = exCats(ex); return (Number(ex.amount) || 0) * cs.filter(x => (x.group || x.id) === k).length / cs.length; };
         const total = list.reduce((t, ex) => t + share(ex), 0);
         const sorted = list.slice().sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-        let h = `<div class="recap-hero" style="padding:14px 18px;"><div class="rh-k">${escapeHTML(c ? c.emo : '')} ${escapeHTML(c ? c.name : 'Other')}</div><div class="rh-v" style="font-size:1.7rem;">${escapeHTML(fmt(total))}</div><div class="rh-s">${list.length} expense${list.length === 1 ? '' : 's'}</div></div>`;
+        // Who paid what in this category: small pills (photo + total), biggest first
+        const byWho = {}; list.forEach(ex => { if (ex.name) byWho[ex.name] = (byWho[ex.name] || 0) + share(ex); });
+        const ppl = Object.keys(byWho).filter(u => byWho[u] > 0.004).sort((a, b) => byWho[b] - byWho[a]);
+        const whoPills = ppl.length ? `<div class="cat-who" aria-label="Who paid">${ppl.map(u => `<span class="cat-who-pill">${avatarHTML(u, 'xs')}<span class="sr-only">${escapeHTML(u)}</span>${escapeHTML(fmt(byWho[u]))}</span>`).join('')}</div>` : '';
+        let h = `<div class="recap-hero" style="padding:14px 18px;"><div class="rh-k">${escapeHTML(c ? c.emo : '')} ${escapeHTML(c ? c.name : 'Other')}</div><div class="rh-v" style="font-size:1.7rem;">${escapeHTML(fmt(total))}</div><div class="rh-s">${list.length} expense${list.length === 1 ? '' : 's'}</div>${whoPills}</div>`;
         h += '<div class="stack" style="margin-top:12px;">' + sorted.map(ex => {
             const inCur = (db.expenses || []).some(x => x.id === ex.id), mixed = exCats(ex).length > 1;
             return `<div class="card${inCur ? ' tappable interactive-btn' : ''}"${inCur ? ` role="button" onclick="triggerHaptic(); closeHistory(); openExpense(${jsArg(ex.id)})"` : ''}><div class="card-row" style="align-items:flex-start;"><div style="min-width:0;"><div class="card-title">${escapeHTML(ex.name || '')}</div><div class="card-meta" style="margin:0;">${formatDescDisplay(ex.desc, ex.originalSym || sym) || ''} · ${escapeHTML(formatNiceDate(ex.date || ''))}</div></div><div class="card-amt" style="text-align:right;">${escapeHTML(fmt(Number(ex.amount) || 0))}${mixed ? `<div class="card-meta" style="margin:0; font-size:0.68rem;">${escapeHTML(fmt(share(ex)))} counted here</div>` : ''}</div></div></div>`;
@@ -5465,7 +5502,7 @@
     }
     function deleteNotice(id) {
         const n = (db.notices || []).find(x => x.id === id); if (!n || (n.by !== currentUser && !isAdmin())) return;
-        customConfirm(n.by === currentUser ? "Delete this note for everyone?" : `Delete ${escapeHTML(n.by || 'this')}'s note for everyone?`, () => { [].concat(n.photoDel || []).forEach(deleteNotePhoto); db.notices = db.notices.filter(x => x.id !== id); logAudit(`Deleted a note: ${n.text.slice(0, 40)}`); if (editingNoticeId === id) cancelNoticeEdit(); renderNotices(); executeActionWithSave(); });
+        customConfirm(n.by === currentUser ? "Delete this note for everyone?" : `Delete ${escapeHTML(n.by || 'this')}'s note for everyone?`, () => { [].concat(n.photoDel || []).forEach(deleteNotePhoto); db.notices = db.notices.filter(x => x.id !== id); if (n.by === currentUser) logAudit(`Deleted a note: ${n.text.slice(0, 40)}`); else logAudit(`Deleted ${n.by || 'someone'}'s note: ${String(n.text || '').slice(0, 40)}`, null, true); /* an admin's clean-up: Audit Trail only, no bell */ if (editingNoticeId === id) cancelNoticeEdit(); renderNotices(); executeActionWithSave(); });
     }
 
     // ---- Shopping list: db.shopping = [{id, t, by, text, done, doneBy}] ----
