@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.49.1">
+    <meta name="app-version" content="7.49.2">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -2314,7 +2314,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.49.1";
+    const APP_VERSION = "7.49.2";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -2924,32 +2924,42 @@
     //      their own look, and their own text is translated on its own. Lines the pack doesn't have go piece by piece. ----
     const L10N_INLINE = /^(B|STRONG|I|EM|U|SMALL|A|CODE|MARK|SPAN)$/;
     const L10N_INLINE_SEL = 'b, strong, i, em, u, small, a, code, mark, span';
-    function l10nMixedOf(el) {
-        let hasText = false, hasEl = false, t = ''; const els = [];
+    // (a <br> starts a new line: "Make <b>Ali</b> an admin?<br><span>They get...</span>" is two lines)
+    function l10nMixedRuns(el) {
+        const runs = []; let cur = null;
+        const start = () => { cur = { t: '', els: [], nodes: [], text: false, el: false, done: false }; };
+        const end = () => { if (cur.text && cur.el && !cur.done) runs.push({ t: cur.t.replace(/\s+/g, ' ').trim(), els: cur.els, nodes: cur.nodes }); start(); };
+        start();
         for (const c of el.childNodes) {
-            if (c.nodeType === 3) { if (l10nOut.has(c)) return null; t += c.data; if (/\p{L}/u.test(c.data)) hasText = true; }
+            if (c.nodeType === 1 && c.tagName === 'BR') { end(); continue; }
+            if (c.nodeType === 3) { if (l10nOut.has(c)) cur.done = true; cur.t += c.data; cur.nodes.push(c); if (/\p{L}/u.test(c.data)) cur.text = true; }
             else if (c.nodeType === 1) {
-                if (!L10N_INLINE.test(c.tagName) || c.children.length) return null;
-                t += '\u0001' + String.fromCharCode(0xE000 + els.length) + '\u0001'; els.push(c); if (/[\p{L}\p{N}]/u.test(c.textContent)) hasEl = true; // (an empty icon alone doesn't make a line)
-            } else if (c.nodeType !== 8) return null;
+                if (!L10N_INLINE.test(c.tagName) || c.children.length) return [];
+                cur.t += '\u0001' + String.fromCharCode(0xE000 + cur.els.length) + '\u0001'; cur.els.push(c); cur.nodes.push(c); if (/[\p{L}\p{N}]/u.test(c.textContent)) cur.el = true; // (an empty icon alone doesn't make a line)
+            } else if (c.nodeType !== 8) return [];
         }
-        return hasText && hasEl ? { t: t.replace(/\s+/g, ' ').trim(), els } : null;
+        end(); return runs;
     }
-    function l10nMixedKey(el) { const m = l10nMixedOf(el); if (!m) return null; const k = l10nSplit(m.t, m.els).tpl; return /\p{L}/u.test(k.replace(/\{\d+\}/g, '')) ? k : null; }
+    function l10nMixedKeys(el) { return l10nMixedRuns(el).map(r => l10nSplit(r.t, r.els).tpl).filter(k => /\p{L}/u.test(k.replace(/\{\d+\}/g, ''))); }
     const l10nMixedDone = new WeakMap();
     function l10nMixed(el) {
         if (!L10N || l10nMixedDone.get(el) === el.textContent) return;
-        const m = l10nMixedOf(el); if (!m) return;
-        const { tpl, vals } = l10nSplit(m.t, m.els);
-        let out = L10N.exact.get(tpl); if (out == null) out = L10N.lc.get(tpl.toLowerCase()); if (out == null) return;
-        const nodes = [];
-        out.split(/(\{\d+\})/).forEach(part => {
-            const ph = /^\{(\d+)\}$/.exec(part);
-            if (ph) { const v = vals[Number(ph[1])]; if (v == null) return; if (typeof v === 'string') { const w = /\p{L}/u.test(v) ? l10nWords(v) : null; nodes.push(document.createTextNode(w != null ? w : v)); } else nodes.push(v); }
-            else if (part) nodes.push(document.createTextNode(part));
-        });
-        nodes.forEach(n => { if (n.nodeType === 3) l10nOut.set(n, n.data); });
-        el.replaceChildren(...nodes); l10nMixedDone.set(el, el.textContent);
+        for (const r of l10nMixedRuns(el)) {
+            const { tpl, vals } = l10nSplit(r.t, r.els);
+            let out = L10N.exact.get(tpl); if (out == null) out = L10N.lc.get(tpl.toLowerCase()); if (out == null) continue;
+            const nodes = [];
+            out.split(/(\{\d+\})/).forEach(part => {
+                const ph = /^\{(\d+)\}$/.exec(part);
+                if (ph) { const v = vals[Number(ph[1])]; if (v == null) return; if (typeof v === 'string') { const w = /\p{L}/u.test(v) ? l10nWords(v) : null; nodes.push(document.createTextNode(w != null ? w : v)); } else nodes.push(v); }
+                else if (part) nodes.push(document.createTextNode(part));
+            });
+            nodes.forEach(n => { if (n.nodeType === 3) l10nOut.set(n, n.data); });
+            const ref = document.createTextNode(''); el.insertBefore(ref, r.nodes[0]);
+            nodes.forEach(n => el.insertBefore(n, ref));
+            r.nodes.forEach(n => { if (n.nodeType === 3 && n.parentNode === el) n.remove(); });
+            ref.remove();
+        }
+        l10nMixedDone.set(el, el.textContent);
     }
     const l10nOut = new WeakMap(); // node -> the text we put there (so our own change isn't translated again)
     function l10nNode(n) {
@@ -2985,7 +2995,11 @@
         document.documentElement.lang = id; if (L.rtl) document.documentElement.setAttribute('data-rtl', '');
         l10nTree(document.body);
         new MutationObserver((ms) => { for (const m of ms) {
-            if (m.type === 'childList') m.addedNodes.forEach(l10nTree);
+            if (m.type === 'childList') {
+                const t = m.target; // (new contents of a box, e.g. a confirm message: its whole lines first)
+                if (t.nodeType === 1 && !t.closest(L10N_SKIP) && [...m.addedNodes].some(n => n.nodeType === 1 && L10N_INLINE.test(n.tagName))) l10nMixed(t);
+                m.addedNodes.forEach(l10nTree);
+            }
             else if (m.type === 'characterData') l10nNode(m.target);
             else if (m.type === 'attributes') l10nAttr(m.target, m.attributeName);
         } }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: L10N_ATTRS });
@@ -3972,15 +3986,16 @@
         const last = list[list.length - 1];
         if (!last) h += emptyState('gauge', `No ${k.name.toLowerCase()} readings yet. Add the number on the meter today, then again in a week or a month to see how much the flat uses.`);
         else {
-            let t = `Last reading <b>${escapeHTML(FMT_N3.format(last.v))} ${k.unit}</b> on ${escapeHTML(dueLabel(last.day).date)}.`;
+            // (one line per div: each is translated as a whole sentence)
+            let t = `<div>Last reading <b>${escapeHTML(FMT_N3.format(last.v))} ${k.unit}</b> on ${escapeHTML(dueLabel(last.day).date)}.</div>`;
             if (use) {
                 const month = use.perDay * 30.4;
-                t += `<br>About <b>${escapeHTML(FMT_N1.format(use.perDay))} ${k.unit} a day</b> (over ${use.days} day${use.days === 1 ? '' : 's'}), so about ${escapeHTML(FMT_N1.format(month))} ${k.unit} a month.`;
-                if (price.unit || price.day) { t += `<br>At your prices that's about <b>${escapeHTML(money.fmt(month * price.unit + 30.4 * price.day))} a month</b>.`;
+                t += `<div>About <b>${escapeHTML(FMT_N1.format(use.perDay))} ${k.unit} a day</b> (over ${use.days} day${use.days === 1 ? '' : 's'}), so about ${escapeHTML(FMT_N1.format(month))} ${k.unit} a month.</div>`;
+                if (price.unit || price.day) { t += `<div>At your prices that's about <b>${escapeHTML(money.fmt(month * price.unit + 30.4 * price.day))} a month</b>.</div>`;
                     const pv = list[list.length - 2], gd = pv ? meterDays(pv.day, last.day) : 0;
-                    if (gd > 0) t += `<br>Since the reading before (${escapeHTML(dueLabel(pv.day).date)}): about <b>${escapeHTML(money.fmt((last.v - pv.v) * price.unit + gd * price.day))}</b>.`; }
-                else t += `<br><span class="card-meta">Add your prices below to see what it costs.</span>`;
-            } else t += `<br><span class="card-meta">Add another reading on a later day to see how much you use.</span>`;
+                    if (gd > 0) t += `<div>Since the reading before (${escapeHTML(dueLabel(pv.day).date)}): about <b>${escapeHTML(money.fmt((last.v - pv.v) * price.unit + gd * price.day))}</b>.</div>`; }
+                else t += `<div class="card-meta">Add your prices below to see what it costs.</div>`;
+            } else t += `<div class="card-meta">Add another reading on a later day to see how much you use.</div>`;
             h += `<div class="card meter-sum">${t}</div>`;
             h += meterChartHTML(list, k, price, money);
         }
@@ -5579,7 +5594,7 @@
             const starts = uniq.filter(x => x.toLowerCase().startsWith(token)), inside = uniq.filter(x => !x.toLowerCase().startsWith(token) && x.toLowerCase().split(' ').some(w => w.startsWith(token)));
             items = [...starts, ...inside].filter(x => x.toLowerCase() !== token && !onList.has(x.toLowerCase())).slice(0, 8);
         }
-        box.innerHTML = items.map(x => `<button type="button" class="add-chip interactive-btn" onmousedown="event.preventDefault()" onclick="triggerHaptic(); shopPick(${jsArg(x)}, ${typing})">${typing ? '' : '+ '}${escapeHTML(x)}</button>`).join('');
+        box.innerHTML = items.map(x => `<button type="button" class="add-chip interactive-btn" translate="no" onmousedown="event.preventDefault()" onclick="triggerHaptic(); shopPick(${jsArg(x)}, ${typing})">${typing ? '' : '+ '}${escapeHTML(x)}</button>`).join('');
         box.style.display = items.length ? 'flex' : 'none';
     }
     function shopPick(item, typing) {
