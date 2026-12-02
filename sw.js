@@ -1,6 +1,6 @@
 // House Expenses service worker: offline copy of the page + web push notifications.
 // Bump CACHE_NAME together with APP_VERSION in index.html.
-const CACHE_NAME = 'house-expenses-v7.47.0';
+const CACHE_NAME = 'house-expenses-v7.48.0';
 const APP_SHELL = ['./', 'index.html', 'manifest.json', 'icon-512.png', 'fonts/inter.woff2'];
 
 self.addEventListener('install', (e) => {
@@ -63,7 +63,7 @@ self.addEventListener('push', (e) => {
   })());
 });
 
-const GO_RE = /^(settle|shopping|notices|calendar|pay:[^<>"'&\/]{1,40})$/;
+const GO_RE = /^(settle|shopping|notices|calendar|meters|pay:[^<>"'&\/]{1,40})$/;
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   const data = e.notification.data || {};

@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.47.0">
+    <meta name="app-version" content="7.48.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -688,7 +688,7 @@
         [data-theme="dark"] .login-card.sheet::before { background: rgba(255,255,255,0.18); }
         .login-card.sheet h2 { text-align: left !important; font-size: 1.3rem !important; margin-bottom: 14px !important; }
         .login-card.dialog { animation: pop-in 0.22s cubic-bezier(0.32, 0.72, 0, 1); }
-        @keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        @keyframes sheet-up { from { transform: translateY(100%); opacity: 0.4; } to { transform: translateY(0); opacity: 1; } }
         @keyframes pop-in { from { transform: scale(0.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
         @media (prefers-reduced-motion: reduce) { .login-card.sheet, .login-card.dialog, .sheet-overlay, .dialog-overlay, #menuOverlay { animation: none; } }
         .user-select-btn { display: flex; align-items: center; gap: 14px; background: var(--surface-2); border: 1px solid var(--border); padding: 10px 14px; border-radius: 18px; color: var(--text-main); font-weight: 600; font-size: 1rem; cursor: pointer; transition: 0.15s; width: 100%; text-align: left; margin-bottom: 10px; }
@@ -807,6 +807,8 @@
         .month-labels { display: flex; gap: 4px; font-size: 0.62rem; color: var(--text-muted); text-align: center; margin-top: 4px; }
         .month-labels > span { flex: 1; }
         .status-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
+        .skel-row { justify-content: space-between; } .acct-skel { display: flex; justify-content: space-between; gap: 10px; padding: 10px 2px; }
+        .store-row { padding-top: 0; } .store-row .bar { flex: 1; } .store-row .btn-pill { flex-shrink: 0; }
         .health-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
         .health-row:last-child { border-bottom: none; }
         .health-row .hv { font-weight: 600; text-align: right; }
@@ -1191,6 +1193,9 @@
         .react-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
         .react-btn svg { width: 16px; height: 16px; }
         .react-btn.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+        .mute-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; }
+        .mute-btn svg { width: 16px; height: 16px; }
+        .mute-btn.on { color: var(--text-muted); border-style: dashed; }
         .react-emo { font-size: 0.95rem; line-height: 1; }
         .react-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 8px; }
         .react-chip { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); font-size: 0.8rem; }
@@ -2244,6 +2249,7 @@
         search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', chart: '<path d="M5 20V11M12 20V4M19 20v-6"/>',
         clipboard: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11h6M9 15h4"/>',
         bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+        bellOff: '<path d="M8.7 3A6 6 0 0 1 18 8a21 21 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.7 4.7 0 0 1 .3-1.7"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/><path d="m2 2 20 20"/>',
         moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
         gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
         logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
@@ -2272,7 +2278,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.47.0";
+    const APP_VERSION = "7.48.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -2427,7 +2433,7 @@
         if (document.activeElement) document.activeElement.blur();
         const menu = document.getElementById('sideMenu'); if (menu.classList.contains('open')) toggleMenu();
         document.getElementById('accountOverlay').style.display = 'flex'; acctSay('');
-        document.getElementById('acctBody').innerHTML = `<p class="acct-lead">Loading...</p>`;
+        document.getElementById('acctBody').innerHTML = skelCards(2);
         renderAccount();
     }
     function closeAccount() { document.getElementById('accountOverlay').style.display = 'none'; }
@@ -2558,7 +2564,7 @@
         try { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16); } catch (e) { return ''; }
     }
     async function acctPhones(code) {
-        const box = document.getElementById('acphRow_' + code); if (!box) return; box.innerHTML = `<p class="acct-lead">Loading...</p>`;
+        const box = document.getElementById('acphRow_' + code); if (!box) return; box.innerHTML = skelRows(2, 'acct-skel');
         try {
             const r = await acctApi(`/account/flats/${code}/phones`), me = await thisPhoneId(code);
             const list = (Array.isArray(r.phones) ? r.phones : []).filter(p => p && /^[0-9a-f]{16}$/.test(String(p.id)));
@@ -2845,7 +2851,7 @@
     const NAV_OPENERS = { openMeters: 'meterOverlay', openCrop: 'cropOverlay', openHelp: 'helpOverlay', openAuditLog: 'auditOverlay', openSettings: 'settingsOverlay', openTrash: 'trashOverlay',
         openSearch: 'searchOverlay', openInsights: 'insightsOverlay', openNotices: 'noticeOverlay', openShopping: 'shoppingOverlay',
         openRestore: 'restoreOverlay', openManageUsers: 'manageUsersOverlay', showEditHistory: 'historyOverlay', openNotifPrefs: 'historyOverlay',
-        showMoveOut: 'historyOverlay', removeChoice: 'historyOverlay', showProfile: 'historyOverlay', openExport: 'historyOverlay', iouNew: 'historyOverlay', showHealthProblems: 'historyOverlay', openExpense: 'expenseOverlay', openPast: 'pastOverlay', openInbox: 'inboxOverlay', startExpenseEdit: 'expenseOverlay', openPhoto: 'photoOverlay', openDebts: 'debtsOverlay', openAdmin: 'adminOverlay', openAbout: 'aboutOverlay', openInvite: 'inviteOverlay', openAccount: 'accountOverlay', openFlats: 'flatsOverlay', openCalendar: 'calendarOverlay', calFormOpen: 'calAddOverlay', openAutoForm: 'autoFormOverlay', openExFilter: 'exFilterOverlay', openAuto: 'autoOverlay', openAway: 'historyOverlay', openRecap: 'historyOverlay', showCategoryExpenses: 'historyOverlay' };
+        showMoveOut: 'historyOverlay', removeChoice: 'historyOverlay', showProfile: 'historyOverlay', openExport: 'historyOverlay', iouNew: 'historyOverlay', showHealthProblems: 'historyOverlay', openPhotoClear: 'historyOverlay', openExpense: 'expenseOverlay', openPast: 'pastOverlay', openInbox: 'inboxOverlay', startExpenseEdit: 'expenseOverlay', openPhoto: 'photoOverlay', openDebts: 'debtsOverlay', openAdmin: 'adminOverlay', openAbout: 'aboutOverlay', openInvite: 'inviteOverlay', openAccount: 'accountOverlay', openFlats: 'flatsOverlay', openCalendar: 'calendarOverlay', calFormOpen: 'calAddOverlay', openAutoForm: 'autoFormOverlay', openExFilter: 'exFilterOverlay', openAuto: 'autoOverlay', openAway: 'historyOverlay', openRecap: 'historyOverlay', showCategoryExpenses: 'historyOverlay' };
     const NAV_DIALOGS = { reactPicker: 'reactPickerClose', promptOverlay: 'closePrompt', confirmOverlay: 'closeConfirm', lightboxOverlay: 'closeLightbox', ctxOverlay: 'closeCtx' };
     let navStack = []; // [{ id: sheet id or 'menu', child: the screen opened from it, scrolls: [[element, scrollTop]] }]
     let navBusy = false, navUserBack = false, navClickAttr = '';
@@ -3017,7 +3023,7 @@
             } else if (card) {
                 const now = getComputedStyle(card).transform; // from wherever it is (still sliding in, or already swiped away)
                 anims.push(card.classList.contains('sheet') && !window.matchMedia('(min-width: 960px)').matches
-                    ? card.animate([{ transform: now === 'none' ? 'translateY(0)' : now }, { transform: 'translateY(110%)' }], { duration: DUR, easing: 'cubic-bezier(0.4, 0, 0.8, 0.6)', fill: 'forwards' })
+                    ? card.animate([{ transform: now === 'none' ? 'translateY(0)' : now, opacity: 1 }, { transform: 'translateY(110%)', opacity: 0.4 }], { duration: DUR, easing: 'cubic-bezier(0.4, 0, 0.8, 0.6)', fill: 'forwards' })
                     : card.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(0.95)' }], { duration: 180, easing: 'ease-in', fill: 'forwards' }));
             }
         }
@@ -3538,6 +3544,7 @@
     const CAL_IC = { note: 'pin', event: 'calendar', iou: 'coins', away: 'calendar', auto: 'refresh' };
     function renderCalendar(focusForm) {
         const body = document.getElementById('calBody'); if (!body || !calMonth) return;
+        if (!localDbLoaded) { body.dataset.skel = '1'; body.innerHTML = skelCards(4); return; } delete body.dataset.skel;
         const y = calMonth.getFullYear(), m = calMonth.getMonth(), first = new Date(y, m, 1), lead = (first.getDay() + 6) % 7; // weeks start on Monday
         const startT = new Date(y, m, 1 - lead), cells = [];
         for (let i = 0; i < 42; i++) cells.push(new Date(startT.getFullYear(), startT.getMonth(), startT.getDate() + i));
@@ -3740,6 +3747,7 @@
     function meterTab(kind) { if (!METER_KINDS[kind]) return; triggerHaptic(); meterKind = kind; renderMeters(); }
     function renderMeters() {
         const body = document.getElementById('meterBody'); if (!body) return;
+        if (!localDbLoaded) { body.dataset.skel = '1'; body.innerHTML = skelCards(3); return; } delete body.dataset.skel;
         const k = METER_KINDS[meterKind], list = meterList(meterKind), use = meterUse(list), price = meterRateOf(meterKind), today = isoDay(Date.now()), money = viewMoney();
         let h = `<div class="seg" role="tablist">${Object.keys(METER_KINDS).map(id => `<button class="interactive-btn${id === meterKind ? ' active' : ''}" role="tab" aria-selected="${id === meterKind}" onclick="meterTab('${id}')">${METER_KINDS[id].name}</button>`).join('')}</div>`;
         const last = list[list.length - 1];
@@ -4045,7 +4053,7 @@
 
     let lastHealth = null; // the last /status answer (for "View" problems)
     async function loadHealth() {
-        const rows = document.getElementById('healthRows'); rows.innerHTML = `<div class="health-row" style="color:var(--text-muted);">Checking...</div>`;
+        const rows = document.getElementById('healthRows'); rows.innerHTML = skelRows(5); rows.setAttribute('aria-busy', 'true');
         try {
             const res = await secureFetch(`${API_URL}/status`, { headers: apiHeaders() }, 10000);
             if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -4053,6 +4061,7 @@
             const gb = (b) => (b / 1e9).toFixed(b < 1e8 ? 3 : 2) + ' GB';
             const pct = s.storage.cap ? s.storage.used / s.storage.cap : 0;
             html += healthRow(pct > 0.85 ? 'bad' : pct > 0.6 ? 'warn' : 'ok', 'Receipt photos', `${gb(s.storage.used)} / ${gb(s.storage.cap)}`);
+            html += `<div class="health-row store-row"><div class="bar" role="img" aria-label="${Math.round(pct * 100)}% of the photo space used"><i style="width:${Math.min(100, Math.max(pct ? 1 : 0, pct * 100)).toFixed(1)}%;${pct > 0.85 ? ' background:var(--danger);' : pct > 0.6 ? ' background:#f59e0b;' : ''}"></i></div><button class="btn-pill interactive-btn" onclick="triggerHaptic(); openPhotoClear()">Clear old photos</button></div>`;
             const upPct = s.storage.monthlyCap ? s.storage.uploadsThisMonth / s.storage.monthlyCap : 0;
             html += healthRow(upPct > 0.85 ? 'bad' : upPct > 0.6 ? 'warn' : 'ok', 'Uploads this month', `${s.storage.uploadsThisMonth} / ${s.storage.monthlyCap.toLocaleString()}`);
             const age = (day) => day ? (Date.now() - Date.parse(day + 'T03:00:00Z')) / 3600000 : Infinity;
@@ -4069,9 +4078,62 @@
             const missing = (db.users || []).filter(u => !withPush.has(u));
             html += healthRow(missing.length ? 'warn' : 'ok', 'Notifications on', `${(db.users || []).length - missing.length} / ${(db.users || []).length}`);
             if (missing.length) html += `<div class="health-row card-meta" style="margin:0;">Not set up: ${escapeHTML(missing.join(', '))}</div>`;
+            if (s.seen && typeof s.seen === 'object') { // when each housemate last opened the app (their newest trusted phone)
+                const here = houseUsers(), cut = Date.now() - 30 * 864e5;
+                const away = here.filter(u => !(Number(s.seen[u]) > cut));
+                html += healthRow(away.length ? 'warn' : 'ok', 'Active in the last 30 days', `${here.length - away.length} / ${here.length}`);
+                if (away.length) html += `<div class="health-row card-meta" style="margin:0; display:block;">Not seen lately: ${away.map(u => escapeHTML(u) + ' · ' + (Number(s.seen[u]) > 0 ? 'last ' + FMT_DM.format(new Date(Number(s.seen[u]))) : 'not seen yet')).join(', ')}<br><span style="font-size:0.72rem;">They may be missing notifications. Phones on very old versions don't show up here.</span></div>`;
+            }
             if (typeof s.trustedPhones === 'number') html += healthRow('ok', 'Trusted phones', `${s.trustedPhones}${deviceToken() ? ' · this one too' : ''}`);
             rows.innerHTML = html;
         } catch (e) { rows.innerHTML = healthRow('bad', 'Server', "Couldn't check"); }
+        finally { rows.removeAttribute('aria-busy'); }
+    }
+    // ---- Clear old photos (owner, Admin → System Health): receipt photos in the Vault and in cycles that ended over 6 or
+    //      12 months ago are deleted from the server; the expenses stay, just without their photo. ----
+    let photoClearMonths = 12, photoClearSeq = 0;
+    function openPhotoClear() {
+        if (!isOwner()) return;
+        document.getElementById('historyOverlay').querySelector('h2').innerText = 'Clear old photos';
+        renderPhotoClear(); document.getElementById('historyOverlay').style.display = 'flex';
+    }
+    async function renderPhotoClear() {
+        const box = document.getElementById('historyList'), seq = ++photoClearSeq, m = photoClearMonths;
+        const seg = `<div class="seg" role="tablist" aria-label="How old">${[[6, 'Over 6 months'], [12, 'Over a year']].map(([v, t]) => `<button class="interactive-btn${v === m ? ' active' : ''}" role="tab" aria-selected="${v === m}" onclick="triggerHaptic(); photoClearMonths = ${v}; renderPhotoClear()">${t}</button>`).join('')}</div>`;
+        const lead = `<p class="sheet-sub" style="margin-top:0;">Frees space for new receipts. Photos in the Vault and in cycles that ended this long ago are deleted for good. The expenses stay, just without their photo.</p>`;
+        box.innerHTML = lead + seg + skelCards(1);
+        let r = null;
+        try { const res = await secureFetch(`${API_URL}/storage/old?months=${m}`, { headers: apiHeaders() }, 15000); if (res.ok) r = await res.json(); } catch (e) {}
+        if (seq !== photoClearSeq || !navShown('historyOverlay')) return;
+        if (!r) { box.innerHTML = lead + seg + emptyState('image', "Couldn't check. Try again when you're online."); return; }
+        if (!r.photos) { box.innerHTML = lead + seg + emptyState('image', 'Nothing that old to clear.'); return; }
+        const mb = (r.bytes / 1e6).toFixed(r.bytes < 1e7 ? 1 : 0);
+        box.innerHTML = lead + seg + `<div class="card" style="margin-top:10px;"><div class="card-title">${r.photos} photo${r.photos === 1 ? '' : 's'} · ${mb} MB</div><div class="card-meta" style="margin:4px 0 0;">${m === 6 ? 'From cycles that ended over 6 months ago' : 'From cycles that ended over a year ago'}, and the Vault</div></div>`
+            + `<button class="btn-glowing danger interactive-btn" style="margin-top:10px;" onclick="triggerHaptic(); confirmPhotoClear(${r.photos}, ${jsArg(mb)})">Delete ${r.photos} photo${r.photos === 1 ? '' : 's'}</button>`;
+    }
+    function confirmPhotoClear(n, mb) {
+        customConfirm(`Delete <b>${n} old receipt photo${n === 1 ? '' : 's'}</b> (${escapeHTML(mb)} MB) for everyone?<br><br>This can't be undone. The expenses stay.`, () => doPhotoClear());
+    }
+    let photoClearing = false;
+    async function doPhotoClear() {
+        if (testMode()) { showToast("NOT IN TEST MODE", 2500); return; }
+        if (photoClearing || isSyncing) { showToast("SYNCING - TRY AGAIN IN A MOMENT", 2500); return; }
+        photoClearing = true; isSyncing = true; const loader = document.getElementById('loading'); loader.innerText = "DELETING..."; loader.style.display = 'block';
+        let ownerMsg = '';
+        try {
+            // Only the flat's owner may do it: the server checks their sign-in, as for Restore
+            const getAuth = (async () => { const { auth: a } = await fb(); return a.currentUser ? { Authorization: 'Bearer ' + await a.currentUser.getIdToken() } : {}; })().catch(() => ({}));
+            const auth = await Promise.race([getAuth, new Promise(r => setTimeout(() => r({}), 8000))]);
+            const res = await secureFetch(`${API_URL}/storage/old?months=${photoClearMonths}`, { method: 'POST', headers: apiHeaders(Object.assign({ 'Content-Type': 'application/json' }, auth)), body: '{}' }, 30000);
+            if (res.status === 403) { const b = await res.json().catch(() => ({})); ownerMsg = b.error === 'owner_only' ? "Only the flat's owner can clear photos. You're signed in with another account" : b.error === 'signed_out' ? "Sign in as the flat's owner to clear photos" : ''; }
+            if (!res.ok) throw new Error(String(res.status));
+            const out = await res.json(); if (!out || !out.db) throw new Error('bad_response');
+            if (!needsSync) { clearTimeout(saveTimeout); clearTimeout(saveRetryTimer); db = out.db; initializeDB(); localDbLoaded = true; saveLocalBackup(); setDbVersion(out.version); if (currentUser) render(); }
+            showToast(out.photos ? `${out.photos} PHOTO${out.photos === 1 ? '' : 'S'} DELETED` : "NOTHING TO DELETE", 2600);
+            navBack(); loadHealth();
+        } catch (e) { if (!ownerMsg) showToast("COULDN'T DELETE - TRY AGAIN", 3000); }
+        finally { photoClearing = false; isSyncing = false; loader.style.display = 'none'; loader.innerText = "SYNCING..."; }
+        if (ownerMsg) { navCloseAll(); openAccount(); acctSay(ownerMsg, true); }
     }
     function showHealthProblems() {
         if (!lastHealth || !lastHealth.problems.length) return;
@@ -4755,10 +4817,11 @@
         else if (what === 'notices') openNotices();
         else if (what === 'settle') openDebts();
         else if (what === 'calendar') openCalendar();
+        else if (what === 'meters') openMeters();
     }
     window.openShortcut = openShortcut;
-    // From a notification (the website: ?go=... or a message from the service worker): settle, shopping, notices, calendar, pay:<name>
-    const GO_RE = /^(settle|shopping|notices|calendar|pay:[^<>"'&\\/]{1,40})$/;
+    // From a notification (the website: ?go=... or a message from the service worker): settle, shopping, notices, calendar, meters, pay:<name>
+    const GO_RE = /^(settle|shopping|notices|calendar|meters|pay:[^<>"'&\\/]{1,40})$/;
     function openGo(go) { go = String(go || ''); if (GO_RE.test(go)) openShortcut(go); }
     window.openGo = openGo;
     (() => { try { const u = new URL(location.href), g = u.searchParams.get('go'); if (!g) return; u.searchParams.delete('go'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); openGo(g); } catch (e) {} })();
@@ -4834,12 +4897,12 @@
     function renderNotices() {
         const list = liveNotices().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.t - a.t);
         setHTML(document.getElementById('noticeList'), !localDbLoaded ? skelCards(3) : list.length ? list.map(n => `<div class="card${n.pinned ? ' selected' : ''}${seenNoticeIds && !seenNoticeIds.has(n.id) ? ' enter' : ''}" data-nid="${escapeHTML(n.id)}">
-                ${n.pinned || n.exp || n.event || n.poll ? `<div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">${n.poll ? `<span class="tag">${ico('chart').replace('<svg', '<svg width="12" height="12"')}Poll</span>` : ''}${eventTagHTML(n)}${n.pinned ? `<span class="tag">${ico('pin').replace('<svg', '<svg width="12" height="12"')}Pinned</span>` : ''}${n.exp ? `<span class="tag muted">${ico('clock').replace('<svg', '<svg width="12" height="12"')}${expiryLabel(n.exp)}</span>` : ''}</div>` : ''}
+                ${n.pinned || n.exp || n.event || n.poll || noteMutedByMe(n) ? `<div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">${noteMutedByMe(n) ? `<span class="tag muted">${ico('bellOff').replace('<svg', '<svg width="12" height="12"')}Muted</span>` : ''}${n.poll ? `<span class="tag">${ico('chart').replace('<svg', '<svg width="12" height="12"')}Poll</span>` : ''}${eventTagHTML(n)}${n.pinned ? `<span class="tag">${ico('pin').replace('<svg', '<svg width="12" height="12"')}Pinned</span>` : ''}${n.exp ? `<span class="tag muted">${ico('clock').replace('<svg', '<svg width="12" height="12"')}${expiryLabel(n.exp)}</span>` : ''}</div>` : ''}
                 ${n.event ? `<div class="ev-note">${evBadgeHTML(n.event)}<div class="ev-main"><div class="card-text">${mentionify(linkify(n.text))}</div></div></div>` : `<div class="card-text">${mentionify(linkify(n.text))}</div>`}${notePhotosHTML(n)}${pollHTML(n)}${n.event ? rsvpHTML('note', n.id) : ''}${reactsHTML(n)}${seenByHTML(n)}
                 <div class="card-row" style="margin-top:10px;"><span style="display:flex; align-items:center; gap:8px;" class="card-meta">${avatarHTML(n.by || '?', 'sm')}${escapeHTML(n.by || '')} · ${new Date(n.t).toLocaleDateString()}</span>
                 <span style="display:flex; gap:4px;"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); toggleNoticePin(${jsArg(n.id)})">${n.pinned ? 'Unpin' : 'Pin'}</button>${n.by === currentUser
                     ? `<button class="btn-pill interactive-btn" onclick="triggerHaptic(); editNotice(${jsArg(n.id)})">Edit</button><button class="btn-pill danger interactive-btn" onclick="triggerHaptic(); deleteNotice(${jsArg(n.id)})">Delete</button>`
-                    : reactBtnHTML(n)}</span></div></div>`).join('')
+                    : muteBtnHTML(n) + reactBtnHTML(n)}</span></div></div>`).join('')
             : emptyState('pin', 'No notes yet. Add the Wi-Fi password, bin day or anything everyone should know.'));
         if (localDbLoaded) seenNoticeIds = new Set((db.notices || []).map(n => n.id)); // notes added after this slide in
         updateNoticeCount(); renderSideCol(); eventStripSync();
@@ -4891,7 +4954,7 @@
             if (sel.dataset.touched || event) { if (exp) n.exp = exp; else delete n.exp; } // left alone: keeps its old "remove after" time
             const keep = new Set(uploaded.map(p => p.url)); (n.photos || []).forEach((u, i) => { if (!keep.has(u)) deleteNotePhoto((n.photoDel || [])[i]); });
             setNotePhotos(n, uploaded);
-            logAudit(`Updated a note: ${text.slice(0, 40)}`);
+            logAudit(`Updated a note: ${text.slice(0, 40)}`); db.auditLog[0].note = n.id; // (muted by some: they aren't told)
             const tu = mentionsIn(text); if (tu.length) Object.assign(db.auditLog[0], { kind: 'mention', to: tu });
         } else {
             const note = { id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), by: currentUser, text: qText, pinned: pin };
@@ -5094,6 +5157,19 @@
     function setNoticePinChip(on) { const p = document.getElementById('noticePinNew'); if (p) p.setAttribute('aria-pressed', on ? 'true' : 'false'); }
     /** Text boxes that grow with what's typed (Shopping, Notices), up to their max height */
     function growBox(el) { if (!el) return; el.style.height = ''; if (el.value) el.style.height = Math.min(el.scrollHeight, 210) + 'px'; }
+    // ---- Mute one note (n.mute = { name: 1 }): no more notifications about it for you (edits, its poll result, its morning
+    //      reminder). Only changes your own name in it; not logged, so nobody is told. ----
+    function noteMutedByMe(n) { return !!(n && n.mute && typeof n.mute === 'object' && n.mute[currentUser] === 1); }
+    function muteBtnHTML(n) {
+        const on = noteMutedByMe(n);
+        return `<button class="btn-pill mute-btn interactive-btn${on ? ' on' : ''}" aria-pressed="${on}" aria-label="${on ? 'Muted - tap to get notifications about this note again' : 'Mute this note'}" onclick="triggerHaptic(); toggleNoteMute(${jsArg(n.id)})">${ico(on ? 'bellOff' : 'bell')}</button>`;
+    }
+    function toggleNoteMute(id) {
+        const n = (db.notices || []).find(x => x && x.id === id); if (!n || !currentUser) return;
+        if (!n.mute || typeof n.mute !== 'object' || Array.isArray(n.mute)) n.mute = {};
+        const on = !noteMutedByMe(n); if (on) n.mute[currentUser] = 1; else delete n.mute[currentUser]; // (an empty {} stays, as with Going)
+        renderNotices(); executeActionWithSave(); showToast(on ? "MUTED - NO MORE NOTIFICATIONS ABOUT THIS NOTE" : "UNMUTED", 2200);
+    }
     function toggleNoticePin(id) { const n = (db.notices || []).find(x => x.id === id); if (!n) return; n.pinned = !n.pinned; logAudit(`${n.pinned ? 'Pinned' : 'Unpinned'} a note`, null, true); renderNotices(); executeActionWithSave(); }
     // ---- Reactions on notes (n.reacts = { name: emoji }): tap the smiley for 👍 (tap again to take it back), hold it to
     //      pick another. Not logged, so nobody is notified. Only the writer can edit or delete a note. ----
@@ -5651,7 +5727,7 @@
         document.getElementById('restoreTabVersions').classList.toggle('active', kind === 'version');
         const msg = (t) => `<div class="empty">${t}</div>`;
         if (!restoreCache[kind]) {
-            list.innerHTML = msg('Loading...');
+            list.innerHTML = skelCards(4);
             try {
                 const res = await secureFetch(`${API_URL}/${kind === 'backup' ? 'backups' : 'versions'}`, { headers: apiHeaders() }, 10000);
                 if (!res.ok) throw new Error(String(res.status));
@@ -6364,7 +6440,7 @@
             // Automatic expenses (who pays, who set it up, the split), calendar events, categories and the "left" list follow the new name too
             (db.autos || []).forEach(r => { if (!r) return; if (r.by === oldName) r.by = n; if (r.madeBy === oldName) r.madeBy = n; if (Array.isArray(r.involved)) r.involved = swapIn(r.involved); });
             (db.events || []).forEach(e => { if (e && e.by === oldName) e.by = n; });
-            const moveRsvp = (x) => { const r = x && x.rsvp; if (r && typeof r === 'object' && oldName in r && !(n in r)) { r[n] = r[oldName]; delete r[oldName]; } };
+            const moveRsvp = (x) => { ['rsvp', 'mute'].forEach(f => { const r = x && x[f]; if (r && typeof r === 'object' && oldName in r && !(n in r)) { r[n] = r[oldName]; delete r[oldName]; } }); };
             (db.events || []).forEach(moveRsvp); (db.notices || []).forEach(moveRsvp);
             (db.meters || []).forEach(m => { if (m && m.by === oldName) m.by = n; });
             (db.cats || []).forEach(c => { if (c && c.by === oldName) c.by = n; });
@@ -6923,6 +6999,7 @@
         db.notices.forEach(n => { if (n && n.photos != null) { const ph = Array.isArray(n.photos) && n.photos.every(notePhotoOk) ? n.photos.slice(0, NOTE_MAX_PHOTOS) : []; if (ph.length) { n.photos = ph; if (!Array.isArray(n.photoDel) || n.photoDel.length !== ph.length || !n.photoDel.every(d => typeof d === 'string')) delete n.photoDel; } else { delete n.photos; delete n.photoDel; } } });
         db.notices.forEach(n => { if (n.exp != null) { const e = Number(n.exp); if (isFinite(e) && e > 0) n.exp = e; else delete n.exp; } });
         // Going / Can't go (dated notes) and a poll's closing time
+        db.notices.forEach(n => { if (n.mute != null) { const m = rsvpClean(n.mute); if (m) { Object.keys(m).forEach(k => { if (m[k] !== 1) delete m[k]; }); n.mute = m; } else delete n.mute; } }); // muted by (name: 1)
         db.notices.forEach(n => { if (n.rsvp != null) { const r = rsvpClean(n.rsvp); if (r && n.event) n.rsvp = r; else delete n.rsvp; } if (isObj(n.poll) && n.poll.closes != null) { const c = Number(n.poll.closes); if (isFinite(c) && c > 0) n.poll.closes = c; else delete n.poll.closes; } });
         if (db.settleClaims != null) { db.settleClaims = objOr(db.settleClaims); Object.keys(db.settleClaims).forEach(k => { const c = db.settleClaims[k]; if (!isObj(c) || typeof c.by !== 'string' || !isFinite(Number(c.amt))) delete db.settleClaims[k]; else c.amt = Number(c.amt); }); }
         db.archives = items(db.archives);
@@ -6964,6 +7041,7 @@
     }
 
     /** Grey placeholder cards for a list that hasn't loaded yet (Shopping, Notices, Settle up opened before the first load) */
+    function skelRows(n, cls = 'health-row') { return Array.from({ length: n }, (_, i) => `<div class="${cls} skel-row" aria-hidden="true"><span class="skel-block" style="width:${[46, 38, 52, 34][i % 4]}%; height:12px;"></span><span class="skel-block" style="width:${[22, 30, 18, 26][i % 4]}%; height:12px;"></span></div>`).join(''); }
     function skelCards(n) { return `<div class="stack">` + Array.from({ length: n }, (_, i) => `<div class="card" style="display:flex; align-items:center; gap:12px;"><div class="skel-block" style="width:32px; height:32px; border-radius:50%; flex-shrink:0;"></div><div style="flex:1;"><div class="skel-block" style="width:${[70, 55, 62][i % 3]}%; height:13px; margin-bottom:7px;"></div><div class="skel-block" style="width:30%; height:10px;"></div></div></div>`).join('') + `</div>`; }
     function renderSkeletons() {
         const list = document.getElementById('expenseList'); let html = `<div class="gs-card ex-day"><div class="ex-day-date"><span class="skel-block" style="display:block; width:64px; height:10px;"></span></div>`;
@@ -7797,6 +7875,7 @@
     document.addEventListener('scroll', (e) => { const t = e.target; if (t === document || t === document.documentElement) fadeEndSync(null); else if (t.classList && (t.classList.contains('fade-end') || t.matches('.login-card.sheet.tall .sheet-body'))) fadeEndSync(t); }, { capture: true, passive: true });
     function render() {
         requestAnimationFrame(() => fadeEndSync(null));
+        if (localDbLoaded) { const cb = document.getElementById('calBody'), mb = document.getElementById('meterBody'); if (cb && cb.dataset.skel) renderCalendar(); if (mb && mb.dataset.skel) renderMeters(); } // were waiting for the data
         const { sym, rate } = viewMoney();
         document.getElementById('startDateDisplay').innerText = formatNiceDate(db.startDate);
         if (!db.activeUsers || db.activeUsers.length === 0) db.activeUsers = [...houseUsers()];
@@ -8598,17 +8677,32 @@
         
         fetchLiveRates(); checkForUpdates();
     };
-    // ---- Pull down to refresh (home screen, at the top, nothing open) ----
+    // ---- Pull down to refresh: the home screen (at the top, nothing open), and the main lists (Notes, Shopping, Calendar,
+    //      Meters, Settle up, Notifications) when pulled from inside the list while it's at the top. Their title bar still
+    //      drags the sheet down to close it. ----
+    const PTR_LISTS = ['noticeOverlay', 'shoppingOverlay', 'calendarOverlay', 'meterOverlay', 'debtsOverlay', 'inboxOverlay'];
     (function () {
         const el = document.getElementById('ptr'); el.innerHTML = ico('refresh');
-        let startY = null, pull = 0, active = false;
+        let startY = null, pull = 0, active = false, box = null; // box: the list being pulled (null: the home screen)
         const can = () => window.scrollY <= 0 && !navTop() && !document.body.classList.contains('adding') && !navShown('loginOverlay') && document.getElementById('lockOverlay').style.display !== 'flex';
-        const reset = () => { active = false; pull = 0; el.classList.remove('ready', 'loading', 'dragging'); el.style.transform = ''; el.style.opacity = '0'; };
-        window.addEventListener('touchstart', (e) => { startY = e.touches.length === 1 && can() && !el.classList.contains('loading') ? e.touches[0].clientY : null; }, { passive: true });
+        const listAt = (e) => {
+            const top = navTop(); if (!PTR_LISTS.includes(top) || window.matchMedia('(min-width: 960px)').matches || appLocked) return null;
+            const t = e.target; if (!t || !t.closest || t.closest('input, textarea, select, .sheet-foot, .sheet-fab, .foot-fab, #reactPicker')) return null;
+            const b = t.closest('#' + top + ' .sheet-body'); return b && b.scrollTop <= 0 ? b : null;
+        };
+        const scrolled = () => box ? box.scrollTop > 0 : window.scrollY > 0;
+        const reset = () => { active = false; pull = 0; el.classList.remove('ready', 'loading', 'dragging'); el.style.transform = ''; el.style.opacity = '0'; setTimeout(() => { if (!active && !el.classList.contains('loading')) { el.style.top = ''; el.style.zIndex = ''; } }, 260); };
+        window.addEventListener('touchstart', (e) => {
+            startY = null; box = null;
+            if (e.touches.length !== 1 || el.classList.contains('loading')) return;
+            if (can()) { startY = e.touches[0].clientY; el.style.top = ''; el.style.zIndex = ''; return; }
+            box = listAt(e); if (!box) return;
+            startY = e.touches[0].clientY; el.style.top = Math.max(8, box.getBoundingClientRect().top - 44) + 'px'; el.style.zIndex = '10001'; // over the sheet
+        }, { passive: true });
         window.addEventListener('touchmove', (e) => {
             if (startY === null) return;
             const dy = e.touches[0].clientY - startY;
-            if (dy <= 0 || window.scrollY > 0) { if (active) reset(); if (window.scrollY > 0) startY = null; return; }
+            if (dy <= 0 || scrolled()) { if (active) reset(); if (scrolled()) startY = null; return; }
             active = true; pull = Math.min(120, dy * 0.5);
             el.classList.add('dragging'); el.style.opacity = String(Math.min(1, pull / 50)); el.style.transform = `translateY(${pull}px) rotate(${pull * 3}deg)`;
             const ready = pull >= 70; if (ready && !el.classList.contains('ready')) triggerHaptic(); el.classList.toggle('ready', ready);
@@ -8617,7 +8711,7 @@
             if (startY === null) return; startY = null; if (!active) return;
             if (pull >= 70) {
                 el.classList.remove('dragging'); el.classList.add('loading'); el.style.opacity = '1'; el.style.transform = 'translateY(64px)';
-                Promise.resolve(loadData(true)).catch(() => {}).finally(() => setTimeout(reset, 350));
+                Promise.resolve(isSyncing ? null : loadData(true)).catch(() => {}).finally(() => setTimeout(reset, 350));
             } else reset();
         };
         window.addEventListener('touchend', end); window.addEventListener('touchcancel', end);
@@ -8625,17 +8719,23 @@
     // ---- Swipe down to close: drag a sheet by its grab handle / title bar (phones; wide screens show centred cards) ----
     (function () {
         const ZONE = 64; // px from the top of the sheet: the grab handle and the title row
-        let sheet = null, overlay = null, startY = 0, startT = 0, dy = 0, active = false;
+        // Elsewhere on the sheet too, while nothing in it is scrolled down - except lists (a pull there refreshes), forms
+        // (a slip would lose what was typed) and the crop screen (dragging moves the photo)
+        const TITLE_ONLY = ['cropOverlay', 'calAddOverlay', 'autoFormOverlay', 'accountOverlay', 'flatsOverlay', 'expenseOverlay', 'photoOverlay'];
+        const atTop = (t, sh) => { for (let n = t; n && n !== sh.parentElement; n = n.parentElement) if (n.scrollTop > 0) return false; return true; };
+        let sheet = null, overlay = null, startY = 0, startX = 0, startT = 0, dy = 0, active = false, loose = false;
         const sheetFor = (e) => {
             if (e.touches.length !== 1 || window.matchMedia('(min-width: 960px)').matches) return null;
             // More: drag down anywhere on it while its list is at the top
             const menu = e.target.closest && e.target.closest('#sideMenu.open');
+            loose = false;
             if (menu) { const sc = menu.querySelector('.menu-scroll'); return navTop() === 'menu' && (!sc || sc.scrollTop <= 0) && !e.target.closest('input, textarea, select') ? menu : null; }
             const sh = e.target.closest && e.target.closest('.sheet-overlay .login-card.sheet, .dialog-overlay .login-card.sheet'); if (!sh) return null;
             const ov = sh.parentElement; if (!ov || ov.id === 'loginOverlay' || ov.id !== navTop()) return null; // only the screen on top, never the name picker
-            if (sh.scrollTop > 0 || e.touches[0].clientY - sh.getBoundingClientRect().top > ZONE) return null; // scrolled down: a pull scrolls back up
-            if (e.target.closest('input, textarea, select')) return null;
-            return sh;
+            if (e.target.closest('input, textarea, select, [contenteditable], canvas, .crop-stage')) return null;
+            if (e.touches[0].clientY - sh.getBoundingClientRect().top <= ZONE) { loose = false; return sh.scrollTop > 0 ? null : sh; } // scrolled down: a pull scrolls back up
+            if (PTR_LISTS.includes(ov.id) || TITLE_ONLY.includes(ov.id) || sh.classList.contains('ask-sheet') || !atTop(e.target, sh)) return null;
+            loose = true; return sh; // (only once the finger clearly moves down, see touchmove)
         };
         const ovOf = (el) => el.id === 'sideMenu' ? document.getElementById('menuOverlay') : el.parentElement;
         const docky = (ov) => ov.classList.contains('dock') || ov.id === 'menuOverlay'; // grows out of the bar: shrinks back into it
@@ -8643,12 +8743,13 @@
         const reset = (el) => { el.style.transition = ''; el.style.transform = ''; el.style.clipPath = ''; ovOf(el).style.background = ''; };
         document.addEventListener('touchstart', (e) => {
             sheet = sheetFor(e); if (!sheet) return;
-            overlay = ovOf(sheet); startY = e.touches[0].clientY; startT = Date.now(); dy = 0; active = false;
+            overlay = ovOf(sheet); startY = e.touches[0].clientY; startX = e.touches[0].clientX; startT = Date.now(); dy = 0; active = false;
         }, { passive: true });
         document.addEventListener('touchmove', (e) => {
             if (!sheet) return;
             dy = e.touches[0].clientY - startY;
             if (!active && dy < 6) { if (dy < -6) sheet = null; return; } // moving up: let the sheet scroll as normal
+            if (!active && loose && Math.abs(e.touches[0].clientX - startX) > dy * 0.8) { sheet = null; return; } // sideways (a row of pills, swiping tabs)
             active = true; if (e.cancelable) e.preventDefault();
             sheet.style.transition = 'none';
             if (docky(overlay)) sheet.style.clipPath = `inset(${Math.max(0, Math.min(dy, sheet.offsetHeight - 64))}px 0px 0px 0px round 32px)`;
