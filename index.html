@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.51.0">
+    <meta name="app-version" content="7.52.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -825,6 +825,13 @@
         .fl-row { align-items: flex-start !important; } .fl-row .fl-next { margin-top: 3px; } .fl-new { color: var(--accent); font-weight: 700; }
         .fl-end { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; } .fl-bal:empty { display: none; }
         .fl-btns { display: flex; gap: 6px; }
+        .prof-year { text-align: center; margin: 10px 4px 0; }
+        .fl-warn { color: var(--danger); font-weight: 600; }
+        html[lang="en"] .pay-inl { display: none; } /* (other languages say the amount in the sentence: "Mansoor ne Shahzeb ko £14 dene hain") */
+        .calm-home { align-items: center; gap: 14px; margin: 12px 0 0; padding: 18px 18px; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); }
+        .calm-home .calm-ic { width: 44px; height: 44px; border-radius: 50%; background: var(--success-soft, var(--accent-soft)); color: var(--success); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .calm-home .calm-ic svg { width: 22px; height: 22px; } .calm-home b { display: block; font-size: 1.05rem; } .calm-home span:not(.calm-ic) { display: block; color: var(--text-muted); font-size: 0.86rem; margin-top: 2px; }
+        .part-chips { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
         .lang-select { width: 100%; margin-top: 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text-main); font: inherit; font-size: 16px; }
         .lock-lang { display: flex; align-items: center; justify-content: center; gap: 6px; margin: -14px auto 14px; color: var(--text-muted); }
         .lock-lang [data-ic] svg, .lock-lang svg { width: 16px; height: 16px; }
@@ -833,6 +840,7 @@
         /* Urdu and Pashto: each piece of text runs right to left (and lines up on the right) inside its box; the layout stays */
         html[data-rtl] body :is(p, h1, h2, h3, h4, label, small, b, strong, span, div, button, li, a, option, select, td, th) { unicode-bidi: plaintext; }
         html[data-rtl] body { line-height: 1.55; }
+        html[data-rtl] body [dir="rtl"] { unicode-bidi: isolate; } /* (a line we translated: right to left even when it starts with a name) */
         html[lang="ur"] body { font-family: 'Inter', 'Noto Nastaliq Urdu', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.9; }
         html[lang="ps"] body { font-family: 'Inter', 'Noto Naskh Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.7; }
         /* Right to left: rows start on the right (icon there, arrow on the left pointing left); arrows point the way you read */
@@ -1562,7 +1570,7 @@
             <div id="mentionSuggest" style="display:none;" aria-label="Mention someone"></div>
             <div class="add-chips composer-chips">
                 <label id="noticePhotoChip" class="add-chip chip-select interactive-btn"><span class="ic" data-ic="camera"></span>Photo<input type="file" id="noticePhotoInput" accept="image/*" multiple aria-label="Add photos to the note" onchange="notePhotoPick(this)"></label>
-                <label class="add-chip chip-select interactive-btn"><span class="ic" data-ic="clock"></span><span id="noticeExpiryLabel">Keep forever</span><select id="noticeExpiry" aria-label="Remove the note after" onchange="this.dataset.touched = '1'; expiryChipSync()"><option value="0">Keep forever</option><option value="1">Remove after 1 day</option><option value="3">Remove after 3 days</option><option value="sun">Remove after Sunday</option><option value="7">Remove after 1 week</option><option value="30">Remove after 1 month</option></select></label>
+                <label class="add-chip chip-select interactive-btn"><span class="ic" data-ic="clock"></span><span id="noticeExpiryLabel">Keep forever</span><select id="noticeExpiry" aria-label="Remove the note after" onchange="this.dataset.touched = '1'; expiryChipSync()"><option value="0">Keep forever</option><option value="tonight">Remove tonight</option><option value="1">Remove after 1 day</option><option value="3">Remove after 3 days</option><option value="sun">Remove after Sunday</option><option value="7">Remove after 1 week</option><option value="30">Remove after 1 month</option></select></label>
                 <button id="noticePinNew" type="button" class="add-chip interactive-btn" aria-pressed="false" onmousedown="event.preventDefault()" onclick="triggerHaptic(); setNoticePinChip(this.getAttribute('aria-pressed') !== 'true')"><span class="ic" data-ic="pin"></span>Pin to top</button>
                 <label id="noticeDateChip" class="add-chip chip-select interactive-btn"><span class="ic" data-ic="calendar"></span><span id="noticeDateLabel">Count</span><input type="date" id="noticeDate" aria-label="Event date (shows a countdown on Home)" onclick="try { this.showPicker(); } catch (e) {}" onchange="noticeDateSync()"></label>
                 <button id="noticePollChip" type="button" class="add-chip interactive-btn" aria-pressed="false" onmousedown="event.preventDefault()" onclick="triggerHaptic(); setPollChip(this.getAttribute('aria-pressed') !== 'true')"><span class="ic" data-ic="chart"></span>Poll</button>
@@ -1743,6 +1751,7 @@
                 <span class="ri-icon" data-ic="globe"></span><span class="ri-label">Language<span class="ri-sub">Only on this phone</span></span>
                 <select id="langSelect" class="lang-select interactive-btn" translate="no" aria-label="Language" onchange="triggerHaptic(); setLang(this.value)"></select>
             </div>
+            <button id="phoneNameRow" class="row-item interactive-btn" onclick="triggerHaptic(); setPhoneName()"><span class="ri-icon" data-ic="phone"></span><span class="ri-label">This phone's name<span id="phoneNameSub" class="ri-sub">Shown in the owner's list of phones</span></span><span class="ri-end" data-ic="chev"></span></button>
             <div id="digitsRow" class="row-item interactive-btn" style="display:none;" onclick="triggerHaptic(); setLocalDigits(!localDigits())">
                 <span class="ri-icon" data-ic="hash"></span><span class="ri-label">Numbers as ۱۲۳<span class="ri-sub">Instead of 123. Only on this phone</span></span>
                 <span class="toggle-switch"><input type="checkbox" aria-label="Numbers as ۱۲۳" id="digitsInput" style="pointer-events:none;"><span class="toggle-slider" style="pointer-events:none;"></span></span>
@@ -1835,6 +1844,7 @@
             </div>
             <label style="display:block; margin-top:4px;"><span class="field-label">Repeats</span><select id="calRepeat" class="chat-note" onchange="calRepeatSync()"><option value="">Never</option><option value="weekly">Every week</option><option value="monthly">Every month</option><option value="yearly">Every year</option></select></label>
             <label id="calToNotesRow" class="sw-row" style="margin-top:8px;"><span>Also add to Notices<small>Shows on the noticeboard with a countdown on Home</small></span><input id="calToNotes" type="checkbox" class="sw" role="switch" checked></label>
+            <label class="sw-row" style="margin-top:8px;"><span>Remind everyone<small>The whole house gets a reminder on the day, not only who said Going</small></span><input id="calRemindAll" type="checkbox" class="sw" role="switch"></label>
             <p id="calRepeatNote" class="card-meta" style="display:none; margin:8px 2px 0;">Repeating events stay on the calendar (not on Notices).</p>
         </div>
         <div class="sheet-foot"><button class="btn-glowing interactive-btn" onclick="triggerHaptic(); navBack()">Cancel</button><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); calAdd()">Add event</button></div>
@@ -1993,6 +2003,7 @@
     <div class="login-card sheet">
         <div class="sheet-head"><h2>Restore Backup</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeRestore()" data-ic="x"></button></div>
         <p class="sheet-sub">Puts the whole house data back to an earlier point. Everyone is notified, and the restore itself can be undone from this list.</p>
+        <div id="restoreUndo" style="display:none;"></div>
         <div id="restoreOwner" class="restore-owner" role="status" style="display:none;"></div>
         <div class="seg" role="tablist">
             <button id="restoreTabBackups" class="interactive-btn" onclick="triggerHaptic(); renderRestoreList('backup')">Daily</button>
@@ -2191,6 +2202,7 @@
         <button class="hero-end-btn interactive-btn" onclick="triggerHaptic(); endMonth()"><span class="ic" data-ic="calendar"></span>End month &amp; start new</button>
     </header>
     <div id="eventStrip" class="event-strip" style="display:none;" aria-label="Coming up"></div>
+    <div id="calmHome" class="calm-home" style="display:none;"><span class="calm-ic" data-ic="check"></span><div><b>All square</b><span>Nothing added this month yet. Tap + to add the first expense.</span></div></div>
 
     <section class="content-section stack-section" id="settlementsWrapper">
         <div class="flow-header gs-card gs-head">
@@ -2330,14 +2342,23 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.51.0";
+    const APP_VERSION = "7.52.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
     // Trusted phone: once this phone has the right PIN, the server hands it a device token. Phones with one are never
     // caught by the wrong-PIN lockout, which covers a whole connection (a guest guessing on the home wifi).
     function deviceToken() { try { return localStorage.getItem('house_device') || ''; } catch (e) { return ''; } }
-    function apiHeaders(extra) { const t = deviceToken(), f = flatCode(), u = typeof currentUser === 'string' && currentUser ? { 'X-House-User': encodeURIComponent(currentUser) } : {}; return Object.assign({ 'X-House-Key': houseKey() }, f && f !== 'HOUSE' ? { 'X-Flat': f } : {}, t ? { 'X-Device-Token': t } : { 'X-Want-Device': '1' }, u, extra || {}); }
+    function phoneName() { try { return (localStorage.getItem('house_phone_name') || '').slice(0, 24); } catch (e) { return ''; } }
+    function phoneNameSync() { const s = document.getElementById('phoneNameSub'); if (s) { const n = phoneName(); s.textContent = n || "Shown in the owner's list of phones"; s.setAttribute('translate', n ? 'no' : 'yes'); } }
+    function setPhoneName() {
+        customPrompt("Name this phone (e.g. Sohail's Pixel). The flat's owner sees it in their list of phones.", phoneName(), (val) => {
+            const n = String(val || '').replace(/[\u0000-\u001f<>"'&\\]/g, '').trim().slice(0, 24);
+            if (n) safeSetStorage('house_phone_name', n); else { try { localStorage.removeItem('house_phone_name'); } catch (e) {} }
+            phoneNameSync(); showToast(n ? 'SAVED' : 'NAME REMOVED', 1500);
+        });
+    }
+    function apiHeaders(extra) { const t = deviceToken(), f = flatCode(), u = typeof currentUser === 'string' && currentUser ? { 'X-House-User': encodeURIComponent(currentUser) } : {}; const nm = phoneName(); if (nm) u['X-Device-Name'] = encodeURIComponent(nm); return Object.assign({ 'X-House-Key': houseKey() }, f && f !== 'HOUSE' ? { 'X-Flat': f } : {}, t ? { 'X-Device-Token': t } : { 'X-Want-Device': '1' }, u, extra || {}); }
     function noteDeviceToken(res) { try { const t = res && res.headers.get('X-Device-Token'); if (t && /^[0-9a-f]{64}$/.test(t)) localStorage.setItem('house_device', t); } catch (e) {} return res; }
     // Full-screen lock: nothing in the app is usable or visible until the house PIN is accepted by the server.
     let appLocked = false;
@@ -2402,7 +2423,7 @@
         const cur = houseKey() ? (flatCode() || 'HOUSE') : '';
         const l = savedFlats().filter(f => f.code !== cur);
         const c = (f) => escapeHTML(f.code);
-        const row = (f, here) => `<div class="row-item fl-row" data-code="${c(f)}" style="cursor:default;"><span class="ri-icon" data-ic="home"></span><span class="ri-label"><span translate="no">${escapeHTML(f.name || f.code)}</span><span class="ri-sub">${here ? 'This flat · ' : ''}Code <span translate="no">${c(f)}</span>${f.user ? ` · <span translate="no">${escapeHTML(f.user)}</span>` : ''}<b class="fl-new"></b></span><span class="ri-sub fl-next"></span></span><span class="fl-end"><span class="tag fl-bal"></span>${here ? '' : `<span class="fl-btns"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); flatOpen(${jsArg(f.code)})">Open</button><button class="btn-pill danger interactive-btn" aria-label="Forget this flat" onclick="triggerHaptic(); flatForget(${jsArg(f.code)})">Forget</button></span>`}</span></div>`;
+        const row = (f, here) => `<div class="row-item fl-row" data-code="${c(f)}" style="cursor:default;"><span class="ri-icon" data-ic="home"></span><span class="ri-label"><span translate="no">${escapeHTML(f.name || f.code)}</span><span class="ri-sub">${here ? 'This flat · ' : ''}Code <span translate="no">${c(f)}</span>${f.user ? ` · <span translate="no">${escapeHTML(f.user)}</span>` : ''}<b class="fl-new"></b></span><span class="ri-sub fl-next"></span><span class="ri-sub fl-warn"></span></span><span class="fl-end"><span class="tag fl-bal"></span>${here ? '' : `<span class="fl-btns"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); flatOpen(${jsArg(f.code)})">Open</button><button class="btn-pill danger interactive-btn" aria-label="Forget this flat" onclick="triggerHaptic(); flatForget(${jsArg(f.code)})">Forget</button></span>`}</span></div>`;
         document.getElementById('flatsList').innerHTML = (cur && l.length ? `<div id="flatsSum" class="fl-sum"><div class="card-meta">Across your ${l.length + 1} flats</div><div class="fl-sum-v">…</div><div class="card-meta fl-sum-sub"></div></div>` : '')
             + ((cur ? row({ code: cur, name: flatLabel(), user: currentUser }, true) : '') + l.map(f => row(f, false)).join('') || `<div class="row-item" style="cursor:default;"><span class="ri-label">No flats on this phone yet</span></div>`);
         fillIcons(document.getElementById('flatsList')); flatsPeekFill();
@@ -2438,11 +2459,20 @@
             nx.textContent = p.next ? `${l10nOrSame('Next')}: ${p.next.title} · ${l10nOrSame(day)}` : l10nOrSame('Nothing coming up');
         };
         if (cur) put(cur, flatPeek(db, currentUser, Date.now()));
+        const warn = async (code, h) => { // (7.52) storage nearly full, notifications failing: shown under that flat
+            try {
+                const res = await fetch(`${API_URL}/status`, { headers: h, cache: 'no-store' }); if (!res.ok || run !== flatsPeekRun) return; const s = await res.json();
+                const w = []; const st = s && s.storage; if (st && st.cap > 0 && st.used / st.cap > 0.9) w.push('Photo storage nearly full');
+                if (s && Array.isArray(s.problems) && s.problems.some(p => p && p.kind === 'push')) w.push('Notifications are failing');
+                const el = document.querySelector(`#flatsList .fl-row[data-code="${code}"] .fl-warn`); if (el) el.textContent = w.join(' · ');
+            } catch (e) { /* offline */ }
+        };
+        if (cur) warn(cur, apiHeaders());
         await Promise.all(savedFlats().filter(f => f.code !== cur).map(async f => {
             let p = null;
             try {
                 const h = { 'X-House-Key': f.key }; if (f.code !== 'HOUSE') h['X-Flat'] = f.code; if (f.device) h['X-Device-Token'] = f.device; if (f.user) h['X-House-User'] = encodeURIComponent(f.user);
-                const res = await fetch(`${API_URL}/db`, { headers: h, cache: 'no-store' });
+                const res = await fetch(`${API_URL}/db`, { headers: h, cache: 'no-store' }); warn(f.code, h);
                 if (res.ok) { const d = await res.json(); p = flatPeek(d && d.record ? d.record : d, f.user, f.seen); }
             } catch (e) { /* offline */ }
             if (run === flatsPeekRun) put(f.code, p);
@@ -2928,7 +2958,7 @@
     function langSelectsSync() {
         ['langSelect', 'lockLang'].forEach(i => { const el = document.getElementById(i); if (el) el.innerHTML = langOptionsHTML(langNow()); });
         const row = document.getElementById('digitsRow'); if (row) row.style.display = digitsLang() ? '' : 'none';
-        const box = document.getElementById('digitsInput'); if (box) box.checked = localDigits();
+        const box = document.getElementById('digitsInput'); if (box) box.checked = localDigits(); phoneNameSync();
     }
     // ---- Numbers as ۱۲۳ (Urdu and Pashto, if chosen on this phone): every number on screen. What's typed stays 0-9. ----
     const digitsLang = () => ['ur', 'ps'].includes(langNow());
@@ -3045,9 +3075,17 @@
             r.nodes.forEach(n => { if (n.nodeType === 3 && n.parentNode === el) n.remove(); });
             ref.remove();
         }
-        l10nMixedDone.set(el, el.textContent);
+        l10nMixedDone.set(el, el.textContent); l10nDir(el);
     }
     const l10nOut = new WeakMap(); // node -> the text we put there (so our own change isn't translated again)
+    /** Right to left: a box whose translated line starts with a name would be laid out left to right (the first letter
+        decides): mark it right to left. Not rows and grids (that would swap their parts around). */
+    function l10nDir(el) {
+        if (!L10N || !L10N.rtl || !el || el.nodeType !== 1 || el.hasAttribute('dir')) return;
+        const t = el.textContent; const first = /[A-Za-z\u0600-\u06FF]/.exec(t); if (!first || /[\u0600-\u06FF]/.test(first[0]) || !/[\u0600-\u06FF]/.test(t)) return;
+        const d = getComputedStyle(el).display; if (/flex|grid|table/.test(d)) return;
+        el.setAttribute('dir', 'rtl');
+    }
     function l10nNode(n) {
         if (l10nOut.get(n) === n.data) return;
         const p = n.parentElement; if (!p || p.closest(L10N_SKIP)) return;
@@ -3056,6 +3094,7 @@
         let v = out == null ? n.data : lead + out + trail; if (L10N.digits) v = toLocalDigits(v);
         if (out == null && v === n.data) return;
         l10nOut.set(n, v); if (n.data !== v) n.data = v;
+        if (out != null && L10N.rtl) l10nDir(p);
     }
     const l10nAttrOut = new WeakMap();
     function l10nAttr(el, a) {
@@ -3624,7 +3663,7 @@
 
     function customPrompt(msg, defaultValue, action, inputMode = "text") {
         if(document.activeElement) document.activeElement.blur(); 
-        document.getElementById('promptMessage').innerHTML = msg; const input = document.getElementById('promptInput'); input.value = defaultValue || ""; input.inputMode = inputMode; promptAction = action; document.getElementById('promptOverlay').style.display = 'flex'; setTimeout(() => input.focus(), 100);
+        document.getElementById('promptMessage').innerHTML = msg; const input = document.getElementById('promptInput'); input.oninput = null; input.value = defaultValue || ""; input.inputMode = inputMode; promptAction = action; document.getElementById('promptOverlay').style.display = 'flex'; setTimeout(() => input.focus(), 100);
     }
     function closePrompt() { document.getElementById('promptOverlay').style.display = 'none'; promptAction = null; }
     function executePrompt() { if (promptAction) promptAction(document.getElementById('promptInput').value); closePrompt(); }
@@ -3684,8 +3723,8 @@
         const app = isNativeApp() ? 'android' : 'web';
         if (!db.appVer || typeof db.appVer !== 'object' || Array.isArray(db.appVer)) db.appVer = {};
         const cur = db.appVer[currentUser];
-        if (cur && cur.v === APP_VERSION && cur.app === app && Date.now() - (Number(cur.t) || 0) < 3 * 864e5) return; // up to date (refreshed every few days for "last seen")
-        db.appVer[currentUser] = { v: APP_VERSION, app, t: Date.now() };
+        if (cur && cur.v === APP_VERSION && cur.app === app && cur.lang === langNow() && Date.now() - (Number(cur.t) || 0) < 3 * 864e5) return; // up to date (refreshed every few days for "last seen")
+        db.appVer[currentUser] = { v: APP_VERSION, app, t: Date.now(), lang: langNow() }; // (lang: shown in Manage Housemates)
         executeActionWithSave();
     }
     function renderVersionRows() {
@@ -3795,7 +3834,7 @@
     const calItemHTML = (it) => `<div class="card cal-item interactive-btn" onclick="triggerHaptic(); ${it.act}"><span class="ci-ic ${it.kind}" aria-hidden="true">${ico(CAL_IC[it.kind])}</span><div class="ci-main"><button type="button" class="ci-t ci-btn" onclick="event.stopPropagation(); triggerHaptic(); ${it.act}">${escapeHTML(it.title)}</button><div class="ci-s">${escapeHTML(it.sub)}</div>${it.rsvp ? rsvpHTML(it.rsvp[0], it.rsvp[1]) : it.save ? `<div class="rsvp" onclick="event.stopPropagation()">${calSaveBtn('event', it.save)}</div>` : ''}</div></div>`;
     function calFormOpen() {
         const today = isoDay(Date.now()), d = calSel >= today ? calSel : today;
-        document.getElementById('calTitle').value = ''; document.getElementById('calTime').value = ''; document.getElementById('calToNotes').checked = true; document.getElementById('calRepeat').value = ''; calRepeatSync();
+        document.getElementById('calTitle').value = ''; document.getElementById('calTime').value = ''; document.getElementById('calToNotes').checked = true; document.getElementById('calRemindAll').checked = false; document.getElementById('calRepeat').value = ''; calRepeatSync();
         const di = document.getElementById('calDate'); di.min = today; di.value = d;
         document.getElementById('calAddOverlay').style.display = 'flex'; setTimeout(() => document.getElementById('calTitle').focus(), 80);
     }
@@ -4002,12 +4041,14 @@
             if (!Array.isArray(db.notices)) db.notices = [];
             const note = { id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), by: currentUser, text, pinned: false, event: day, exp: new Date(y, m - 1, d + 2).getTime() }; // goes by itself after the day, like a dated note
             if (/^\d{2}:\d{2}$/.test(time)) note.eventTime = time;
+            if (document.getElementById('calRemindAll').checked) note.remindAll = true;
             db.notices.unshift(note); logAudit(`Added an event: ${text.slice(0, 40)} (${FMT_DM.format(new Date(y, m - 1, d))})`);
         } else {
             if (calEvents().length >= CAL_EVENTS_MAX) { showToast("THE CALENDAR IS FULL - DELETE OLD EVENTS", 2600); return; }
             const ev = { id: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), by: currentUser, title: text, date: day };
             if (/^\d{2}:\d{2}$/.test(time)) ev.time = time;
             if (repeat) ev.repeat = repeat;
+            if (!repeat && document.getElementById('calRemindAll').checked) ev.remindAll = true;
             db.events = calEvents().concat(ev); logAudit(`Added to the calendar: ${text.slice(0, 40)} (${FMT_DM.format(new Date(y, m - 1, d))})`, null, true); // calendar only: no notification
         }
         navBack(); calSel = day; calMonth = new Date(y, m - 1, 1); renderNotices(); renderCalendar(); executeActionWithSave(); showToast("EVENT ADDED", 1400);
@@ -5292,7 +5333,7 @@
         const event = /^\d{4}-\d{2}-\d{2}$/.test(document.getElementById('noticeDate').value) ? document.getElementById('noticeDate').value : '';
         // A dated note with no "remove after" goes by itself the day after the event
         const eventEnd = event ? (() => { const [y, m, d] = event.split('-').map(Number); return new Date(y, m - 1, d + 2).getTime(); })() : 0;
-        const exp = sel.value === 'sun' ? afterSunday() : days ? Date.now() + days * 864e5 : (!sel.dataset.touched && eventEnd) ? eventEnd : 0;
+        const exp = sel.value === 'tonight' ? new Date().setHours(23, 59, 59, 0) : sel.value === 'sun' ? afterSunday() : days ? Date.now() + days * 864e5 : (!sel.dataset.touched && eventEnd) ? eventEnd : 0;
         // Poll: the first line is the question, each next line an answer (none = Yes / No)
         const pollOn = document.getElementById('noticePollChip').getAttribute('aria-pressed') === 'true' && !(n && n.poll);
         let qText = text, poll = null;
@@ -5450,7 +5491,7 @@
         const mine = votes[currentUser]; const total = voters.length, closed = pollClosed(p);
         const counts = p.opts.map((o, i) => voters.filter(u => votes[u] === i).length), max = Math.max(0, ...counts);
         const top = max ? counts.map((c, i) => c === max ? i : -1).filter(i => i >= 0) : [];
-        const meta = closed ? (!total ? 'Voting closed · nobody voted' : top.length > 1 ? `Voting closed · a tie (${max} vote${max === 1 ? '' : 's'} each)` : `Voting closed · "${escapeHTML(p.opts[top[0]])}" won with ${max} of ${total}`)
+        const meta = closed ? (!total ? 'Voting closed · nobody voted' : top.length > 1 ? `Voting closed · a tie (${max} vote${max === 1 ? '' : 's'} each)` : `Voting closed · "<span translate="no">${escapeHTML(p.opts[top[0]])}</span>" won with ${max} of ${total}`)
             : `${total} vote${total === 1 ? '' : 's'}${(db.users || []).length ? ` of ${(db.users || []).length}` : ''}${p.closes ? ' · ' + pollLeft(Number(p.closes)) : ''} · tap to vote, tap again to take it back`;
         return `<div class="poll${closed ? ' closed' : ''}">${p.opts.map((o, i) => { const who = voters.filter(u => votes[u] === i); const pct = total ? Math.round(who.length / total * 100) : 0;
             const inner = `<span class="poll-fill" style="width:${pct}%;"></span><span class="poll-txt">${mine === i ? ico('check').replace('<svg', '<svg width="13" height="13"') : ''}${escapeHTML(o)}</span><span class="poll-who">${who.slice(0, 4).map(u => avatarHTML(u, 'xs')).join('')}</span><span class="poll-n">${who.length}</span>`;
@@ -6076,7 +6117,15 @@
         closeSettings(); 
         restoreCache = { backup: null, version: null };
         document.getElementById('restoreOverlay').style.display = 'flex';
-        renderRestoreList('backup'); restoreOwnerSync();
+        renderRestoreList('backup'); restoreOwnerSync(); restoreUndoSync();
+    }
+    /** For a day after a restore: put back what was there just before it (the server keeps that version) */
+    function restoreUndoSync() {
+        const el = document.getElementById('restoreUndo'); if (!el) return; const r = db.restoredFrom;
+        const ok = r && Number(r.undo) > 0 && Date.now() - Number(r.t) < 864e5;
+        el.style.display = ok ? '' : 'none'; if (!ok) return;
+        const at = new Date(Number(r.t)).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+        el.innerHTML = `<div class="card" style="margin:0 0 12px;"><div class="card-row"><div><div class="card-title">Restored ${escapeHTML(at)}</div><div class="card-meta">By <span translate="no">${escapeHTML(r.by || '')}</span>. Undo it until tomorrow.</div></div><button class="btn-pill primary interactive-btn" onclick="triggerHaptic(); confirmRestore('version', ${jsArg(String(r.undo))}, ${jsArg('just before ' + at)})">Put back what was there</button></div></div>`;
     }
     // Only the flat's owner can restore (the server checks): say who's signed in before anyone picks a backup.
     // restoreBlock: '' = fine or not known yet (the server decides), 'signin' = nobody signed in, 'other' = someone else is
@@ -6185,7 +6234,7 @@
             clearTimeout(saveTimeout); clearTimeout(saveRetryTimer);
             db = out.db; initializeDB(); localDbLoaded = true; saveLocalBackup(); setDbVersion(out.version);
             setNeedsSync(false); offlineActionsCount = 0; updateOfflineBadge(); renderUsers(); if (currentUser) render();
-            closeRestore(); showToast("BACKUP RESTORED", 3000);
+            closeRestore(); showToast("RESTORED - YOU CAN UNDO IT IN RESTORE UNTIL TOMORROW", 3500);
         } catch (e) { if (!ownerMsg) showToast("RESTORE FAILED - TRY AGAIN", 3000); }
         finally { isSyncing = false; loader.style.display = 'none'; loader.innerText = "SYNCING..."; }
         if (ownerMsg) { closeRestore(); openAccount(); acctSay(ownerMsg, true); }
@@ -6797,7 +6846,8 @@
     function openManageUsersList() {
         const list = document.getElementById('manageUserList'); if (!list) return;
         list.innerHTML = db.users.map(u => {
-            const role = isSuper(u) ? '<span class="tag">Super admin</span>' : isAdmin(u) ? '<span class="tag">Admin</span>' : '';
+            const lv = db.appVer && db.appVer[u] && typeof db.appVer[u] === 'object' ? db.appVer[u].lang : '', lg = LANGS.find(l => l.id === lv);
+            const role = (isSuper(u) ? '<span class="tag">Super admin</span>' : isAdmin(u) ? '<span class="tag">Admin</span>' : '') + (lg ? `<span class="tag" translate="no" title="Language">${ico('globe')}${escapeHTML(lg.name)}</span>` : '');
             const btn = (label, fn, cls = '') => `<button class="btn-pill interactive-btn${cls}" onclick="triggerHaptic(); ${fn}(${jsArg(u)})">${label}</button>`;
             const left = isLeaving(u);
             const acts = btn('Move-out', 'showMoveOut')
@@ -7372,7 +7422,7 @@
             const seenEv = new Set();
             db.events = items(db.events).filter(e => typeof e.id === 'string' && /^v[a-z0-9]{3,24}$/.test(e.id) && !seenEv.has(e.id) && seenEv.add(e.id) && typeof e.title === 'string' && e.title.trim() && /^\d{4}-\d{2}-\d{2}$/.test(String(e.date))).slice(-CAL_EVENTS_MAX);
             db.events.forEach(e => { e.title = e.title.slice(0, 200); if (e.time != null && !/^\d{2}:\d{2}$/.test(String(e.time))) delete e.time; if (e.by != null && typeof e.by !== 'string') delete e.by;
-                if (e.repeat != null && !CAL_REPEAT[e.repeat]) delete e.repeat; if (e.rsvp != null) { const r = rsvpClean(e.rsvp); if (r && !e.repeat) e.rsvp = r; else delete e.rsvp; } });
+                if (e.repeat != null && !CAL_REPEAT[e.repeat]) delete e.repeat; if (e.remindAll != null && (e.remindAll !== true || e.repeat)) delete e.remindAll; if (e.rsvp != null) { const r = rsvpClean(e.rsvp); if (r && !e.repeat) e.rsvp = r; else delete e.rsvp; } });
             if (!db.events.length) delete db.events;
         }
         if (db.meters != null) {
@@ -7422,6 +7472,7 @@
         db.notices.forEach(n => { if (n.exp != null) { const e = Number(n.exp); if (isFinite(e) && e > 0) n.exp = e; else delete n.exp; } });
         // Going / Can't go (dated notes) and a poll's closing time
         db.notices.forEach(n => { if (n.hidden != null) { const h = n.hidden; if (isObj(h) && typeof h.by === 'string' && h.by) n.hidden = { by: h.by.slice(0, 40), t: Number(h.t) || 0 }; else delete n.hidden; } }); // hidden by an admin
+        db.notices.forEach(n => { if (n.remindAll != null && (n.remindAll !== true || !n.event)) delete n.remindAll; }); // "Remind everyone" (7.52)
         db.notices.forEach(n => { if (n.mute != null) { const m = rsvpClean(n.mute); if (m) { Object.keys(m).forEach(k => { if (m[k] !== 1) delete m[k]; }); n.mute = m; } else delete n.mute; } }); // muted by (name: 1)
         db.notices.forEach(n => { if (n.rsvp != null) { const r = rsvpClean(n.rsvp); if (r && n.event) n.rsvp = r; else delete n.rsvp; } if (isObj(n.poll) && n.poll.closes != null) { const c = Number(n.poll.closes); if (isFinite(c) && c > 0) n.poll.closes = c; else delete n.poll.closes; } });
         if (db.settleClaims != null) { db.settleClaims = objOr(db.settleClaims); Object.keys(db.settleClaims).forEach(k => { const c = db.settleClaims[k]; if (!isObj(c) || typeof c.by !== 'string' || !isFinite(Number(c.amt))) delete db.settleClaims[k]; else c.amt = Number(c.amt); }); }
@@ -7440,6 +7491,7 @@
         db.trash.forEach(ex => { const d = Number(ex.deletedAt); ex.deletedAt = isFinite(d) && d > 0 ? d : Date.now(); });
         db.paidStatus = paid(objOr(db.paidStatus)); if (db.payClaims != null) db.payClaims = claims(objOr(db.payClaims));
         if (db.notifPrefs != null) db.notifPrefs = objOr(db.notifPrefs);
+        if (db.restoredFrom != null) { const r = db.restoredFrom; if (isObj(r) && Number(r.undo) > 0 && Number(r.t) > 0) db.restoredFrom = { t: Number(r.t), by: String(r.by || '').slice(0, 60), undo: Number(r.undo) }; else delete db.restoredFrom; } // (7.52)
         if (db.lang != null && (db.lang === 'en' || !langOk(db.lang))) delete db.lang; // the flat's language (7.49)
         if (typeof db.startDate !== 'string') db.startDate = String(db.startDate);
         followRename();
@@ -7788,6 +7840,14 @@
         let html = `<div class="prof-hero">${avatarHTML(name)}<h3>${escapeHTML(name)}</h3><div class="card-meta" style="margin:0;">${status}</div></div>`;
         html += `<div class="tiles"><div class="tile"><div class="k">Paid this cycle</div><div class="v">${fmt(paid)}</div></div><div class="tile"><div class="k">Share this cycle</div><div class="v">${fmt(share)}</div></div></div>`;
         html += `<div class="tiles" style="margin-top:8px;"><div class="tile"><div class="k">Expenses this cycle</div><div class="v">${count}</div></div><div class="tile"><div class="k">Last 12 months</div><div class="v">${fmt(year)}</div></div></div>`;
+        { // (7.52) the last 12 months: what they paid against their fair share, every cycle and #tag bill
+            let yPaid = 0, yShare = 0; const since = Date.now() - 365 * 864e5;
+            try { settlementLedgers().forEach(L => L.expenses.forEach(ex => { if ((ex.timestamp || 0) < since) return; const inv = (ex.involved && ex.involved.length > 0 && splitIsCustom(ex)) ? ex.involved : (L.active || db.users); if (inv.includes(name)) yShare += ex.amount / Math.max(inv.length, 1); if (ex.name === name) yPaid += ex.amount; })); } catch (e) {}
+            const d = yPaid - yShare, me = name === currentUser;
+            if (yPaid > 0.01 || yShare > 0.01) html += `<div class="prof-year card-meta">${Math.abs(d) < 1 ? (me ? 'You paid about your share in the last 12 months.' : `${escapeHTML(name)} paid about their share in the last 12 months.`)
+                : d > 0 ? (me ? `You paid ${fmt(d)} more than your share in the last 12 months.` : `${escapeHTML(name)} paid ${fmt(d)} more than their share in the last 12 months.`)
+                : (me ? `You paid ${fmt(-d)} less than your share in the last 12 months.` : `${escapeHTML(name)} paid ${fmt(-d)} less than their share in the last 12 months.`)}</div>`;
+        }
         if (currentUser && name !== currentUser) {
             let net = 0; try { const p = outstandingFor(currentUser).people[name]; net = p ? p.net : 0; } catch (e) {}
             html += Math.abs(net) <= 0.01 ? `<div class="prof-between square">You're all square</div>`
@@ -7880,10 +7940,12 @@
         if (!txs.length) h += row('Everyone is square', '✓', '#4ade80');
         txs.forEach(t => {
             const left = t.amt - (S.paid[`${t.from}_${t.to}`] || 0);
-            h += left <= 0.01 ? row(`${escapeHTML(t.from)} → ${escapeHTML(t.to)}`, 'Paid ✓', '#4ade80') : row(`${escapeHTML(t.from)} → ${escapeHTML(t.to)}`, escapeHTML(fmt(left)));
+            h += left <= 0.01 ? row(`<b>${escapeHTML(t.from)}</b> pays <b>${escapeHTML(t.to)}</b>`, 'Paid ✓', '#4ade80') : row(`<b>${escapeHTML(t.from)}</b> pays <b>${escapeHTML(t.to)}</b>`, escapeHTML(fmt(left)));
         });
         h += `<div style="margin-top:16px; font-size:11px; color:#5e6779; text-align:right;">${escapeHTML(new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }))}</div>`;
-        box.innerHTML = h; document.body.appendChild(box);
+        if (L10N && L10N.rtl) { box.dir = 'rtl'; box.style.fontFamily = 'Inter, ' + (L10N.id === 'ur' ? '"Noto Nastaliq Urdu"' : '"Noto Naskh Arabic"') + ', sans-serif'; box.style.lineHeight = '1.7'; }
+        box.innerHTML = h; document.body.appendChild(box); l10nTree(box); // (in the language on screen, before the picture is taken)
+        try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
         const loader = document.getElementById('loading'); loader.innerText = "MAKING PICTURE..."; loader.style.display = 'block';
         try {
             const canvas = await html2canvas(box, { backgroundColor: '#0b0d11', scale: 2 });
@@ -8346,6 +8408,15 @@
         if (el.classList.contains('scrolled') !== top) el.classList.toggle('scrolled', top);
     }
     document.addEventListener('scroll', (e) => { const t = e.target; if (t === document || t === document.documentElement) fadeEndSync(null); else if (t.classList && (t.classList.contains('fade-end') || t.matches('.login-card.sheet.tall .sheet-body'))) fadeEndSync(t); }, { capture: true, passive: true });
+    /** Nothing this month, nothing owed anywhere: one calm "All square" card instead of two empty sections */
+    function calmHomeSync() {
+        const card = document.getElementById('calmHome'); if (!card) return;
+        const nw = document.getElementById('unpaidDebtsNoticeWrapper'), q = document.getElementById('exSearch');
+        let calm = !!currentUser && !activeHashtag && !(db.expenses || []).length && !(nw && nw.style.display !== 'none') && !(q && q.value.trim());
+        if (calm) { try { calm = Math.abs(outstandingFor(currentUser).total) <= 0.01; } catch (e) { calm = false; } }
+        card.style.display = calm ? 'flex' : 'none';
+        ['settlementsWrapper', 'currentExpensesWrapper'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = calm ? 'none' : ''; });
+    }
     function render() {
         requestAnimationFrame(() => fadeEndSync(null));
         if (localDbLoaded) { const cb = document.getElementById('calBody'), mb = document.getElementById('meterBody'); if (cb && cb.dataset.skel) renderCalendar(); if (mb && mb.dataset.skel) renderMeters(); } // were waiting for the data
@@ -8484,7 +8555,7 @@
         countUps(document.getElementById('settleList'));
         document.getElementById('markAllBtn').style.display = openCount > 1 ? 'flex' : 'none';
         renderArchives(sym, rate); refreshExpenseSheet(); updateInboxBadge();
-        updateNoticeCount(); updateShopCount(); updateHomeWidget(); updateDebtsState(); renderSideCol(); eventStripSync();
+        updateNoticeCount(); updateShopCount(); updateHomeWidget(); updateDebtsState(); renderSideCol(); eventStripSync(); calmHomeSync();
         if (document.getElementById('inboxOverlay').style.display === 'flex') renderInboxList(); // a "Got it" tapped there
         const ma = document.getElementById('menuAvatar'); if (ma) setHTML(ma, currentUser ? avatarHTML(currentUser, 'lg') + `<span class="ma-edit">${ico('camera')}</span>` : '');
         const mps = document.getElementById('myPhotoState'); if (mps) setHTML(mps, currentUser ? avatarHTML(currentUser, 'sm') : '');
@@ -8493,7 +8564,7 @@
     /** "From → To" payment card used in Settlements and Past cycles */
     function payCardHTML(from, to, verb, amountText, meta, settled, actions, claimHtml, key) {
         const mine = currentUser && (from === currentUser || to === currentUser);
-        return `<div class="pay-card timeline-item${settled ? ' settled' : ''}${mine ? ' mine' : ''}" data-key="${escapeHTML(key || '')}"><div class="pay-top"><div class="pay-people">${avatarHTML(from, 'sm')}<span class="pay-arrow${settled ? ' done' : from === currentUser ? ' owe' : to === currentUser ? ' owed' : ''}" title="${settled ? 'Paid' : from === currentUser ? 'You pay' : to === currentUser ? 'You get paid' : ''}">${ico('arrow')}</span>${avatarHTML(to, 'sm')}</div><div class="pay-names"><b>${escapeHTML(from)}</b> ${verb} <b>${escapeHTML(to)}</b>${meta ? `<small>${meta}</small>` : ''}</div><div class="pay-amt${settled ? '' : ' owed'}">${amountText}</div></div>${actions ? `<div class="card-actions">${actions}</div>` : ''}${claimHtml || ''}</div>`;
+        return `<div class="pay-card timeline-item${settled ? ' settled' : ''}${mine ? ' mine' : ''}" data-key="${escapeHTML(key || '')}"><div class="pay-top"><div class="pay-people">${avatarHTML(from, 'sm')}<span class="pay-arrow${settled ? ' done' : from === currentUser ? ' owe' : to === currentUser ? ' owed' : ''}" title="${settled ? 'Paid' : from === currentUser ? 'You pay' : to === currentUser ? 'You get paid' : ''}">${ico('arrow')}</span>${avatarHTML(to, 'sm')}</div><div class="pay-names"><b>${escapeHTML(from)}</b> ${verb} <b>${escapeHTML(to)}</b><span class="pay-inl" translate="no">${String(amountText || '').replace(/<[^>]*>/g, '')}</span>${meta ? `<small>${meta}</small>` : ''}</div><div class="pay-amt${settled ? '' : ' owed'}">${amountText}</div></div>${actions ? `<div class="card-actions">${actions}</div>` : ''}${claimHtml || ''}</div>`;
     }
     function flashPayCard(key) { flashDone(Array.from(document.querySelectorAll('.pay-card, .up-row')).find(el => el.dataset.key === key)); }
     function toggleFullPaid(key, totalBaseAmt) {
@@ -8515,8 +8586,20 @@
     /** Past-cycle payments go only to the two people in them (bell + phone notifications, kind 'pastpay') */
     function logPastPayment(text, key) { logAudit(text, key, false, 'pastpay'); const pair = paymentPair(key); if (pair) db.auditLog[0].who = pair; }
 
+    /** "Partial": how much was paid, with a slider (and ¼ ½ ¾ All) up to what's still owed; 0 clears what was logged */
+    function partPrompt(remainingLocal, cb) {
+        const max = Math.max(0, Math.round(remainingLocal * 100) / 100), { sym } = viewMoney();
+        customPrompt(`<p style="margin:0; font-weight:700;">Pay part of it</p><p class="card-meta" style="margin:2px 0 0;">Still to pay: ${escapeHTML(sym)}${max.toFixed(2)}</p>`
+            + `<input id="partRange" type="range" min="0" max="${max}" step="0.01" value="${max}" aria-label="How much" style="width:100%; margin:12px 0 8px; accent-color:var(--accent);">`
+            + `<div class="part-chips">${[0.25, 0.5, 0.75, 1].map(f => `<button type="button" class="btn-pill interactive-btn" onclick="partSet(${(max * f).toFixed(2)})">${f === 1 ? 'Everything' : Math.round(f * 100) + '%'}</button>`).join('')}</div>`
+            + `<p class="card-meta" style="margin:8px 0 0;">Type 0 to clear what was logged</p>`, max.toFixed(2), cb, 'decimal');
+        const r = document.getElementById('partRange'), inp = document.getElementById('promptInput');
+        r.oninput = () => { inp.value = Number(r.value).toFixed(2); };
+        inp.oninput = () => { const v = parseFloat(String(inp.value).replace(/,/g, '.')); if (isFinite(v)) r.value = String(Math.min(max, Math.max(0, v))); };
+    }
+    function partSet(v) { triggerHaptic(); const r = document.getElementById('partRange'), inp = document.getElementById('promptInput'); if (r) r.value = String(v); if (inp) inp.value = Number(v).toFixed(2); }
     function logPayment(key, remainingLocal, rate) {
-        customPrompt(`Log Partial Payment<br><span style="font-size:0.8rem; font-weight:normal; color:var(--text-muted);">Remaining balance: ${remainingLocal.toFixed(2)}</span><br><span style="font-size:0.75rem; font-weight:normal; color:var(--danger);">(Type 0 to clear record)</span>`, remainingLocal.toFixed(2), (val) => {
+        partPrompt(remainingLocal, (val) => {
             if (val === null || val.trim() === "") return; let amtLocal = parseFloat(val.replace(/,/g, '.')); if (isNaN(amtLocal) || amtLocal < 0) return;
             if(!db.paidStatus) db.paidStatus = {};
             if (amtLocal === 0) { db.paidStatus[key] = 0; } else { if(!db.paidStatus[key]) db.paidStatus[key] = 0; db.paidStatus[key] += (amtLocal / rate); }
@@ -8535,7 +8618,7 @@
 
     function logArchivePayment(arcIdx, key, remainingLocal, rate) {
         const refind = arcRefind(arcIdx);
-        customPrompt(`Log Archive Payment<br><span style="font-size:0.8rem; font-weight:normal; color:var(--text-muted);">Remaining balance: ${remainingLocal.toFixed(2)}</span><br><span style="font-size:0.75rem; font-weight:normal; color:var(--danger);">(Type 0 to clear record)</span>`, remainingLocal.toFixed(2), (val) => {
+        partPrompt(remainingLocal, (val) => {
             if (val === null || val.trim() === "") return; let amtLocal = parseFloat(val.replace(/,/g, '.')); if (isNaN(amtLocal) || amtLocal < 0) return;
             arcIdx = refind(); if (arcIdx < 0) { showToast("That cycle changed - try again", 2500); return; }
             if(!db.archives[arcIdx].paidStatus) db.archives[arcIdx].paidStatus = {};
@@ -9007,28 +9090,29 @@
         const activeCount = Math.max(active.length, 1); const perHeadHouse = totalBase / activeCount;
         const todayStr = `${new Date().getDate().toString().padStart(2, '0')}/${(new Date().getMonth() + 1).toString().padStart(2, '0')}/${new Date().getFullYear()}`; 
         
-        let titleText = activeHashtag ? `🏠 ${activeHashtag} SUMMARY` : `🏠 HOUSE SUMMARY`;
-        let txt = `${titleText} (${formatNiceDate(db.startDate)} - ${formatNiceDate(todayStr)})\nTotal: ${sym}${(totalBase * rate).toFixed(2)}\nPer Head (Avg): ${sym}${(perHeadHouse * rate).toFixed(2)}\n`; 
-        
+        const T = l10nOrSame; // (in the language on screen)
+        let titleText = activeHashtag ? T(`🏠 ${activeHashtag} SUMMARY`) : T(`🏠 HOUSE SUMMARY`);
+        let txt = `${titleText} (${T(formatNiceDate(db.startDate))} - ${T(formatNiceDate(todayStr))})\n${T('Total')}: ${sym}${(totalBase * rate).toFixed(2)}\n${T('Per head')}: ${sym}${(perHeadHouse * rate).toFixed(2)}\n`;
+
         let hasSpecificCats = (categories["💡 Bills"] > 0.01 || categories["🛒 Groceries"] > 0.01 || categories["🚕 Travel"] > 0.01);
-        if (hasSpecificCats) { let catStr = `\n*SPENDING BREAKDOWN:*\n`; for (let c in categories) { if (categories[c] > 0.01) catStr += `${c}: ${sym}${categories[c].toFixed(2)}\n`; } txt += catStr; }
-        
-        txt += `\n*BALANCES:*\n`; 
-        db.users.forEach(u => { 
-            let bal = (balances[u] || 0) * rate; if (Math.abs(bal) < 0.01 && !active.includes(u)) return; 
-            if (bal <= -0.01) txt += `${u}: ❌ Owes ${sym}${Math.abs(bal).toFixed(2)}\n`; else if (bal >= 0.01) txt += `${u}: ➕ Gets ${sym}${bal.toFixed(2)}\n`; else txt += `${u}: ✅ Settled\n`; 
-        }); 
-        
-        txt += `\n*SETTLEMENTS:*\n`; 
-        const txs = getSettlements(contextExpenses, totalBase, db.activeUsers, db.mathV); 
-        txs.forEach(t => { 
+        if (hasSpecificCats) { let catStr = `\n${T('*SPENDING BREAKDOWN:*')}\n`; for (let c in categories) { if (categories[c] > 0.01) catStr += `${c.slice(0, 2)} ${T(c.slice(3))}: ${sym}${categories[c].toFixed(2)}\n`; } txt += catStr; }
+
+        txt += `\n*${T('Balances')}:*\n`;
+        db.users.forEach(u => {
+            let bal = (balances[u] || 0) * rate; if (Math.abs(bal) < 0.01 && !active.includes(u)) return;
+            if (bal <= -0.01) txt += T(`${u}: ❌ Owes ${sym}${Math.abs(bal).toFixed(2)}`) + '\n'; else if (bal >= 0.01) txt += T(`${u}: ➕ Gets ${sym}${bal.toFixed(2)}`) + '\n'; else txt += T(`${u}: ✅ Settled`) + '\n';
+        });
+
+        txt += `\n*${T('Settlements')}:*\n`;
+        const txs = getSettlements(contextExpenses, totalBase, db.activeUsers, db.mathV);
+        txs.forEach(t => {
             const key = activeHashtag ? `${t.from}_${t.to}_${activeHashtag}` : `${t.from}_${t.to}`;
-            const pd = (db.paidStatus && db.paidStatus[key]) || 0; const rem = t.amt - pd; 
-            let status = rem <= 0.01 ? '(Settled)' : pd > 0.01 ? `(Paid: ${sym}${(pd * rate).toFixed(2)})` : ''; txt += `${t.from} -> ${t.to}: ${sym}${(rem * rate).toFixed(2)} ${status}\n`; 
-        }); 
-        if (txs.length === 0) txt += "All debts are settled.\n"; 
+            const pd = (db.paidStatus && db.paidStatus[key]) || 0; const rem = t.amt - pd;
+            let status = rem <= 0.01 ? `(${T('Settled')})` : pd > 0.01 ? T(`(Paid: ${sym}${(pd * rate).toFixed(2)})`) : ''; txt += `${T(`${t.from} pays ${t.to} ${sym}${(rem * rate).toFixed(2)}`)} ${status}`.trim() + '\n';
+        });
+        if (txs.length === 0) txt += T("All debts are settled.") + "\n"; 
         
-        if (navigator.share) { navigator.share({ title: 'House Summary', text: txt }).catch(async e => { await copyToClipboard(txt); showToast("Summary Copied to Clipboard!", 2000); }); } 
+        if (navigator.share) { navigator.share({ title: T('House summary'), text: txt }).catch(async e => { await copyToClipboard(txt); showToast("Summary Copied to Clipboard!", 2000); }); } 
         else { await copyToClipboard(txt); showToast("Summary Copied to Clipboard!", 2000); }
     }
 
