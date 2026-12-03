@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.50.0">
+    <meta name="app-version" content="7.51.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -820,6 +820,11 @@
         .meter-photo-row img { width: 44px; height: 44px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); }
         .meter-thumb { width: 40px; height: 40px; padding: 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--input-bg); flex-shrink: 0; cursor: pointer; }
         .meter-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .fl-sum { margin: 0 0 10px; padding: 14px 16px; border-radius: 18px; background: var(--accent-soft); }
+        .fl-sum .card-meta { margin: 0; } .fl-sum-v { font-size: 1.35rem; font-weight: 800; margin: 2px 0; }
+        .fl-row { align-items: flex-start !important; } .fl-row .fl-next { margin-top: 3px; } .fl-new { color: var(--accent); font-weight: 700; }
+        .fl-end { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; } .fl-bal:empty { display: none; }
+        .fl-btns { display: flex; gap: 6px; }
         .lang-select { width: 100%; margin-top: 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text-main); font: inherit; font-size: 16px; }
         .lock-lang { display: flex; align-items: center; justify-content: center; gap: 6px; margin: -14px auto 14px; color: var(--text-muted); }
         .lock-lang [data-ic] svg, .lock-lang svg { width: 16px; height: 16px; }
@@ -1901,7 +1906,6 @@
             <div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="refresh"></span><span class="ri-label">Updates<span class="ri-sub">The website updates by itself. On Android, install the newest app file when Shahzeb shares one.</span></span></div>
             <div id="aboutDevice" class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="user"></span><span class="ri-label">This phone<span id="aboutDeviceSub" class="ri-sub"></span></span></div>
         </div>
-        <div id="phoneChecks"></div>
         <div class="sheet-foot"><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); closeAbout()">Done</button></div>
     </div>
 </div>
@@ -2326,7 +2330,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.50.0";
+    const APP_VERSION = "7.51.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -2366,7 +2370,7 @@
     function rememberFlat() {
         if (!houseKey() || testMode()) return;
         const code = flatCode() || 'HOUSE', l = savedFlats().filter(f => f.code !== code);
-        l.unshift({ code, name: flatLabel().slice(0, 40), key: houseKey(), device: deviceToken(), user: localStorage.getItem('house_user') || '' });
+        l.unshift({ code, name: flatLabel().slice(0, 40), key: houseKey(), device: deviceToken(), user: localStorage.getItem('house_user') || '', seen: Date.now() }); // (seen: "new since you last looked")
         setSavedFlats(l);
     }
     function flatBusy() { let q = []; try { q = JSON.parse(localStorage.getItem('img_queue') || '[]'); } catch (e) {} return needsSync || offlineActionsCount > 0 || (Array.isArray(q) && q.length > 0); }
@@ -2397,14 +2401,58 @@
         const menu = document.getElementById('sideMenu'); if (menu.classList.contains('open')) toggleMenu();
         const cur = houseKey() ? (flatCode() || 'HOUSE') : '';
         const l = savedFlats().filter(f => f.code !== cur);
-        const row = (f, here) => `<div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="home"></span><span class="ri-label">${escapeHTML(f.name || f.code)}<span class="ri-sub">${here ? 'This flat · ' : ''}Code ${escapeHTML(f.code)}${f.user ? ' · ' + escapeHTML(f.user) : ''}</span></span>${here ? '' : `<button class="btn-pill interactive-btn" onclick="triggerHaptic(); flatOpen(${jsArg(f.code)})">Open</button><button class="btn-pill danger interactive-btn" aria-label="Forget this flat" onclick="triggerHaptic(); flatForget(${jsArg(f.code)})">Forget</button>`}</div>`;
-        document.getElementById('flatsList').innerHTML = (cur ? row({ code: cur, name: flatLabel(), user: currentUser }, true) : '') + l.map(f => row(f, false)).join('') || `<div class="row-item" style="cursor:default;"><span class="ri-label">No flats on this phone yet</span></div>`;
-        fillIcons(document.getElementById('flatsList'));
+        const c = (f) => escapeHTML(f.code);
+        const row = (f, here) => `<div class="row-item fl-row" data-code="${c(f)}" style="cursor:default;"><span class="ri-icon" data-ic="home"></span><span class="ri-label"><span translate="no">${escapeHTML(f.name || f.code)}</span><span class="ri-sub">${here ? 'This flat · ' : ''}Code <span translate="no">${c(f)}</span>${f.user ? ` · <span translate="no">${escapeHTML(f.user)}</span>` : ''}<b class="fl-new"></b></span><span class="ri-sub fl-next"></span></span><span class="fl-end"><span class="tag fl-bal"></span>${here ? '' : `<span class="fl-btns"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); flatOpen(${jsArg(f.code)})">Open</button><button class="btn-pill danger interactive-btn" aria-label="Forget this flat" onclick="triggerHaptic(); flatForget(${jsArg(f.code)})">Forget</button></span>`}</span></div>`;
+        document.getElementById('flatsList').innerHTML = (cur && l.length ? `<div id="flatsSum" class="fl-sum"><div class="card-meta">Across your ${l.length + 1} flats</div><div class="fl-sum-v">…</div><div class="card-meta fl-sum-sub"></div></div>` : '')
+            + ((cur ? row({ code: cur, name: flatLabel(), user: currentUser }, true) : '') + l.map(f => row(f, false)).join('') || `<div class="row-item" style="cursor:default;"><span class="ri-label">No flats on this phone yet</span></div>`);
+        fillIcons(document.getElementById('flatsList')); flatsPeekFill();
         const fc = document.getElementById('fjCode'); if (!fc.value && linkFlat && linkFlat !== cur) fc.value = linkFlat;
         flatSay('flatsMsg', '');
         document.getElementById('flatsOverlay').style.display = 'flex';
     }
     function closeFlats() { document.getElementById('flatsOverlay').style.display = 'none'; }
+    /** One flat's data, for you: your balance there, changes by others since you last looked, the next event or dated note */
+    function flatPeek(data, user, seen) {
+        if (!data || typeof data !== 'object' || !Array.isArray(data.users)) return null;
+        const keep = db; db = data; // (the same sums the app does for the flat on screen)
+        try {
+            const o = outstandingFor(user);
+            const news = (Array.isArray(data.auditLog) ? data.auditLog : []).filter(a => a && a.t > (Number(seen) || Date.now()) && !a.quiet && a.by !== user).length;
+            const now = Date.now(), all = calItems(isoDay(now), isoDay(now + 30 * 864e5)); let next = null;
+            Object.keys(all).sort().some(day => { const it = all[day].find(x => x.kind === 'event' || x.kind === 'note'); if (it) next = { day, title: it.title }; return !!next; });
+            return { total: o.total, news, next };
+        } catch (e) { return null; } finally { db = keep; }
+    }
+    let flatsPeekRun = 0;
+    async function flatsPeekFill() {
+        const run = ++flatsPeekRun, cur = houseKey() ? (flatCode() || 'HOUSE') : '', { fmt } = viewMoney(), got = [];
+        const put = (code, p) => {
+            const r = document.querySelector(`#flatsList .fl-row[data-code="${code}"]`); if (!r) return; got.push(p);
+            const bal = r.querySelector('.fl-bal'), nw = r.querySelector('.fl-new'), nx = r.querySelector('.fl-next');
+            if (!p) { nx.textContent = "Couldn't load - open it to see"; return; }
+            bal.className = 'tag fl-bal ' + (p.total < -0.01 ? 'danger' : p.total > 0.01 ? 'success' : '');
+            bal.textContent = Math.abs(p.total) <= 0.01 ? 'All square' : p.total < 0 ? `You owe ${fmt(-p.total)}` : `You're owed ${fmt(p.total)}`;
+            nw.textContent = p.news ? ` · ${p.news} new` : '';
+            const day = p.next ? (p.next.day === isoDay(Date.now()) ? 'Today' : p.next.day === isoDay(Date.now() + 864e5) ? 'Tomorrow' : FMT_DAY.format(new Date(p.next.day + 'T12:00'))) : '';
+            nx.setAttribute('translate', 'no'); // (the title is as typed; the words around it in the language)
+            nx.textContent = p.next ? `${l10nOrSame('Next')}: ${p.next.title} · ${l10nOrSame(day)}` : l10nOrSame('Nothing coming up');
+        };
+        if (cur) put(cur, flatPeek(db, currentUser, Date.now()));
+        await Promise.all(savedFlats().filter(f => f.code !== cur).map(async f => {
+            let p = null;
+            try {
+                const h = { 'X-House-Key': f.key }; if (f.code !== 'HOUSE') h['X-Flat'] = f.code; if (f.device) h['X-Device-Token'] = f.device; if (f.user) h['X-House-User'] = encodeURIComponent(f.user);
+                const res = await fetch(`${API_URL}/db`, { headers: h, cache: 'no-store' });
+                if (res.ok) { const d = await res.json(); p = flatPeek(d && d.record ? d.record : d, f.user, f.seen); }
+            } catch (e) { /* offline */ }
+            if (run === flatsPeekRun) put(f.code, p);
+        }));
+        const sum = document.getElementById('flatsSum'); if (!sum || run !== flatsPeekRun) return;
+        const ok = got.filter(Boolean), total = Math.round(ok.reduce((s, p) => s + p.total, 0) * 100) / 100, news = ok.reduce((s, p) => s + p.news, 0);
+        const v = sum.querySelector('.fl-sum-v'); v.textContent = Math.abs(total) <= 0.01 ? 'All square' : total < 0 ? `You owe ${fmt(-total)}` : `You're owed ${fmt(total)}`;
+        v.style.color = total < -0.01 ? 'var(--danger)' : total > 0.01 ? 'var(--success)' : '';
+        sum.querySelector('.fl-sum-sub').textContent = news ? `${news} new since you last looked` : 'Nothing new since you last looked';
+    }
     function flatOpen(code) { const f = savedFlats().find(x => x.code === code); if (f) enterFlat(f.code, f.key, f.user, f.device, appLocked); }
     function flatForget(code) { const f = savedFlats().find(x => x.code === code); if (f) flatUnregister(f); setSavedFlats(savedFlats().filter(x => x.code !== code)); openFlats(); }
     /** Stop a flat this phone forgot from sending it notifications (same register/unregister as Settings, with that flat's password). */
@@ -2905,6 +2953,7 @@
     function l10nNameRe() {
         const u = (db && Array.isArray(db.users) ? db.users : []).filter(x => typeof x === 'string' && x.length > 1);
         const k = u.join('\u0001'); if (k === l10nNamesKey) return l10nNames;
+        if (L10N && k) setTimeout(() => l10nTree(document.body), 0); // (lines with a name in them)
         l10nNamesKey = k; l10nNames = u.length ? new RegExp('(?<![\\p{L}\\p{N}])(' + u.slice().sort((a, b) => b.length - a.length).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\p{L}\\p{N}])', 'gu') : null;
         return l10nNames;
     }
@@ -2927,8 +2976,9 @@
         const out = t.replace(/\p{L}+/gu, (w) => { const v = L10N.words.get(w.toLowerCase()); if (v == null) { ok = false; return w; } any = true; return v; });
         return ok && any ? (L10N.rtl ? out.replace(/,/g, '،') : out).replace(/\s{2,}/g, ' ').trim() : null;
     }
-    /** The pack's text for one piece of English, or null */
-    function l10nText(raw) {
+    /** The pack's text for one piece of English, or null (right to left: → becomes ←, the way the line reads) */
+    function l10nText(raw) { const o = l10nText1(raw); return o != null && L10N && L10N.rtl ? o.replace(/→/g, '←') : o; }
+    function l10nText1(raw) {
         if (!L10N) return null;
         const t = raw.replace(/\s+/g, ' ').trim(); if (!t || !/\p{L}/u.test(t)) return null;
         const caps = t.length > 1 && t === t.toUpperCase() && /[A-Z]/.test(t);
@@ -2944,7 +2994,10 @@
             let out = L10N.exact.get(tpl); if (out == null) out = L10N.lc.get(tpl.toLowerCase());
             if (out != null) return fit(out.replace(/\{(\d+)\}/g, (m, i) => { const v = vals[Number(i)]; if (v == null) return m; const w = /\p{L}/u.test(v) && !(l10nNameRe() && new RegExp('^' + l10nNameRe().source + '$', 'u').test(v)) ? l10nWords(v) : null; return w != null ? w : v; }));
         }
-        return l10nWords(t);
+        const w = l10nWords(t); if (w != null) return w;
+        // No line for it (a #tag or a name next to dates, "trip · 4 Oct → 3 Nov"): at least its dates in the language
+        let changed = false; const d = t.replace(L10N_DATE, (m) => { const x = l10nWords(m); if (x == null) return m; changed = true; return x; });
+        return changed ? d : null;
     }
     /** (for the translation tools) the key a piece of English is looked up by: as is, or with {0} {1}... lifted out */
     function l10nKey(raw) {
@@ -2986,7 +3039,7 @@
                 if (ph) { const v = vals[Number(ph[1])]; if (v == null) return; if (typeof v === 'string') { const w = /\p{L}/u.test(v) ? l10nWords(v) : null; nodes.push(document.createTextNode(w != null ? w : v)); } else nodes.push(v); }
                 else if (part) nodes.push(document.createTextNode(part));
             });
-            nodes.forEach(n => { if (n.nodeType === 3) { if (L10N.digits) n.data = toLocalDigits(n.data); l10nOut.set(n, n.data); } });
+            nodes.forEach(n => { if (n.nodeType === 3) { if (L10N.rtl) n.data = n.data.replace(/→/g, '←'); if (L10N.digits) n.data = toLocalDigits(n.data); l10nOut.set(n, n.data); } });
             const ref = document.createTextNode(''); el.insertBefore(ref, r.nodes[0]);
             nodes.forEach(n => el.insertBefore(n, ref));
             r.nodes.forEach(n => { if (n.nodeType === 3 && n.parentNode === el) n.remove(); });
@@ -3716,22 +3769,7 @@
         const menu = document.getElementById('sideMenu'); if (menu.classList.contains('open')) toggleMenu();
         document.getElementById('aboutVersion').innerText = `Version ${APP_VERSION}${testMode() ? ' · test mode' : ''}`;
         document.getElementById('aboutDeviceSub').innerText = `${isNativeApp() ? 'Android app' : 'Website'} · signed in as ${currentUser || 'nobody'}`;
-        document.getElementById('phoneChecks').innerHTML = phoneChecksHTML();
         document.getElementById('aboutOverlay').style.display = 'flex';
-    }
-    /* Admins: things tests can't check, to try on a real phone after each update. Ticks stay on this phone and clear with a new version */
-    const PHONE_CHECKS = ['A payment reminder shows Pay and Settle up, and Pay opens the payment link', 'Tapping a notification opens the right screen',
-        'On the day of an event you said Going to, a reminder arrives in the morning', 'Add expense and Add event: the buttons stay above the keyboard',
-        'Changing your photo: drag and zoom work, and it saves', "Going / Can't go, and tapping the faces shows who's going", 'Add to my calendar opens your calendar app'];
-    function phoneChecksRead() { try { const st = JSON.parse(localStorage.getItem('phone_checks') || '{}'); return st && st.v === APP_VERSION && Array.isArray(st.done) ? st.done.filter(Number.isInteger) : []; } catch (e) { return []; } }
-    function phoneChecksHTML() {
-        if (!isAdmin()) return ''; const done = phoneChecksRead();
-        return `<div class="group-label">Check on a phone · ${done.length} of ${PHONE_CHECKS.length}</div><div class="group">${PHONE_CHECKS.map((t, i) => `<label class="row-item check-row"><input type="checkbox"${done.includes(i) ? ' checked' : ''} onchange="phoneCheck(${i}, this.checked)"><span class="ri-label">${escapeHTML(t)}</span></label>`).join('')}</div><p class="card-meta" style="margin:6px 4px 0;">Ticks stay on this phone and clear with each new version.</p>`;
-    }
-    function phoneCheck(i, on) {
-        const done = phoneChecksRead().filter(x => x !== i); if (on) done.push(i); triggerHaptic();
-        try { localStorage.setItem('phone_checks', JSON.stringify({ v: APP_VERSION, done })); } catch (e) {}
-        const box = document.getElementById('phoneChecks'), lab = box && box.querySelector('.group-label'); if (lab) lab.textContent = `Check on a phone · ${done.length} of ${PHONE_CHECKS.length}`;
     }
     function closeAbout() { document.getElementById('aboutOverlay').style.display = 'none'; }
     // ---- Taps land where they started. On phones the tap's target is worked out again when the finger lifts; if the page moved
