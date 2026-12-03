@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.49.2">
+    <meta name="app-version" content="7.50.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -77,6 +77,8 @@
     
     <style>
         /* ===== v7.17 design: "modern banking app" ===== */
+        @font-face { font-family: 'Noto Nastaliq Urdu'; font-style: normal; font-display: swap; font-weight: 400 700; src: url('fonts/nastaliq-urdu.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFF; }
+        @font-face { font-family: 'Noto Naskh Arabic'; font-style: normal; font-display: swap; font-weight: 400 700; src: url('fonts/naskh-arabic.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFF; }
         @font-face { font-family: 'Inter'; font-style: normal; font-display: swap; font-weight: 100 800; src: url('fonts/inter.woff2') format('woff2-variations'), url('fonts/inter.woff2') format('woff2'); }
 
         :root {
@@ -826,6 +828,12 @@
         /* Urdu and Pashto: each piece of text runs right to left (and lines up on the right) inside its box; the layout stays */
         html[data-rtl] body :is(p, h1, h2, h3, h4, label, small, b, strong, span, div, button, li, a, option, select, td, th) { unicode-bidi: plaintext; }
         html[data-rtl] body { line-height: 1.55; }
+        html[lang="ur"] body { font-family: 'Inter', 'Noto Nastaliq Urdu', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.9; }
+        html[lang="ps"] body { font-family: 'Inter', 'Noto Naskh Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.7; }
+        /* Right to left: rows start on the right (icon there, arrow on the left pointing left); arrows point the way you read */
+        html[data-rtl] :is(.row-item, .warn-banner, .cal-head, .cal-grid) { direction: rtl; }
+        html[data-rtl] :is([data-ic="chev"], [data-ic="chevl"]) svg, html[data-rtl] .cal-nav svg, html[data-rtl] .lightbox-nav svg { transform: scaleX(-1); }
+        html[data-rtl] #lightboxPrev { left: auto; right: 12px; } html[data-rtl] #lightboxNext { right: auto; left: 12px; }
         html[data-rtl] #heroTotalLabel { text-align: left; } /* (the day badge sits on the right) */
         .health-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
         .health-row:last-child { border-bottom: none; }
@@ -1730,6 +1738,10 @@
                 <span class="ri-icon" data-ic="globe"></span><span class="ri-label">Language<span class="ri-sub">Only on this phone</span></span>
                 <select id="langSelect" class="lang-select interactive-btn" translate="no" aria-label="Language" onchange="triggerHaptic(); setLang(this.value)"></select>
             </div>
+            <div id="digitsRow" class="row-item interactive-btn" style="display:none;" onclick="triggerHaptic(); setLocalDigits(!localDigits())">
+                <span class="ri-icon" data-ic="hash"></span><span class="ri-label">Numbers as ۱۲۳<span class="ri-sub">Instead of 123. Only on this phone</span></span>
+                <span class="toggle-switch"><input type="checkbox" aria-label="Numbers as ۱۲۳" id="digitsInput" style="pointer-events:none;"><span class="toggle-slider" style="pointer-events:none;"></span></span>
+            </div>
             <div class="row-item" style="cursor:default; flex-wrap:wrap;">
                 <span class="ri-icon" data-ic="text"></span><span class="ri-label">Text size<span class="ri-sub">Only on this phone</span></span>
                 <div class="seg" role="tablist" aria-label="Text size" style="width:100%; margin:8px 0 0;"><button data-text-size="small" class="interactive-btn" onclick="setTextSize('small')"><span style="font-size:0.8em;">Small</span></button><button data-text-size="normal" class="interactive-btn" onclick="setTextSize('normal')">Normal</button><button data-text-size="large" class="interactive-btn" onclick="setTextSize('large')"><span style="font-size:1.12em;">Large</span></button></div>
@@ -2233,7 +2245,7 @@
 </main>
 <div id="addBackdrop" onclick="triggerHaptic(); navBack()"></div>
 <div id="tabGlass" aria-hidden="true"></div>
-<div id="selBar" role="toolbar" aria-label="Selected expenses"><span id="selN" class="sb-n"></span><button class="btn-pill sb-act interactive-btn" onclick="triggerHaptic(); selTag()"><span class="ic" data-ic="hash"></span>Tag</button><button class="btn-pill danger sb-act interactive-btn" onclick="triggerHaptic(); selDelete()"><span class="ic" data-ic="trash"></span>Delete</button><button class="icon-chip interactive-btn" aria-label="Stop selecting" onclick="triggerHaptic(); endSelect()" data-ic="x"></button></div>
+<div id="selBar" role="toolbar" aria-label="Selected expenses"><span id="selN" class="sb-n"></span><button id="selCatBtn" class="btn-pill sb-act interactive-btn" style="display:none;" onclick="triggerHaptic(); selCat()"><span class="ic" data-ic="list"></span>Category</button><button class="btn-pill sb-act interactive-btn" onclick="triggerHaptic(); selTag()"><span class="ic" data-ic="hash"></span>Tag</button><button class="btn-pill danger sb-act interactive-btn" onclick="triggerHaptic(); selDelete()"><span class="ic" data-ic="trash"></span>Delete</button><button class="icon-chip interactive-btn" aria-label="Stop selecting" onclick="triggerHaptic(); endSelect()" data-ic="x"></button></div>
 <div id="bottomFade" aria-hidden="true"></div>
 <button id="jumpTop" class="interactive-btn" aria-label="Jump to top (drag to move it)" tabindex="-1" onclick="if (Date.now() - jumpDragEnd < 400) return; triggerHaptic(); jumpToTop()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></button>
 
@@ -2314,7 +2326,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.49.2";
+    const APP_VERSION = "7.50.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -2692,10 +2704,10 @@
     // Tell the Worker "this browser belongs to <user>" (skipped if nothing changed since the last time)
     async function registerWebPush(sub) {
         if (!sub || !houseKey() || !currentUser || flatMoved()) return;
-        const token = JSON.stringify(sub); const sig = [token, currentUser, houseKey(), flatCode()].join('|');
+        const token = JSON.stringify(sub); const sig = [token, currentUser, houseKey(), flatCode(), langNow()].join('|'); // (notifications come in this phone's language)
         try { if (sessionStorage.getItem('hx_wreg') === sig) return; } catch (e) {}
         try {
-            const r = noteDeviceToken(await fetch(`${API_URL}/register`, { method: 'POST', headers: apiHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ token, user: currentUser, platform: 'web' }) }));
+            const r = noteDeviceToken(await fetch(`${API_URL}/register`, { method: 'POST', headers: apiHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ token, user: currentUser, platform: 'web', lang: langNow() }) }));
             if (r.ok) { try { sessionStorage.setItem('hx_wreg', sig); } catch (e) {} }
         } catch (e) {}
     }
@@ -2865,7 +2877,28 @@
         if (reload) location.reload();
         return true;
     }
-    function langSelectsSync() { ['langSelect', 'lockLang'].forEach(i => { const el = document.getElementById(i); if (el) el.innerHTML = langOptionsHTML(langNow()); }); }
+    function langSelectsSync() {
+        ['langSelect', 'lockLang'].forEach(i => { const el = document.getElementById(i); if (el) el.innerHTML = langOptionsHTML(langNow()); });
+        const row = document.getElementById('digitsRow'); if (row) row.style.display = digitsLang() ? '' : 'none';
+        const box = document.getElementById('digitsInput'); if (box) box.checked = localDigits();
+    }
+    // ---- Numbers as ۱۲۳ (Urdu and Pashto, if chosen on this phone): every number on screen. What's typed stays 0-9. ----
+    const digitsLang = () => ['ur', 'ps'].includes(langNow());
+    function localDigits() { try { return digitsLang() && localStorage.getItem('house_digits') === '1'; } catch (e) { return false; } }
+    function setLocalDigits(on) { safeSetStorage('house_digits', on ? '1' : '0'); location.reload(); }
+    const toLocalDigits = (s) => s.replace(/[0-9]/g, (d) => String.fromCharCode(0x6F0 + Number(d)));
+    // ---- Urdu / Arabic digits typed in a box that takes amounts (۱۲٫۵۰, ١٢.٥): the same as 12.50 ----
+    const DIGIT_BOXES = '#amtInput, #autoText, #edAmt, input[inputmode="decimal"], input[inputmode="numeric"], input[type="number"]';
+    function asciiDigits(s) {
+        return s.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (c) => String(c.charCodeAt(0) - (c.charCodeAt(0) >= 0x6F0 ? 0x6F0 : 0x660)))
+            .replace(/(\d)[\u066B\u06D4](?=\d)/g, '$1.').replace(/(\d)\u066C(?=\d)/g, '$1,');
+    }
+    document.addEventListener('input', (e) => { // (before the box's own handlers: they only ever see 0-9)
+        const el = e.target; if (!el || !el.matches || !el.matches(DIGIT_BOXES)) return;
+        const v = el.value, w = asciiDigits(v); if (w === v) return;
+        let a = null, b = null; try { a = el.selectionStart; b = el.selectionEnd; } catch (x) { /* number boxes have no caret */ }
+        el.value = w; if (a != null) try { el.setSelectionRange(a, b); } catch (x) {}
+    }, true);
     const L10N_SKIP = 'script, style, textarea, svg, [translate="no"], .card-text, .np-thumb, .shop-text, .poll-opt'; // (what people typed)
     const L10N_ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
     let l10nNames = null, l10nNamesKey = '';
@@ -2953,7 +2986,7 @@
                 if (ph) { const v = vals[Number(ph[1])]; if (v == null) return; if (typeof v === 'string') { const w = /\p{L}/u.test(v) ? l10nWords(v) : null; nodes.push(document.createTextNode(w != null ? w : v)); } else nodes.push(v); }
                 else if (part) nodes.push(document.createTextNode(part));
             });
-            nodes.forEach(n => { if (n.nodeType === 3) l10nOut.set(n, n.data); });
+            nodes.forEach(n => { if (n.nodeType === 3) { if (L10N.digits) n.data = toLocalDigits(n.data); l10nOut.set(n, n.data); } });
             const ref = document.createTextNode(''); el.insertBefore(ref, r.nodes[0]);
             nodes.forEach(n => el.insertBefore(n, ref));
             r.nodes.forEach(n => { if (n.nodeType === 3 && n.parentNode === el) n.remove(); });
@@ -2965,8 +2998,10 @@
     function l10nNode(n) {
         if (l10nOut.get(n) === n.data) return;
         const p = n.parentElement; if (!p || p.closest(L10N_SKIP)) return;
-        const out = l10nText(n.data); if (out == null) return;
-        const lead = n.data.match(/^\s*/)[0], trail = n.data.match(/\s*$/)[0], v = lead + out + trail;
+        const out = l10nText(n.data); if (out == null && !L10N.digits) return;
+        const lead = n.data.match(/^\s*/)[0], trail = n.data.match(/\s*$/)[0];
+        let v = out == null ? n.data : lead + out + trail; if (L10N.digits) v = toLocalDigits(v);
+        if (out == null && v === n.data) return;
         l10nOut.set(n, v); if (n.data !== v) n.data = v;
     }
     const l10nAttrOut = new WeakMap();
@@ -2985,13 +3020,18 @@
         const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) l10nNode(n);
         L10N_ATTRS.forEach(a => { if (root.hasAttribute(a)) l10nAttr(root, a); root.querySelectorAll('[' + a + ']').forEach(el => l10nAttr(el, a)); });
     }
-    function l10nStart() {
-        const id = langNow(); if (id === 'en') return;
-        const d = langPackRead(id); if (!d) { langPackLoad(id).then(() => location.reload(), () => {}); return; } // (the flat's language, not here yet)
+    /** A language pack (its JSON) ready for l10nText */
+    function l10nPack(id, d) {
         const exact = new Map(), lc = new Map();
         Object.keys(d).forEach(k => { if (typeof d[k] === 'string' && d[k] && k !== '__words') { const kk = k.replace(/\s+/g, ' ').trim(); exact.set(kk, d[k]); lc.set(kk.toLowerCase(), d[k]); } });
         const words = new Map(); const w = d.__words && typeof d.__words === 'object' ? d.__words : {}; Object.keys(w).forEach(k => { if (typeof w[k] === 'string') words.set(k.toLowerCase(), w[k]); });
-        const L = LANGS.find(l => l.id === id); L10N = { id, exact, lc, words, rtl: !!L.rtl };
+        const L = LANGS.find(l => l.id === id) || {};
+        return { id, exact, lc, words, rtl: !!L.rtl, digits: id === langNow() && localDigits() };
+    }
+    function l10nStart() {
+        const id = langNow(); if (id === 'en') return;
+        const d = langPackRead(id); if (!d) { langPackLoad(id).then(() => location.reload(), () => {}); return; } // (the flat's language, not here yet)
+        const L = LANGS.find(l => l.id === id); L10N = l10nPack(id, d);
         document.documentElement.lang = id; if (L.rtl) document.documentElement.setAttribute('data-rtl', '');
         l10nTree(document.body);
         new MutationObserver((ms) => { for (const m of ms) {
@@ -5539,18 +5579,34 @@
                 const [y, m, d] = day.split('-').map(Number), tm = /^\d{2}:\d{2}$/.test(it.time || '') ? it.time.split(':').map(Number) : null;
                 const src = it.rsvp ? (it.rsvp[0] === 'event' ? db.events : db.notices) : null, x = Array.isArray(src) ? src.find(v => v && v.id === it.rsvp[1]) : null;
                 const r = x && x.rsvp && typeof x.rsvp === 'object' ? x.rsvp : {}, going = Object.keys(r).filter(u => r[u] === 1);
-                items.push({ t: new Date(y, m - 1, d, tm ? tm[0] : 12, tm ? tm[1] : 0).getTime(), allDay: !tm, title: it.title, sub: going.length ? `${going.length} going${going.includes(currentUser) ? " · you're going" : ''}` : '' });
+                items.push({ t: new Date(y, m - 1, d, tm ? tm[0] : 12, tm ? tm[1] : 0).getTime(), allDay: !tm, title: it.title, sub: going.length ? l10nOrSame(`${going.length} going${going.includes(currentUser) ? " · you're going" : ''}`) : '' });
             }));
             const sig = JSON.stringify(items); if (sig === lastEvWidgetSig && Date.now() - lastEvWidgetT < 60000) return;
             lastEvWidgetSig = sig; lastEvWidgetT = Date.now();
             window.updateEventWidget({ items, t: Date.now() });
         } catch (e) { console.warn('event widget update failed', e); }
     }
+    /** Text in the language on screen, for things drawn outside the page (widgets): as is in English */
+    function l10nOrSame(s) { const o = L10N ? l10nText(String(s)) : null; return o == null ? String(s) : o; }
+    /** The words the widgets and the long-press shortcuts use (Android app), in the app's language: sent once a start */
+    const NATIVE_TEXT = ['Open the app to load', 'Updated just now', 'Updated a minute ago', 'Updated {0} minutes ago', 'Updated an hour ago', 'Updated {0} hours ago',
+        'Updated a day ago', 'Updated {0} days ago', 'Shopping list', 'Shopping list · {0} to buy', 'Nothing to buy', 'Coming up', 'Nothing coming up', 'Today', 'Tomorrow',
+        'Money', 'Notes and events', 'Reminders', 'Other updates', 'Expenses, payments and settling up', 'Notes, polls and the calendar', 'Things added to the shopping list', 'Payments due, events today, meter readings']; // (+ the notification types in the phone's settings)
+    const NATIVE_WORDS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    let nativeTextSent = '';
+    function feedNativeText() {
+        if (!isNativeApp() || typeof window.updateNativeText !== 'function') return;
+        const id = langNow(); if (nativeTextSent === id) return; nativeTextSent = id;
+        const key = (k) => { if (!L10N) return k; const o = L10N.exact.get(k) ?? L10N.lc.get(k.toLowerCase()); return o == null ? k : o; };
+        const text = {}; NATIVE_TEXT.forEach(k => { text[k] = key(k); }); NATIVE_WORDS.forEach(w => { text[w] = (L10N && l10nWords(w)) || w; });
+        const sc = (id, short, long, link) => ({ id, short: l10nOrSame(short), long: l10nOrSame(long), link });
+        try { window.updateNativeText({ text, shortcuts: [sc('add_expense', 'Add expense', 'Add an expense', 'houseexpenses://add'), sc('shopping', 'Shopping list', 'Open the shopping list', 'houseexpenses://shopping'), sc('settle', 'Settle up', 'What you owe and are owed', 'houseexpenses://settle'), sc('notices', 'Notices', 'Open the noticeboard', 'houseexpenses://notices')] }); } catch (e) { console.warn('widget text', e); }
+    }
     function feedShopWidget() { // not "updateShopWidget": that is the name native-shim.js gives the bridge
         if (!isNativeApp() || typeof window.updateShopWidget !== 'function' || !localDbLoaded) return;
         try {
             const todo = (db.shopping || []).filter(s => !s.done && !s.na).sort((a, b) => b.t - a.t);
-            const items = todo.slice(0, 12).map(s => s.text + (s.claimBy ? ` (${s.claimBy === currentUser ? 'you' : s.claimBy})` : ''));
+            const items = todo.slice(0, 12).map(s => s.text + (s.claimBy ? ` (${s.claimBy === currentUser ? l10nOrSame('you') : s.claimBy})` : ''));
             const sig = todo.length + '|' + items.join('|'); if (sig === lastShopWidgetSig && Date.now() - lastShopWidgetT < 60000) return;
             lastShopWidgetSig = sig; lastShopWidgetT = Date.now();
             window.updateShopWidget({ count: todo.length, items, t: Date.now() });
@@ -5924,9 +5980,9 @@
         if (!isNativeApp() || typeof window.updateWidget !== 'function' || !currentUser || !localDbLoaded) return;
         try {
             const { fmt } = viewMoney(); const o = outstandingFor(currentUser);
-            const line = Math.abs(o.total) <= 0.01 ? 'All square' : o.total < 0 ? `You owe ${fmt(-o.total)}` : `You're owed ${fmt(o.total)}`;
+            const line = l10nOrSame(Math.abs(o.total) <= 0.01 ? 'All square' : o.total < 0 ? `You owe ${fmt(-o.total)}` : `You're owed ${fmt(o.total)}`);
             const names = Object.keys(o.people).filter(n => Math.abs(o.people[n].net) > 0.01);
-            const detail = names.length ? names.map(n => `${n} ${o.people[n].net < 0 ? '-' : '+'}${fmt(Math.abs(o.people[n].net))}`).join(' · ') : 'Nothing outstanding';
+            const detail = names.length ? names.map(n => `${n} ${o.people[n].net < 0 ? '-' : '+'}${fmt(Math.abs(o.people[n].net))}`).join(' · ') : l10nOrSame('Nothing outstanding');
             // Same text: still refresh now and then so "updated ... ago" stays honest
             const sig = [currentUser, line, detail].join('|'); if (sig === lastWidgetSig && Date.now() - lastWidgetT < 60000) return; lastWidgetSig = sig; lastWidgetT = Date.now();
             window.updateWidget({ user: currentUser, line, detail, owe: o.total < -0.01, t: Date.now() });
@@ -6390,6 +6446,7 @@
         html += item('file', 'Details', 'open') + item('share', 'Share', 'share') + item('plus', 'Add again', 'again');
         if (receiptArg) html += `<button class="ctx-item interactive-btn" role="menuitem" onclick="triggerHaptic(); closeCtx(); viewImg(${receiptArg})">${ico('image')}Receipt</button>`;
         if (mine) html += item('check', 'Select several', 'select') + item('edit', 'Edit', 'edit') + item('trash', 'Delete', 'delete', 'danger');
+        else if (isAdmin()) html += item('check', 'Select several', 'select'); // (admins: to change their category)
         const menu = document.getElementById('ctxMenu'); menu.innerHTML = html;
         const ov = document.getElementById('ctxOverlay'); ov.style.display = 'flex';
         // Next to the row: below it if there's room, else above; never off the screen
@@ -7160,37 +7217,48 @@
     }
     function lbBackdropTap(e) { if (e.target === e.currentTarget && scale <= 1.01 && Date.now() - lb.movedAt > 350) closeLightbox(e); }
 
+    // ---- Exports in this phone's language. xt(english) = the export's text. The PDF's built-in font only has Latin
+    //      letters, so an Urdu / Pashto PDF uses Roman Urdu / Roman Pashto; Excel and CSV use the language itself. ----
+    let xt = (s) => s;
+    async function exportLangStart(pdf) {
+        xt = (s) => s; const id = langNow(); if (id === 'en' || !L10N) return;
+        const use = pdf && L10N.rtl ? id + '-Latn' : id; let L = use === id ? L10N : null;
+        if (!L) { try { const r = await fetch(`lang/${use}.json?v=${APP_VERSION}`); if (r.ok) L = l10nPack(use, await r.json()); } catch (e) { /* offline: English */ } }
+        if (!L) return;
+        xt = (s) => { const keep = L10N; L10N = L; try { const o = l10nText(String(s)); return o == null ? String(s) : o; } finally { L10N = keep; } };
+    }
     async function downloadPDF(cycles) {
         cycles = cycles || exportCycles().slice(0, 1);
         showToast("GENERATING PDF...", 0);
         try {
+            await exportLangStart(true);
             const { jsPDF } = window.jspdf; const doc = new jsPDF(); const { sym: s0, rate } = viewMoney();
             const sym = s0 === '€' || s0 === '£' || s0 === '$' ? s0 : s0 + ' '; // the PDF's built-in font has these three
             const m = (v) => sym + (v * rate).toFixed(2);
             const pdfText = (t) => String(t == null ? '' : t).replace(/→/g, 'to').replace(/[^\x20-\x7E£€]/g, '');
             doc.setFontSize(18); doc.text("House Expenses", 14, 22);
-            doc.setFontSize(10); doc.setTextColor(100); doc.text(`Made ${new Date().toLocaleDateString('en-GB')} · ${cycles.length} cycle${cycles.length === 1 ? '' : 's'}`.replace('·', '-'), 14, 29); doc.setTextColor(0);
+            doc.setFontSize(10); doc.setTextColor(100); doc.text(pdfText(xt(`Made ${new Date().toLocaleDateString('en-GB')} · ${cycles.length} cycle${cycles.length === 1 ? '' : 's'}`).replace('·', '-')), 14, 29); doc.setTextColor(0);
             let y = 38;
             const need = (h) => { if (y + h > 282) { doc.addPage(); y = 20; } };
             if (cycles.length > 1) {
                 const all = cycles.reduce((s, c) => s + c.total, 0);
-                doc.setFontSize(12); doc.setFont(undefined, 'bold'); doc.text(`All selected cycles: ${m(all)}`, 14, y); doc.setFont(undefined, 'normal'); y += 10;
+                doc.setFontSize(12); doc.setFont(undefined, 'bold'); doc.text(pdfText(xt(`All selected cycles: ${m(all)}`)), 14, y); doc.setFont(undefined, 'normal'); y += 10;
             }
             cycles.forEach(c => {
                 need(30);
                 doc.setFillColor(238, 241, 245); doc.rect(12, y - 6, 186, 20, 'F');
-                doc.setFontSize(13); doc.setFont(undefined, 'bold'); doc.text(pdfText(c.plain), 14, y); doc.setFont(undefined, 'normal');
-                doc.setFontSize(11); doc.text(`Total ${m(c.total)}   -   Per head ${m(c.total / c.heads)} (${c.heads} people)   -   ${c.exps.length} expense${c.exps.length === 1 ? '' : 's'}`, 14, y + 8);
+                doc.setFontSize(13); doc.setFont(undefined, 'bold'); doc.text(pdfText(xt(c.plain)), 14, y); doc.setFont(undefined, 'normal');
+                doc.setFontSize(11); doc.text(pdfText([xt(`Total ${m(c.total)}`), xt(`Per head ${m(c.total / c.heads)} (${c.heads} people)`), xt(`${c.exps.length} expense${c.exps.length === 1 ? '' : 's'}`)].join('   -   ')), 14, y + 8);
                 y += 22;
                 // who paid what this cycle
                 const paid = {}; c.exps.forEach(ex => { paid[ex.name || '?'] = (paid[ex.name || '?'] || 0) + (Number(ex.amount) || 0); });
                 const names = Object.keys(paid).sort((a, b) => paid[b] - paid[a]);
-                if (names.length) { need(8); doc.setFontSize(9); doc.setTextColor(90); doc.text(pdfText('Paid: ' + names.map(n => `${n} ${m(paid[n])}`).join(', ')).slice(0, 120), 14, y); doc.setTextColor(0); y += 8; }
+                if (names.length) { need(8); doc.setFontSize(9); doc.setTextColor(90); doc.text(pdfText(xt('Paid') + ': ' + names.map(n => `${n} ${m(paid[n])}`).join(', ')).slice(0, 120), 14, y); doc.setTextColor(0); y += 8; }
                 doc.setFontSize(11);
                 c.exps.forEach(ex => {
                     need(14);
                     const desc = pdfText(String(ex.desc || '').replace(/\s+/g, ' ')).substring(0, 90);
-                    doc.text(pdfText(`${formatNiceDate(ex.date || c.start)} - ${ex.name || ''}`), 14, y); doc.text(m(Number(ex.amount) || 0), 196, y, { align: 'right' });
+                    doc.text(pdfText(`${xt(formatNiceDate(ex.date || c.start))} - ${ex.name || ''}`), 14, y); doc.text(m(Number(ex.amount) || 0), 196, y, { align: 'right' });
                     if (desc) { doc.setFontSize(9); doc.setTextColor(100); doc.text(desc, 14, y + 5); doc.setFontSize(11); doc.setTextColor(0); }
                     y += desc ? 13 : 8;
                 });
@@ -7797,37 +7865,66 @@
 
     // ---- Select many expenses (long-press → Select): move your own to a #tag, or delete them, in one go ----
     let selIds = null;
+    /** Which expenses you can tick: your own; admins any (Category works on all of them, Tag and Delete on your own) */
+    const canSel = (ex) => !!ex && (ex.name === currentUser || isAdmin());
     function startSelect(firstId) {
         selIds = new Set(); const ex = (db.expenses || []).find(e => e.id === firstId);
-        if (ex && ex.name === currentUser) selIds.add(firstId);
+        if (canSel(ex)) selIds.add(firstId);
         document.body.classList.add('selecting'); selSync();
     }
     function endSelect() { selIds = null; document.body.classList.remove('selecting'); selSync(); }
     function selSync() {
         const wrap = document.getElementById('currentExpensesWrapper'); if (!wrap) return;
-        if (selIds) { const have = new Set((db.expenses || []).filter(e => e.name === currentUser).map(e => e.id)); selIds.forEach(id => { if (!have.has(id)) selIds.delete(id); }); }
+        if (selIds) { const have = new Set((db.expenses || []).filter(canSel).map(e => e.id)); selIds.forEach(id => { if (!have.has(id)) selIds.delete(id); }); }
         wrap.classList.toggle('sel-mode', !!selIds);
         document.querySelectorAll('#expenseList .ex-row').forEach(r => {
             const ex = (db.expenses || []).find(e => e.id === r.dataset.id);
-            r.classList.toggle('mine', !!ex && ex.name === currentUser); r.classList.toggle('sel', !!selIds && selIds.has(r.dataset.id));
+            r.classList.toggle('mine', canSel(ex)); r.classList.toggle('sel', !!selIds && selIds.has(r.dataset.id));
         });
         const bar = document.getElementById('selBar'); if (!bar) return;
         bar.classList.toggle('on', !!selIds);
         if (selIds) {
-            document.getElementById('selN').textContent = selIds.size ? `${selIds.size} selected` : 'Tap your expenses';
+            document.getElementById('selN').textContent = selIds.size ? `${selIds.size} selected` : isAdmin() ? 'Tap expenses' : 'Tap your expenses';
             bar.querySelectorAll('.sb-act').forEach(b => { b.disabled = !selIds.size; b.style.opacity = selIds.size ? '1' : '0.45'; });
+            const cb = document.getElementById('selCatBtn'); if (cb) cb.style.display = isAdmin() ? '' : 'none';
         }
     }
     function selDelete() {
         if (!selIds || !selIds.size) return; const n = selIds.size;
         customConfirm(`Move ${n} expense${n === 1 ? '' : 's'} to the Recovery Vault?`, () => {
-            const ids = new Set(selIds); if (!Array.isArray(db.trash)) db.trash = [];
+            const ids = new Set(selIds); if (!Array.isArray(db.trash)) db.trash = []; let done = 0;
             db.expenses = (db.expenses || []).filter(e => {
                 if (!ids.has(e.id) || e.name !== currentUser) return true;
-                e.deletedAt = Date.now(); db.trash.push(e); logAudit("Deleted Expense", e.id); return false;
+                e.deletedAt = Date.now(); db.trash.push(e); logAudit("Deleted Expense", e.id); done++; return false;
             });
-            endSelect(); render(); executeActionWithSave(); showToast(`${n} moved to Vault`, 2200);
+            endSelect(); render(); if (done) executeActionWithSave();
+            showToast(done === n ? `${n} moved to Vault` : `${done} moved to Vault - only your own can be deleted`, 2600);
         });
+    }
+    // ---- Admins: one category for every ticked expense (anyone's). None picked = worked out from the words again ----
+    let selCatPick = new Set();
+    function selCatPillsHTML() {
+        return allCats().map(c => `<button type="button" class="cat-pill interactive-btn" aria-pressed="${selCatPick.has(c.id)}" onclick="selCatToggle(${jsArg(c.id)})"><span class="ce" aria-hidden="true">${escapeHTML(c.emo)}</span>${c.custom ? `<span translate="no">${escapeHTML(c.name)}</span>` : escapeHTML(c.name)}</button>`).join('');
+    }
+    function selCatToggle(id) { triggerHaptic(); if (selCatPick.has(id)) selCatPick.delete(id); else if (selCatPick.size < 6) selCatPick.add(id); const box = document.getElementById('selCatPills'); if (box) box.innerHTML = selCatPillsHTML(); }
+    function selCat() {
+        if (!selIds || !selIds.size || !isAdmin()) return; const n = selIds.size;
+        // (the same categories they all share already start picked)
+        const sets = (db.expenses || []).filter(e => selIds.has(e.id)).map(e => JSON.stringify(Array.isArray(e.cats) ? e.cats : []));
+        selCatPick = new Set(sets.length && sets.every(s => s === sets[0]) ? JSON.parse(sets[0]).filter(id => catById(id)) : []);
+        customConfirm(`<p style="margin:0 0 4px; font-weight:700;">${n === 1 ? 'Category for 1 expense' : `Category for ${n} expenses`}</p><p class="card-meta" style="margin:0 0 10px;">Pick up to 6. None picked: worked out from the words.</p><div id="selCatPills" class="cat-pills" style="justify-content:center;">${selCatPillsHTML()}</div>`, selCatApply);
+    }
+    function selCatApply() {
+        const ids = selIds; if (!ids || !isAdmin()) return;
+        const pick = [...selCatPick].filter(id => catById(id)).slice(0, 6); let n = 0;
+        (db.expenses || []).forEach(e => {
+            if (!ids.has(e.id)) return;
+            const old = JSON.stringify(Array.isArray(e.cats) ? e.cats : []);
+            if (pick.length) e.cats = [...pick]; else delete e.cats;
+            if (JSON.stringify(Array.isArray(e.cats) ? e.cats : []) !== old) n++;
+        });
+        if (n) logAudit(n === 1 ? 'Changed the category of 1 expense' : `Changed the category of ${n} expenses`, null, true);
+        endSelect(); render(); if (n) executeActionWithSave(); showToast(n ? `${n} changed` : 'Nothing changed', 2200);
     }
     function selTag() {
         if (!selIds || !selIds.size) return;
@@ -7853,7 +7950,7 @@
         if (!selIds) return; const r = e.target.closest && e.target.closest('#expenseList .ex-row'); if (!r) return;
         e.stopPropagation(); e.preventDefault();
         const ex = (db.expenses || []).find(x => x.id === r.dataset.id);
-        if (!ex || ex.name !== currentUser) { showToast("You can only select your own expenses", 2200); return; }
+        if (!canSel(ex)) { showToast("You can only select your own expenses", 2200); return; }
         triggerHaptic(); if (selIds.has(ex.id)) selIds.delete(ex.id); else selIds.add(ex.id); selSync();
     }, true);
     // Tap a picture in a list: that housemate's page
@@ -8097,19 +8194,20 @@
     /** Excel file (.xlsx) made on the phone with JSZip: an "Expenses" sheet (numbers as numbers, header frozen) and a "Totals" sheet */
     async function exportXLSX(cycles) {
         if (typeof JSZip === 'undefined') { showToast("Couldn't load the Excel maker - are you online?", 3000); return; }
-        cycles = cycles || exportCycles();
+        cycles = cycles || exportCycles(); await exportLangStart(false);
         const code = document.getElementById('currency').value; const rate = (rates[code] && rates[code] > 0) ? rates[code] : 1;
         const r2 = (v) => Math.round(v * rate * 100) / 100;
         const esc = (v) => String(v == null ? '' : v).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F￾￿]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-        const rows = [['Cycle', 'Date', 'Paid by', `Amount (${code})`, 'Description', 'Split between', 'Receipt']];
+        const rows = [[xt('Cycle'), xt('Date'), xt('Paid by'), `${xt('Amount')} (${code})`, xt('Description'), xt('Split between'), xt('Receipt')]];
         const add = (e, cycle, def) => {
             const custom = Array.isArray(e.involved) && e.involved.length > 0 && e.involved.length < (db.users || []).length;
-            rows.push([cycle, e.date || def || '', e.name || '', r2(Number(e.amount) || 0), String(e.desc || '').replace(/\r?\n/g, ' '), custom ? e.involved.join(', ') : 'Everyone', e.receipt ? 'Yes' : '']);
+            rows.push([cycle, e.date || def || '', e.name || '', r2(Number(e.amount) || 0), String(e.desc || '').replace(/\r?\n/g, ' '), custom ? e.involved.join(', ') : xt('Everyone'), e.receipt ? xt('Yes') : '']);
         };
-        cycles.forEach(c => c.exps.forEach(e => add(e, c.plain, c.start)));
-        const totals = [['Cycle', 'Expenses', `Total (${code})`, 'People', `Per head (${code})`]];
-        cycles.forEach(c => totals.push([c.plain, c.exps.length, r2(c.total), c.heads, r2(c.total / c.heads)]));
-        if (cycles.length > 1) { const all = cycles.reduce((s, c) => s + c.total, 0); totals.push(['All selected cycles', cycles.reduce((s, c) => s + c.exps.length, 0), r2(all), '', '']); }
+        cycles.forEach(c => c.exps.forEach(e => add(e, xt(c.plain), c.start)));
+        const totals = [[xt('Cycle'), xt('Expenses'), `${xt('Total')} (${code})`, xt('People'), `${xt('Per head')} (${code})`]];
+        cycles.forEach(c => totals.push([xt(c.plain), c.exps.length, r2(c.total), c.heads, r2(c.total / c.heads)]));
+        if (cycles.length > 1) { const all = cycles.reduce((s, c) => s + c.total, 0); totals.push([xt('All selected cycles'), cycles.reduce((s, c) => s + c.exps.length, 0), r2(all), '', '']); }
+        const sheetName = (s) => esc(String(s).replace(/[[\]:*?/\\]/g, ' ').slice(0, 31)) || 'Sheet'; // (Excel's rules for a tab's name)
         const sheetXML = (data, w, money) => {
             const body = data.map((r, ri) => `<row r="${ri + 1}">` + r.map((v, ci) => {
                 const ref = String.fromCharCode(65 + ci) + (ri + 1);
@@ -8123,7 +8221,7 @@
         const WS = 'application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml';
         zip.file('[Content_Types].xml', X + `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${WS}"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="${WS}"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`);
         zip.file('_rels/.rels', X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
-        zip.file('xl/workbook.xml', X + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Expenses" sheetId="1" r:id="rId1"/><sheet name="Totals" sheetId="2" r:id="rId3"/></sheets></workbook>');
+        zip.file('xl/workbook.xml', X + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="' + sheetName(xt('Expenses')) + '" sheetId="1" r:id="rId1"/><sheet name="' + sheetName(xt('Totals')) + '" sheetId="2" r:id="rId3"/></sheets></workbook>');
         zip.file('xl/_rels/workbook.xml.rels', X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
         zip.file('xl/styles.xml', X + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>');
         zip.file('xl/worksheets/sheet1.xml', X + sheetXML(rows, [30, 12, 14, 14, 46, 26, 9], [3]));
@@ -8810,21 +8908,21 @@
     }
     function csvRow(cells) { return cells.map(csvCell).join(',') + '\n'; }
 
-    function exportCSV(cycles) {
-        cycles = cycles || exportCycles();
+    async function exportCSV(cycles) {
+        cycles = cycles || exportCycles(); await exportLangStart(false);
         const sym = document.getElementById('currency').value; const rate = (rates[sym] && rates[sym] > 0) ? rates[sym] : 1;
-        const header = ['Date', 'Name', 'Amount', 'Currency', 'Description', 'Split Between', 'Status', 'Receipt URL'];
+        const header = [xt('Date'), xt('Name'), xt('Amount'), xt('Currency'), xt('Description'), xt('Split between'), xt('Status'), xt('Receipt link')];
         const expenseRow = (e, defaultDate, status) => {
             const custom = e.involved && e.involved.length > 0 && splitIsCustom(e);
-            const split = custom ? e.involved.join(' | ') : 'Active Cycle Default';
-            const receipt = Array.isArray(e.receipt) ? e.receipt.join(' | ') : (e.receipt || 'None');
+            const split = custom ? e.involved.join(' | ') : xt('Everyone');
+            const receipt = Array.isArray(e.receipt) ? e.receipt.join(' | ') : (e.receipt || xt('None'));
             return csvRow([e.date || defaultDate, e.name, (e.amount * rate).toFixed(2), sym, (e.desc || '').replace(/\r?\n/g, ' '), split, status, receipt]);
         };
-        let csv = "HOUSE EXPENSES EXPORT\n";
-        if (cycles.length > 1) csv += csvRow(['All Selected Cycles Total', (cycles.reduce((s, c) => s + c.total, 0) * rate).toFixed(2), sym]);
+        let csv = "HOUSE EXPENSES\n";
+        if (cycles.length > 1) csv += csvRow([xt('All selected cycles'), (cycles.reduce((s, c) => s + c.total, 0) * rate).toFixed(2), sym]);
         cycles.forEach(c => {
-            csv += '\n' + csvRow([`CYCLE: ${c.plain}`]) + csvRow(['Total', (c.total * rate).toFixed(2), sym]) + csvRow(['Per Head', (c.total / c.heads * rate).toFixed(2), sym, `${c.heads} people`]) + csvRow(header);
-            c.exps.forEach(e => { csv += expenseRow(e, c.start, c.key === 'cur' ? 'Current' : 'Archived'); });
+            csv += '\n' + csvRow([xt(c.plain)]) + csvRow([xt('Total'), (c.total * rate).toFixed(2), sym]) + csvRow([xt('Per head'), (c.total / c.heads * rate).toFixed(2), sym, xt(`${c.heads} people`)]) + csvRow(header);
+            c.exps.forEach(e => { csv += expenseRow(e, c.start, c.key === 'cur' ? xt('This cycle') : xt('Past cycle')); });
         });
         // BOM so Excel reads names/descriptions with non-English characters correctly
         const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }); const a = document.createElement('a'); a.setAttribute('href', window.URL.createObjectURL(blob)); a.setAttribute('download', `House_Expenses_${new Date().toLocaleDateString('en-GB').replace(/\//g, '-')}.csv`); a.click(); showToast("EXPORTED CSV", 2000);
@@ -9133,7 +9231,7 @@
             else m.addedNodes.forEach(syncIn);
         } }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
     })();
-    try { l10nStart(); } catch (e) { console.warn('language', e); } langSelectsSync();
+    try { l10nStart(); } catch (e) { console.warn('language', e); } langSelectsSync(); feedNativeText();
     navInstall(); // after every function above exists
     navSyncHistory(); // drop history entries left over from before a reload
     applyTheme(); // again now the Settings / menu controls exist
