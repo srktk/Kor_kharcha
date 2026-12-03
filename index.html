@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.54.0">
+    <meta name="app-version" content="7.55.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -1378,6 +1378,8 @@
         .acct-acts { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; margin-top: 8px; }
         .acct-panel { width: 100%; margin-top: 10px; padding: 12px; border-radius: 16px; background: var(--surface-2); }
         .acct-panel .acct-lead { margin-bottom: 10px; }
+        .how-pick { display: inline-flex; gap: 4px; margin-left: auto; } .how-pick .btn-pill.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .due-tag { margin-left: 6px; font-size: 0.7rem; vertical-align: middle; }
         .acct-dl { margin: 0 0 10px; display: inline-flex; align-items: center; gap: 6px; } .acct-dl .ic { width: 15px; height: 15px; display: inline-flex; }
         .acct-phone { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
         .acct-phone .ri-label { flex: 1; min-width: 0; }
@@ -1968,6 +1970,10 @@
                 <span class="ri-icon" data-ic="image"></span><span class="ri-label">Receipt needed<span class="ri-sub">Nobody can add an expense without a receipt photo</span></span>
                 <span class="toggle-switch"><input type="checkbox" aria-label="Receipt needed" id="needReceiptInput" style="pointer-events:none;"><span class="toggle-slider" style="pointer-events:none;"></span></span>
             </div>
+            <div class="row-item" style="cursor:default;">
+                <span class="ri-icon" data-ic="calendar"></span><span class="ri-label">Settle by<span class="ri-sub">Past months' payments are due by this day</span></span>
+                <select id="settleBySelect" class="interactive-btn" aria-label="Day of the month payments are due" onchange="triggerHaptic(); updateSettleBy()"></select>
+            </div>
             <button id="trashBtn" class="row-item interactive-btn" onclick="triggerHaptic(); openTrash();"><span class="ri-icon" data-ic="trash"></span><span class="ri-label">Recovery Vault<span class="ri-sub">Bring back deleted expenses</span></span><span class="ri-end" data-ic="chev"></span></button>
             <div class="row-item" style="cursor:default;">
                 <span class="ri-icon" data-ic="clock"></span><span class="ri-label">Keep deleted items for</span>
@@ -2367,7 +2373,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.54.0";
+    const APP_VERSION = "7.55.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -3780,6 +3786,7 @@
         if (!isOwner()) return;
         document.getElementById('smartRoundingInput').checked = smartRounding();
         document.getElementById('needReceiptInput').checked = !!db.needReceipt;
+        { const s = document.getElementById('settleBySelect'); s.innerHTML = `<option value="0">${l10nOrSame('Off')}</option>` + [...Array(28)].map((_, i) => `<option value="${i + 1}">${escapeHTML(l10nOrSame('{0} of the month').replace('{0}', ordinalDay(i + 1)))}</option>`).join(''); s.value = String(settleByDay()); }
         document.getElementById('trashExpirySelect').value = trashExpiryDays.toString();
         document.getElementById('testModeInput').checked = testMode();
         renderVersionRows();
@@ -3830,15 +3837,31 @@
        puts the expense back to everyone. Splits picked by hand (ex.awayOff, or a custom split) and past cycles are never touched. ---- */
     function awayList() { return (Array.isArray(db.away) ? db.away : []).filter(a => a && typeof a.who === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(a.from) && /^\d{4}-\d{2}-\d{2}$/.test(a.to)); }
     function exIsoDate(ex) { const p = String(ex.date || '').split('/'); return p.length === 3 ? `${p[2]}-${p[1].padStart(2, '0')}-${p[0].padStart(2, '0')}` : ''; }
+    /** (7.54) db.movedIn = { name: 'YYYY-MM-DD' }: the day someone moved in, when that was during this cycle */
+    function movedInMap() { const o = db && db.movedIn && typeof db.movedIn === 'object' && !Array.isArray(db.movedIn) ? db.movedIn : {}; const out = {}; Object.keys(o).forEach(u => { if (/^\d{4}-\d{2}-\d{2}$/.test(String(o[u])) && (db.users || []).includes(u)) out[u] = o[u]; }); return out; }
+    function setMovedIn(u) {
+        if (!isAdmin()) return; const cur = movedInMap()[u] || isoDay(Date.now());
+        customPrompt(`When did <b>${escapeHTML(u)}</b> move in?<br><span style="font-size:0.8rem; font-weight:normal; color:var(--text-muted);">Bills from before that day aren't split with them. Clear it if they were here all cycle.</span>`, cur, (val) => {
+            if (val === null) return; const v = String(val).trim();
+            if (v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) { showToast('Pick a day', 2000); return; }
+            if (!db.movedIn || typeof db.movedIn !== 'object' || Array.isArray(db.movedIn)) db.movedIn = {};
+            const [y, m, d] = (v || '2000-01-01').split('-').map(Number);
+            if (v && v > exIsoDate({ date: db.startDate })) { db.movedIn[u] = v; logAudit(`${u} moved in on ${FMT_DM.format(new Date(y, m - 1, d))}: earlier bills this cycle aren't split with them`, null, true); }
+            else { delete db.movedIn[u]; logAudit(`${u} is in every bill this cycle`, null, true); }
+            executeActionWithSave(); render(); openManageUsersList();
+        });
+        const inp = document.getElementById('promptInput'); if (inp) { inp.type = 'date'; inp.max = isoDay(Date.now()); inp.value = cur; }
+    }
     function applyAway() {
         if (!db || !Array.isArray(db.expenses)) return;
         const aw = awayList(); const active = db.activeUsers && db.activeUsers.length ? db.activeUsers : (db.users || []);
+        const mi = movedInMap(); // (7.54) someone who moved in mid-cycle: not in what was bought before that day
         db.expenses.forEach(ex => {
             if (!ex || typeof ex !== 'object' || ex.awayOff) return;
             const isDefault = !splitIsCustom(ex);
             if (!isDefault && !ex.awayAdj) return; // a split someone picked
             const day = exIsoDate(ex);
-            const away = day ? active.filter(u => aw.some(a => a.who === u && a.from <= day && day <= a.to)) : [];
+            const away = day ? active.filter(u => aw.some(a => a.who === u && a.from <= day && day <= a.to) || (mi[u] && day < mi[u])) : [];
             if (away.length && away.length < active.length) {
                 const inv = active.filter(u => !away.includes(u));
                 if (JSON.stringify(ex.involved) !== JSON.stringify(inv)) ex.involved = inv;
@@ -4612,6 +4635,27 @@
         if (smartRounding()) delete db.smartRounding; else db.smartRounding = true;
         document.getElementById('smartRoundingInput').checked = smartRounding();
         logAudit(smartRounding() ? "Turned on smart rounding (settle-ups to 10p)" : "Turned off smart rounding", null, true); render(); executeActionWithSave();
+    }
+    /** (7.54) db.settleBy = 1..28: the day of the month by which a cycle that has ended should be paid up */
+    function settleByDay() { const n = Number(db && db.settleBy); return Number.isInteger(n) && n >= 1 && n <= 28 ? n : 0; }
+    function ordinalDay(n) { if (langNow() !== 'en') return String(n); return n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'); }
+    function updateSettleBy() {
+        const n = Number(document.getElementById('settleBySelect').value) || 0;
+        if (n) db.settleBy = n; else delete db.settleBy;
+        logAudit(n ? `Payments are now due by the ${ordinalDay(n)} of the month` : 'Payments have no due day any more', null, true); render(); executeActionWithSave();
+    }
+    /** When a cycle that ended on `end` (dd/mm/yyyy) should be paid by: the first settle-by day after it ended */
+    function settleDue(end) {
+        const D = settleByDay(); if (!D) return null; const p = String(end || '').split('/'); if (p.length !== 3) return null;
+        const e = new Date(+p[2], +p[1] - 1, +p[0]); if (isNaN(e)) return null;
+        let due = new Date(e.getFullYear(), e.getMonth(), D); if (due <= e) due = new Date(e.getFullYear(), e.getMonth() + 1, D);
+        return due;
+    }
+    function dueTagHTML(end) {
+        const due = settleDue(end); if (!due) return '';
+        const t0 = new Date(); t0.setHours(0, 0, 0, 0); const days = Math.round((due - t0) / 864e5);
+        const txt = days > 1 ? `Due in ${days} days` : days === 1 ? 'Due tomorrow' : days === 0 ? 'Due today' : `Late · was due ${FMT_DM.format(due)}`;
+        return `<span class="tag${days < 0 ? ' danger' : ''} due-tag">${txt}</span>`;
     }
     function toggleNeedReceipt() { // (7.53) one setting for the whole house
         if (db.needReceipt) delete db.needReceipt; else db.needReceipt = true;
@@ -5737,7 +5781,18 @@
     // Android shopping list widget: what's still to buy, newest first, with who's getting it
     let lastShopWidgetSig = '', lastShopWidgetT = 0;
     // ---- "Coming up" widget (Android app): the next events and dated notes, with who's going ----
-    let lastEvWidgetSig = '', lastEvWidgetT = 0;
+    let lastEvWidgetSig = '', lastEvWidgetT = 0, lastNoteWidgetSig = '';
+    /** (7.54) The notes widget: the newest pinned note, or else the newest note */
+    function feedNoteWidget() {
+        if (!isNativeApp() || typeof window.updateNoteWidget !== 'function' || !localDbLoaded || !currentUser) return;
+        try {
+            const list = liveNotices().filter(n => n && typeof n.text === 'string' && n.text.trim()).sort((a, b) => (b.t || 0) - (a.t || 0));
+            const pick = list.find(n => n.pinned) || list[0];
+            const d = { text: pick ? pick.text.trim().slice(0, 400) : '', by: pick ? String(pick.by || '').slice(0, 30) : '', pinned: !!(pick && pick.pinned) };
+            const sig = JSON.stringify(d); if (sig === lastNoteWidgetSig) return; lastNoteWidgetSig = sig;
+            window.updateNoteWidget(Object.assign(d, { t: Date.now() }));
+        } catch (e) { console.warn('note widget update failed', e); }
+    }
     function feedEventWidget() {
         if (!isNativeApp() || typeof window.updateEventWidget !== 'function' || !localDbLoaded || !currentUser) return;
         try {
@@ -5760,7 +5815,7 @@
     const NATIVE_TEXT = ['Open the app to load', 'Updated just now', 'Updated a minute ago', 'Updated {0} minutes ago', 'Updated an hour ago', 'Updated {0} hours ago',
         'Updated a day ago', 'Updated {0} days ago', 'Shopping list', 'Shopping list · {0} to buy', 'Nothing to buy', 'Coming up', 'Nothing coming up', 'Today', 'Tomorrow',
         'Money', 'Notes and events', 'Reminders', 'Other updates', 'Expenses, payments and settling up', 'Notes, polls and the calendar', 'Things added to the shopping list', 'Payments due, events today, meter readings',
-        'Mark as bought', '+ {0} more', 'Not saved yet', "1 change is waiting. Open the app when you're online to save it.", "{0} changes are waiting. Open the app when you're online to save them.", 'Waiting to save', 'Shows a dot on the app icon while changes wait to be saved']; // (+ the notification types in the phone's settings)
+        'Mark as bought', '+ {0} more', 'Not saved yet', "1 change is waiting. Open the app when you're online to save it.", "{0} changes are waiting. Open the app when you're online to save them.", 'Waiting to save', 'Shows a dot on the app icon while changes wait to be saved', 'Notices', 'Pinned note', 'No notes yet']; // (+ the notification types in the phone's settings)
     const NATIVE_WORDS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     let nativeTextSent = '';
     function feedNativeText() {
@@ -6960,11 +7015,12 @@
             const role = (isSuper(u) ? '<span class="tag">Super admin</span>' : isAdmin(u) ? '<span class="tag">Admin</span>' : '') + (lg ? `<span class="tag" translate="no" title="Language">${ico('globe')}${escapeHTML(lg.name)}</span>` : '');
             const btn = (label, fn, cls = '') => `<button class="btn-pill interactive-btn${cls}" onclick="triggerHaptic(); ${fn}(${jsArg(u)})">${label}</button>`;
             const left = isLeaving(u);
-            const acts = btn('Move-out', 'showMoveOut')
+            const mi = movedInMap()[u], miTag = mi ? (() => { const [y, m, d] = mi.split('-').map(Number); return `<span class="tag">${escapeHTML(l10nOrSame('Moved in {0}').replace('{0}', FMT_DM.format(new Date(y, m - 1, d))))}</span>`; })() : '';
+            const acts = btn('Move-out', 'showMoveOut') + (isAdmin() && !left ? btn('Moved in', 'setMovedIn') : '')
                 + (!left && canManage(u, 'rename') ? btn('Rename', 'editUser') : '')
                 + (canManage(u, 'remove') ? (left ? btn('Remove now', 'removeNowForce', ' danger') : btn('Remove', 'deleteUser', ' danger')) : '')
                 + (isSuper() && !isSuper(u) ? (isAdmin(u) ? btn('Remove admin', 'unAdmin') : btn('Make admin', 'mkAdmin')) + btn('Make super admin', 'makeSuper') : '');
-            return `<div class="card"><div style="display:flex; align-items:center; gap:12px;">${avatarHTML(u)}<div class="card-title" style="flex:1; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">${escapeHTML(u)}${role}${isLeaving(u) ? ' <span class="tag danger">left · settling up</span>' : (db.activeUsers || []).includes(u) ? '' : ' <span class="tag muted">away</span>'}</div></div><div class="card-actions">${acts}</div></div>`;
+            return `<div class="card"><div style="display:flex; align-items:center; gap:12px;">${avatarHTML(u)}<div class="card-title" style="flex:1; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">${escapeHTML(u)}${role}${miTag}${isLeaving(u) ? ' <span class="tag danger">left · settling up</span>' : (db.activeUsers || []).includes(u) ? '' : ' <span class="tag muted">away</span>'}</div></div><div class="card-actions">${acts}</div></div>`;
         }).join('') + `<div class="card-meta" style="text-align:center; margin-top:4px;">${isSuper() ? "You're the super admin: you can manage admins." : 'Admins can only be renamed or removed by the super admin (' + escapeHTML(superAdmin()) + ').'}</div>`;
         document.getElementById('addHousemateBtn').style.display = isAdmin() ? 'flex' : 'none';
     }
@@ -6977,7 +7033,9 @@
         if (!isAdmin()) { showToast("Only admins can add housemates.", 3000); return; }
         customPrompt("Enter new housemate's name:", "", (val) => {
             const n = sanitizeName(val); if (!n) return; const nLower = n.toLowerCase(); if (db.users.some(u => u.toLowerCase() === nLower)) { showToast("User already exists.", 3000); return; }
-            db.users.push(n); db.activeUsers.push(n); logAudit("Added User", n); renderUsers(); openManageUsers(); render(); executeActionWithSave();
+            db.users.push(n); db.activeUsers.push(n); logAudit("Added User", n);
+            const today = isoDay(Date.now()); if (exIsoDate({ date: db.startDate }) && exIsoDate({ date: db.startDate }) < today) { if (!db.movedIn || typeof db.movedIn !== 'object' || Array.isArray(db.movedIn)) db.movedIn = {}; db.movedIn[n] = today; } // (7.54) mid-cycle: their share starts today
+            renderUsers(); openManageUsers(); render(); executeActionWithSave();
         });
     }
 
@@ -6999,6 +7057,9 @@
             if (db.avatars && db.avatars[oldName]) { db.avatars[n] = db.avatars[oldName]; delete db.avatars[oldName]; }
             if (db.appVer && db.appVer[oldName]) { db.appVer[n] = db.appVer[oldName]; delete db.appVer[oldName]; }
             (db.away || []).forEach(a => { if (a && a.who === oldName) a.who = n; });
+            if (db.movedIn && db.movedIn[oldName]) { db.movedIn[n] = db.movedIn[oldName]; delete db.movedIn[oldName]; } // (7.54)
+            { const rk = (o) => { if (!o || typeof o !== 'object') return o; const out = {}; Object.keys(o).forEach(k => { const p = k.split('_'); if (p[0] === oldName) p[0] = n; if (p[1] === oldName) p[1] = n; out[p.join('_')] = o[k]; }); return out; };
+              if (db.paidHow) db.paidHow = rk(db.paidHow); db.archives.forEach(a => { if (a && a.paidHow) a.paidHow = rk(a.paidHow); }); } // (7.54)
             if (db.superAdmin === oldName || (!db.superAdmin && superAdmin() === n)) db.superAdmin = n; else if (oldName === 'Shahzeb' && !db.superAdmin) db.superAdmin = n; // keep the role with the person
             if (Array.isArray(db.admins)) db.admins = db.admins.map(a => a === oldName ? n : a);
             if (db.notifPrefs && db.notifPrefs[oldName]) { db.notifPrefs[n] = db.notifPrefs[oldName]; delete db.notifPrefs[oldName]; }
@@ -7602,6 +7663,12 @@
         db.paidStatus = paid(objOr(db.paidStatus)); if (db.payClaims != null) db.payClaims = claims(objOr(db.payClaims));
         if (db.notifPrefs != null) db.notifPrefs = objOr(db.notifPrefs);
         if (db.needReceipt != null && db.needReceipt !== true) delete db.needReceipt; // (7.53)
+        { // (7.54) move-in days, the settle-by day, how payments were made
+            if (db.movedIn != null) { if (!isObj(db.movedIn)) delete db.movedIn; else { const s = exIsoDate({ date: db.startDate }); Object.keys(db.movedIn).forEach(k => { const v = db.movedIn[k]; if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v) || (s && v <= s)) delete db.movedIn[k]; }); } }
+            if (db.settleBy != null && !(Number.isInteger(db.settleBy) && db.settleBy >= 1 && db.settleBy <= 28)) delete db.settleBy;
+            const how = (h) => { if (h.paidHow == null) return; if (!isObj(h.paidHow)) { delete h.paidHow; return; } Object.keys(h.paidHow).forEach(k => { if (h.paidHow[k] !== 'cash' && h.paidHow[k] !== 'bank') delete h.paidHow[k]; }); };
+            how(db); (Array.isArray(db.archives) ? db.archives : []).forEach(a => { if (isObj(a)) how(a); });
+        }
         if (db.restoredFrom != null) { const r = db.restoredFrom; if (isObj(r) && Number(r.undo) > 0 && Number(r.t) > 0) db.restoredFrom = { t: Number(r.t), by: String(r.by || '').slice(0, 60), undo: Number(r.undo) }; else delete db.restoredFrom; } // (7.52)
         if (db.lang != null && (db.lang === 'en' || !langOk(db.lang))) delete db.lang; // the flat's language (7.49)
         if (typeof db.startDate !== 'string') db.startDate = String(db.startDate);
@@ -8565,7 +8632,7 @@
     function render() {
         requestAnimationFrame(() => fadeEndSync(null));
         if (localDbLoaded) { const cb = document.getElementById('calBody'), mb = document.getElementById('meterBody'); if (cb && cb.dataset.skel) renderCalendar(); if (mb && mb.dataset.skel) renderMeters(); } // were waiting for the data
-        feedEventWidget();
+        feedEventWidget(); feedNoteWidget();
         if (!L10N && !l10nFlatTried && localDbLoaded && !langPicked() && langOk(db.lang) && db.lang !== 'en') { l10nFlatTried = true; try { l10nStart(); } catch (e) {} } // the flat's language
         const { sym, rate } = viewMoney();
         document.getElementById('startDateDisplay').innerText = formatNiceDate(db.startDate);
@@ -8686,7 +8753,9 @@
                 if (!isS) actions += `<button class="btn-pill interactive-btn" aria-label="Remind Flatmate" onclick="sendNudge(${jsArg(t.from)}, ${tr * rate}, ${jsArg(sym)})">Remind</button><button class="btn-pill interactive-btn" aria-label="Partial Payment" onclick="triggerHaptic(); logPayment(${jsArg(t.key)}, ${tr * rate}, ${rate})">Partial</button>`;
                 actions += `<button class="btn-pill interactive-btn ${isS ? 'success' : 'primary'}" aria-label="Mark Full Paid" onclick="triggerHaptic(); toggleFullPaid(${jsArg(t.key)}, ${t.amt})">${isS ? '✓ Paid' : 'Paid'}</button>`;
             } else actions = payOrPending(t.from, t.to, tr * rate, isS, t.key, -1, tr);
-            const meta = t.paid > 0.01 && !isS ? `Was ${money(t.amt * rate)} · ${money(t.paid * rate)} paid` : '';
+            const how = isS ? paidHowOf(db, t.key) : '';
+            if (isS && (t.from === currentUser || t.to === currentUser)) actions += `<span class="how-pick">${[['cash', 'Cash'], ['bank', 'Bank']].map(([v, l]) => `<button class="btn-pill interactive-btn${how === v ? ' on' : ''}" aria-pressed="${how === v}" onclick="triggerHaptic(); setPaidHow(${jsArg(t.key)}, '${v}')">${l}</button>`).join('')}</span>`;
+            const meta = t.paid > 0.01 && !isS ? `Was ${money(t.amt * rate)} · ${money(t.paid * rate)} paid` : how === 'cash' ? 'Paid in cash' : how === 'bank' ? 'Paid by bank transfer' : '';
             const shown = Math.round((isS ? t.amt : tr) * rate * 100) / 100;
             return payCardHTML(t.from, t.to, 'pays', `<span data-cu="s:${escapeHTML(t.key)}" data-v="${shown}" data-p="${escapeHTML(sym)}">${money(shown)}</span>`, meta, isS, actions, can && !isS ? claimBanner(t.key, -1) : '', t.key);
         };
@@ -8712,10 +8781,18 @@
         return `<div class="pay-card timeline-item${settled ? ' settled' : ''}${mine ? ' mine' : ''}" data-key="${escapeHTML(key || '')}"><div class="pay-top"><div class="pay-people">${avatarHTML(from, 'sm')}<span class="pay-arrow${settled ? ' done' : from === currentUser ? ' owe' : to === currentUser ? ' owed' : ''}" title="${settled ? 'Paid' : from === currentUser ? 'You pay' : to === currentUser ? 'You get paid' : ''}">${ico('arrow')}</span>${avatarHTML(to, 'sm')}</div><div class="pay-names"><b>${escapeHTML(from)}</b> ${verb} <b>${escapeHTML(to)}</b><span class="pay-inl" translate="no">${String(amountText || '').replace(/<[^>]*>/g, '')}</span>${meta ? `<small>${meta}</small>` : ''}</div><div class="pay-amt${settled ? '' : ' owed'}">${amountText}</div></div>${actions ? `<div class="card-actions">${actions}</div>` : ''}${claimHtml || ''}</div>`;
     }
     function flashPayCard(key) { flashDone(Array.from(document.querySelectorAll('.pay-card, .up-row')).find(el => el.dataset.key === key)); }
+    /** (7.54) How a payment was made: db.paidHow[key] = 'cash' | 'bank' (picked on the paid card by either of the two) */
+    function paidHowOf(holder, key) { const o = holder && holder.paidHow; const v = o && typeof o === 'object' ? o[key] : ''; return v === 'cash' || v === 'bank' ? v : ''; }
+    function setPaidHow(key, how) {
+        const pair = paymentPair(key); if (!pair || !pair.includes(currentUser)) return;
+        if (!db.paidHow || typeof db.paidHow !== 'object' || Array.isArray(db.paidHow)) db.paidHow = {};
+        if (db.paidHow[key] === how) delete db.paidHow[key]; else db.paidHow[key] = how;
+        logAudit(db.paidHow[key] ? `${pair[0]} paid ${pair[1]} ${how === 'cash' ? 'in cash' : 'by bank transfer'}` : 'Cleared how a payment was made', key, true); render(); executeActionWithSave();
+    }
     function toggleFullPaid(key, totalBaseAmt) {
         if(!db.paidStatus) db.paidStatus = {};
         const current = db.paidStatus[key] || 0;
-        if (totalBaseAmt - current <= 0.01) { db.paidStatus[key] = 0; } else { db.paidStatus[key] = totalBaseAmt; }
+        if (totalBaseAmt - current <= 0.01) { db.paidStatus[key] = 0; if (db.paidHow) delete db.paidHow[key]; } else { db.paidStatus[key] = totalBaseAmt; }
         logAudit(db.paidStatus[key] ? `Marked a payment of ${viewMoney().fmt(totalBaseAmt)} as paid` : "Marked a payment as not paid", key); render(); executeActionWithSave(); flashPayCard(key);
     }
     /** Payment keys look like "From_To" or "From_To_#tag" -> [From, To] (null if it names nobody we know) */
@@ -8850,7 +8927,7 @@
             });
             if (cycUnpaidN) {
                 totalUnpaidCount += cycUnpaidN; totalUnpaidBase += cycUnpaidBase;
-                unpaidHtml += `<div class="gs-card ex-day" id="up-cycle-${idx}"><div class="ex-day-date up-head"><span>${arcTitle(a)} · ${range}</span><b>${money(cycUnpaidBase * rate)}</b></div>${cycUnpaidHtml}</div>`;
+                unpaidHtml += `<div class="gs-card ex-day" id="up-cycle-${idx}"><div class="ex-day-date up-head"><span>${arcTitle(a)} · ${range} ${dueTagHTML(a.end)}</span><b>${money(cycUnpaidBase * rate)}</b></div>${cycUnpaidHtml}</div>`;
             }
 
             const isFullySettled = txs.every(t => t.amt - ((a.paidStatus && a.paidStatus[`${t.from}_${t.to}`]) || 0) <= 0.01); // every debt paid, whatever "My view" hides
@@ -9312,7 +9389,8 @@
                     let tTotal = 0; tagEx.forEach(e => tTotal += e.amount); let tagPaidStatus = {};
                     for (let pk in db.paidStatus) { if (pk.endsWith('_' + tag)) { let baseKey = pk.substring(0, pk.lastIndexOf('_' + tag)); tagPaidStatus[baseKey] = db.paidStatus[pk]; } }
                     let tagClaims = {}; for (let ck in (db.payClaims || {})) { if (ck.endsWith('_' + tag)) tagClaims[ck.substring(0, ck.lastIndexOf('_' + tag))] = db.payClaims[ck]; }
-                    db.archives.unshift({ start: db.startDate, end: endDateStr, total: tTotal, details: tagEx, paidStatus: tagPaidStatus, payClaims: tagClaims, activeUsers: [...(db.activeUsers || db.users)], tag: tag, mathV: db.mathV || 1 });
+                    let tagHow = {}; for (let hk in (db.paidHow || {})) { if (hk.endsWith('_' + tag)) tagHow[hk.substring(0, hk.lastIndexOf('_' + tag))] = db.paidHow[hk]; }
+                    db.archives.unshift({ start: db.startDate, end: endDateStr, total: tTotal, details: tagEx, paidStatus: tagPaidStatus, payClaims: tagClaims, paidHow: tagHow, activeUsers: [...(db.activeUsers || db.users)], tag: tag, mathV: db.mathV || 1 });
                 }
             });
 
@@ -9321,13 +9399,14 @@
                 let nTotal = 0; normalEx.forEach(e => nTotal += e.amount); let normalPaidStatus = {};
                 for (let pk in db.paidStatus) { if (!pk.includes('#')) { normalPaidStatus[pk] = db.paidStatus[pk]; } }
                 let normalClaims = {}; for (let ck in (db.payClaims || {})) { if (!ck.includes('#')) normalClaims[ck] = db.payClaims[ck]; }
-                db.archives.unshift({ start: db.startDate, end: endDateStr, total: nTotal, details: normalEx, paidStatus: normalPaidStatus, payClaims: normalClaims, activeUsers: [...(db.activeUsers || db.users)], tag: null, mathV: db.mathV || 1 });
+                let normalHow = {}; for (let hk in (db.paidHow || {})) { if (!hk.includes('#')) normalHow[hk] = db.paidHow[hk]; }
+                db.archives.unshift({ start: db.startDate, end: endDateStr, total: nTotal, details: normalEx, paidStatus: normalPaidStatus, payClaims: normalClaims, paidHow: normalHow, activeUsers: [...(db.activeUsers || db.users)], tag: null, mathV: db.mathV || 1 });
             }
 
             // (Old versions kept only the newest 15 archives and silently deleted the rest, unpaid debts included.
             //  The data grows ~8.5 KB per cycle, so everything is kept; the health card watches the size.)
             db.shopping = []; pendingShopIds = []; // a new cycle starts with an empty shopping list
-            db.expenses = []; db.paidStatus = {}; db.payClaims = {}; db.mathV = 2; db.startDate = endDateStr; db.activeUsers = [...houseUsers()]; activeHashtag = null;
+            db.expenses = []; db.paidStatus = {}; db.payClaims = {}; delete db.paidHow; db.mathV = 2; db.startDate = endDateStr; db.activeUsers = [...houseUsers()]; activeHashtag = null;
             logAudit("Ended Month"); render(); executeActionWithSave(); isArchiving = false;
             const recapArc = db.archives.find(a => a && !a.tag && a.end === endDateStr) || db.archives[0];
             if (recapArc) setTimeout(() => openRecap(recapArc), 380); // once the question box has gone
