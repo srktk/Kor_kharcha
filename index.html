@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.52.0">
+    <meta name="app-version" content="7.53.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -1362,6 +1362,7 @@
         .acct-acts { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; margin-top: 8px; }
         .acct-panel { width: 100%; margin-top: 10px; padding: 12px; border-radius: 16px; background: var(--surface-2); }
         .acct-panel .acct-lead { margin-bottom: 10px; }
+        .acct-dl { margin: 0 0 10px; display: inline-flex; align-items: center; gap: 6px; } .acct-dl .ic { width: 15px; height: 15px; display: inline-flex; }
         .acct-phone { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
         .acct-phone .ri-label { flex: 1; min-width: 0; }
         .pw-wrap { position: relative; display: block; width: 100%; }
@@ -1943,6 +1944,10 @@
                 <span class="ri-icon" data-ic="coins"></span><span class="ri-label">Smart rounding<span class="ri-sub">Round settle-up amounts to 10p, for the whole house</span></span>
                 <span class="toggle-switch"><input type="checkbox" aria-label="Toggle Smart Rounding" id="smartRoundingInput" style="pointer-events:none;"><span class="toggle-slider" style="pointer-events:none;"></span></span>
             </div>
+            <div class="row-item interactive-btn" onclick="triggerHaptic(); toggleNeedReceipt()">
+                <span class="ri-icon" data-ic="image"></span><span class="ri-label">Receipt needed<span class="ri-sub">Nobody can add an expense without a receipt photo</span></span>
+                <span class="toggle-switch"><input type="checkbox" aria-label="Receipt needed" id="needReceiptInput" style="pointer-events:none;"><span class="toggle-slider" style="pointer-events:none;"></span></span>
+            </div>
             <button id="trashBtn" class="row-item interactive-btn" onclick="triggerHaptic(); openTrash();"><span class="ri-icon" data-ic="trash"></span><span class="ri-label">Recovery Vault<span class="ri-sub">Bring back deleted expenses</span></span><span class="ri-end" data-ic="chev"></span></button>
             <div class="row-item" style="cursor:default;">
                 <span class="ri-icon" data-ic="clock"></span><span class="ri-label">Keep deleted items for</span>
@@ -2342,7 +2347,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.52.0";
+    const APP_VERSION = "7.53.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -2358,7 +2363,7 @@
             phoneNameSync(); showToast(n ? 'SAVED' : 'NAME REMOVED', 1500);
         });
     }
-    function apiHeaders(extra) { const t = deviceToken(), f = flatCode(), u = typeof currentUser === 'string' && currentUser ? { 'X-House-User': encodeURIComponent(currentUser) } : {}; const nm = phoneName(); if (nm) u['X-Device-Name'] = encodeURIComponent(nm); return Object.assign({ 'X-House-Key': houseKey() }, f && f !== 'HOUSE' ? { 'X-Flat': f } : {}, t ? { 'X-Device-Token': t } : { 'X-Want-Device': '1' }, u, extra || {}); }
+    function apiHeaders(extra) { const t = deviceToken(), f = flatCode(), u = typeof currentUser === 'string' && currentUser ? { 'X-House-User': encodeURIComponent(currentUser) } : {}; const nm = phoneName(); if (nm) u['X-Device-Name'] = encodeURIComponent(nm); u['X-App-Info'] = `${APP_VERSION} ${langNow()}`; return Object.assign({ 'X-House-Key': houseKey() }, f && f !== 'HOUSE' ? { 'X-Flat': f } : {}, t ? { 'X-Device-Token': t } : { 'X-Want-Device': '1' }, u, extra || {}); }
     function noteDeviceToken(res) { try { const t = res && res.headers.get('X-Device-Token'); if (t && /^[0-9a-f]{64}$/.test(t)) localStorage.setItem('house_device', t); } catch (e) {} return res; }
     // Full-screen lock: nothing in the app is usable or visible until the house PIN is accepted by the server.
     let appLocked = false;
@@ -2472,7 +2477,9 @@
             let p = null;
             try {
                 const h = { 'X-House-Key': f.key }; if (f.code !== 'HOUSE') h['X-Flat'] = f.code; if (f.device) h['X-Device-Token'] = f.device; if (f.user) h['X-House-User'] = encodeURIComponent(f.user);
-                const res = await fetch(`${API_URL}/db`, { headers: h, cache: 'no-store' }); warn(f.code, h);
+                const res = await fetch(`${API_URL}/db`, { headers: h, cache: 'no-store' });
+                if (res.status === 401) { const b = await res.json().catch(() => ({})); if (b && b.error === 'no_flat') { flatWipeHere(f.code); const r = document.querySelector(`#flatsList .fl-row[data-code="${f.code}"]`); if (r) { r.querySelector('.fl-next').textContent = 'Closed by its owner. Taken off this phone'; const bt = r.querySelector('.fl-btns'); if (bt) bt.remove(); } return; } }
+                warn(f.code, h);
                 if (res.ok) { const d = await res.json(); p = flatPeek(d && d.record ? d.record : d, f.user, f.seen); }
             } catch (e) { /* offline */ }
             if (run === flatsPeekRun) put(f.code, p);
@@ -2482,6 +2489,15 @@
         const v = sum.querySelector('.fl-sum-v'); v.textContent = Math.abs(total) <= 0.01 ? 'All square' : total < 0 ? `You owe ${fmt(-total)}` : `You're owed ${fmt(total)}`;
         v.style.color = total < -0.01 ? 'var(--danger)' : total > 0.01 ? 'var(--success)' : '';
         sum.querySelector('.fl-sum-sub').textContent = news ? `${news} new since you last looked` : 'Nothing new since you last looked';
+    }
+    /** (7.53) A flat that no longer exists: off the list, and if it's the one open here, everything it left on this phone */
+    function flatWipeHere(code, msg) {
+        setSavedFlats(savedFlats().filter(x => x.code !== code));
+        if (code !== (flatCode() || 'HOUSE')) return;
+        localDbLoaded = false; setNeedsSync(false);
+        ['house_db_backup', 'house_db_flat', 'house_db_ver', 'house_needs_sync', 'house_unsynced', 'img_queue', 'house_device', 'house_user', 'house_key', 'house_flat'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+        try { sessionStorage.setItem('lock_msg', msg); } catch (e) {}
+        location.replace(location.pathname);
     }
     function flatOpen(code) { const f = savedFlats().find(x => x.code === code); if (f) enterFlat(f.code, f.key, f.user, f.device, appLocked); }
     function flatForget(code) { const f = savedFlats().find(x => x.code === code); if (f) flatUnregister(f); setSavedFlats(savedFlats().filter(x => x.code !== code)); openFlats(); }
@@ -2672,7 +2688,7 @@
             <div id="acpwRow_${c}" class="acct-pw" style="display:none;"><input id="acpw_${c}" class="chat-note" placeholder="New password, 6+ characters" aria-label="New flat password" autocomplete="off" maxlength="40"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); acctChangePw('${c}')">Save</button></div>
             <div id="acphRow_${c}" class="acct-panel" style="display:none;"></div>
             <div id="actrRow_${c}" class="acct-panel" style="display:none;"><p class="acct-lead">Moving out? Give ${name} to someone else's account. They become its owner (password, phones, restoring backups); you stop being it.</p><div class="acct-pw" style="margin:0;"><input id="actr_${c}" class="chat-note" type="email" placeholder="Their email" aria-label="New owner's email" autocapitalize="none" spellcheck="false"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); acctTransfer('${c}', ${jsArg(f.name || c)})">Hand over</button></div></div>
-            ${first ? '' : `<div id="acclRow_${c}" class="acct-panel" style="display:none;"><p class="acct-lead"><b>This deletes everything in ${name}</b>: expenses, notes, photos and backups, for everyone. It can't be undone. Type the code <b>${c}</b> to close it.</p><div class="acct-pw" style="margin:0;"><input id="accl_${c}" class="chat-note" placeholder="${c}" aria-label="Type the flat code to confirm" autocapitalize="characters" autocomplete="off" maxlength="6"><button class="btn-pill danger interactive-btn" onclick="triggerHaptic(); acctCloseFlat('${c}')">Close flat</button></div></div>`}</div>`;
+            ${first ? '' : `<div id="acclRow_${c}" class="acct-panel" style="display:none;"><p class="acct-lead"><b>This deletes everything in ${name}</b>: expenses, notes, photos and backups, for everyone. It can't be undone. Type the code <b>${c}</b> to close it.</p><button class="btn-pill interactive-btn acct-dl" onclick="triggerHaptic(); acctExportFlat('${c}')"><span class="ic" data-ic="download"></span>Download everything first</button><div class="acct-pw" style="margin:0;"><input id="accl_${c}" class="chat-note" placeholder="${c}" aria-label="Type the flat code to confirm" autocapitalize="characters" autocomplete="off" maxlength="6"><button class="btn-pill danger interactive-btn" onclick="triggerHaptic(); acctCloseFlat('${c}')">Close flat</button></div></div>`}</div>`;
     }
     function acctPanel(code, which) {
         const ids = { pw: 'acpwRow_', ph: 'acphRow_', tr: 'actrRow_', cl: 'acclRow_' };
@@ -2714,6 +2730,29 @@
         acctConfirm(`Hand <b>${escapeHTML(name)}</b> over to <b>${escapeHTML(email)}</b>? You won't be its owner any more. Check the email: only they can give it back.`, () => acctBusy(async () => {
             await acctApi(`/account/flats/${code}/transfer`, { email }); acctSay(`Done. ${email} owns it now`); await renderAccount();
         }));
+    }
+    /** (7.53) Before closing: the flat's data and every photo in one .zip (from this phone: the flat open here or one saved in Your flats) */
+    async function acctExportFlat(code) {
+        if (typeof JSZip === 'undefined') return acctSay("Couldn't load the zip maker. Are you online?", true);
+        let data = null;
+        if (code === (flatCode() || 'HOUSE') && localDbLoaded) data = db;
+        else {
+            const f = savedFlats().find(x => x.code === code); if (!f) return acctSay('Open this flat on this phone once, then download it', true);
+            const h = { 'X-House-Key': f.key }; if (code !== 'HOUSE') h['X-Flat'] = code; if (f.device) h['X-Device-Token'] = f.device; if (f.user) h['X-House-User'] = encodeURIComponent(f.user);
+            try { const res = await fetch(`${API_URL}/db`, { headers: h, cache: 'no-store' }); if (res.ok) { const d = await res.json(); data = d && d.record ? d.record : d; } } catch (e) {}
+            if (!data) return acctSay("Couldn't load it. Open the flat, then try again", true);
+        }
+        await acctBusy(async () => {
+            acctSay('Making the .zip…');
+            const zip = new JSZip(); zip.file('house-data.json', JSON.stringify(data, null, 1));
+            const urls = [...new Set((JSON.stringify(data).match(/https?:\/\/[^"\s,\\]+\/r\/[^"\s,\\]+/g) || []).filter(u => !/\/delete\//.test(u) && sanitizeURL(u)))];
+            let n = 0;
+            for (let i = 0; i < urls.length; i += 8) await Promise.all(urls.slice(i, i + 8).map(async (u, j) => {
+                try { const r = await fetch(u, { mode: 'cors' }); if (r.ok) { const b = await r.blob(); zip.file(`Photos/${String(i + j + 1).padStart(4, '0')}.${b.type === 'image/png' ? 'png' : 'jpg'}`, b); n++; } } catch (e) { /* that photo is gone */ }
+            }));
+            const blob = await zip.generateAsync({ type: 'blob' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `House_Expenses_${code}_${new Date().toLocaleDateString('en-GB').replace(/\//g, '-')}.zip`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+            acctSay(`Downloaded: the flat's data and ${n} photo${n === 1 ? '' : 's'}`);
+        });
     }
     function acctCloseFlat(code) {
         if (acctVal('accl_' + code).trim().toUpperCase() !== code) return acctSay(`Type ${code} to close it`, true);
@@ -3559,11 +3598,20 @@
         }
     }
 
+    /** (7.53) The number of unsaved changes on the app icon: the installed website (Badging API), the Android app (a quiet
+        notification once you leave the app, which puts the dot on its icon) */
+    let appBadgeN = -1;
+    function appIconBadge(n) {
+        if (n === appBadgeN) return; appBadgeN = n;
+        try { if (navigator.setAppBadge) { if (n > 0) navigator.setAppBadge(n).catch(() => {}); else navigator.clearAppBadge().catch(() => {}); } } catch (e) {}
+        try { if (typeof window.setPendingBadge === 'function') window.setPendingBadge(n); } catch (e) {}
+    }
     function updateOfflineBadge() {
         const badge = document.getElementById('offlineBadge');
         if (offlineActionsCount > 0 && (!navigator.onLine || needsSync)) { badge.innerText = offlineActionsCount; badge.style.display = 'flex'; } 
         else { badge.style.display = 'none'; }
         const sw = document.getElementById('syncWrap'); if (sw) sw.classList.toggle('unsaved', badge.style.display === 'flex');
+        appIconBadge(offlineActionsCount > 0 && (!navigator.onLine || needsSync) ? offlineActionsCount : 0);
         updateOfflineBar();
     }
     // ---- Offline bar: "You're offline · 2 changes waiting" at once when the phone has no connection; "2 changes waiting
@@ -3709,6 +3757,7 @@
     function openAdmin() {
         if (!isOwner()) return;
         document.getElementById('smartRoundingInput').checked = smartRounding();
+        document.getElementById('needReceiptInput').checked = !!db.needReceipt;
         document.getElementById('trashExpirySelect').value = trashExpiryDays.toString();
         document.getElementById('testModeInput').checked = testMode();
         renderVersionRows();
@@ -4528,6 +4577,11 @@
         if (smartRounding()) delete db.smartRounding; else db.smartRounding = true;
         document.getElementById('smartRoundingInput').checked = smartRounding();
         logAudit(smartRounding() ? "Turned on smart rounding (settle-ups to 10p)" : "Turned off smart rounding", null, true); render(); executeActionWithSave();
+    }
+    function toggleNeedReceipt() { // (7.53) one setting for the whole house
+        if (db.needReceipt) delete db.needReceipt; else db.needReceipt = true;
+        document.getElementById('needReceiptInput').checked = !!db.needReceipt;
+        logAudit(db.needReceipt ? "Turned on: a receipt photo is needed with each expense" : "Turned off: a receipt photo is needed with each expense", null, true); executeActionWithSave();
     }
     function updateTrashExpiry() { trashExpiryDays = parseInt(document.getElementById('trashExpirySelect').value); safeSetStorage('house_trash_expiry', String(trashExpiryDays)); showToast("Trash Expiry Updated", 1500); }
 
@@ -5670,7 +5724,8 @@
     /** The words the widgets and the long-press shortcuts use (Android app), in the app's language: sent once a start */
     const NATIVE_TEXT = ['Open the app to load', 'Updated just now', 'Updated a minute ago', 'Updated {0} minutes ago', 'Updated an hour ago', 'Updated {0} hours ago',
         'Updated a day ago', 'Updated {0} days ago', 'Shopping list', 'Shopping list · {0} to buy', 'Nothing to buy', 'Coming up', 'Nothing coming up', 'Today', 'Tomorrow',
-        'Money', 'Notes and events', 'Reminders', 'Other updates', 'Expenses, payments and settling up', 'Notes, polls and the calendar', 'Things added to the shopping list', 'Payments due, events today, meter readings']; // (+ the notification types in the phone's settings)
+        'Money', 'Notes and events', 'Reminders', 'Other updates', 'Expenses, payments and settling up', 'Notes, polls and the calendar', 'Things added to the shopping list', 'Payments due, events today, meter readings',
+        'Mark as bought', '+ {0} more', 'Not saved yet', "1 change is waiting. Open the app when you're online to save it.", "{0} changes are waiting. Open the app when you're online to save them.", 'Waiting to save', 'Shows a dot on the app icon while changes wait to be saved']; // (+ the notification types in the phone's settings)
     const NATIVE_WORDS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     let nativeTextSent = '';
     function feedNativeText() {
@@ -5683,13 +5738,27 @@
     }
     function feedShopWidget() { // not "updateShopWidget": that is the name native-shim.js gives the bridge
         if (!isNativeApp() || typeof window.updateShopWidget !== 'function' || !localDbLoaded) return;
+        applyWidgetTicks();
         try {
             const todo = (db.shopping || []).filter(s => !s.done && !s.na).sort((a, b) => b.t - a.t);
             const items = todo.slice(0, 12).map(s => s.text + (s.claimBy ? ` (${s.claimBy === currentUser ? l10nOrSame('you') : s.claimBy})` : ''));
-            const sig = todo.length + '|' + items.join('|'); if (sig === lastShopWidgetSig && Date.now() - lastShopWidgetT < 60000) return;
+            const ids = todo.slice(0, 12).map(s => shopLocked(s) ? '' : String(s.id)); // (7.53) the widget's tick: not on what someone else is getting
+            const headers = testMode() || !currentUser ? null : apiHeaders();
+            const sig = todo.length + '|' + items.join('|') + '|' + ids.join('|') + JSON.stringify(headers); if (sig === lastShopWidgetSig && Date.now() - lastShopWidgetT < 60000) return;
             lastShopWidgetSig = sig; lastShopWidgetT = Date.now();
-            window.updateShopWidget({ count: todo.length, items, t: Date.now() });
+            window.updateShopWidget({ count: todo.length, items, ids, t: Date.now(), api: API_URL, headers });
         } catch (e) { console.warn('shopping widget update failed', e); }
+    }
+    /** (7.53) Items ticked on the widget while the phone couldn't reach the server: ticked here and saved */
+    let shopTicksAt = 0;
+    function applyWidgetTicks() {
+        if (!isNativeApp() || typeof window.takeShopTicks !== 'function' || !localDbLoaded || !currentUser || testMode() || Date.now() - shopTicksAt < 3000) return;
+        shopTicksAt = Date.now();
+        Promise.resolve(window.takeShopTicks()).then(r => {
+            const ids = r && Array.isArray(r.ids) ? r.ids : []; let n = 0;
+            ids.forEach(id => { const s = (db.shopping || []).find(x => String(x.id) === String(id)); if (s && !s.done && !shopLocked(s)) { s.done = true; s.doneBy = currentUser; n++; } });
+            if (n) { render(); if (document.getElementById('shoppingOverlay') && document.getElementById('shoppingOverlay').style.display === 'flex') renderShopping(); executeActionWithSave(); }
+        }).catch(() => {});
     }
     function openShopping() {
         if (document.activeElement) document.activeElement.blur();
@@ -6377,7 +6446,11 @@
         } catch (e) {
             if (e.message === "AUTH") { forgetHouseKey(); showLock(phoneRemoved ? phoneGoneMsg() : "Wrong password. Try again"); phoneRemoved = false; }
             else if (e.message === "REMOVED") { const m = phoneGoneMsg(); phoneRemoved = false; forgetHouseKey(); showLock(m); }
-            else if (e.message === "NOFLAT") { forgetHouseKey(); showLock("No flat has that code. Check it and try again"); } // (the code stays stored: typing another one starts clean there)
+            else if (e.message === "NOFLAT") { // (7.53) a flat this phone had open was closed by its owner: its copy here goes too
+                const fc = flatCode() || 'HOUSE'; let had = false; try { had = localStorage.getItem('house_db_flat') === fc || savedFlats().some(f => f.code === fc); } catch (x) {}
+                if (had && fc !== 'HOUSE') flatWipeHere(fc, "This flat was closed by its owner. Its copy on this phone was deleted");
+                else { forgetHouseKey(); showLock("No flat has that code. Check it and try again"); } // (the code stays stored: typing another one starts clean there)
+            }
             else if (e.message === "LOCKED") { showLock("Too many wrong PINs on this network. Try again in an hour"); }
             else if (e.message === "429") { setTimeout(() => { loadData(true); }, 1500); } else if (e.message === "HTTP_API_ERROR") { showToast("CLOUD SERVER OFFLINE", 3000); loadLocalBackup(); } else { showToast("OFFLINE - LOCAL MODE", 2000); loadLocalBackup(); }
         } finally { if(syncIcon) syncIcon.classList.remove('spin'); if (document.getElementById('loading').innerHTML === "SYNCING...") { document.getElementById('loading').style.display = 'none'; } /* hide the startup sync badge; leave real messages to their own timer */ isSyncing = false; runPendingQuickAdd(); }
@@ -7491,6 +7564,7 @@
         db.trash.forEach(ex => { const d = Number(ex.deletedAt); ex.deletedAt = isFinite(d) && d > 0 ? d : Date.now(); });
         db.paidStatus = paid(objOr(db.paidStatus)); if (db.payClaims != null) db.payClaims = claims(objOr(db.payClaims));
         if (db.notifPrefs != null) db.notifPrefs = objOr(db.notifPrefs);
+        if (db.needReceipt != null && db.needReceipt !== true) delete db.needReceipt; // (7.53)
         if (db.restoredFrom != null) { const r = db.restoredFrom; if (isObj(r) && Number(r.undo) > 0 && Number(r.t) > 0) db.restoredFrom = { t: Number(r.t), by: String(r.by || '').slice(0, 60), undo: Number(r.undo) }; else delete db.restoredFrom; } // (7.52)
         if (db.lang != null && (db.lang === 'en' || !langOk(db.lang))) delete db.lang; // the flat's language (7.49)
         if (typeof db.startDate !== 'string') db.startDate = String(db.startDate);
@@ -8872,6 +8946,7 @@
         let files = []; if (galleryFiles && galleryFiles.length > 0) files = [...files, ...galleryFiles]; if (cameraFiles && cameraFiles.length > 0) files = [...files, ...cameraFiles];
         const cur = document.getElementById('currency').value; const sym = curSymbols[cur]; const rate = (rates[cur] && rates[cur] > 0) ? rates[cur] : 1;
         if (!safeInput.trim()) { showToast("Please enter an amount.", 3000); return; }
+        if (db.needReceipt && !editingId && !files.length) { showToast("This flat needs a receipt photo with each expense. Add one with Camera or Gallery", 4000); return; } // (7.53, Admin Panel)
         
         let extractedBase = extractAmount(safeInput); 
         if (extractedBase <= 0 || isNaN(extractedBase)) { showToast("No valid amount found.", 3000); return; }
