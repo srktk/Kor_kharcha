@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.53.0">
+    <meta name="app-version" content="7.54.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -302,6 +302,22 @@
         @media (prefers-reduced-motion: reduce) { .ps-arr { transition: none; } }
         /* Calendar */
         .cal-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+        #printOverlay { flex-direction: column; position: fixed; inset: 0; z-index: 3000; background: #d9dde3; overflow-y: auto; padding: 0 12px 24px; }
+        .pp-bar { position: sticky; top: 0; z-index: 1; display: flex; gap: 8px; align-items: center; padding: calc(10px + env(safe-area-inset-top)) 0 10px; background: #d9dde3; }
+        .pp-page { background: #fff; color: #111; max-width: 720px; margin: 0 auto 14px; padding: 24px 20px; border-radius: 4px; box-shadow: 0 2px 12px rgba(0,0,0,.18); font-size: 0.84rem; }
+        .pp-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; border-bottom: 2px solid #111; padding-bottom: 8px; } .pp-top b { font-size: 1.1rem; } .pp-top span { font-size: .72rem; color: #555; white-space: nowrap; }
+        .pp-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; } .pp-tiles div { border: 1px solid #ccc; border-radius: 6px; padding: 8px 4px; text-align: center; }
+        .pp-tiles span { display: block; font-size: .68rem; color: #555; text-transform: uppercase; } .pp-tiles b { font-size: 1.05rem; }
+        .pp-t { width: 100%; border-collapse: collapse; } .pp-t th { text-align: left; border-bottom: 1px solid #111; font-size: .76rem; } .pp-t td { padding: 4px 0; border-bottom: 1px solid #e6e6e6; vertical-align: top; }
+        .pp-t th:not(:first-child), .pp-t td:not(:first-child) { text-align: right; padding-left: 8px; } .pp-ex td:nth-child(2) { text-align: left !important; } .pp-ex td:first-child { color: #555; white-space: nowrap; }
+        .pp-page h3 { margin: 16px 0 6px; font-size: .8rem; text-transform: uppercase; letter-spacing: .02em; } .pp-pay { padding: 2px 0; }
+        @media print { body > *:not(#printOverlay) { display: none !important; } #printOverlay { display: block !important; position: static; background: #fff; padding: 0; overflow: visible; } .pp-bar { display: none; }
+            .pp-page { box-shadow: none; max-width: none; margin: 0; padding: 0; break-after: page; } }
+        .cal-week { margin-bottom: 14px; } .cw-day { display: flex; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--border); }
+        .cw-date { width: 44px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; }
+        .cw-wd { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; } .cw-n { font-size: 1.2rem; font-weight: 800; width: 34px; height: 34px; line-height: 34px; text-align: center; border-radius: 50%; margin-top: 2px; }
+        .cw-day.today .cw-n { background: var(--accent); color: #fff; }
+        .cw-items { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
         .cal-head b { flex: 1; font-size: 1.05rem; text-align: center; }
         .cal-nav { width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--surface); color: var(--text-main); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
         .cal-nav svg { width: 18px; height: 18px; }
@@ -1921,6 +1937,10 @@
     </div>
 </div>
 
+<div id="printOverlay" style="display:none;" role="dialog" aria-label="Printable page">
+    <div class="pp-bar"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); closePrintPage()">Close</button><span style="flex:1;"></span><button class="btn-pill interactive-btn" onclick="triggerHaptic(); savePrintPage()">Save picture</button><button id="printBtn" class="btn-pill success interactive-btn" onclick="triggerHaptic(); window.print()">Print</button></div>
+    <div id="printPages"></div>
+</div>
 <div id="adminOverlay" class="sheet-overlay" style="display:none;">
     <div class="login-card sheet">
         <div class="sheet-head"><h2>Admin Panel</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeAdmin()" data-ic="x"></button></div>
@@ -2347,7 +2367,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.53.0";
+    const APP_VERSION = "7.54.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -2491,12 +2511,18 @@
         sum.querySelector('.fl-sum-sub').textContent = news ? `${news} new since you last looked` : 'Nothing new since you last looked';
     }
     /** (7.53) A flat that no longer exists: off the list, and if it's the one open here, everything it left on this phone */
+    let flatGoneNow = false;
     function flatWipeHere(code, msg) {
         setSavedFlats(savedFlats().filter(x => x.code !== code));
-        if (code !== (flatCode() || 'HOUSE')) return;
-        localDbLoaded = false; setNeedsSync(false);
+        if (code !== (flatCode() || 'HOUSE') || flatGoneNow) return;
+        flatGoneNow = true; localDbLoaded = false; setNeedsSync(false); clearTimeout(saveTimeout);
         ['house_db_backup', 'house_db_flat', 'house_db_ver', 'house_needs_sync', 'house_unsynced', 'img_queue', 'house_device', 'house_user', 'house_key', 'house_flat'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
-        try { sessionStorage.setItem('lock_msg', msg); } catch (e) {}
+        const next = savedFlats().find(x => x.code !== code); // (7.53) straight into another flat this phone has
+        if (next) {
+            try { sessionStorage.setItem('start_toast', String(next.name || next.code).slice(0, 40)); } catch (e) {}
+            if (enterFlat(next.code, next.key, next.user, next.device, true)) return;
+        }
+        try { sessionStorage.setItem('lock_msg', msg || "This flat was closed. Join or start another one"); } catch (e) {}
         location.replace(location.pathname);
     }
     function flatOpen(code) { const f = savedFlats().find(x => x.code === code); if (f) enterFlat(f.code, f.key, f.user, f.device, appLocked); }
@@ -2760,12 +2786,8 @@
             const r = await acctApi(`/account/flats/${code}/close`, { confirm: code });
             const here = code === flatCode(); setSavedFlats(savedFlats().filter(x => x.code !== code));
             acctSay(`Flat closed${r && r.photos ? ` (${r.photos} photos deleted)` : ''}`);
-            if (here) { // its copy on this phone goes too (it was deleted for everyone); a clean start, with an empty code box
-                closeAccount(); setNeedsSync(false);
-                ['house_db_backup', 'house_db_flat', 'house_db_ver', 'house_needs_sync', 'house_unsynced', 'img_queue', 'house_device', 'house_user', 'house_key', 'house_flat'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
-                try { sessionStorage.setItem('lock_msg', "This flat was closed. Join or start another one"); } catch (e) {}
-                location.replace(location.pathname);
-            } else await renderAccount();
+            if (here) { flatWipeHere(code, "This flat was closed. Join or start another one"); } // its copy here goes too; on to another flat this phone has (7.53)
+            else await renderAccount();
         }));
     }
     async function acctChangePw(code) {
@@ -3229,10 +3251,10 @@
     // and remembers it; Back (phone button / gesture) or the ✕ then returns to it, with its scroll position, instead of home.
     // One history entry ({nav:true}) sits above the page while anything is open, so Back on the home screen leaves the app.
     const NAV_SHEETS = { // sheet id → its close function, topmost first (historyOverlay sits above the others)
-        cropOverlay: 'closeCrop', accountOverlay: 'closeAccount', flatsOverlay: 'closeFlats', calAddOverlay: 'closeCalForm', autoFormOverlay: 'closeAutoForm', historyOverlay: 'closeHistory', photoOverlay: 'closePhoto', expenseOverlay: 'closeExpense', inboxOverlay: 'closeInbox', restoreOverlay: 'closeRestore', trashOverlay: 'closeTrash', manageUsersOverlay: 'closeManageUsers', adminOverlay: 'closeAdmin', aboutOverlay: 'closeAbout', inviteOverlay: 'closeInvite', calendarOverlay: 'closeCalendar', meterOverlay: 'closeMeters', exFilterOverlay: 'closeExFilter', autoOverlay: 'closeAuto', settingsOverlay: 'closeSettings',
+        printOverlay: 'closePrintPage', cropOverlay: 'closeCrop', accountOverlay: 'closeAccount', flatsOverlay: 'closeFlats', calAddOverlay: 'closeCalForm', autoFormOverlay: 'closeAutoForm', historyOverlay: 'closeHistory', photoOverlay: 'closePhoto', expenseOverlay: 'closeExpense', inboxOverlay: 'closeInbox', restoreOverlay: 'closeRestore', trashOverlay: 'closeTrash', manageUsersOverlay: 'closeManageUsers', adminOverlay: 'closeAdmin', aboutOverlay: 'closeAbout', inviteOverlay: 'closeInvite', calendarOverlay: 'closeCalendar', meterOverlay: 'closeMeters', exFilterOverlay: 'closeExFilter', autoOverlay: 'closeAuto', settingsOverlay: 'closeSettings',
         helpOverlay: 'closeHelp', shoppingOverlay: 'closeShopping', noticeOverlay: 'closeNotices',
         insightsOverlay: 'closeInsights', searchOverlay: 'closeSearch', auditOverlay: 'closeAuditLog', pastOverlay: 'closePast', debtsOverlay: 'closeDebts' };
-    const NAV_OPENERS = { openMeters: 'meterOverlay', openCrop: 'cropOverlay', openHelp: 'helpOverlay', openAuditLog: 'auditOverlay', openSettings: 'settingsOverlay', openTrash: 'trashOverlay',
+    const NAV_OPENERS = { openPrintPage: 'printOverlay', openMeters: 'meterOverlay', openCrop: 'cropOverlay', openHelp: 'helpOverlay', openAuditLog: 'auditOverlay', openSettings: 'settingsOverlay', openTrash: 'trashOverlay',
         openSearch: 'searchOverlay', openInsights: 'insightsOverlay', openNotices: 'noticeOverlay', openShopping: 'shoppingOverlay',
         openRestore: 'restoreOverlay', openManageUsers: 'manageUsersOverlay', showEditHistory: 'historyOverlay', openNotifPrefs: 'historyOverlay',
         showMoveOut: 'historyOverlay', removeChoice: 'historyOverlay', showProfile: 'historyOverlay', openExport: 'historyOverlay', iouNew: 'historyOverlay', showHealthProblems: 'historyOverlay', openPhotoClear: 'historyOverlay', openExpense: 'expenseOverlay', openPast: 'pastOverlay', openInbox: 'inboxOverlay', startExpenseEdit: 'expenseOverlay', openPhoto: 'photoOverlay', openDebts: 'debtsOverlay', openAdmin: 'adminOverlay', openAbout: 'aboutOverlay', openInvite: 'inviteOverlay', openAccount: 'accountOverlay', openFlats: 'flatsOverlay', openCalendar: 'calendarOverlay', calFormOpen: 'calAddOverlay', openAutoForm: 'autoFormOverlay', openExFilter: 'exFilterOverlay', openAuto: 'autoOverlay', openAway: 'historyOverlay', openRecap: 'historyOverlay', showCategoryExpenses: 'historyOverlay' };
@@ -3878,8 +3900,11 @@
     // ---- Calendar (More → Calendar): dated notes, IOUs due, away dates and upcoming automatic expenses, by month.
     //      Adding an event here makes a dated note (it shows on Notices and counts down on Home, like one added there). ----
     let calMonth = null, calSel = '', calAddOpen = false;
-    let calView = (() => { try { return localStorage.getItem('cal_view') === 'list' ? 'list' : 'month'; } catch (e) { return 'month'; } })(); // Month grid or a List of the next 3 months (per phone)
-    function calSetView(v) { if (v !== 'list' && v !== 'month') return; triggerHaptic(); calView = v; try { localStorage.setItem('cal_view', v); } catch (e) {} renderCalendar(); }
+    let calView = (() => { try { const v = localStorage.getItem('cal_view'); return v === 'list' || v === 'week' ? v : 'month'; } catch (e) { return 'month'; } })(); // Month grid or a List of the next 3 months (per phone)
+    let calWeek = null; // (7.54) Monday of the week shown in Week view
+    const calMonday = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; };
+    function calWeekStep(dir) { triggerHaptic(); calWeek = dir ? new Date(calWeek.getFullYear(), calWeek.getMonth(), calWeek.getDate() + 7 * dir) : calMonday(Date.now()); renderCalendar(); }
+    function calSetView(v) { if (v !== 'list' && v !== 'month' && v !== 'week') return; triggerHaptic(); calView = v; try { localStorage.setItem('cal_view', v); } catch (e) {} renderCalendar(); }
     const calItemHTML = (it) => `<div class="card cal-item interactive-btn" onclick="triggerHaptic(); ${it.act}"><span class="ci-ic ${it.kind}" aria-hidden="true">${ico(CAL_IC[it.kind])}</span><div class="ci-main"><button type="button" class="ci-t ci-btn" onclick="event.stopPropagation(); triggerHaptic(); ${it.act}">${escapeHTML(it.title)}</button><div class="ci-s">${escapeHTML(it.sub)}</div>${it.rsvp ? rsvpHTML(it.rsvp[0], it.rsvp[1]) : it.save ? `<div class="rsvp" onclick="event.stopPropagation()">${calSaveBtn('event', it.save)}</div>` : ''}</div></div>`;
     function calFormOpen() {
         const today = isoDay(Date.now()), d = calSel >= today ? calSel : today;
@@ -3893,7 +3918,7 @@
     function openCalendar() {
         if (document.activeElement) document.activeElement.blur();
         const menu = document.getElementById('sideMenu'); if (menu.classList.contains('open')) toggleMenu();
-        const now = new Date(); calMonth = new Date(now.getFullYear(), now.getMonth(), 1); calSel = isoDay(Date.now()); calAddOpen = false;
+        const now = new Date(); calMonth = new Date(now.getFullYear(), now.getMonth(), 1); calSel = isoDay(Date.now()); calAddOpen = false; calWeek = calMonday(Date.now());
         renderCalendar(); document.getElementById('calendarOverlay').style.display = 'flex';
     }
     function closeCalendar() { reactPickerClose(); document.getElementById('calendarOverlay').style.display = 'none'; }
@@ -3930,8 +3955,18 @@
         const from = isoDay(cells[0].getTime()), to = isoDay(cells[41].getTime()), items = calItems(from, to), today = isoDay(Date.now());
         const title = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' }).format(first);
         const wds = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-        const seg = `<div class="seg cal-view" role="tablist" aria-label="Calendar view">${[['month', 'Month'], ['list', 'List']].map(([v, l]) => `<button class="interactive-btn${calView === v ? ' active' : ''}" role="tab" aria-selected="${calView === v}" onclick="calSetView('${v}')">${l}</button>`).join('')}</div>`;
+        const seg = `<div class="seg cal-view" role="tablist" aria-label="Calendar view">${[['month', 'Month'], ['week', 'Week'], ['list', 'List']].map(([v, l]) => `<button class="interactive-btn${calView === v ? ' active' : ''}" role="tab" aria-selected="${calView === v}" onclick="calSetView('${v}')">${l}</button>`).join('')}</div>`;
         const linkBox = `<div class="group-label">On your phone's calendar</div><div id="calLinkBox" class="card cal-link">${calLinkHTML()}</div>`;
+        if (calView === 'week') { // (7.54) one week, a row per day
+            if (!calWeek) calWeek = calMonday(Date.now());
+            const days = [...Array(7)].map((_, i) => new Date(calWeek.getFullYear(), calWeek.getMonth(), calWeek.getDate() + i));
+            const all = calItems(isoDay(days[0].getTime()), isoDay(days[6].getTime())), wd = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
+            const thisWeek = isoDay(calWeek.getTime()) === isoDay(calMonday(Date.now()).getTime());
+            let wh = seg + `<div class="cal-head"><button class="cal-nav interactive-btn" aria-label="Previous week" onclick="calWeekStep(-1)">${ico('chevl')}</button><b>${escapeHTML(FMT_DM.format(days[0]))} – ${escapeHTML(FMT_DM.format(days[6]))}</b><button class="cal-nav interactive-btn" aria-label="Next week" onclick="calWeekStep(1)">${ico('chev')}</button>${thisWeek ? '' : `<button class="btn-pill interactive-btn" onclick="calWeekStep(0)">This week</button>`}</div><div class="cal-week">`;
+            wh += days.map(d => { const iso = isoDay(d.getTime()), its = all[iso] || [];
+                return `<div class="cw-day${iso === today ? ' today' : ''}"><div class="cw-date"><span class="cw-wd">${escapeHTML(wd.format(d))}</span><span class="cw-n">${d.getDate()}</span></div><div class="cw-items">${its.length ? its.map(calItemHTML).join('') : '<span class="card-meta">Nothing</span>'}</div></div>`; }).join('');
+            body.innerHTML = wh + '</div>' + linkBox; return;
+        }
         if (calView === 'list') { // everything in the next 3 months, day by day
             const until = isoDay(Date.now() + 91 * 864e5), all = calItems(today, until), dayList = Object.keys(all).sort(), long = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' }), tmr = isoDay(Date.now() + 864e5);
             let shown = 0, lh = seg;
@@ -6397,7 +6432,8 @@
         const controller = new AbortController(); const id = setTimeout(() => controller.abort(), timeoutMs);
         try {
             const response = await fetch(url, { ...options, signal: controller.signal, cache: 'no-store', headers: { ...options.headers, 'Pragma': 'no-cache', 'Cache-Control': 'no-cache' } }); clearTimeout(id); noteDeviceToken(response);
-            if (response.status === 401 && String(url).startsWith(API_URL)) { const b = await response.clone().json().catch(() => ({})); if (b && (b.error === 'removed' || b.error === 'expired')) { try { localStorage.removeItem('house_device'); } catch (e) {} phoneRemoved = b.error; } }
+            if (response.status === 401 && String(url).startsWith(API_URL)) { const b = await response.clone().json().catch(() => ({})); if (b && (b.error === 'removed' || b.error === 'expired')) { try { localStorage.removeItem('house_device'); } catch (e) {} phoneRemoved = b.error; }
+                if (b && b.error === 'no_flat' && localDbLoaded && flatCode() && flatCode() !== 'HOUSE') setTimeout(() => flatWipeHere(flatCode(), "This flat was closed by its owner. Its copy on this phone was deleted"), 0); } // (7.53)
             const contentType = response.headers.get("content-type"); if (contentType && contentType.indexOf("text/html") !== -1 && !url.includes('api.imgbb')) { throw new Error("CAPTIVE_PORTAL_DETECTED"); } return response;
         } catch (error) { clearTimeout(id); throw error; }
     }
@@ -6442,6 +6478,7 @@
             processUploadQueue(); refreshWebPush(); setTimeout(maybeShowNotifCard, 2500);
             setTimeout(() => { noteMyVersion(); checkMinVersion(); }, 1500);
             sinceInit(); eventStripSync(); flatUiSync(); rememberFlat();
+            try { const st = sessionStorage.getItem('start_toast'); if (st) { sessionStorage.removeItem('start_toast'); setTimeout(() => showToast(`That flat was closed. Now in <span translate="no">${escapeHTML(st)}</span>`, 3500), 300); } } catch (e) {} // (7.53: why this flat opened)
             if (linkFlat && linkFlat !== (flatCode() || 'HOUSE') && !flatLinkShown) { flatLinkShown = true; setTimeout(openFlats, 600); } // an invite to another flat
         } catch (e) {
             if (e.message === "AUTH") { forgetHouseKey(); showLock(phoneRemoved ? phoneGoneMsg() : "Wrong password. Try again"); phoneRemoved = false; }
@@ -8333,7 +8370,8 @@
             + row('file', 'PDF report', 'Totals, per head and every expense', 'pdf')
             + row('file', 'Excel spreadsheet (.xlsx)', 'Expenses plus a Totals sheet', 'xlsx')
             + row('file', 'CSV file', 'A plain table for any spreadsheet app', 'csv')
-            + row('image', 'Receipt photos (.zip)', 'The receipts in one folder', 'zip') + '</div>'
+            + row('image', 'Receipt photos (.zip)', 'The receipts in one folder', 'zip')
+            + row('file', 'Printable page', 'One clean page per cycle: totals, who pays whom, every expense', 'print') + '</div>'
             + `<p class="card-meta" style="text-align:center; margin-top:10px;">Next you pick which cycles go in.</p>`;
     }
     /** The cycles an export can include: this one, then every past cycle (newest first) */
@@ -8341,21 +8379,21 @@
         const sum = (list) => list.reduce((s, e) => s + (Number(e.amount) || 0), 0);
         const heads = (list) => (Array.isArray(list) && list.length) || (db.users || []).length || 1;
         const cur = (db.expenses || []).filter(e => e && typeof e === 'object');
-        const out = [{ key: 'cur', label: `This cycle · ${formatNiceDate(db.startDate)} → now`, plain: `This cycle (${formatNiceDate(db.startDate)} to now)`, start: db.startDate, exps: cur, total: sum(cur), heads: heads(db.activeUsers) }];
+        const out = [{ active: db.activeUsers && db.activeUsers.length ? db.activeUsers : db.users, mathV: db.mathV, key: 'cur', label: `This cycle · ${formatNiceDate(db.startDate)} → now`, plain: `This cycle (${formatNiceDate(db.startDate)} to now)`, start: db.startDate, exps: cur, total: sum(cur), heads: heads(db.activeUsers) }];
         (db.archives || []).forEach((a, i) => {
             if (!a || typeof a !== 'object') return;
             const exps = (Array.isArray(a.details) ? a.details : []).filter(e => e && typeof e === 'object'); const t = Number(a.total);
-            out.push({ key: 'a' + i, label: cycleLabel(a), plain: `${a.tag ? a.tag + ' ' : ''}${formatNiceDate(a.start)} to ${formatNiceDate(a.end)}`, start: a.start, exps, total: isFinite(t) && t > 0 ? t : sum(exps), heads: heads(a.activeUsers) });
+            out.push({ active: Array.isArray(a.activeUsers) && a.activeUsers.length ? a.activeUsers : db.users, mathV: a.mathV, key: 'a' + i, label: cycleLabel(a), plain: `${a.tag ? a.tag + ' ' : ''}${formatNiceDate(a.start)} to ${formatNiceDate(a.end)}`, start: a.start, exps, total: isFinite(t) && t > 0 ? t : sum(exps), heads: heads(a.activeUsers) });
         });
         return out;
     }
-    const EXPORT_NAMES = { pdf: 'PDF report', xlsx: 'Excel spreadsheet', csv: 'CSV file', zip: 'Receipt photos' };
+    const EXPORT_NAMES = { pdf: 'PDF report', xlsx: 'Excel spreadsheet', csv: 'CSV file', zip: 'Receipt photos', print: 'Printable page' };
     function exportPick(kind) {
         const { fmt } = viewMoney(); const list = exportCycles();
         document.getElementById('historyOverlay').querySelector('h2').innerText = EXPORT_NAMES[kind] || 'Export';
         document.getElementById('historyList').innerHTML = `<div class="group-label" style="display:flex; justify-content:space-between; align-items:center;">Cycles to include <button class="link-btn interactive-btn" style="text-transform:none; letter-spacing:0; font-size:0.78rem;" onclick="triggerHaptic(); exportPickAll()">Select all</button></div>`
             + `<div class="group" id="exportCycleList">${list.map((c, i) => `<label class="row-item interactive-btn" style="cursor:pointer;"><input type="checkbox" class="exp-cyc" value="${escapeHTML(c.key)}" ${i === 0 ? 'checked' : ''} style="width:20px; height:20px; flex-shrink:0; accent-color:var(--accent);" onchange="exportPickSync()"><span class="ri-label">${escapeHTML(c.label)}<span class="ri-sub">${c.exps.length} expense${c.exps.length === 1 ? '' : 's'} · ${escapeHTML(fmt(c.total))} · ${escapeHTML(fmt(c.total / c.heads))} per head</span></span></label>`).join('')}</div>`
-            + `<div class="sheet-foot" style="gap:8px;"><button class="btn-glowing interactive-btn" onclick="triggerHaptic(); exportMenu()">Back</button><button id="exportGo" class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); exportRun(${jsArg(kind)})">Download</button></div>`;
+            + `<div class="sheet-foot" style="gap:8px;"><button class="btn-glowing interactive-btn" onclick="triggerHaptic(); exportMenu()">Back</button><button id="exportGo" class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); exportRun(${jsArg(kind)})">${kind === 'print' ? 'Show' : 'Download'}</button></div>`;
         exportPickSync();
     }
     function exportPickAll() { const boxes = [...document.querySelectorAll('#exportCycleList .exp-cyc')]; const all = boxes.every(b => b.checked); boxes.forEach(b => { b.checked = !all; }); exportPickSync(); }
@@ -8363,7 +8401,40 @@
     function exportRun(kind) {
         const keys = new Set([...document.querySelectorAll('#exportCycleList .exp-cyc:checked')].map(b => b.value));
         const cycles = exportCycles().filter(c => keys.has(c.key)); if (!cycles.length) { showToast("PICK AT LEAST ONE CYCLE", 2000); return; }
-        if (kind === 'pdf') downloadPDF(cycles); else if (kind === 'xlsx') exportXLSX(cycles); else if (kind === 'csv') exportCSV(cycles); else if (kind === 'zip') downloadZIP(cycles);
+        if (kind === 'pdf') downloadPDF(cycles); else if (kind === 'xlsx') exportXLSX(cycles); else if (kind === 'csv') exportCSV(cycles); else if (kind === 'zip') downloadZIP(cycles); else if (kind === 'print') openPrintPage(cycles);
+    }
+    /** (7.54) A clean white page per cycle, for a fridge or a landlord: totals, who paid against their fair share, who pays
+        whom (with boxes to tick), every expense. Print (browser) or Save as a picture (anywhere, the Android app too). */
+    function openPrintPage(cycles) {
+        const { fmt } = viewMoney(); const nm = (s) => `<span translate="no">${escapeHTML(s)}</span>`;
+        const page = (c) => {
+            const active = c.active && c.active.length ? c.active : (db.users || []), paid = {}, share = {};
+            c.exps.forEach(e => { const amt = Number(e.amount) || 0, inv = (e.involved && e.involved.length && splitIsCustom(e)) ? e.involved : active;
+                paid[e.name] = (paid[e.name] || 0) + amt; inv.forEach(u => { share[u] = (share[u] || 0) + amt / Math.max(inv.length, 1); }); });
+            const people = [...new Set([...active, ...Object.keys(paid), ...Object.keys(share)])].filter(u => typeof u === 'string');
+            let st = []; try { st = c.exps.length ? getSettlements(c.exps, c.total, active, c.mathV) : []; } catch (e) {}
+            const sorted = [...c.exps].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            return `<section class="pp-page"><div class="pp-top"><b>${escapeHTML(c.plain)}</b><span>Printed ${escapeHTML(FMT_DM.format(new Date()))}</span></div>
+                <div class="pp-tiles"><div><span>Total</span><b>${fmt(c.total)}</b></div><div><span>Each</span><b>${fmt(c.total / Math.max(active.length, 1))}</b></div><div><span>Expenses</span><b>${c.exps.length}</b></div></div>
+                <table class="pp-t"><tr><th>Who</th><th>Paid</th><th>Fair share</th><th>Balance</th></tr>${people.map(u => { const b = (paid[u] || 0) - (share[u] || 0);
+                    return `<tr><td>${nm(u)}</td><td>${fmt(paid[u] || 0)}</td><td>${fmt(share[u] || 0)}</td><td><b>${b >= 0.005 ? '+' : b <= -0.005 ? '−' : ''}${fmt(Math.abs(b))}</b></td></tr>`; }).join('')}</table>
+                <h3>Who pays whom</h3>${st.length ? st.map(t => `<div class="pp-pay">☐ ${l10nOrSame('{0} pays {1} {2}').replace('{0}', nm(t.from)).replace('{1}', nm(t.to)).replace('{2}', `<b>${fmt(t.amt)}</b>`)}</div>`).join('') : '<div class="pp-pay">All square</div>'}
+                <h3>All expenses</h3><table class="pp-t pp-ex">${sorted.map(e => `<tr><td>${escapeHTML(String(e.date || '').slice(0, 5))}</td><td translate="no">${escapeHTML(String(e.desc || '').replace(/\s+/g, ' ').slice(0, 80))}</td><td>${nm(e.name)}</td><td><b>${fmt(Number(e.amount) || 0)}</b></td></tr>`).join('')}</table></section>`;
+        };
+        const o = document.getElementById('printOverlay');
+        document.getElementById('printPages').innerHTML = cycles.map(page).join('');
+        document.getElementById('printBtn').style.display = isNativeApp() ? 'none' : ''; // (the Android app can't print a page: Save picture instead)
+        o.style.display = 'flex'; o.scrollTop = 0;
+    }
+    function closePrintPage() { document.getElementById('printOverlay').style.display = 'none'; document.getElementById('printPages').innerHTML = ''; }
+    async function savePrintPage() {
+        if (typeof html2canvas === 'undefined') { showToast("Couldn't make the picture - are you online?", 3000); return; }
+        showToast('Making the picture…', 0);
+        try {
+            const canvas = await html2canvas(document.getElementById('printPages'), { backgroundColor: '#ffffff', scale: 2 });
+            const a = document.createElement('a'); a.href = canvas.toDataURL('image/png'); a.download = `House_Expenses_${new Date().toLocaleDateString('en-GB').replace(/\//g, '-')}.png`; a.click();
+            showToast('Saved', 1500);
+        } catch (e) { showToast("Couldn't make the picture", 3000); }
     }
     /** Excel file (.xlsx) made on the phone with JSZip: an "Expenses" sheet (numbers as numbers, header frozen) and a "Totals" sheet */
     async function exportXLSX(cycles) {
