@@ -6,12 +6,12 @@
     <!-- Security policy: even if some text slipped through unescaped, the page can only talk to its own server and load
          scripts from here and cdnjs, so nothing can be sent to another site. ('unsafe-inline' is needed by the inline
          onclick handlers.) Add any new outside address here or it will be blocked. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://house-expenses.srktk00.workers.dev; font-src 'self' data:; connect-src 'self' data: blob: https://house-expenses.srktk00.workers.dev https://srktk.github.io https://open.er-api.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com; frame-src https://house-expenses-e677b.firebaseapp.com https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://house-expenses.srktk00.workers.dev; font-src 'self' data:; connect-src 'self' data: blob: https://house-expenses.srktk00.workers.dev https://srktk.github.io https://open.er-api.com https://world.openfoodfacts.org https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com; frame-src https://house-expenses-e677b.firebaseapp.com https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.60.1">
+    <meta name="app-version" content="7.61.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -89,8 +89,8 @@
     
     <style>
         /* ===== v7.17 design: "modern banking app" ===== */
-        @font-face { font-family: 'Noto Nastaliq Urdu'; font-style: normal; font-display: swap; font-weight: 400 700; src: url('fonts/nastaliq-urdu.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFF; }
-        @font-face { font-family: 'Noto Naskh Arabic'; font-style: normal; font-display: swap; font-weight: 400 700; src: url('fonts/naskh-arabic.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFF; }
+        @font-face { font-family: 'Noto Nastaliq Urdu'; font-style: normal; font-display: swap; font-weight: 400 700; src: url('fonts/nastaliq-urdu.woff2') format('woff2'); unicode-range: U+0600-06FF, U+200C-200E, U+FD3E-FD3F; }
+        @font-face { font-family: 'Noto Naskh Arabic'; font-style: normal; font-display: swap; font-weight: 400 700; src: url('fonts/naskh-arabic.woff2') format('woff2'); unicode-range: U+0600-06FF, U+200C-200E, U+FD3E-FD3F; }
         @font-face { font-family: 'Inter'; font-style: normal; font-display: swap; font-weight: 100 800; src: url('fonts/inter.woff2') format('woff2-variations'), url('fonts/inter.woff2') format('woff2'); }
 
         :root {
@@ -628,13 +628,15 @@
         .ex-actions .btn-pill svg { width: 16px; height: 16px; }
 
         /* ---- Who pays whom ---- */
-        .pay-card [data-cu], #debtsOverlay [data-cu] { cursor: copy; }
+        .pay-card [data-cu], #debtsOverlay [data-cu], [data-copy] { cursor: copy; }
         .health-verdict { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; margin-bottom: 6px; border-radius: 14px; font-size: 0.85rem; line-height: 1.35; }
         .health-verdict svg { width: 20px; height: 20px; flex: none; margin-top: 1px; }
         .health-verdict.ok { background: color-mix(in srgb, var(--success) 12%, transparent); color: var(--text-main); }
         .health-verdict.ok svg { color: var(--success); }
         .health-verdict.warn { background: color-mix(in srgb, #f59e0b 14%, transparent); color: var(--text-main); }
         .health-verdict.warn svg { color: #f59e0b; }
+        .health-test { margin: 6px 0 4px; display: inline-flex; gap: 6px; align-items: center; }
+        .health-test svg { width: 15px; height: 15px; }
         .health-again { margin: 10px auto 2px; display: flex; gap: 6px; align-items: center; }
         .health-again svg { width: 15px; height: 15px; }
         .pay-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 18px; padding: 14px; margin-bottom: 10px; }
@@ -754,6 +756,10 @@
         .chat-btn.primary.is-close { background: var(--surface-2); color: var(--text-muted); box-shadow: none; }
         .chat-btn.is-close svg { width: 20px; height: 20px; }
         .stack { display: flex; flex-direction: column; gap: 8px; }
+        /* (7.61) '?' beside a setting: tap for a short explanation (tipPop) */
+        .tip-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; margin-inline-start: 6px; margin-inline-end: 8px; flex-shrink: 0; border-radius: 50%; font-size: 0.68rem; font-weight: 800; line-height: 1; background: var(--border); color: var(--text-muted); vertical-align: 1px; cursor: help; }
+        .tip-btn::after { content: ''; position: absolute; inset: -4px -6px; } /* (small: a tap on the row's middle must still reach the row) */
+        .tip-pop { position: fixed; z-index: 100001; max-width: min(300px, calc(100vw - 24px)); padding: 10px 13px; border-radius: 14px; background: var(--text-main); color: var(--bg); font-size: 0.82rem; font-weight: 500; line-height: 1.4; box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
         .card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; text-align: left; }
         .card.selected { border-color: var(--accent); background: var(--accent-soft); }
         .card-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
@@ -932,8 +938,8 @@
         @media (hover: hover) and (pointer: fine) { #syncWrap { display: block; } }
 
         /* ---- Small tablets (and big phones on their side): balances and settle up on the left, the expense list beside
-           them; the long lists get wider sheets ---- */
-        @media (min-width: 700px) and (max-width: 959px) {
+           them; the long lists get wider sheets. (7.61) From 640px: a foldable opened flat too ---- */
+        @media (min-width: 640px) and (max-width: 959px) {
             .wrapper { max-width: 940px; display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); grid-template-rows: auto auto auto auto auto 1fr; column-gap: 16px; align-items: start; }
             .wrapper > #topNav { grid-column: 1 / -1; grid-row: 1; }
             #heroSection { grid-column: 1; grid-row: 2; }
@@ -1407,6 +1413,8 @@
         .how-pick { display: inline-flex; gap: 4px; margin-left: auto; } .how-pick .btn-pill.on { background: var(--accent); color: #fff; border-color: var(--accent); }
         .due-tag { margin-left: 6px; font-size: 0.7rem; vertical-align: middle; }
         .acct-dl { margin: 0 0 10px; display: inline-flex; align-items: center; gap: 6px; } .acct-dl .ic { width: 15px; height: 15px; display: inline-flex; }
+        .acct-qr svg { display: block; width: 170px; height: 170px; margin: 0 auto 6px; border-radius: 10px; }
+        .acct-key { margin: 0 0 12px; text-align: center; font: 600 0.92rem/1.4 ui-monospace, monospace; letter-spacing: 0.04em; color: var(--text-main); word-break: break-all; user-select: all; }
         .acct-phone { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
         .acct-phone .ri-label { flex: 1; min-width: 0; }
         .pw-wrap { position: relative; display: block; width: 100%; }
@@ -1557,6 +1565,18 @@
         .qty-step button:active { background: var(--surface); }
         .qty-step b { min-width: 22px; text-align: center; font-size: 0.78rem; }
         .qty-b { color: var(--accent-strong); font-weight: 800; }
+        /* (7.61) A phone held sideways (little height): a slimmer tab bar with icons only, and sheets that use nearly all
+           the height with less padding; panels may be wider. Foldables open flat use the wide-screen layout above. */
+        @media (orientation: landscape) and (max-height: 520px) {
+            :root { --tabbar-h: 52px; }
+            #tabBar .tab { font-size: 0; gap: 0; }
+            #tabBar .tab svg { width: 24px; height: 24px; }
+            .tab-add span { width: 42px; height: 42px; }
+            .login-card.sheet { max-width: 640px !important; max-height: calc(100dvh - 14px - var(--kb, 0px)) !important; padding-top: 14px !important; }
+            .sheet-head { margin-bottom: 8px; }
+            .sheet-head h2 { font-size: 1.12rem !important; }
+            .sheet-overlay.dock > .login-card.sheet { max-width: 640px !important; }
+        }
     </style>
 </head>
 <body class="booting">
@@ -1648,6 +1668,8 @@
             <div id="shopSuggest" class="shop-suggest" aria-label="Usual items"></div>
             <div class="composer">
                 <textarea id="shopInput" aria-label="New shopping items" class="composer-input" rows="1" maxlength="1000" placeholder="Add items, e.g. milk, eggs" oninput="growBox(this); shopSuggestSync()" onkeydown="if(event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); addShopItems(); }"></textarea>
+                <button id="shopScanBtn" type="button" class="chat-btn interactive-btn" hidden aria-label="Scan a barcode" onclick="triggerHaptic(); document.getElementById('shopScanInput').click()" data-ic="barcode"></button>
+                <input type="file" id="shopScanInput" accept="image/*" capture="environment" style="display:none;" onchange="shopScanPicked(this)">
                 <button id="shopAddBtn" class="chat-btn primary interactive-btn" aria-label="Add to the list" onclick="triggerHaptic(); footSend('shopFoot')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></button>
             </div>
         </div>
@@ -1807,7 +1829,7 @@
         <div class="sheet-head"><h2>Flat</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeSetFlat()" data-ic="x"></button></div>
         <div class="group">
             <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); flatRename(); event.preventDefault();"><span class="ri-icon" data-ic="home"></span><span class="ri-label">Flat name<span id="setFlatName" class="ri-sub"></span></span></a>
-            <div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="lock"></span><span class="ri-label">Flat code<span class="ri-sub">Housemates type it with the password</span></span><span id="setFlatCode" translate="no" class="acct-row-code"></span><button class="btn-pill interactive-btn" onclick="triggerHaptic(); copyFlatCode()">Copy</button></div>
+            <div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="lock"></span><span class="ri-label">Flat code<span class="ri-sub">Housemates type it with the password</span></span><span class="tip-btn" data-tip="Each flat has its own code. A new housemate types the code and the password once, then the phone stays signed in." aria-hidden="true">?</span><span id="setFlatCode" translate="no" class="acct-row-code"></span><button class="btn-pill interactive-btn" onclick="triggerHaptic(); copyFlatCode()">Copy</button></div>
             <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openAccount(); event.preventDefault();"><span class="ri-icon" data-ic="shield"></span><span class="ri-label">Flat owner<span class="ri-sub">Change the password, start a flat, approve friends</span></span></a>
             <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openFlats(); event.preventDefault();"><span class="ri-icon" data-ic="swap"></span><span class="ri-label">Switch or join a flat</span></a>
         </div>
@@ -1827,7 +1849,7 @@
                 <span class="ri-icon" data-ic="globe"></span><span class="ri-label">Language<span class="ri-sub">Only on this phone</span></span>
                 <select id="langSelect" class="lang-select interactive-btn" translate="no" aria-label="Language" onchange="triggerHaptic(); setLang(this.value)"></select>
             </div>
-            <button id="phoneNameRow" class="row-item interactive-btn" onclick="triggerHaptic(); setPhoneName()"><span class="ri-icon" data-ic="phone"></span><span class="ri-label">This phone's name<span id="phoneNameSub" class="ri-sub">Shown in the owner's list of phones</span></span><span class="ri-end" data-ic="chev"></span></button>
+            <button id="phoneNameRow" class="row-item interactive-btn" onclick="triggerHaptic(); setPhoneName()"><span class="ri-icon" data-ic="phone"></span><span class="ri-label">This phone's name<span id="phoneNameSub" class="ri-sub">Shown in the owner's list of phones</span></span><span class="tip-btn" data-tip="Helps tell phones apart in the owner's list of phones, for example to take a lost phone off." aria-hidden="true">?</span><span class="ri-end" data-ic="chev"></span></button>
             <div id="digitsRow" class="row-item interactive-btn" style="display:none;" onclick="triggerHaptic(); setLocalDigits(!localDigits())">
                 <span class="ri-icon" data-ic="hash"></span><span class="ri-label">Numbers as ۱۲۳<span class="ri-sub">Instead of 123. Only on this phone</span></span>
                 <span class="toggle-switch"><input type="checkbox" aria-label="Numbers as ۱۲۳" id="digitsInput" style="pointer-events:none;"><span class="toggle-slider" style="pointer-events:none;"></span></span>
@@ -1837,11 +1859,15 @@
                 <div class="seg" role="tablist" aria-label="Text size" style="width:100%; margin:8px 0 0;"><button data-text-size="small" class="interactive-btn" onclick="setTextSize('small')"><span style="font-size:0.8em;">Small</span></button><button data-text-size="normal" class="interactive-btn" onclick="setTextSize('normal')">Normal</button><button data-text-size="large" class="interactive-btn" onclick="setTextSize('large')"><span style="font-size:1.12em;">Large</span></button></div>
             </div>
             <div class="row-item" style="cursor:default; flex-wrap:wrap;">
+                <span class="ri-icon" data-ic="list"></span><span class="ri-label">Bottom tabs<span class="ri-sub">The two beside +. Only on this phone</span></span>
+                <span style="width:100%; display:flex; gap:8px; margin-top:8px;"><select id="tabPickL" class="lang-select interactive-btn" style="flex:1; min-width:0;" aria-label="Tab left of +" onchange="triggerHaptic(); setTabPick(0, this.value)"></select><select id="tabPickR" class="lang-select interactive-btn" style="flex:1; min-width:0;" aria-label="Tab right of +" onchange="triggerHaptic(); setTabPick(1, this.value)"></select></span>
+            </div>
+            <div class="row-item" style="cursor:default; flex-wrap:wrap;">
                 <span class="ri-icon" data-ic="palette"></span><span class="ri-label">Accent colour<span class="ri-sub">Only on this phone</span></span>
                 <span class="swatches" style="width:100%; margin-top:10px; gap:7px; justify-content:space-between;"><button class="swatch interactive-btn" data-accent="teal" aria-label="Teal" style="--sw:#0d9488;" onclick="setAccent('teal')"></button><button class="swatch interactive-btn" data-accent="blue" aria-label="Blue" style="--sw:#2563eb;" onclick="setAccent('blue')"></button><button class="swatch interactive-btn" data-accent="purple" aria-label="Purple" style="--sw:#7c3aed;" onclick="setAccent('purple')"></button><button class="swatch interactive-btn" data-accent="orange" aria-label="Orange" style="--sw:#ea580c;" onclick="setAccent('orange')"></button><button class="swatch interactive-btn" data-accent="green" aria-label="Green" style="--sw:#16a34a;" onclick="setAccent('green')"></button><button class="swatch interactive-btn" data-accent="pink" aria-label="Pink" style="--sw:#db2777;" onclick="setAccent('pink')"></button><button class="swatch interactive-btn" data-accent="red" aria-label="Red" style="--sw:#dc2626;" onclick="setAccent('red')"></button><button class="swatch interactive-btn" data-accent="indigo" aria-label="Indigo" style="--sw:#4f46e5;" onclick="setAccent('indigo')"></button><button class="swatch interactive-btn" data-accent="amber" aria-label="Amber" style="--sw:#d97706;" onclick="setAccent('amber')"></button><label class="swatch swatch-pick interactive-btn" data-accent="pick" title="Any colour" style="--sw:var(--accent);"><input type="color" id="accentPick" aria-label="Pick any colour" value="#0d9488" oninput="setAccent(this.value, true)" onchange="setAccent(this.value)"></label></span>
             </div>
             <div class="row-item" style="cursor:default;">
-                <span class="ri-icon" data-ic="coins"></span><span class="ri-label">Show amounts in<span class="ri-sub">Only on this phone</span></span>
+                <span class="ri-icon" data-ic="coins"></span><span class="ri-label">Show amounts in<span class="ri-sub">Only on this phone</span></span><span class="tip-btn" data-tip="Only changes how amounts look on this phone, at today's rate. Everything is still saved in pounds." aria-hidden="true">?</span>
                 <select id="currency" aria-label="Currency" class="interactive-btn" onchange="triggerHaptic(); safeSetStorage('house_currency', this.value); render()">
                     <option value="GBP">£ GBP</option>
                     <option value="PKR">Rs PKR</option>
@@ -1860,8 +1886,8 @@
         <div class="sheet-head"><h2>You</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeSetYou()" data-ic="x"></button></div>
         <div class="group">
             <button class="row-item interactive-btn" onclick="triggerHaptic(); openPhoto();"><span class="ri-icon" data-ic="user"></span><span class="ri-label">My Photo<span class="ri-sub">Shown next to your name</span></span><span id="myPhotoState" class="ri-end"></span><span class="ri-end" data-ic="chev"></span></button>
-            <button class="row-item interactive-btn" onclick="triggerHaptic(); openAway();"><span class="ri-icon" data-ic="calendar"></span><span class="ri-label">Away dates<span class="ri-sub">Left out of splits while you're away</span></span><span class="ri-end" data-ic="chev"></span></button>
-            <button class="row-item interactive-btn" onclick="triggerHaptic(); setPayLink();"><span class="ri-icon" data-ic="card"></span><span class="ri-label">My Payment Link<span class="ri-sub">Monzo or PayPal link for the Pay button</span></span><span class="ri-end" data-ic="chev"></span></button>
+            <button class="row-item interactive-btn" onclick="triggerHaptic(); openAway();"><span class="ri-icon" data-ic="calendar"></span><span class="ri-label">Away dates<span class="ri-sub">Left out of splits while you're away</span></span><span class="tip-btn" data-tip="Expenses split with everyone leave you out on the days you're away. Splits picked by hand stay as they are." aria-hidden="true">?</span><span class="ri-end" data-ic="chev"></span></button>
+            <button class="row-item interactive-btn" onclick="triggerHaptic(); setPayLink();"><span class="ri-icon" data-ic="card"></span><span class="ri-label">My Payment Link<span class="ri-sub">Monzo or PayPal link for the Pay button</span></span><span class="tip-btn" data-tip="Housemates who owe you get a Pay button that opens this link. Monzo and PayPal links fill in the amount." aria-hidden="true">?</span><span class="ri-end" data-ic="chev"></span></button>
         </div>
         <div class="sheet-foot"><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); closeSetYou()">Done</button></div>
     </div>
@@ -2010,22 +2036,22 @@
                 <span class="toggle-switch"><input type="checkbox" aria-label="Toggle Smart Rounding" id="smartRoundingInput" style="pointer-events:none;"><span class="toggle-slider" style="pointer-events:none;"></span></span>
             </div>
             <div class="row-item interactive-btn" onclick="triggerHaptic(); toggleNeedReceipt()">
-                <span class="ri-icon" data-ic="image"></span><span class="ri-label">Receipt needed<span class="ri-sub">Nobody can add an expense without a receipt photo</span></span>
+                <span class="ri-icon" data-ic="image"></span><span class="ri-label">Receipt needed<span class="ri-sub">Nobody can add an expense without a receipt photo</span></span><span class="tip-btn" data-tip="When on, nobody can add an expense without a photo of the receipt. Expenses already added stay as they are." aria-hidden="true">?</span>
                 <span class="toggle-switch"><input type="checkbox" aria-label="Receipt needed" id="needReceiptInput" style="pointer-events:none;"><span class="toggle-slider" style="pointer-events:none;"></span></span>
             </div>
             <div class="row-item" style="cursor:default;">
-                <span class="ri-icon" data-ic="calendar"></span><span class="ri-label">Settle by<span class="ri-sub">Past months' payments are due by this day</span></span>
+                <span class="ri-icon" data-ic="calendar"></span><span class="ri-label">Settle by<span class="ri-sub">Past months' payments are due by this day</span></span><span class="tip-btn" data-tip="Unpaid amounts from past months show as due by this day of the month, and as late after it." aria-hidden="true">?</span>
                 <select id="settleBySelect" class="interactive-btn" aria-label="Day of the month payments are due" onchange="triggerHaptic(); updateSettleBy()"></select>
             </div>
         </div>
         <div class="group-label">Data</div>
         <div class="group">
             <div id="packRow" class="row-item" style="cursor:default;">
-                <span class="ri-icon" data-ic="archive"></span><span class="ri-label">Old cycles<span class="ri-sub" id="packSub"></span></span>
+                <span class="ri-icon" data-ic="archive"></span><span class="ri-label">Old cycles<span class="ri-sub" id="packSub"></span></span><span class="tip-btn" data-tip="Cycles that ended over 2 years ago can be packed away, so the house data stays small and quick. Bring them back any time." aria-hidden="true">?</span>
                 <button id="packBtn" class="btn-pill interactive-btn" onclick="triggerHaptic(); packOld()">Pack away</button>
             </div>
             <div id="packList"></div>
-            <button id="trashBtn" class="row-item interactive-btn" onclick="triggerHaptic(); openTrash();"><span class="ri-icon" data-ic="trash"></span><span class="ri-label">Recovery Vault<span class="ri-sub">Bring back deleted expenses</span></span><span class="ri-end" data-ic="chev"></span></button>
+            <button id="trashBtn" class="row-item interactive-btn" onclick="triggerHaptic(); openTrash();"><span class="ri-icon" data-ic="trash"></span><span class="ri-label">Recovery Vault<span class="ri-sub">Bring back deleted expenses</span></span><span class="tip-btn" data-tip="Deleted expenses wait here for a while, then they're gone for good. Choose how long inside." aria-hidden="true">?</span><span class="ri-end" data-ic="chev"></span></button>
             <div class="row-item" style="cursor:default;">
                 <span class="ri-icon" data-ic="clock"></span><span class="ri-label">Keep deleted items for</span>
                 <select id="trashExpirySelect" class="interactive-btn" aria-label="How long deleted expenses stay in the Vault" onchange="triggerHaptic(); updateTrashExpiry()">
@@ -2034,7 +2060,7 @@
                     <option value="30">30 days</option>
                 </select>
             </div>
-            <button id="restoreBtn" class="row-item interactive-btn" onclick="triggerHaptic(); openRestore();"><span class="ri-icon" data-ic="restore"></span><span class="ri-label">Restore Backup<span class="ri-sub">Put all house data back to an earlier point</span></span><span class="ri-end" data-ic="chev"></span></button>
+            <button id="restoreBtn" class="row-item interactive-btn" onclick="triggerHaptic(); openRestore();"><span class="ri-icon" data-ic="restore"></span><span class="ri-label">Restore Backup<span class="ri-sub">Put all house data back to an earlier point</span></span><span class="tip-btn" data-tip="The server saves a copy of all the house data every night. Restoring puts one of those copies back for everyone." aria-hidden="true">?</span><span class="ri-end" data-ic="chev"></span></button>
         </div>
         <div class="group-label">Test</div>
         <div class="group">
@@ -2390,9 +2416,9 @@
 <nav id="tabBar" aria-label="Tabs">
     <span id="tabPill" aria-hidden="true"></span>
     <button class="tab active interactive-btn" onclick="triggerHaptic(); goHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Home</button>
-    <button class="tab interactive-btn" onclick="triggerHaptic(); tabDock('shoppingOverlay', openShopping)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"></circle><circle cx="18" cy="20" r="1.4"></circle><path d="M2 3h3l2.6 12.2a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 7H6"></path></svg>Shopping<span id="tabShopBadge" class="tab-badge"></span></button>
+    <button class="tab interactive-btn" data-tab="shop" onclick="triggerHaptic(); tabDock('shoppingOverlay', openShopping)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"></circle><circle cx="18" cy="20" r="1.4"></circle><path d="M2 3h3l2.6 12.2a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 7H6"></path></svg>Shopping<span id="tabShopBadge" class="tab-badge"></span></button>
     <button id="tabAddBtn" class="tab-add interactive-btn" aria-label="Add expense" onclick="triggerHaptic(); toggleAddBox()"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></span></button>
-    <button class="tab interactive-btn" onclick="triggerHaptic(); tabDock('noticeOverlay', openNotices)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"></path><path d="M9 10.8V5h6v5.8l2.4 3.2a.6.6 0 0 1-.5 1H7.1a.6.6 0 0 1-.5-1z"></path><path d="M8 5h8"></path></svg>Notices<span id="tabNoticeBadge" class="tab-badge"></span></button>
+    <button class="tab interactive-btn" data-tab="notes" onclick="triggerHaptic(); tabDock('noticeOverlay', openNotices)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"></path><path d="M9 10.8V5h6v5.8l2.4 3.2a.6.6 0 0 1-.5 1H7.1a.6.6 0 0 1-.5-1z"></path><path d="M8 5h8"></path></svg>Notices<span id="tabNoticeBadge" class="tab-badge"></span></button>
     <button class="tab interactive-btn" onclick="triggerHaptic(); tabMore()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="19" cy="12" r="1.6"></circle></svg>More</button>
 </nav>
 <script>
@@ -2426,6 +2452,7 @@
         download: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>', hash: '<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',
         help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 16.5h.01"/>',
         calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', calplus: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 13v6M9 16h6"/>',
+        barcode: '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10.5 8v8M14 8v8M17 8v8"/>',
         camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
         image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
         receipt: '<path d="M5 3v18l2.5-1.5L10 21l2-1.5 2 1.5 2.5-1.5L19 21V3l-2.5 1.5L14 3l-2 1.5L10 3 7.5 4.5z"/><path d="M9 9h6M9 13h6"/>',
@@ -2443,7 +2470,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.60.1";
+    const APP_VERSION = "7.61.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -2471,7 +2498,7 @@
             const seen = localStorage.getItem(k) || ''; if (seen.endsWith(tok.slice(0, 12))) return; // done for this phone (or not the owner here)
             (async () => {
                 const { auth } = await fb(); const u = auth.currentUser; if (!u) { localStorage.removeItem('acct_on'); return; }
-                const res = await secureFetch(`${API_URL}/owner-phone`, { method: 'POST', headers: apiHeaders({ Authorization: 'Bearer ' + await u.getIdToken() }) }, 10000);
+                const res = await secureFetch(`${API_URL}/owner-phone`, { method: 'POST', headers: apiHeaders(Object.assign({ Authorization: 'Bearer ' + await u.getIdToken() }, acctHeaders())) }, 10000);
                 if (res.ok) safeSetStorage(k, 'yes:' + tok.slice(0, 12)); else if (res.status === 403) safeSetStorage(k, 'no:' + tok.slice(0, 12));
             })().catch(() => {});
         } catch (e) {}
@@ -2541,7 +2568,7 @@
     function setDefaultFlat(code) {
         if (defaultFlat() === code) { try { localStorage.removeItem('house_default'); } catch (e) {} } else safeSetStorage('house_default', code);
         openFlats();
-        if (widgetsHere()) { lastWidgetSig = lastShopWidgetSig = lastNoteWidgetSig = lastEvWidgetSig = ''; updateHomeWidget(); feedShopWidget(); feedEventWidget(); feedNoteWidget(); }
+        if (widgetsHere()) { lastWidgetSig = lastShopWidgetSig = lastNoteWidgetSig = lastEvWidgetSig = lastDebtsWidgetSig = ''; updateHomeWidget(); feedShopWidget(); feedEventWidget(); feedNoteWidget(); }
     }
     /** A fresh start of the app opens the default flat (not a reload after switching, or an invite link) */
     function defaultFlatStart() {
@@ -2699,7 +2726,7 @@
         })(), new Promise((_, no) => setTimeout(() => no(Object.assign(new Error('slow'), { code: 'auth/network-request-failed' })), 15000))]).catch(e => { fbP = null; throw e; });
         return fbP;
     }
-    const ACCT_ERR = { 'auth/invalid-credential': "Wrong email or password", 'auth/wrong-password': "Wrong email or password", 'auth/user-not-found': "Wrong email or password", 'auth/invalid-login-credentials': "Wrong email or password",
+    const ACCT_ERR = { 'bad_code': "That code isn't right. Check the time on your phone is set to automatic", 'wait': "Too many wrong codes. Wait 15 minutes", 'no_setup': "Start again: tap Turn on", 'not_on': "Two-step sign-in is off", 'auth/invalid-credential': "Wrong email or password", 'auth/wrong-password': "Wrong email or password", 'auth/user-not-found': "Wrong email or password", 'auth/invalid-login-credentials': "Wrong email or password",
         'auth/email-already-in-use': "That email already has an account. Tap Sign in", 'auth/weak-password': "Use at least 6 characters for the password", 'auth/invalid-email': "Check the email address",
         'auth/missing-password': "Type a password", 'auth/too-many-requests': "Too many tries. Wait a few minutes", 'auth/network-request-failed': "No internet connection", 'auth/popup-blocked': "Allow pop-ups for this site, then try again",
         'auth/popup-closed-by-user': '', 'auth/cancelled-popup-request': '', cancelled: '', not_approved: "Your email isn't approved yet. Ask the person who gave you the app", too_many_flats: "You already have 3 flats",
@@ -2719,11 +2746,31 @@
     async function acctApi(path, body, extra) {
         const { auth } = await fb(); const u = auth.currentUser; if (!u) throw new Error('signed_out');
         if (!localStorage.getItem('acct_on')) { safeSetStorage('acct_on', '1'); setTimeout(ownerPhoneMark, 0); } // (7.60.1) this phone uses Your account
-        const res = await secureFetch(API_URL + path, { method: body ? 'POST' : 'GET', headers: Object.assign({ Authorization: 'Bearer ' + await u.getIdToken() }, body ? { 'Content-Type': 'application/json' } : {}, extra || {}), body: body ? JSON.stringify(body) : undefined }, 15000);
+        const res = await secureFetch(API_URL + path, { method: body ? 'POST' : 'GET', headers: Object.assign({ Authorization: 'Bearer ' + await u.getIdToken() }, acctHeaders(), body ? { 'Content-Type': 'application/json' } : {}, extra || {}), body: body ? JSON.stringify(body) : undefined }, 15000);
         const out = await res.json().catch(() => ({}));
+        acctKeep(res.headers.get('X-Acct-Session') || (out && out.session));
+        if (res.status === 401 && out && out.error === 'signed_out') { // (7.61) signed out from another phone: sign out here too
+            try { const { au, auth: a } = await fb(); await au.signOut(a); } catch (e) {}
+            ['acct_sess', 'acct_on'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+            const er = new Error('This phone was signed out of your account. Sign in again'); er.human = true; setTimeout(renderAccount, 0); throw er;
+        }
         if (!res.ok) throw new Error((out && out.error) || 'http_' + res.status);
         return out;
     }
+    // (7.61) This phone's sign-in record for Your account: a random token from the server (X-Acct-Session), kept here, and a
+    // random id for this phone (so signing in again replaces its old record). With two-step sign-in on, a phone without a
+    // record types a code from a code app first (need_code).
+    function acctDevId() {
+        let d = localStorage.getItem('acct_dev') || '';
+        if (!/^[0-9a-f]{16}$/.test(d)) { d = [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join(''); safeSetStorage('acct_dev', d); }
+        return d;
+    }
+    function acctHeaders() {
+        const s = localStorage.getItem('acct_sess') || '', nm = phoneName() || '';
+        return Object.assign({ 'X-Acct-Device': acctDevId() }, /^[0-9a-f]{64}$/.test(s) ? { 'X-Acct-Session': s } : {}, nm ? { 'X-Device-Name': encodeURIComponent(nm) } : {});
+    }
+    function acctKeep(s) { if (typeof s === 'string' && /^[0-9a-f]{64}$/.test(s)) safeSetStorage('acct_sess', s); }
+
     function openAccount() {
         if (document.activeElement) document.activeElement.blur();
         const menu = document.getElementById('sideMenu'); if (menu.classList.contains('open')) toggleMenu();
@@ -2756,7 +2803,14 @@
                 <div class="acct-btns"><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); acctVerified()">I've confirmed</button><button class="btn-glowing interactive-btn" onclick="triggerHaptic(); acctResend()">Send again</button></div>`;
             fillIcons(b); return;
         }
-        let info; try { info = await acctApi('/account/me'); } catch (e) { if (seq === acctSeq) { b.innerHTML = out; fillIcons(b); acctSay(acctErr(e), true); } return; }
+        let info; try { info = await acctApi('/account/me'); } catch (e) {
+            if (seq !== acctSeq) return;
+            if (e && e.message === 'need_code') { // (7.61) two-step sign-in: this phone types a code once
+                b.innerHTML = out + `<p class="acct-lead">Two-step sign-in is on. Type the 6-digit code from your code app.</p><form class="acct-form" onsubmit="event.preventDefault(); acctCode();"><input id="acCode" class="chat-note" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="6-digit code"><button type="submit" class="btn-glowing primary interactive-btn">Continue</button></form>`;
+                fillIcons(b); const i = document.getElementById('acCode'); if (i) i.focus(); return;
+            }
+            b.innerHTML = out; fillIcons(b); acctSay(acctErr(e), true); return;
+        }
         if (seq !== acctSeq) return;
         const flats = Array.isArray(info.flats) ? info.flats.filter(f => f && (FLAT_RE.test(f.code) || f.code === 'HOUSE')) : [];
         let h = out;
@@ -2786,7 +2840,65 @@
             h += `<div class="group-label">Friends who can start a flat</div><div class="group">` + (mine.map(e => `<div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="users"></span><span class="ri-label">${escapeHTML(e)}</span><button class="btn-pill danger interactive-btn" onclick="triggerHaptic(); acctUnapprove(${jsArg(e)})">Remove</button></div>`).join('') || `<div class="row-item" style="cursor:default;"><span class="ri-label"><span class="ri-sub" style="margin:0;">Nobody yet. Approve up to 5 friends.</span></span></div>`) + `</div>
                 <form class="acct-form" onsubmit="event.preventDefault(); acctApprove();"><div class="acct-pw" style="margin:0;"><input id="apEmail" class="chat-note" type="email" placeholder="Friend's email" aria-label="Friend's email" autocapitalize="none" spellcheck="false"><button type="submit" class="btn-pill interactive-btn">Approve</button></div></form>`;
         }
-        b.innerHTML = h; fillIcons(b); pwEyes(b);
+        h += `<div class="group-label">Security</div><div class="group" id="acctSec">${skelRows(2, 'acct-skel')}</div>`;
+        b.innerHTML = h; fillIcons(b); pwEyes(b); acctSecLoad();
+    }
+    // (7.61) Security on Your account: two-step sign-in and the phones signed in to it
+    async function acctSecLoad() {
+        const box = document.getElementById('acctSec'); if (!box) return;
+        let r; try { r = await acctApi('/account/security'); } catch (e) { box.innerHTML = `<p class="acct-lead">${escapeHTML(acctErr(e) || "Couldn't load")}</p>`; return; }
+        if (!document.body.contains(box)) return;
+        const phones = (Array.isArray(r.phones) ? r.phones : []).filter(p => p && typeof p.id === 'string');
+        box.innerHTML = `<div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="shield"></span><span class="ri-label">Two-step sign-in<span class="ri-sub">${r.twoStep ? 'On: a new phone also needs a code from your code app' : 'Off: your password is enough'}</span></span>`
+                + `<button class="btn-pill interactive-btn" onclick="triggerHaptic(); ${r.twoStep ? 'acct2faOffAsk()' : 'acct2faSetup()'}">${r.twoStep ? 'Turn off' : 'Turn on'}</button></div>`
+            + `<div id="acct2fa" class="acct-panel" style="display:none;"></div>`
+            + phones.map(p => `<div class="acct-phone"><span class="ri-icon" data-ic="phone"></span><span class="ri-label">${escapeHTML(String(p.device || 'Phone').slice(0, 40))}${p.current ? ` (${escapeHTML(l10nOrSame('this phone'))})` : ''}<span class="ri-sub">Used ${escapeHTML(agoLabel(p.last))}</span></span></div>`).join('')
+            + (phones.some(p => !p.current) ? `<button class="btn-glowing danger interactive-btn" style="width:100%; margin-top:8px;" onclick="triggerHaptic(); acctSignOutOthers()">Sign out the other phones</button>` : '');
+        fillIcons(box);
+    }
+    async function acctCode() {
+        const code = acctVal('acCode').replace(/\D/g, '');
+        if (code.length !== 6) return acctSay('Type the 6-digit code', true);
+        await acctBusy(async () => { await acctApi('/account/2fa/verify', { code }); acctSay(''); await renderAccount(); });
+    }
+    async function acct2faSetup() {
+        const box = document.getElementById('acct2fa'); if (!box) return;
+        await acctBusy(async () => {
+            const r = await acctApi('/account/2fa/setup', {});
+            const secret = String(r.secret || '').replace(/[^A-Z2-7]/g, ''), uri = String(r.uri || '');
+            box.innerHTML = `<p class="acct-lead">1. In a code app (Google Authenticator, Microsoft Authenticator...), add an account: scan this, or type the key.</p>
+                <div id="acct2faQr" class="acct-qr"></div><p class="acct-key" translate="no">${escapeHTML(secret.replace(/(.{4})/g, '$1 ').trim())}</p>
+                <p class="acct-lead">2. Type the 6-digit code it shows.</p>
+                <form class="acct-pw" style="margin:0;" onsubmit="event.preventDefault(); acct2faOn();"><input id="ac2faCode" class="chat-note" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="6-digit code"><button type="submit" class="btn-pill primary interactive-btn">Turn on</button></form>
+                <p class="acct-lead" style="margin-top:8px;">If you lose the code app, the app's admin can turn it off for you.</p>`;
+            box.style.display = 'block';
+            try {
+                const q = (await loadQrLib())(0, 'M'); q.addData(uri); q.make(); const n = q.getModuleCount(); let d = '';
+                for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
+                const el = document.getElementById('acct2faQr'); if (el) el.innerHTML = `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges" role="img" aria-label="QR code for the code app"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+            } catch (e) { /* offline: the key can be typed */ }
+            acctSay('');
+        });
+    }
+    async function acct2faOn() {
+        const code = acctVal('ac2faCode').replace(/\D/g, '');
+        if (code.length !== 6) return acctSay('Type the 6-digit code', true);
+        await acctBusy(async () => { await acctApi('/account/2fa/enable', { code }); acctSay('Two-step sign-in is on'); await acctSecLoad(); });
+    }
+    function acct2faOffAsk() {
+        const box = document.getElementById('acct2fa'); if (!box) return;
+        box.innerHTML = `<p class="acct-lead">Type a code from your code app to turn it off.</p><form class="acct-pw" style="margin:0;" onsubmit="event.preventDefault(); acct2faOff();"><input id="ac2faCode" class="chat-note" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="6-digit code"><button type="submit" class="btn-pill danger interactive-btn">Turn off</button></form>`;
+        box.style.display = 'block'; const i = document.getElementById('ac2faCode'); if (i) i.focus();
+    }
+    async function acct2faOff() {
+        const code = acctVal('ac2faCode').replace(/\D/g, '');
+        if (code.length !== 6) return acctSay('Type the 6-digit code', true);
+        await acctBusy(async () => { await acctApi('/account/2fa/disable', { code }); acctSay('Two-step sign-in is off'); await acctSecLoad(); });
+    }
+    function acctSignOutOthers() {
+        acctConfirm('Sign out every other phone from your account? They need your password again (and a code, if two-step sign-in is on).', () => acctBusy(async () => {
+            const r = await acctApi('/account/signout-others', {}); acctSay(r.removed === 1 ? '1 phone signed out' : `${Number(r.removed) || 0} phones signed out`); await acctSecLoad();
+        }));
     }
     async function acctSignIn(create) {
         const email = acctVal('acEmail').trim(), pass = acctVal('acPass');
@@ -3523,10 +3635,37 @@
     function tabLeaveDock() { if (navTopPage()) navCloseAll(); }
     /** More tab: opens the More menu; tapped again while the menu is showing, it closes and you're back home */
     function tabMore() { if (navTopPage() === 'menu' && !document.body.classList.contains('adding')) { navCloseAll(); return; } tabLeaveDock(); toggleMenu(); } // More too: left open, it counted as a screen on top and shut the add box at once
+    // (7.61) The two tabs beside + can be chosen (Settings > Display, this phone only)
+    const TAB_PICKS = {
+        shop: { id: 'shoppingOverlay', open: 'openShopping', label: 'Shopping', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"></circle><circle cx="18" cy="20" r="1.4"></circle><path d="M2 3h3l2.6 12.2a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 7H6"></path></svg>', badge: 'tabShopBadge' },
+        notes: { id: 'noticeOverlay', open: 'openNotices', label: 'Notices', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"></path><path d="M9 10.8V5h6v5.8l2.4 3.2a.6.6 0 0 1-.5 1H7.1a.6.6 0 0 1-.5-1z"></path><path d="M8 5h8"></path></svg>', badge: 'tabNoticeBadge' },
+        cal: { id: 'calendarOverlay', open: 'openCalendar', label: 'Calendar', ic: 'calendar' },
+        debts: { id: 'debtsOverlay', open: 'openDebts', label: 'Settle Up', ic: 'coins' },
+        insights: { id: 'insightsOverlay', open: 'openInsights', label: 'Insights', ic: 'chart' },
+        search: { id: 'searchOverlay', open: 'openSearch', label: 'Search', ic: 'search' },
+    };
+    function tabPicks() {
+        const v = String(localStorage.getItem('tab_picks') || '').split(','), a = TAB_PICKS[v[0]] ? v[0] : 'shop';
+        return [a, TAB_PICKS[v[1]] && v[1] !== a ? v[1] : a === 'notes' ? 'shop' : 'notes'];
+    }
+    function tabsBuild() {
+        const bar = document.getElementById('tabBar'); if (!bar) return;
+        const btns = bar.querySelectorAll(':scope > button'), picks = tabPicks(); // Home, (1), +, (3), More
+        [[1, picks[0]], [3, picks[1]]].forEach(([slot, k]) => {
+            const p = TAB_PICKS[k]; if (btns[slot].dataset.tab === k) return;
+            btns[slot].outerHTML = `<button class="tab interactive-btn" data-tab="${k}" onclick="triggerHaptic(); tabDock('${p.id}', ${p.open})">${p.svg || ico(p.ic)}${p.label}${p.badge ? `<span id="${p.badge}" class="tab-badge"></span>` : ''}</button>`;
+        });
+        TAB_FOR = { [TAB_PICKS[picks[0]].id]: 1, [TAB_PICKS[picks[1]].id]: 3, menu: 4 };
+        try { if (localDbLoaded) { updateNoticeCount(); updateShopCount(); } } catch (e) {}
+        const sl = document.getElementById('tabPickL'), sr = document.getElementById('tabPickR');
+        if (sl && sr) [sl, sr].forEach((el, i) => { el.innerHTML = Object.keys(TAB_PICKS).filter(k => k !== picks[1 - i]).map(k => `<option value="${k}"${k === picks[i] ? ' selected' : ''}>${TAB_PICKS[k].label}</option>`).join(''); });
+        tabPillSync(false);
+    }
+    function setTabPick(i, k) { const p = tabPicks(); p[i] = k; safeSetStorage('tab_picks', p.join(',')); tabsBuild(); }
     // ---- Sliding tab pill: the glass pill moves to the tab you're on (the screen at the bottom of the stack decides) ----
-    const TAB_FOR = { shoppingOverlay: 1, noticeOverlay: 3, menu: 4 }; // tab positions: Home 0, Shopping 1, + 2, Notices 3, More 4
+    let TAB_FOR = { shoppingOverlay: 1, noticeOverlay: 3, menu: 4 }; // (tabsBuild) tab positions: Home 0, Shopping 1, + 2, Notices 3, More 4
     function activeTabIndex() {
-        const top = navTopPage(); if (top === 'shoppingOverlay' || top === 'noticeOverlay') return TAB_FOR[top]; // also when opened from More
+        const top = navTopPage(); if (top && top !== 'menu' && TAB_FOR[top] !== undefined) return TAB_FOR[top]; // also when opened from More
         const root = navStack.length ? navStack[0].id : top; return root && TAB_FOR[root] !== undefined ? TAB_FOR[root] : 0;
     }
     function tabPillSync(animate = true) {
@@ -3546,6 +3685,20 @@
         pill._x = x; pill._w = w;
     }
     window.addEventListener('resize', () => tabPillSync(false));
+    tabsBuild();
+    // (7.61) '?' tips beside settings: a tap shows the explanation in a bubble; any other tap or a scroll closes it
+    function tipClose() { const p = document.getElementById('tipPop'); if (p) p.remove(); return p; }
+    document.addEventListener('click', (e) => {
+        const t = e.target && e.target.closest && e.target.closest('.tip-btn'), was = tipClose();
+        if (!t) return;
+        e.stopPropagation(); e.preventDefault(); if (was && was._for === t) return;
+        const p = document.createElement('div'); p.id = 'tipPop'; p.className = 'tip-pop'; p.setAttribute('role', 'status');
+        p.textContent = l10nOrSame(t.dataset.tip || ''); p._for = t; document.body.appendChild(p);
+        const r = t.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight;
+        p.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)) + 'px';
+        p.style.top = (r.bottom + 8 + h < innerHeight ? r.bottom + 8 : Math.max(12, r.top - h - 8)) + 'px';
+    }, true);
+    document.addEventListener('scroll', tipClose, true);
     // ---- Closing a pop-up plays the reverse of opening: the sheet slides down (a box pops out on wide screens) while the dim
     //      fades. Its own code hides it at once as always (style.display none), so Back, taps and the screen logic never meet a
     //      half-closed pop-up; .nav-closing only keeps it drawn, untouchable, until the motion ends. ----
@@ -4830,6 +4983,11 @@
             const missing = (db.users || []).filter(u => !withPush.has(u));
             html += healthRow(missing.length ? 'warn' : 'ok', 'Notifications on', `${(db.users || []).length - missing.length} / ${(db.users || []).length}`);
             if (missing.length) html += `<div class="health-row card-meta" style="margin:0;">Not set up: ${escapeHTML(missing.join(', '))}</div>`;
+            if (s.push7 && typeof s.push7 === 'object') { // (7.61) how many notifications reached phones this week
+                const ok = Number(s.push7.ok) || 0, fail = Number(s.push7.fail) || 0;
+                html += healthRow(fail > 2 && fail > ok / 10 ? 'warn' : 'ok', 'Notifications delivered (7 days)', fail ? `${ok} · ${fail} failed` : `${ok}`);
+            }
+            html += `<button class="btn-pill interactive-btn health-test" onclick="triggerHaptic(); pushTestMe()">${ico('bell')}Send me a test notification</button>`;
             if (s.seen && typeof s.seen === 'object') { // when each housemate last opened the app (their newest trusted phone)
                 const here = houseUsers(), cut = Date.now() - 30 * 864e5;
                 const away = here.filter(u => !(Number(s.seen[u]) > cut));
@@ -4837,6 +4995,7 @@
                 if (away.length) html += `<div class="health-row card-meta" style="margin:0; display:block;">Not seen lately: ${away.map(u => escapeHTML(u) + ' · ' + (Number(s.seen[u]) > 0 ? 'last ' + FMT_DM.format(new Date(Number(s.seen[u]))) : 'not seen yet')).join(', ')}<br><span style="font-size:0.72rem;">They may be missing notifications. Phones on very old versions don't show up here.</span></div>`;
             }
             if (typeof s.trustedPhones === 'number') html += healthRow('ok', 'Trusted phones', `${s.trustedPhones}${deviceToken() ? ' · this one too' : ''}`);
+            if (clockOffMin) html += healthRow('warn', 'Phone clock', `${Math.abs(clockOffMin) >= 120 ? Math.round(Math.abs(clockOffMin) / 60) + ' h' : Math.abs(clockOffMin) + ' min'} ${clockOffMin > 0 ? 'fast' : 'slow'}`);
             const nv = await newest;
             if (nv) html += healthRow(verCmp(nv, APP_VERSION) > 0 ? 'warn' : 'ok', 'This app', verCmp(nv, APP_VERSION) > 0 ? `${APP_VERSION} · ${nv} is out` : `${APP_VERSION} · the newest`);
             const verdict = healthIssues.length
@@ -4845,6 +5004,16 @@
             rows.innerHTML = verdict + html + `<button class="btn-pill interactive-btn health-again" onclick="triggerHaptic(); loadHealth()">${ico('refresh')}Check again</button>`;
         } catch (e) { rows.innerHTML = healthRow('bad', 'Server', "Couldn't check"); }
         finally { rows.removeAttribute('aria-busy'); }
+    }
+    /** (7.61) System Health: a test notification to my own phones */
+    async function pushTestMe() {
+        if (testMode()) { showToast('NOT IN TEST MODE', 2500); return; }
+        try {
+            const res = await secureFetch(`${API_URL}/push/test`, { method: 'POST', headers: apiHeaders() }, 15000);
+            if (res.status === 429) { showToast('TOO MANY TESTS. TRY AGAIN LATER', 2500); return; }
+            const r = res.ok ? await res.json() : null; if (!r) throw new Error('http');
+            showToast(!r.phones ? "NOTIFICATIONS AREN'T ON FOR YOU YET" : r.delivered ? 'SENT. IT SHOULD SHOW IN A MOMENT' : "COULDN'T REACH YOUR PHONE", 3000);
+        } catch (e) { showToast("COULDN'T SEND - TRY AGAIN", 2500); }
     }
     // ---- Clear old photos (owner, Admin → System Health): receipt photos in the Vault and in cycles that ended over 6 or
     //      12 months ago are deleted from the server; the expenses stay, just without their photo. ----
@@ -4858,15 +5027,36 @@
         const box = document.getElementById('historyList'), seq = ++photoClearSeq, m = photoClearMonths;
         const seg = `<div class="seg" role="tablist" aria-label="How old">${[[6, 'Over 6 months'], [12, 'Over a year']].map(([v, t]) => `<button class="interactive-btn${v === m ? ' active' : ''}" role="tab" aria-selected="${v === m}" onclick="triggerHaptic(); photoClearMonths = ${v}; renderPhotoClear()">${t}</button>`).join('')}</div>`;
         const lead = `<p class="sheet-sub" style="margin-top:0;">Frees space for new receipts. Photos in the Vault and in cycles that ended this long ago are deleted for good. The expenses stay, just without their photo.</p>`;
-        box.innerHTML = lead + seg + skelCards(1);
+        box.innerHTML = lead + seg + photoAutoHTML() + skelCards(1);
         let r = null;
         try { const res = await secureFetch(`${API_URL}/storage/old?months=${m}`, { headers: apiHeaders() }, 15000); if (res.ok) r = await res.json(); } catch (e) {}
         if (seq !== photoClearSeq || !navShown('historyOverlay')) return;
-        if (!r) { box.innerHTML = lead + seg + emptyState('image', "Couldn't check. Try again when you're online."); return; }
-        if (!r.photos) { box.innerHTML = lead + seg + emptyState('image', 'Nothing that old to clear.'); return; }
+        if (!r) { box.innerHTML = lead + seg + photoAutoHTML() + emptyState('image', "Couldn't check. Try again when you're online."); return; }
+        if (!r.photos) { box.innerHTML = lead + seg + photoAutoHTML() + emptyState('image', 'Nothing that old to clear.'); return; }
         const mb = (r.bytes / 1e6).toFixed(r.bytes < 1e7 ? 1 : 0);
-        box.innerHTML = lead + seg + `<div class="card" style="margin-top:10px;"><div class="card-title">${r.photos} photo${r.photos === 1 ? '' : 's'} · ${mb} MB</div><div class="card-meta" style="margin:4px 0 0;">${m === 6 ? 'From cycles that ended over 6 months ago' : 'From cycles that ended over a year ago'}, and the Vault</div></div>`
+        box.innerHTML = lead + seg + photoAutoHTML() + `<div class="card" style="margin-top:10px;"><div class="card-title">${r.photos} photo${r.photos === 1 ? '' : 's'} · ${mb} MB</div><div class="card-meta" style="margin:4px 0 0;">${m === 6 ? 'From cycles that ended over 6 months ago' : 'From cycles that ended over a year ago'}, and the Vault</div></div>`
             + `<button class="btn-glowing danger interactive-btn" style="margin-top:10px;" onclick="triggerHaptic(); confirmPhotoClear(${r.photos}, ${jsArg(mb)})">Delete ${r.photos} photo${r.photos === 1 ? '' : 's'}</button>`;
+    }
+    /** The owner's sign-in for the server (Authorization header), or {} after 8 s */
+    async function ownerAuth() {
+        const getAuth = (async () => { const { auth: a } = await fb(); return a.currentUser ? Object.assign({ Authorization: 'Bearer ' + await a.currentUser.getIdToken() }, acctHeaders()) : {}; })().catch(() => ({}));
+        return Promise.race([getAuth, new Promise(r => setTimeout(() => r({}), 8000))]);
+    }
+    // (7.61) Old photos can clear themselves each night (kept on the server: POST /storage/auto, owner only)
+    function photoAutoHTML() {
+        const cur = lastHealth && lastHealth.photoAuto || 0;
+        return `<div class="card photo-auto" style="margin-bottom:12px;"><div class="card-title">Clear by themselves</div><div class="card-meta" style="margin:4px 0 8px;">Each night, photos older than this are deleted</div>`
+            + `<div class="seg" role="tablist" aria-label="Clear by themselves">${[[0, 'Off'], [6, '6 months'], [12, '1 year']].map(([v, t]) => `<button class="interactive-btn${v === cur ? ' active' : ''}" role="tab" aria-selected="${v === cur}" onclick="triggerHaptic(); setPhotoAuto(${v})">${t}</button>`).join('')}</div></div>`;
+    }
+    async function setPhotoAuto(m) {
+        if (testMode()) { showToast("NOT IN TEST MODE", 2500); return; }
+        try {
+            const res = await secureFetch(`${API_URL}/storage/auto`, { method: 'POST', headers: apiHeaders(Object.assign({ 'Content-Type': 'application/json' }, await ownerAuth())), body: JSON.stringify({ months: m }) }, 15000);
+            if (res.status === 403) { showToast("SIGN IN AS THE FLAT'S OWNER", 3000); return; }
+            if (!res.ok) throw new Error(String(res.status));
+            if (lastHealth) lastHealth.photoAuto = m; else lastHealth = { photoAuto: m, problems: [] };
+            showToast(m ? 'SAVED' : 'TURNED OFF', 1500); renderPhotoClear();
+        } catch (e) { showToast("COULDN'T SAVE - TRY AGAIN", 3000); }
     }
     function confirmPhotoClear(n, mb) {
         customConfirm(`Delete <b>${n} old receipt photo${n === 1 ? '' : 's'}</b> (${escapeHTML(mb)} MB) for everyone?<br><br>This can't be undone. The expenses stay.`, () => doPhotoClear());
@@ -4879,10 +5069,9 @@
         let ownerMsg = '';
         try {
             // Only the flat's owner may do it: the server checks their sign-in, as for Restore
-            const getAuth = (async () => { const { auth: a } = await fb(); return a.currentUser ? { Authorization: 'Bearer ' + await a.currentUser.getIdToken() } : {}; })().catch(() => ({}));
-            const auth = await Promise.race([getAuth, new Promise(r => setTimeout(() => r({}), 8000))]);
+            const auth = await ownerAuth();
             const res = await secureFetch(`${API_URL}/storage/old?months=${photoClearMonths}`, { method: 'POST', headers: apiHeaders(Object.assign({ 'Content-Type': 'application/json' }, auth)), body: '{}' }, 30000);
-            if (res.status === 403) { const b = await res.json().catch(() => ({})); ownerMsg = b.error === 'owner_only' ? "Only the flat's owner can clear photos. You're signed in with another account" : b.error === 'signed_out' ? "Sign in as the flat's owner to clear photos" : ''; }
+            if (res.status === 403) { const b = await res.json().catch(() => ({})); ownerMsg = b.error === 'owner_only' ? "Only the flat's owner can clear photos. You're signed in with another account" : b.error === 'signed_out' || b.error === 'need_code' ? "Sign in as the flat's owner to clear photos" : ''; }
             if (!res.ok) throw new Error(String(res.status));
             const out = await res.json(); if (!out || !out.db) throw new Error('bad_response');
             if (!needsSync) { clearTimeout(saveTimeout); clearTimeout(saveRetryTimer); db = out.db; initializeDB(); localDbLoaded = true; saveLocalBackup(); setDbVersion(out.version); if (currentUser) render(); }
@@ -5699,12 +5888,13 @@
         if (what === 'shopping' || what === 'shop') openShopping();
         else if (what === 'notices') openNotices();
         else if (what === 'settle') openDebts();
+        else if (what === 'unpaid') openPast('unpaid'); // (7.61) the Unpaid debts widget
         else if (what === 'calendar') openCalendar();
         else if (what === 'meters') openMeters();
     }
     window.openShortcut = openShortcut;
     // From a notification (the website: ?go=... or a message from the service worker): settle, shopping, notices, calendar, meters, pay:<name>
-    const GO_RE = /^(settle|shopping|notices|calendar|meters|gotit:[^<>"'&\\/]{1,40}|pay:[^<>"'&\\/]{1,40})$/;
+    const GO_RE = /^(settle|unpaid|shopping|notices|calendar|meters|gotit:[^<>"'&\\/]{1,40}|pay:[^<>"'&\\/]{1,40})$/;
     function openGo(go) { go = String(go || ''); if (GO_RE.test(go)) openShortcut(go); }
     window.openGo = openGo;
     (() => { try { const u = new URL(location.href), g = u.searchParams.get('go'); if (!g) return; u.searchParams.delete('go'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); openGo(g); } catch (e) {} })();
@@ -5770,6 +5960,7 @@
     function openNotices(focusId) {
         if (document.activeElement) document.activeElement.blur();
         const menu = document.getElementById('sideMenu'); if (menu.classList.contains('open')) toggleMenu();
+        if (typeof focusId === 'string') { const fn = (db.notices || []).find(x => x.id === focusId); if (fn && fn.t < Date.now() - 30 * 864e5) notesOldOpen = true; }
         cancelNoticeEdit(); renderNotices(); if (footIdle('noticeFoot')) footClose('noticeFoot', true);
         document.getElementById('noticeOverlay').style.display = 'flex'; noticesMarkSeen();
         if (typeof focusId === 'string') setTimeout(() => { // from the Home countdown: scroll to that note and flash it
@@ -5787,15 +5978,23 @@
             + (long ? `<button class="link-btn note-more interactive-btn" aria-expanded="${!shut}" onclick="triggerHaptic(); noteMore(${jsArg(n.id)})">${shut ? 'Show more' : 'Show less'}</button>` : '');
     }
     function noteMore(id) { const k = String(id); if (!openNotes.delete(k)) openNotes.add(k); renderNotices(); }
+    let notesOldOpen = false; // (7.61) the Older notes fold
     function renderNotices() {
         const list = liveNotices().concat(isAdmin() ? (db.notices || []).filter(n => noticeLive(n) && noteHidden(n)) : []).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.t - a.t);
-        setHTML(document.getElementById('noticeList'), !localDbLoaded ? skelCards(3) : list.length ? list.map(n => `<div class="card${n.pinned ? ' selected' : ''}${noteHidden(n) ? ' hidden-note' : ''}${seenNoticeIds && !seenNoticeIds.has(n.id) ? ' enter' : ''}" data-nid="${escapeHTML(n.id)}">
+        const card = n => `<div class="card${n.pinned ? ' selected' : ''}${noteHidden(n) ? ' hidden-note' : ''}${seenNoticeIds && !seenNoticeIds.has(n.id) ? ' enter' : ''}" data-nid="${escapeHTML(n.id)}">
                 ${n.pinned || n.exp || n.event || n.poll || noteMutedByMe(n) || noteHidden(n) ? `<div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">${noteHidden(n) ? `<span class="tag danger">${ico('eyeoff').replace('<svg', '<svg width="12" height="12"')}Hidden by ${escapeHTML(n.hidden.by || 'an admin')} · only admins see it</span>` : ''}${noteMutedByMe(n) ? `<span class="tag muted">${ico('bellOff').replace('<svg', '<svg width="12" height="12"')}Muted</span>` : ''}${n.poll ? `<span class="tag">${ico('chart').replace('<svg', '<svg width="12" height="12"')}Poll</span>` : ''}${eventTagHTML(n)}${n.pinned ? `<span class="tag">${ico('pin').replace('<svg', '<svg width="12" height="12"')}Pinned</span>` : ''}${n.exp ? `<span class="tag muted">${ico('clock').replace('<svg', '<svg width="12" height="12"')}${expiryLabel(n.exp)}</span>` : ''}</div>` : ''}
                 ${n.event ? `<div class="ev-note">${evBadgeHTML(n.event)}<div class="ev-main">${noteTextHTML(n)}</div></div>` : noteTextHTML(n)}${notePhotosHTML(n)}${pollHTML(n)}${n.event ? rsvpHTML('note', n.id) : ''}${reactsHTML(n)}${seenByHTML(n)}
                 <div class="card-row" style="margin-top:10px;"><span style="display:flex; align-items:center; gap:8px;" class="card-meta">${avatarHTML(n.by || '?', 'sm')}${escapeHTML(n.by || '')} · ${new Date(n.t).toLocaleDateString()}</span>
                 <span class="note-acts"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); toggleNoticePin(${jsArg(n.id)})">${n.pinned ? 'Unpin' : 'Pin'}</button>${n.by === currentUser
                     ? `<button class="btn-pill interactive-btn" onclick="triggerHaptic(); editNotice(${jsArg(n.id)})">Edit</button><button class="btn-pill danger interactive-btn" onclick="triggerHaptic(); deleteNotice(${jsArg(n.id)})">Delete</button>`
-                    : muteBtnHTML(n) + reactBtnHTML(n) + (isAdmin() ? noteAdminBtnsHTML(n) : '')}</span></div></div>`).join('')
+                    : muteBtnHTML(n) + reactBtnHTML(n) + (isAdmin() ? noteAdminBtnsHTML(n) : '')}</span></div></div>`;
+        // (7.61) Notes older than 30 days (not pinned, no event still to come) fold away under "Older notes"
+        const oldCut = Date.now() - 30 * 864e5, today = isoDay(Date.now());
+        const isOld = n => !n.pinned && n.t < oldCut && !(n.event && String(n.event) >= today);
+        const fresh = list.filter(n => !isOld(n)), older = list.filter(isOld);
+        const fold = older.length ? `<button type="button" class="shop-fold card interactive-btn note-fold${notesOldOpen ? ' open' : ''}" aria-expanded="${notesOldOpen}" onclick="triggerHaptic(); notesOldOpen = !notesOldOpen; renderNotices()">
+                <span class="shop-fold-box" aria-hidden="true">${ico('clock')}</span><b>Older notes (${older.length})</b><span class="shop-fold-names"></span><span class="shop-fold-chev" aria-hidden="true">${ico('chev')}</span></button>` : '';
+        setHTML(document.getElementById('noticeList'), !localDbLoaded ? skelCards(3) : list.length ? fresh.map(card).join('') + fold + (notesOldOpen ? older.map(card).join('') : '')
             : emptyState('pin', 'No notes yet. Add the Wi-Fi password, bin day or anything everyone should know.'));
         if (localDbLoaded) seenNoticeIds = new Set((db.notices || []).map(n => n.id)); // notes added after this slide in
         unsyncedMarks();
@@ -6181,6 +6380,22 @@
             window.updateNoteWidget(Object.assign(d, { t: Date.now() }));
         } catch (e) { console.warn('note widget update failed', e); }
     }
+    /** (7.61) The Unpaid debts widget: who still owes whom from past cycles (everyone's, yours first). Fed by renderArchives */
+    let lastDebtsWidgetSig = '';
+    function feedDebtsWidget(list) {
+        if (!isNativeApp() || typeof window.updateDebtsWidget !== 'function' || !localDbLoaded || !currentUser || !widgetsHere()) return;
+        try {
+            const { fmt } = viewMoney(), pairs = new Map();
+            list.forEach(r => { const k = r.from + '>' + r.to, p = pairs.get(k) || { from: r.from, to: r.to, rem: 0 }; p.rem += r.rem; pairs.set(k, p); });
+            const mine = p => p.from === currentUser || p.to === currentUser;
+            const rows = [...pairs.values()].sort((a, b) => (mine(b) ? 1 : 0) - (mine(a) ? 1 : 0) || b.rem - a.rem);
+            const total = rows.reduce((s, p) => s + p.rem, 0);
+            const d = { title: l10nOrSame('Unpaid debts'), total: rows.length ? fmt(total) : '', rows: rows.slice(0, 6).map(p => `${p.from} → ${p.to}  ${fmt(p.rem)}`),
+                more: rows.length > 6 ? l10nOrSame('+ {0} more').replace('{0}', rows.length - 6) : '', none: l10nOrSame('All paid up') };
+            const sig = JSON.stringify(d); if (sig === lastDebtsWidgetSig) return; lastDebtsWidgetSig = sig;
+            window.updateDebtsWidget(Object.assign(d, { t: Date.now() }));
+        } catch (e) { console.warn('debts widget update failed', e); }
+    }
     function feedEventWidget() {
         if (!isNativeApp() || typeof window.updateEventWidget !== 'function' || !localDbLoaded || !currentUser || !widgetsHere()) return;
         try {
@@ -6235,7 +6450,7 @@
         shopTicksAt = Date.now();
         Promise.resolve(window.takeShopTicks()).then(r => {
             const ids = r && Array.isArray(r.ids) ? r.ids : []; let n = 0;
-            ids.forEach(id => { const s = (db.shopping || []).find(x => String(x.id) === String(id)); if (s && !s.done && !shopLocked(s)) { s.done = true; s.doneBy = currentUser; n++; } });
+            ids.forEach(id => { const s = (db.shopping || []).find(x => String(x.id) === String(id)); if (s && !s.done && !shopLocked(s)) { s.done = true; s.doneBy = currentUser; s.doneAt = Date.now(); n++; } });
             if (n) { render(); if (document.getElementById('shoppingOverlay') && document.getElementById('shoppingOverlay').style.display === 'flex') renderShopping(); executeActionWithSave(); }
         }).catch(() => {});
     }
@@ -6308,7 +6523,37 @@
         const before = db.shopping.length;
         db.shopping = db.shopping.filter(s => !(s && s.na && (db.users || []).every(u => s.naSeen.includes(u)) && s.naSeenAll));
         db.shopping.forEach(s => { if (s && s.na && !s.naSeenAll && (db.users || []).every(u => s.naSeen.includes(u))) { s.naSeenAll = currentUser; changed = true; } });
+        if (shopClearOld()) changed = true;
         if (changed || db.shopping.length !== before) executeActionWithSave();
+    }
+    /** (7.61) Bought items leave the list by themselves a day after they were ticked (not while being turned into an expense).
+        Items ticked before 7.61 have no time: they get one now. True when the list changed. */
+    // (7.61) Scan a barcode: the phone reads it from a photo (BarcodeDetector, Android) and Open Food Facts gives the
+    // product's name, which goes into the box to add (only the number is sent; nothing about the house)
+    { const b = document.getElementById('shopScanBtn'); if (b) b.hidden = !('BarcodeDetector' in window); }
+    async function shopScanPicked(input) {
+        const f = input.files && input.files[0]; input.value = ''; if (!f) return;
+        showToast('READING THE BARCODE...', 9000);
+        let code = '', name = '';
+        try { const found = await new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] }).detect(await createImageBitmap(f)); code = found.length ? String(found[0].rawValue || '') : ''; } catch (e) {}
+        if (!/^\d{6,14}$/.test(code)) { showToast('NO BARCODE FOUND. TRY CLOSER', 2500); return; }
+        try {
+            const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_en,brands`, AbortSignal.timeout ? { signal: AbortSignal.timeout(8000) } : {});
+            const p = r.ok ? ((await r.json()) || {}).product || {} : {};
+            const n = String(p.product_name_en || p.product_name || '').trim(), br = String(p.brands || '').split(',')[0].trim();
+            name = (br && n && !n.toLowerCase().includes(br.toLowerCase()) ? br + ' ' + n : n).replace(/[,;\s]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+        } catch (e) {}
+        if (!name) { showToast(navigator.onLine === false ? 'NO INTERNET' : 'NOT IN THE PRODUCT LIST. TYPE IT IN', 2500); return; }
+        const i = document.getElementById('shopInput'); footOpen('shopFoot', true);
+        i.value = (i.value.trim() ? i.value.trim().replace(/,$/, '') + ', ' : '') + name; growBox(i); shopSuggestSync();
+        showToast(`${escapeHTML(l10nOrSame('Found'))}: ${escapeHTML(name)}`, 1800);
+    }
+    function shopClearOld() {
+        if (!Array.isArray(db.shopping)) return false;
+        let changed = false; const now = Date.now(), before = db.shopping.length;
+        db.shopping.forEach(s => { if (s && s.done && !(s.doneAt > 0)) { s.doneAt = now; changed = true; } });
+        db.shopping = db.shopping.filter(s => !(s && s.done && now - s.doneAt > 864e5 && !pendingShopIds.includes(s.id)));
+        return changed || db.shopping.length !== before;
     }
     function closeShopping() { const i = document.getElementById('shopInput'); if (i) i.value = ''; document.getElementById('shoppingOverlay').style.display = 'none'; }
     function renderShopping() {
@@ -6382,8 +6627,8 @@
         let ids = []; try { ids = JSON.parse(idsJson); } catch (e) { return; }
         let skipped = 0;
         (db.shopping || []).filter(x => ids.includes(x.id) && !!x.done !== done).forEach(s => {
-            if (done) { if (shopLocked(s) || s.na) { skipped++; return; } shopTellClaimer(s, 'bought'); s.done = true; s.doneBy = currentUser; }
-            else { s.done = false; delete s.doneBy; }
+            if (done) { if (shopLocked(s) || s.na) { skipped++; return; } shopTellClaimer(s, 'bought'); s.done = true; s.doneBy = currentUser; s.doneAt = Date.now(); }
+            else { s.done = false; delete s.doneBy; delete s.doneAt; }
         });
         renderShopping(); executeActionWithSave();
         if (done) flashDone(document.querySelector('#shopList .shop-fold'));
@@ -6443,7 +6688,10 @@
         document.addEventListener('dblclick', (e) => { const el = e.target.closest && e.target.closest('#shopList .shop-text'); if (el) shopRename(el.closest('.shop-item').dataset.sid); });
     })();
     /** A tick plays its little animation first, then the list updates (redrawing at once cut it off) */
-    function tickThen(el, fn) { triggerHaptic(); el.classList.add('anim'); el.disabled = true; setTimeout(fn, revealMotionOff() ? 0 : 280); }
+    const PENDING_TICKS = new Set();
+    function tickThen(el, fn) { triggerHaptic(); el.classList.add('anim'); el.disabled = true; const run = () => { if (PENDING_TICKS.delete(run)) fn(); }; PENDING_TICKS.add(run); setTimeout(run, revealMotionOff() ? 0 : 280); }
+    /** Ticks still in their short animation count straight away (a quick tap on "Add as expense" right after the last tick) */
+    function flushTicks() { [...PENDING_TICKS].forEach(r => r()); }
     /** Someone else said "I'll get it": locked for everyone else (they can only say "I bought it") */
     function shopLocked(s) { return !!(s && !s.done && s.claimBy && s.claimBy !== currentUser); }
     function shopLockedToast(s) { showToast(`${escapeHTML(s.claimBy).toUpperCase()} IS GETTING IT`, 2200); }
@@ -6457,14 +6705,14 @@
     /** "I bought it" on an item someone else said they'd get: ticked, and they're told not to buy it */
     function shopBought(id) {
         const s = (db.shopping || []).find(x => x.id === id); if (!s || s.done) return;
-        shopTellClaimer(s, 'bought'); s.done = true; s.doneBy = currentUser; renderShopping(); executeActionWithSave();
+        shopTellClaimer(s, 'bought'); s.done = true; s.doneBy = currentUser; s.doneAt = Date.now(); renderShopping(); executeActionWithSave();
         flashDone(Array.from(document.querySelectorAll('#shopList .shop-item')).find(el => el.dataset.sid === id) || document.querySelector('#shopList .shop-fold'));
     }
     function toggleShopItem(id) {
         const s = (db.shopping || []).find(x => x.id === id); if (!s) return;
         if (shopLocked(s)) { shopLockedToast(s); renderShopping(); return; }
         if (!s.done) shopTellClaimer(s, 'bought');
-        s.done = !s.done; if (s.done) s.doneBy = currentUser; else delete s.doneBy;
+        s.done = !s.done; if (s.done) { s.doneBy = currentUser; s.doneAt = Date.now(); } else { delete s.doneBy; delete s.doneAt; }
         renderShopping(); executeActionWithSave(); // not logged: ticking back and forth would flood the activity log
         if (s.done) flashDone(Array.from(document.querySelectorAll('#shopList .shop-item')).find(el => el.dataset.sid === id) || document.querySelector('#shopList .shop-fold'));
     }
@@ -6487,6 +6735,7 @@
     }
     // Fill the expense box with the ticked items; they leave the list once that expense is actually added
     function shopToExpense() {
+        flushTicks();
         const bought = (db.shopping || []).filter(x => x.done); if (!bought.length) return;
         if (editingId) { editingId = null; document.getElementById('groupNote').value = ''; render(); } // leave edit mode: this is a new expense
         pendingShopIds = bought.map(x => x.id);
@@ -6773,10 +7022,9 @@
         try {
             // Only the flat's owner may restore: the server checks their sign-in (a flat not linked to an account yet skips it)
             // (at most 8 s: syncing waits meanwhile, and a stalled download of the sign-in code has no time limit of its own)
-            const getAuth = (async () => { const { auth: a } = await fb(); return a.currentUser ? { Authorization: 'Bearer ' + await a.currentUser.getIdToken() } : {}; })().catch(() => ({}));
-            const auth = await Promise.race([getAuth, new Promise(r => setTimeout(() => r({}), 8000))]); // none: the server says what's missing
+            const auth = await ownerAuth(); // none: the server says what's missing
             const res = await secureFetch(`${API_URL}/restore`, { method: 'POST', headers: apiHeaders(Object.assign({ 'Content-Type': 'application/json' }, auth)), body: JSON.stringify({ kind, id: kind === 'version' ? Number(id) : id, user: currentUser }) }, 20000);
-            if (res.status === 403) { const b = await res.json().catch(() => ({})); ownerMsg = b.error === 'owner_only' ? RESTORE_MSG.other : b.error === 'signed_out' ? RESTORE_MSG.signin : ''; }
+            if (res.status === 403) { const b = await res.json().catch(() => ({})); ownerMsg = b.error === 'owner_only' ? RESTORE_MSG.other : b.error === 'signed_out' || b.error === 'need_code' ? RESTORE_MSG.signin : ''; }
             if (!res.ok) throw new Error(String(res.status));
             const out = await res.json(); if (!out || !out.db) throw new Error('bad_response');
             clearTimeout(saveTimeout); clearTimeout(saveRetryTimer);
@@ -6867,6 +7115,14 @@
     }
     function scheduleSaveRetry(ms) { clearTimeout(saveRetryTimer); saveRetryTimer = setTimeout(() => { if (needsSync) saveData(); }, ms); }
 
+    // (7.61) The phone's clock against the server's (Date on each answer): a clock off by 5 minutes or more puts wrong
+    // times on expenses and notes, so the person is told once per start, and System Health shows it
+    let clockOffMin = 0, clockWarned = false;
+    function clockCheck(serverMs) {
+        if (!(serverMs > 0)) return;
+        const off = Math.round((Date.now() - serverMs) / 60000); clockOffMin = Math.abs(off) >= 5 ? off : 0;
+        if (clockOffMin && !clockWarned) { clockWarned = true; setTimeout(() => showToast("YOUR PHONE'S CLOCK IS WRONG. TURN ON AUTOMATIC TIME", 6000), 1500); }
+    }
     async function secureFetch(url, options = {}, timeoutMs = 8000) {
         if (String(url).startsWith(API_URL) && flatMoved()) throw new Error('FLAT_MOVED'); // another tab switched flats: never send this tab's old flat
         const controller = new AbortController(); const id = setTimeout(() => controller.abort(), timeoutMs);
@@ -6874,6 +7130,7 @@
             const response = await fetch(url, { ...options, signal: controller.signal, cache: 'no-store', headers: { ...options.headers, 'Pragma': 'no-cache', 'Cache-Control': 'no-cache' } }); clearTimeout(id); noteDeviceToken(response);
             if (response.status === 401 && String(url).startsWith(API_URL)) { const b = await response.clone().json().catch(() => ({})); if (b && (b.error === 'removed' || b.error === 'expired')) { try { localStorage.removeItem('house_device'); } catch (e) {} phoneRemoved = b.error; }
                 if (b && b.error === 'no_flat' && localDbLoaded && flatCode() && flatCode() !== 'HOUSE') flatGoneCheck(flatCode(), "This flat was closed by its owner. Its copy on this phone was deleted"); } // (7.53; asked twice: 7.55)
+            if (String(url).startsWith(API_URL)) clockCheck(Date.parse(response.headers.get('Date') || ''));
             const contentType = response.headers.get("content-type"); if (contentType && contentType.indexOf("text/html") !== -1 && !url.includes('api.imgbb')) { throw new Error("CAPTIVE_PORTAL_DETECTED"); } return response;
         } catch (error) { clearTimeout(id); throw error; }
     }
@@ -6910,6 +7167,7 @@
             } else { showToast("INITIALIZING NEW VAULT...", 3000); initializeDB(); localDbLoaded = true; pushLocalChanges = true; }
             initializeDB(); if (!needsSync && !pushLocalChanges) syncSigTake(); // what the server has now
             if (db.notices.some(n => !noticeLive(n))) { db.notices.filter(n => !noticeLive(n)).forEach(n => [].concat(n.photoDel || []).forEach(deleteNotePhoto)); db.notices = db.notices.filter(noticeLive); executeActionWithSave(); } // notes past their "remove after" time
+            if (shopClearOld()) executeActionWithSave(); // (7.61) bought a day ago: off the list
             setTimeout(() => { try { autoRun(); autoMenuSync(); } catch (e) {} }, 0); // automatic expenses that came due
             if (db.trash && Array.isArray(db.trash)) { const purgeMs = trashExpiryDays * 24 * 60 * 60 * 1000; let originalLength = db.trash.length; db.trash = db.trash.filter(item => (Date.now() - item.deletedAt) < purgeMs); if (db.trash.length !== originalLength) executeActionWithSave(); }
             renderUsers(); saveLocalBackup(); 
@@ -7560,6 +7818,26 @@
         logAudit(`${name} left the house (${how}) - removed once they've settled up`, name);
         navBack(); leavingSweep(true); renderUsers(); render(); executeActionWithSave();
         if (document.getElementById('manageUsersOverlay').style.display === 'flex') openManageUsersList();
+        leftSecurityAsk(name);
+    }
+    // (7.61) Someone left: their phone still opens the flat. On the owner's phone (signed in to Your account) the app offers
+    // to take their phones off at once, then opens Change password; other admins are told to ask the owner.
+    function leftSecurityAsk(name) {
+        if (testMode() || !isAdmin()) return;
+        if (!localStorage.getItem('acct_on')) { setTimeout(() => showToast(`${escapeHTML(name).toUpperCase()} LEFT. ASK THE FLAT'S OWNER TO TAKE THEIR PHONE OFF`, 4000), 700); return; }
+        setTimeout(() => customConfirm(`<b>${escapeHTML(name)}</b> left, but their phone can still open the flat.<br><br>Take their phones off now? Then change the flat password if they know it.`, () => leftPhonesOff(name)), 700);
+    }
+    async function leftPhonesOff(name) {
+        const code = flatCode() || 'HOUSE'; let n = 0;
+        try {
+            const r = await acctApi(`/account/flats/${code}/phones`), me = await thisPhoneId(code);
+            const list = (Array.isArray(r.phones) ? r.phones : []).filter(p => p && p.user === name && p.id !== me && /^[0-9a-f]{16}$/.test(String(p.id)));
+            for (const p of list) { await acctApi(`/account/flats/${code}/phones/remove`, { id: p.id }); n++; }
+        } catch (e) { showToast(e && e.message === 'signed_out' ? 'SIGN IN TO YOUR ACCOUNT FIRST' : "COULDN'T TAKE THEIR PHONES OFF", 3000); return; }
+        showToast(n ? `${n} PHONE${n === 1 ? '' : 'S'} TAKEN OFF` : 'NO PHONES OF THEIRS STAY SIGNED IN', 2600);
+        navCloseAll(); openAccount();
+        for (let i = 0; i < 25 && !document.getElementById('acpwRow_' + code); i++) await new Promise(r => setTimeout(r, 200));
+        if (document.getElementById('acpwRow_' + code)) acctPanel(code, 'pw');
     }
     /** Take someone off for good. Splits that leave somebody out are fixed first, so taking a name off the list can never
         turn an old split into "everyone" (past cycles keep their numbers). */
@@ -7588,7 +7866,7 @@
     }
     function removeNowForce(name) {
         if (!canManage(name, 'remove')) return;
-        customConfirm(`Remove ${escapeHTML(name)} for good now? What's still open with them stays in the past cycles and Settle Up, under their name.`, () => { removeUserNow(name); renderUsers(); openManageUsersList(); render(); });
+        customConfirm(`Remove ${escapeHTML(name)} for good now? What's still open with them stays in the past cycles and Settle Up, under their name.`, () => { const wasLeaving = leavingList().includes(name); removeUserNow(name); renderUsers(); openManageUsersList(); render(); if (!wasLeaving) leftSecurityAsk(name); });
     }
 
     function userTileHTML(name) { return `<button class="user-tile interactive-btn" onclick="triggerHaptic(); login(${jsArg(name)})">${avatarHTML(name, 'xl')}<span class="ut-name">${escapeHTML(name)}</span></button>`; }
@@ -7927,7 +8205,7 @@
             showToast(`COMPILING ${validUrls.length} RECEIPTS...`, 0); const batchSize = 10;
             for (let i = 0; i < validUrls.length; i += batchSize) {
                 const batch = validUrls.slice(i, i + batchSize);
-                await Promise.all(batch.map(async (url, idx) => { try { const response = await fetch(url, { mode: 'cors' }); if(response.ok) { const blob = await response.blob(); let filename = `receipt_${i+idx}_${Date.now()}.jpg`; imgFolder.file(filename, blob); } } catch(e) {} }));
+                await Promise.all(batch.map(async (url, idx) => { try { const response = await fetch(url, { mode: 'cors' }); if(response.ok) { const blob = await response.blob(); let filename = `receipt_${i+idx}_${Date.now()}.${blob.type === 'image/webp' ? 'webp' : blob.type === 'image/png' ? 'png' : 'jpg'}`; imgFolder.file(filename, blob); } } catch(e) {} }));
                 await new Promise(r => setTimeout(r, 50)); 
             }
             const content = await zip.generateAsync({type:"blob"}); const link = document.createElement('a'); link.href = URL.createObjectURL(content); link.download = `House_Receipts_${new Date().toLocaleDateString('en-GB').replace(/\//g, '-')}.zip`; link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 60000); showToast("ZIP Downloaded", 2000);
@@ -8011,7 +8289,7 @@
             db.cats.forEach(c => { c.name = c.name.trim().slice(0, CAT_NAME_MAX); if (typeof c.emo !== 'string' || !CAT_EMO_RE.test(c.emo)) c.emo = '🏷️'; if (c.by != null && typeof c.by !== 'string') delete c.by; });
         }
         db.notices.forEach(n => { if (typeof n.text !== 'string') n.text = n.text == null ? '' : String(n.text); });
-        db.shopping.forEach(s => { if (typeof s.text !== 'string') s.text = s.text == null ? '' : String(s.text); if (s.grp != null && typeof s.grp !== 'string') delete s.grp; if (s.claimBy != null && (typeof s.claimBy !== 'string' || !s.claimBy)) delete s.claimBy; if (s.na) { s.naSeen = names(s.naSeen); if (typeof s.naBy !== 'string') s.naBy = ''; } });
+        db.shopping.forEach(s => { if (typeof s.text !== 'string') s.text = s.text == null ? '' : String(s.text); if (s.grp != null && typeof s.grp !== 'string') delete s.grp; if (s.claimBy != null && (typeof s.claimBy !== 'string' || !s.claimBy)) delete s.claimBy; if (s.doneAt != null && !(Number.isFinite(s.doneAt) && s.doneAt > 0 && s.done)) delete s.doneAt; if (s.na) { s.naSeen = names(s.naSeen); if (typeof s.naBy !== 'string') s.naBy = ''; } });
         db.notices.forEach(n => {
             if (n.event != null && !/^\d{4}-\d{2}-\d{2}$/.test(String(n.event))) delete n.event;
             if (n.eventTime != null && !/^\d{2}:\d{2}$/.test(String(n.eventTime))) delete n.eventTime;
@@ -9174,8 +9452,8 @@
     }
     // (7.60) Tap an amount on a payment card or in Unpaid debts: it's copied, ready to paste into a bank app
     document.addEventListener('click', (e) => {
-        const el = e.target && e.target.closest && e.target.closest('.pay-card [data-cu], #debtsOverlay [data-cu]'); if (!el) return;
-        const v = Math.abs(Number(el.dataset.v)); if (!isFinite(v) || v <= 0) return;
+        const el = e.target && e.target.closest && e.target.closest('.pay-card [data-cu], #debtsOverlay [data-cu], [data-copy]'); if (!el) return;
+        const v = Math.abs(Number(el.dataset.copy || el.dataset.v)); if (!isFinite(v) || v <= 0) return;
         e.stopPropagation(); triggerHaptic();
         const t = v.toFixed(2), done = () => showToast(`${t} COPIED`, 1500);
         try { navigator.clipboard.writeText(t).then(done, () => showToast("COULDN'T COPY", 1500)); } catch (err) { showToast("COULDN'T COPY", 1500); }
@@ -9307,7 +9585,7 @@
     function renderArchives(sym, rate) {
         const arcDiv = document.getElementById('archiveList'); let unpaidHtml = "", totalUnpaidCount = 0, totalUnpaidBase = 0;
         const archives = Array.isArray(db.archives) ? db.archives : []; const arcCount = archives.length;
-        const money = (v) => sym + money2(v);
+        const money = (v) => sym + money2(v); const unpaidAll = []; // (7.61) for the Unpaid debts widget
         let cyclesHtml = '';
         archives.forEach((a, idx) => {
             const pastActive = a.activeUsers || db.users; const details = Array.isArray(a.details) ? a.details : [];
@@ -9318,12 +9596,13 @@
             txs.forEach(t => {
                 const key = `${t.from}_${t.to}`; const paidBase = (a.paidStatus && a.paidStatus[key]) || 0; const remBase = t.amt - paidBase;
                 if (remBase <= 0.01) return;
+                unpaidAll.push({ from: t.from, to: t.to, rem: remBase });
                 if (myViewActive && t.from !== currentUser && t.to !== currentUser) return;
                 cycUnpaidN++; cycUnpaidBase += remBase;
                 const can = currentUser === t.to, remLocal = remBase * rate;
                 const acts = can ? `<button class="btn-pill interactive-btn" aria-label="Remind Flatmate" onclick="sendNudge(${jsArg(t.from)}, ${remLocal}, ${jsArg(sym)})">Remind</button><button class="btn-pill interactive-btn" aria-label="Partial Payment" onclick="triggerHaptic(); logArchivePayment(${idx}, ${jsArg(key)}, ${remLocal}, ${rate})">Partial</button><button class="btn-pill primary interactive-btn" aria-label="Mark Paid" onclick="triggerHaptic(); toggleArchiveFullPaid(${idx}, ${jsArg(key)}, ${t.amt})">Mark Paid</button>` : payOrPending(t.from, t.to, remLocal, false, key, idx, remBase);
                 const mine = currentUser && (t.from === currentUser || t.to === currentUser);
-                cycUnpaidHtml += `<div class="linear-row timeline-item up-row${mine ? ' mine' : ''}" data-key="${escapeHTML(key)}">${avatarHTML(t.from)}<div class="item-main"><div class="item-top"><div class="item-title">${escapeHTML(t.from)}</div><div class="item-amt owe">${money(remLocal)}</div></div><div class="item-sub">owes <b>${escapeHTML(t.to)}</b>${paidBase > 0.01 ? ` · was ${money(t.amt * rate)}, ${money(paidBase * rate)} paid` : ''}</div><div class="row-actions">${acts}</div>${can ? claimBanner(key, idx) : ''}</div></div>`;
+                cycUnpaidHtml += `<div class="linear-row timeline-item up-row${mine ? ' mine' : ''}" data-key="${escapeHTML(key)}">${avatarHTML(t.from)}<div class="item-main"><div class="item-top"><div class="item-title">${escapeHTML(t.from)}</div><div class="item-amt owe" data-copy="${remLocal.toFixed(2)}">${money(remLocal)}</div></div><div class="item-sub">owes <b>${escapeHTML(t.to)}</b>${paidBase > 0.01 ? ` · was ${money(t.amt * rate)}, ${money(paidBase * rate)} paid` : ''}</div><div class="row-actions">${acts}</div>${can ? claimBanner(key, idx) : ''}</div></div>`;
             });
             if (cycUnpaidN) {
                 totalUnpaidCount += cycUnpaidN; totalUnpaidBase += cycUnpaidBase;
@@ -9354,6 +9633,7 @@
         });
         setHTML(arcDiv, cyclesHtml || `<div class="gs-card">${emptyState('archive', arcCount ? 'None of your expenses are in past cycles.' : 'No past cycles yet. They appear here after you end a month.')}</div>`);
 
+        feedDebtsWidget(unpaidAll);
         // Which side shows: Cycles unless Unpaid was asked for (its tab, or a banner that leads there)
         const hasUnpaid = totalUnpaidCount > 0; const tab = hasUnpaid && pastTab === 'unpaid' ? 'unpaid' : 'cycles';
         const segU = document.getElementById('pastSegUnpaid'), segC = document.getElementById('pastSegCycles');
@@ -9704,7 +9984,7 @@
         const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }); const a = document.createElement('a'); a.setAttribute('href', window.URL.createObjectURL(blob)); a.setAttribute('download', `House_Expenses_${new Date().toLocaleDateString('en-GB').replace(/\//g, '-')}.csv`); a.click(); showToast("EXPORTED CSV", 2000);
     }
 
-    function compressImage(file) { return new Promise((resolve) => { const reader = new FileReader(); reader.readAsDataURL(file); reader.onerror = () => { showToast("Image read failed.", 3000); resolve(null); }; reader.onload = (e) => { const img = new Image(); img.src = e.target.result; img.onerror = () => { showToast("Image process failed.", 3000); resolve(null); }; img.onload = () => { const canvas = document.createElement('canvas'); let w = img.width, h = img.height; if (w > 600) { h *= 600 / w; w = 600; } canvas.width = w; canvas.height = h; canvas.getContext('2d').drawImage(img, 0, 0, w, h); resolve(canvas.toDataURL('image/jpeg', 0.6)); canvas.width = 0; }; }; }); }
+    function compressImage(file) { return new Promise((resolve) => { const reader = new FileReader(); reader.readAsDataURL(file); reader.onerror = () => { showToast("Image read failed.", 3000); resolve(null); }; reader.onload = (e) => { const img = new Image(); img.src = e.target.result; img.onerror = () => { showToast("Image process failed.", 3000); resolve(null); }; img.onload = () => { const canvas = document.createElement('canvas'); let w = img.width, h = img.height; if (w > 600) { h *= 600 / w; w = 600; } canvas.width = w; canvas.height = h; canvas.getContext('2d').drawImage(img, 0, 0, w, h); let out = canvas.toDataURL('image/webp', 0.65); if (!out.startsWith('data:image/webp')) out = canvas.toDataURL('image/jpeg', 0.6); resolve(out); canvas.width = 0; /* (7.61) WebP: about a third smaller; JPEG where a browser can't make WebP */ }; }; }); }
     
     async function copyExpense(id) { 
         triggerHaptic(); let ex = (db.expenses||[]).find(e => e.id === id); if (!ex) return;
