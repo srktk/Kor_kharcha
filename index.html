@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.59.2">
+    <meta name="app-version" content="7.60.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -122,7 +122,7 @@
         body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text-main); display: flex; justify-content: center; min-height: 100dvh; transition: background-color 0.3s; overflow-x: clip; max-width: 100vw; touch-action: pan-x pan-y; overscroll-behavior-y: none; -webkit-user-select: none; user-select: none; -webkit-font-smoothing: antialiased; font-feature-settings: 'cv11', 'ss01'; }
         input, textarea, select { font-family: inherit; font-size: 16px !important; -webkit-user-select: auto; user-select: auto; color: var(--text-main) !important; background-color: var(--input-bg) !important; touch-action: manipulation; }
         button { font-family: inherit; }
-        button svg, .badge svg, .action-icon svg { pointer-events: none; }
+        button svg, .badge svg { pointer-events: none; }
         button, .badge, .name-pill, .flow-header, .archive-header, select, input[type="checkbox"] { touch-action: manipulation; -webkit-user-drag: none; }
         .wrapper { width: 100%; max-width: 480px; display: flex; flex-direction: column; position: relative; padding-bottom: calc(var(--tabbar-h) + 40px + env(safe-area-inset-bottom)); }
 
@@ -140,8 +140,6 @@
         .icon-btn svg { width: 19px; height: 19px; }
         .menu-scroll > * { flex-shrink: 0; }
         .badge { background: var(--surface-2); padding: 6px 12px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; color: var(--text-muted); cursor: pointer; border: 1px solid var(--border); transition: 0.2s; display: inline-flex; align-items: center; gap: 6px; }
-        .action-icon { background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 5px; display: flex; align-items: center; transition: 0.2s; }
-        @media (hover: hover) { .action-icon:hover { color: var(--accent); } }
         .offline-badge { position: absolute; top: -3px; right: -3px; background: var(--danger); color: white; font-size: 0.55rem; font-weight: 800; min-width: 16px; height: 16px; border-radius: 8px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 
         /* ---- Side menu ("More") ---- */
@@ -158,10 +156,6 @@
         @media (prefers-reduced-motion: reduce) { #sideMenu.open, #sideMenu.open > *, #sideMenu.closing, #sideMenu.closing > * { animation: none; } #sideMenu.closing { display: none; } }
         #menuOverlay { position: fixed; inset: 0; background: rgba(5, 10, 20, 0.5); backdrop-filter: blur(10px) saturate(140%); -webkit-backdrop-filter: blur(10px) saturate(140%); z-index: 149; display: none; animation: dim-in 0.2s ease-out; }
         #menuUserName { color: var(--text-main) !important; text-transform: none !important; letter-spacing: -0.3px !important; font-size: 1.15rem !important; }
-        .menu-link { text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.95rem; padding: 13px 14px; border-radius: 14px; transition: background 0.15s; display: block; cursor: pointer; border: none !important; background: transparent; }
-        @media (hover: hover) { .menu-link:hover { background: var(--surface-2); } }
-        .menu-link:active { background: var(--surface-2); }
-        .menu-section { font-size: 0.68rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; padding: 14px 14px 6px; }
 
         @keyframes highlight-glow { 0% { box-shadow: 0 0 0 3px var(--accent-glow); } 100% { box-shadow: var(--shadow); } }
         .highlight-pulse { animation: highlight-glow 1.5s ease-out; }
@@ -183,10 +177,11 @@
         .hero-section > * { position: relative; z-index: 1; }
         .hero-label { font-size: 0.8rem; font-weight: 600; color: rgba(255,255,255,0.85); display: block; transition: 0.3s; }
         .hero-value { font-size: 2.15rem; font-weight: 800; color: #fff; letter-spacing: -1.2px; margin: 2px 0 10px; line-height: 1.05; font-variant-numeric: tabular-nums; word-break: break-all; overflow-wrap: anywhere; }
-        .hero-stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .hero-stats-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; } /* (big text: the values wrap instead of pushing out) */
         .stat-block { display: flex; flex-direction: column; gap: 3px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 7px 11px; gap: 1px; }
+        .stat-block svg { flex-shrink: 0; }
         .stat-block .label { font-size: 0.7rem; color: rgba(255,255,255,0.8); font-weight: 600; }
-        .stat-block .val { white-space: nowrap; font-size: 0.95rem; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
+        .stat-block .val { overflow-wrap: anywhere; font-size: 0.95rem; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
         #hashtagContainer .name-pill { background: rgba(255,255,255,0.16) !important; color: #fff !important; border: 1px solid rgba(255,255,255,0.22) !important; }
         #hashtagContainer .name-pill.main { background: #fff !important; color: #0d1321 !important; }
         #monthlyTrendText { color: rgba(255,255,255,0.82) !important; text-align: left !important; margin: -8px 0 12px !important; font-weight: 500 !important; font-size: 0.72rem !important; }
@@ -198,7 +193,6 @@
         .content-section { margin: 12px 16px 0; padding: 0 16px; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); border-top: none !important; transition: background-color 0.3s; }
         .flow-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; padding: 16px 16px 14px; margin: 0 -16px; user-select: none; position: sticky; top: 60px; background: var(--surface); z-index: 10; transition: background-color 0.3s; border-radius: var(--radius) var(--radius) 0 0; }
         .flow-title { font-size: 1rem; font-weight: 700; color: var(--text-main); letter-spacing: -0.2px; display: flex; align-items: center; gap: 8px; user-select: none; -webkit-user-select: none; text-transform: none; }
-        .flow-title.danger-text { color: var(--danger) !important; text-shadow: none; }
         .collapsible-content { display: none; padding-bottom: 14px; }
         .content-section:not(.expanded) > .flow-header { border-radius: var(--radius); }
         .expanded > .collapsible-content { display: block; }
@@ -255,24 +249,16 @@
 
         /* ---- Expense list ---- */
         #currentExpensesWrapper .collapsible-content { padding-top: 0; }
-        .timeline-wrapper { position: relative; }
-        .date-marker { display: flex; align-items: center; margin: 14px 0 2px; }
-        .date-marker span { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; }
         .linear-row { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 0; flex-shrink: 0; min-height: min-content; }
-        .timeline-wrapper .linear-row:last-child { border-bottom: none; }
         .item-main { flex: 1; min-width: 0; }
         .item-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
         .item-title { font-size: 0.95rem; font-weight: 600; color: var(--text-main); line-height: 1.35; word-break: break-word; overflow-wrap: anywhere; }
         .item-amt { font-size: 1rem; font-weight: 700; color: var(--text-main); white-space: nowrap; font-variant-numeric: tabular-nums; }
         .item-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
-        .item-desc { font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; word-wrap: break-word; overflow-wrap: anywhere; word-break: break-word; }
         .row-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-        .linear-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0; max-width: 150px; }
 
         .swipe-track { display: flex; width: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; }
         .swipe-track::-webkit-scrollbar { display: none; }
-        .swipe-content { width: 100%; flex-shrink: 0; scroll-snap-align: start; display: flex; gap: 12px; align-items: flex-start; min-width: 0; }
-        .swipe-actions { flex-shrink: 0; scroll-snap-align: end; display: flex; align-items: center; gap: 6px; padding-left: 15px; }
 
         /* ---- Bottom: expense input + tab bar ---- */
         /* The add box sits right on top of the tab bar, inside the bar's glass (#tabGlass), which grows up around it when + is
@@ -364,8 +350,6 @@
         .saved-tick svg { width: 9px; height: 9px; stroke-width: 3.5; }
         .saved-tick.on { animation: saved-tick 1.8s ease both; }
         @keyframes saved-tick { 0% { opacity: 0; transform: scale(0.4); } 12% { opacity: 1; transform: scale(1.15); } 22% { transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; } }
-        .check-row { cursor: pointer; gap: 12px; }
-        .check-row input { width: 20px; height: 20px; margin: 0; flex-shrink: 0; accent-color: var(--accent); }
         .rsvp-who .avatar + .avatar { margin-left: -6px; }
         .cal-link-btns { display: flex; gap: 8px; flex-wrap: wrap; }
         .meter-sum { line-height: 1.55; font-size: 0.9rem; }
@@ -465,14 +449,10 @@
         .ex-search-x { display: none; width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--surface-2); color: var(--text-muted); align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; padding: 0; }
         .ex-search-x svg { width: 13px; height: 13px; }
         .ex-search.has-q .ex-search-x { display: inline-flex; }
-        .timeline-wrapper .linear-row:has(+ .date-marker) { border-bottom-color: transparent; } /* no divider right before a date */
         .ex-row .item-desc-t { overflow-wrap: anywhere; word-break: break-word; color: var(--text-muted); font-size: 0.82rem; line-height: 1.4; }
         .ex-row mark { background: var(--accent-soft); color: var(--accent-strong); border-radius: 4px; padding: 0 2px; }
         /* ---- Settlements card ---- */
         .st-head { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-        .st-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-        .st-tools .add-chip { background: var(--surface-2); }
-        .st-tools .add-chip.on { background: var(--accent-soft); }
         .pay-card.settled .card-actions { margin-top: 8px; }
         .st-markall { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; margin: 2px 0 4px; border: 1px dashed var(--border); border-radius: 16px; background: none; color: var(--text-main); font-family: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
         .st-markall svg { width: 16px; height: 16px; color: var(--success); }
@@ -552,9 +532,12 @@
         #optionsMenu { padding: 2px 0 6px; }
 
         /* The bar's look is drawn by #tabGlass behind it (so it can grow around the add box); #tabBar only holds the tabs */
-        #tabBar { position: fixed; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); z-index: 96; left: 14px; right: 14px; bottom: calc(10px + env(safe-area-inset-bottom)); max-width: 452px; height: var(--tabbar-h); padding: 6px; border-radius: 32px; border: 1px solid transparent; }
+        #tabBar { position: fixed; margin: 0 auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); z-index: 96; left: 14px; right: 14px; bottom: calc(10px + env(safe-area-inset-bottom)); max-width: 452px; height: var(--tabbar-h); padding: 6px; border-radius: 32px; border: 1px solid transparent; }
         .tab { background: none; border: none; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 0.68rem; font-weight: 600; cursor: pointer; position: relative; isolation: isolate; border-radius: 26px; }
         .tab svg { width: 22px; height: 22px; }
+        .tab { min-width: 0; overflow: hidden; white-space: nowrap; }
+        #tabBar.tabs-icons .tab { font-size: 0; gap: 0; }
+        #tabBar.tabs-icons .tab svg { width: 24px; height: 24px; }
         .tab.active { color: var(--accent); }
         html:not([data-theme="dark"]) .tab.active { color: color-mix(in srgb, var(--accent-strong) 80%, black); } /* small text on the tinted pill */
         /* ---- "Glass" tab bar, like the iPhone's (the only tab bar since 7.21; the Classic one is gone).
@@ -590,10 +573,6 @@
         .name-pill { background: var(--surface-2); border: 1px solid var(--border); padding: 4px 11px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; color: var(--text-main); display: inline-block; white-space: nowrap; transition: 0.2s; }
         .name-pill.main { background: var(--accent-soft); color: var(--accent-strong); border-color: transparent; }
         .name-pill.success { background: rgba(22, 163, 74, 0.12); color: var(--success); border-color: transparent; }
-
-        .flow-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 12px 0; border-bottom: 0; }
-        .flow-row.no-border { border-bottom: none; }
-        .action-group { display: flex; align-items: center; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
         .btn-pill { background: var(--surface-2); border: 1px solid var(--border); border-radius: 20px; padding: 6px 12px; font-size: 0.72rem; color: var(--text-main); cursor: pointer; font-weight: 600; white-space: nowrap; transition: 0.15s; }
         .btn-pill:active { transform: scale(0.96); }
         /* On a card inside a pop-up (card colour = surface-2), plain pills were the same colour as the card: lift them */
@@ -610,10 +589,6 @@
         .archive-details { display: none; padding-top: 14px; margin-top: 14px; border-top: 1px solid var(--border); }
         .archive-item.expanded .archive-details { display: block; }
         .archive-item.expanded .chevron { transform: rotate(180deg); }
-        .owed-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
-        .owed-head .who { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1rem; }
-        .owed-head .amt { color: var(--accent-strong); font-weight: 800; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
-        .settle-row { display: flex; align-items: flex-start; gap: 10px; }
 
         /* ---- Past cycles link on the home screen ---- */
         .card.unread { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent), var(--shadow); }
@@ -653,6 +628,15 @@
         .ex-actions .btn-pill svg { width: 16px; height: 16px; }
 
         /* ---- Who pays whom ---- */
+        .pay-card [data-cu], #debtsOverlay [data-cu] { cursor: copy; }
+        .health-verdict { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; margin-bottom: 6px; border-radius: 14px; font-size: 0.85rem; line-height: 1.35; }
+        .health-verdict svg { width: 20px; height: 20px; flex: none; margin-top: 1px; }
+        .health-verdict.ok { background: color-mix(in srgb, var(--success) 12%, transparent); color: var(--text-main); }
+        .health-verdict.ok svg { color: var(--success); }
+        .health-verdict.warn { background: color-mix(in srgb, #f59e0b 14%, transparent); color: var(--text-main); }
+        .health-verdict.warn svg { color: #f59e0b; }
+        .health-again { margin: 10px auto 2px; display: flex; gap: 6px; align-items: center; }
+        .health-again svg { width: 15px; height: 15px; }
         .pay-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 18px; padding: 14px; margin-bottom: 10px; }
         .pay-card.settled { opacity: 0.55; }
         .pay-top { display: flex; align-items: center; gap: 12px; }
@@ -687,7 +671,7 @@
         .ex-row.enter { animation: row-in 0.45s cubic-bezier(0.32, 0.72, 0, 1); }
         @keyframes tick-pop { 0% { transform: scale(1); } 40% { transform: scale(1.035); background: var(--accent-soft); } 100% { transform: scale(1); } }
         .just-done { animation: tick-pop 0.42s ease-out; }
-        @media (prefers-reduced-motion: reduce) { .ex-row.enter, .just-done, body.adding .input-section, body.adding #addBackdrop { animation: none !important; } .nav-title { transition: none; } }
+        @media (prefers-reduced-motion: reduce) { .ex-row.enter, .just-done, body.adding .input-section, body.adding #addBackdrop { animation: none !important; } }
         /* Cards opening / closing (setExpanded, toggleShown) and pop-ups closing (navExit) move from the script. A closing
            pop-up has already been hidden by its own code; .nav-closing keeps it drawn, untouchable, until it has slid away. */
         .sheet-overlay.nav-closing, .dialog-overlay.nav-closing, #lightboxOverlay.nav-closing { display: flex !important; }
@@ -723,15 +707,11 @@
         @keyframes sheet-up { from { transform: translateY(100%); opacity: 0.4; } to { transform: translateY(0); opacity: 1; } }
         @keyframes pop-in { from { transform: scale(0.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
         @media (prefers-reduced-motion: reduce) { .login-card.sheet, .login-card.dialog, .sheet-overlay, .dialog-overlay, #menuOverlay { animation: none; } }
-        .user-select-btn { display: flex; align-items: center; gap: 14px; background: var(--surface-2); border: 1px solid var(--border); padding: 10px 14px; border-radius: 18px; color: var(--text-main); font-weight: 600; font-size: 1rem; cursor: pointer; transition: 0.15s; width: 100%; text-align: left; margin-bottom: 10px; }
-        @media (hover: hover) { .user-select-btn:hover { border-color: var(--accent); } }
-        .user-select-btn:active { transform: scale(0.98); border-color: var(--accent); background: var(--accent-soft); }
         .user-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
         .user-tile { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 6px 12px; border-radius: 20px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-main); font: inherit; font-weight: 600; font-size: 0.88rem; cursor: pointer; min-width: 0; transition: transform 0.15s, border-color 0.15s; }
         .user-tile:active { transform: scale(0.96); border-color: var(--accent); background: var(--accent-soft); }
         @media (hover: hover) { .user-tile:hover { border-color: var(--accent); } }
         .user-tile .ut-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .user-avatar { width: 40px; height: 40px; border-radius: 50%; color: #fff; display: flex; justify-content: center; align-items: center; font-weight: 700; font-size: 1rem; }
         .lock-logo { width: 76px; height: 76px; border-radius: 50%; margin-bottom: 14px; }
 
         .btn-glowing { background: var(--surface-2); color: var(--text-main); padding: 14px 20px; border-radius: 16px; font-weight: 700; font-size: 0.92rem; border: 1px solid var(--border); width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: transform 0.15s, filter 0.15s; }
@@ -740,9 +720,6 @@
         .btn-glowing[style*="background:var(--accent)"], .btn-glowing[style*="background: var(--accent)"] { color: var(--on-accent) !important; }
         .btn-glowing[style*="background:transparent"], .btn-glowing[style*="background: transparent"] { background: var(--surface-2) !important; }
         #settingsOverlay .btn-glowing[style*="background:transparent"] { justify-content: flex-start; font-weight: 600; }
-
-        .danger-text { color: var(--danger) !important; }
-        .danger-badge { background: var(--danger); color: #fff; padding: 2px 8px; border-radius: 12px; font-size: 0.7rem; font-weight: 700; margin-left: 6px; }
         .count-badge { background: var(--accent-soft); color: var(--accent-strong); padding: 2px 8px; border-radius: 12px; font-size: 0.72rem; font-weight: 700; margin-left: 2px; }
 
         #loading { position: fixed; top: max(14px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); background: var(--text-main); color: var(--bg); padding: 9px 18px; border-radius: 30px; font-size: 0.75rem; font-weight: 700; display: none; z-index: 20000; box-shadow: var(--shadow-lg); letter-spacing: 0.4px; width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box; white-space: normal; text-align: center; line-height: 1.4; pointer-events: auto; }
@@ -793,8 +770,6 @@
         .tag.muted { background: var(--input-bg); color: var(--text-muted); }
         .link-btn { background: none; border: none; padding: 0; color: var(--accent-strong); font-weight: 600; font-size: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
         .empty { text-align: center; color: var(--text-muted); font-size: 0.88rem; line-height: 1.5; padding: 26px 12px; }
-        .empty-icon { width: 48px; height: 48px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-strong); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px; }
-        .empty-icon svg { width: 22px; height: 22px; }
         .group-label { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin: 20px 4px 8px; }
         .group-label:first-child { margin-top: 2px; }
         .group { background: var(--surface-2); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; }
@@ -896,7 +871,6 @@
         .help-card { display: flex; gap: 12px; align-items: flex-start; }
         .help-card .ri-icon { margin-top: 2px; }
         .help-card p { font-size: 0.84rem; color: var(--text-muted); line-height: 1.5; margin-top: 3px; }
-        .owner-only { display: none; }
         .btn-glowing.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
         .btn-glowing.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
         .btn-glowing.small { padding: 11px 14px; font-size: 0.85rem; }
@@ -930,6 +904,13 @@
         .lb-hint { position: absolute; bottom: calc(18px + env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; color: rgba(255, 255, 255, 0.55); font-size: 0.75rem; pointer-events: none; transition: opacity 0.2s; }
         #lightboxOverlay.zoomed .lightbox-nav, #lightboxOverlay.zoomed .lb-hint { opacity: 0; pointer-events: none; }
 
+        /* (7.60) Opening: the app's icon (where Android's own start screen left it) grows and fades into the home screen.
+           It never takes taps, and plays once per opening; phones set to reduce motion skip it. */
+        #bootLogo { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; background: var(--bg); pointer-events: none; animation: boot-out 0.42s 0.08s cubic-bezier(0.32, 0.72, 0, 1) forwards; }
+        #bootLogo img { width: 88px; height: 88px; border-radius: 22px; animation: boot-grow 0.42s 0.08s cubic-bezier(0.32, 0.72, 0, 1) forwards; }
+        @keyframes boot-grow { to { transform: scale(2.6); opacity: 0; } }
+        @keyframes boot-out { to { opacity: 0; visibility: hidden; } }
+        @media (prefers-reduced-motion: reduce) { #bootLogo { display: none; } }
         /* ---- Loading placeholders (body.booting until the first load finishes) ---- */
         body.booting #totalExp, body.booting #perPerson, body.booting #startDateDisplay { color: transparent !important; background: linear-gradient(90deg, rgba(255,255,255,0.18) 30%, rgba(255,255,255,0.36) 50%, rgba(255,255,255,0.18) 70%); background-size: 400% 100%; border-radius: 10px; animation: skel-shimmer 1.4s infinite linear; }
         body.booting #pastLinkSub { color: transparent !important; background: linear-gradient(90deg, var(--border) 30%, color-mix(in srgb, var(--border) 35%, var(--surface)) 50%, var(--border) 70%); background-size: 400% 100%; border-radius: 6px; animation: skel-shimmer 1.4s infinite linear; }
@@ -1068,11 +1049,6 @@
         .xf-x { margin-left: 2px; font-size: 0.7rem; opacity: 0.8; }
         .ex-tools { display: flex; align-items: center; gap: 8px; }
         .ex-tools > .ex-search { flex: 1; min-width: 0; }
-        .ex-filter-btn { position: relative; flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; border: 1px solid transparent; background: var(--input-bg); color: var(--text-main); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; transition: background 0.18s, color 0.18s; }
-        .ex-filter-btn .ic svg { width: 18px; height: 18px; }
-        .ex-filter-btn[aria-expanded="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-strong); }
-        .ex-filter-btn .ef-dot { display: none; position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--gs-bg, var(--surface)); }
-        .ex-filter-btn.active .ef-dot { display: block; }
         .ex-filter-row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 10px 2px 1px; }
         .ex-filter-row::-webkit-scrollbar { display: none; }
         .ex-filter-row .cat-pill .avatar { width: 20px; height: 20px; font-size: 0.55rem; margin-left: -4px; }
@@ -1281,6 +1257,8 @@
         .tick-box:not(.anim)::after { transition: none; } /* only the box just tapped animates; redrawn ones are simply ticked */
         .tick-box:checked::after { transform: rotate(45deg) scale(1); }
         .tick-box:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        /* (7.60) Using a keyboard on a computer: a clear ring shows which button Tab is on (taps and clicks don't show it) */
+        :where(button, a[href], select, summary, [role="button"], [role="tab"], [role="switch"], [tabindex]:not([tabindex="-1"])):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
         @keyframes tick-pop { 0% { transform: scale(0.8); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
         @media (prefers-reduced-motion: reduce) { .tick-box, .tick-box::after { transition: none; animation: none !important; } }
         .shop-row2 .tag.shop-claim { padding: 4px 10px; max-width: none; }
@@ -1371,12 +1349,7 @@
         .sheet-fab:active { transform: scale(0.94); }
         .sheet-fab[hidden] { display: none; }
         .login-card.sheet.tall:has(> .sheet-fab:not([hidden])) .sheet-body { padding-bottom: 76px; }
-        .form-open { animation: form-in 0.34s cubic-bezier(0.32, 0.72, 0, 1); transform-origin: bottom right; }
         @keyframes form-in { 0% { opacity: 0; transform: translateY(14px) scale(0.97); } 100% { opacity: 1; transform: none; } }
-        .form-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 4px; }
-        .form-head b { font-size: 0.95rem; }
-        .form-x { width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--surface-2, var(--input-bg)); color: var(--text-muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
-        .form-x svg { width: 15px; height: 15px; }
         .sw-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
         .sw-row small { display: block; font-weight: 500; font-size: 0.72rem; color: var(--text-muted); }
         .sw { -webkit-appearance: none; appearance: none; flex-shrink: 0; width: 44px !important; height: 26px !important; border-radius: 13px; background: color-mix(in srgb, var(--text-muted) 35%, transparent) !important; position: relative; cursor: pointer; margin: 0; padding: 0; border: 0; transition: background 0.2s; }
@@ -1384,7 +1357,7 @@
         .sw:checked { background: var(--accent) !important; }
         .sw:checked::after { transform: translateX(18px); }
         .sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-        @media (prefers-reduced-motion: reduce) { .sheet-fab, .form-open { animation: none; } .sw, .sw::after { transition: none; } }
+        @media (prefers-reduced-motion: reduce) { .sheet-fab { animation: none; } .sw, .sw::after { transition: none; } }
         .foot-fab:active { transform: scale(0.9); }
         .fab-foot.opening > .composer { animation: fab-grow 0.38s cubic-bezier(0.32, 0.72, 0, 1); }
         .fab-foot.opening > :not(.composer):not(.foot-fab) { animation: fade-in 0.3s 0.12s ease-out backwards; }
@@ -1533,7 +1506,6 @@
         .shop-na-ic { width: 22px; height: 22px; flex-shrink: 0; color: var(--danger); display: inline-flex; }
         .shop-na-ic svg { width: 22px; height: 22px; }
         .shop-na-tag { margin: 2px 0 0; font-size: 0.66rem; }
-        .shop-na-btn { color: var(--text-muted); }
         .sd-tip { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 8px 2px 2px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 14%, var(--gs-bg)); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); animation: pop-in 0.3s cubic-bezier(0.32, 0.72, 0, 1) both; }
         .sd-tip::before { content: ''; position: absolute; top: -6px; left: 50%; width: 10px; height: 10px; transform: translateX(-50%) rotate(45deg); background: inherit; border-left: inherit; border-top: inherit; }
         .sd-tip.out { opacity: 0; transform: scale(0.96); transition: opacity 0.18s, transform 0.18s; }
@@ -1588,6 +1560,7 @@
     </style>
 </head>
 <body class="booting">
+<div id="bootLogo" aria-hidden="true"><img src="icon-512.png" alt="" width="88" height="88"></div>
 <div id="ptr" aria-hidden="true"></div>
 
 <div id="loading" aria-live="polite">SYNCING...</div>
@@ -2470,7 +2443,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.59.2";
+    const APP_VERSION = "7.60.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -2843,7 +2816,8 @@
             wrap.appendChild(b);
         });
     }
-    requestAnimationFrame(() => setTimeout(() => pwEyes(document), 0)); // the lock screen and Join a flat (after the first screen is drawn: it measures)
+    requestAnimationFrame(() => setTimeout(() => pwEyes(document), 0));
+    setTimeout(() => { const b = document.getElementById('bootLogo'); if (b) b.remove(); }, 700); // (the opening animation is over) // the lock screen and Join a flat (after the first screen is drawn: it measures)
     /** One of your flats (code: [A-Z0-9] only): its tools open one at a time underneath */
     function acctFlatHTML(f) {
         const c = f.code, first = c === 'HOUSE', name = escapeHTML(f.name || c);
@@ -2862,7 +2836,6 @@
         if (which === 'ph') acctPhones(code);
         const f = document.getElementById({ pw: 'acpw_', tr: 'actr_', cl: 'accl_' }[which] + code); if (f) f.focus();
     }
-    function acctPwOpen(code) { acctPanel(code, 'pw'); }
     /** A confirm box above the account sheet (which sits higher than the usual pop-ups) */
     function acctConfirm(msg, fn) { document.getElementById('confirmOverlay').style.zIndex = '16000'; customConfirm(msg, fn); }
     function agoLabel(t) { const d = Math.floor((Date.now() - Number(t)) / 864e5); return !isFinite(d) ? 'a while ago' : d <= 0 ? 'today' : d === 1 ? 'yesterday' : d < 14 ? d + ' days ago' : d < 60 ? Math.round(d / 7) + ' weeks ago' : FMT_DM.format(new Date(Number(t))); }
@@ -3516,6 +3489,7 @@
             }
         }
         navPrevLayers = layers; navPrevDepth = navStack.length;
+        backPeekSync();
         dockSync(); tabPillSync(); jumpTopSync();
     }
     const DOCKS = ['shoppingOverlay', 'noticeOverlay'];
@@ -3542,6 +3516,8 @@
     function tabPillSync(animate = true) {
         const bar = document.getElementById('tabBar'), pill = document.getElementById('tabPill'); if (!bar || !pill) return;
         const tabs = bar.querySelectorAll(':scope > button'), i = activeTabIndex(), tab = tabs[i]; if (!tab) return;
+        // (7.60) very big text: a word that doesn't fit its tab leaves all tabs as icons (the words stay for screen readers)
+        bar.classList.remove('tabs-icons'); bar.classList.toggle('tabs-icons', [...bar.querySelectorAll('.tab')].some(t => t.scrollWidth > t.clientWidth + 1));
         tabs.forEach((t, k) => t.classList.toggle('active', k === i));
         if (!tab.offsetWidth) return; // not drawn yet
         const x = tab.offsetLeft + 2, w = tab.offsetWidth - 4, from = pill._x;
@@ -3592,6 +3568,30 @@
         if (anims) anims.forEach(a => a.cancel()); // in the same step as hiding, so its open position never shows again
     }
     let navPrevLayers = [], navPrevDepth = 0;
+    // ---- (7.60) Android 14+ "peek back": while a screen is open, swiping back moves it with the finger and letting go closes
+    //      it (MainActivity.peek calls these). On the home screen Back still minimizes the app as before: left to Android,
+    //      it closed the app instead (tested on Android 16), so it reloaded on the next opening. ----
+    let peekOn = null, peekEl = null;
+    function backPeekSync() {
+        const on = !!navTop(); if (on === peekOn || !isNativeApp()) return; peekOn = on;
+        const P = window.Capacitor && window.Capacitor.Plugins; if (!P) return;
+        try { if (P.WidgetBridge && P.WidgetBridge.setBackPeek) P.WidgetBridge.setBackPeek({ on }); } catch (e) {}
+    }
+    function backPeekTarget() {
+        const t = navTop(); if (!t) return null;
+        if (t === 'addBox') return document.getElementById('inputSection');
+        return document.querySelector(`#${t} > .login-card`) || document.getElementById(t);
+    }
+    window.backPeek = (p, edge) => {
+        if (!peekEl) { peekEl = backPeekTarget(); if (!peekEl) return; peekEl.style.transition = 'none'; }
+        p = Math.max(0, Math.min(1, Number(p) || 0)); const dir = edge === 1 ? -1 : 1; // swiped from the right edge: moves left
+        peekEl.style.transform = `translateX(${dir * p * 28}px) scale(${1 - p * 0.08})`; peekEl.style.opacity = String(1 - p * 0.2);
+    };
+    window.backPeekEnd = (commit) => {
+        const el = peekEl; peekEl = null;
+        if (el) { el.style.transition = commit ? 'none' : 'transform .2s, opacity .2s'; el.style.transform = ''; el.style.opacity = ''; setTimeout(() => { el.style.transition = ''; }, 220); }
+        if (commit && typeof navBack === 'function' && !navBack() && window.Capacitor && window.Capacitor.Plugins.App) window.Capacitor.Plugins.App.minimizeApp();
+    };
     function navShownLayers() {
         return [...Object.keys(NAV_DIALOGS), ...Object.keys(NAV_SHEETS), 'loginOverlay', 'menu'].filter(navShown).concat(document.body.classList.contains('adding') ? ['addBox'] : []);
     }
@@ -3662,6 +3662,30 @@
             clearTimeout(errTimer); errTimer = setTimeout(sendErrors, 3000);
         } catch (e) { /* the error log must never cause one */ }
     }
+    // (7.60) Something the page's safety rules (Content-Security-Policy) blocked goes in the error log: an early sign of
+    // injected code. Browser add-ons trip these too, so their own addresses are left out; only the site's name is kept.
+    document.addEventListener('securitypolicyviolation', (e) => {
+        const src = String(e.blockedURI || ''), file = String(e.sourceFile || '');
+        if (/^(chrome|moz|safari|ms-browser)-extension:|^about:/i.test(src) || /-extension:/i.test(file)) return;
+        let what = src; try { if (/^https?:/i.test(src)) what = new URL(src).host; } catch (err) {}
+        noteError(`Blocked by the safety rules: ${what || 'inline'} (${e.effectiveDirective || e.violatedDirective || '?'})`);
+    });
+    // (7.60) Keyboard: tappable cards and rows that aren't real buttons can be reached with Tab and pressed with Enter or Space.
+    // (Not ones holding buttons of their own: those buttons are reached instead.)
+    const KB_SEL = '.interactive-btn:not(button):not(a):not(input):not(select):not(textarea):not(label):not([tabindex]):not(#menuOverlay), .autocomplete-item:not([tabindex])';
+    let kbRaf = 0;
+    function kbScan() {
+        kbRaf = 0;
+        document.querySelectorAll(KB_SEL).forEach(el => {
+            if (!el.hasAttribute('onclick') || el.querySelector('button, a[href], input, select, textarea, [tabindex]')) return;
+            el.tabIndex = 0; if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+        });
+    }
+    new MutationObserver(() => { if (!kbRaf) kbRaf = requestAnimationFrame(kbScan); }).observe(document.documentElement, { childList: true, subtree: true });
+    document.addEventListener('keydown', (e) => {
+        const el = e.target; if ((e.key !== 'Enter' && e.key !== ' ') || !el || !el.matches || e.repeat) return;
+        if (el.matches('[role="button"][onclick]:not(button):not(a):not(input):not(textarea):not(select)')) { e.preventDefault(); el.click(); }
+    });
     async function sendErrors() {
         try {
             if (testMode() || !houseKey()) return;
@@ -4752,7 +4776,9 @@
     testModeSync();
 
     // ---- Owner-only health card (worker GET /status) ----
+    let healthIssues = []; // (7.60) the rows that aren't fine, for the verdict at the top
     function healthRow(level, label, value, onclick) {
+        if (level === 'warn' || level === 'bad') healthIssues.push(label);
         const dot = { ok: 'var(--success)', warn: '#f59e0b', bad: 'var(--danger)', info: 'var(--text-muted)' }[level];
         return `<div class="health-row${onclick ? ' interactive-btn' : ''}" ${onclick ? `style="cursor:pointer;" onclick="${onclick}"` : ''}><span style="display:flex; align-items:center; gap:10px;"><span class="status-dot" style="background:${dot};"></span>${label}</span><span class="hv">${value}</span></div>`;
     }
@@ -4760,6 +4786,8 @@
     let lastHealth = null; // the last /status answer (for "View" problems)
     async function loadHealth() {
         const rows = document.getElementById('healthRows'); rows.innerHTML = skelRows(5); rows.setAttribute('aria-busy', 'true');
+        healthIssues = [];
+        const newest = fetch(`https://srktk.github.io/Kor_kharcha/version.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => j && /^\d+\.\d+\.\d+$/.test(j.v) ? j.v : '').catch(() => '');
         try {
             const res = await secureFetch(`${API_URL}/status`, { headers: apiHeaders() }, 10000);
             if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -4793,7 +4821,12 @@
                 if (away.length) html += `<div class="health-row card-meta" style="margin:0; display:block;">Not seen lately: ${away.map(u => escapeHTML(u) + ' · ' + (Number(s.seen[u]) > 0 ? 'last ' + FMT_DM.format(new Date(Number(s.seen[u]))) : 'not seen yet')).join(', ')}<br><span style="font-size:0.72rem;">They may be missing notifications. Phones on very old versions don't show up here.</span></div>`;
             }
             if (typeof s.trustedPhones === 'number') html += healthRow('ok', 'Trusted phones', `${s.trustedPhones}${deviceToken() ? ' · this one too' : ''}`);
-            rows.innerHTML = html;
+            const nv = await newest;
+            if (nv) html += healthRow(verCmp(nv, APP_VERSION) > 0 ? 'warn' : 'ok', 'This app', verCmp(nv, APP_VERSION) > 0 ? `${APP_VERSION} · ${nv} is out` : `${APP_VERSION} · the newest`);
+            const verdict = healthIssues.length
+                ? `<div class="health-verdict warn">${ico('alert')}<span><b>${healthIssues.length === 1 ? '1 thing needs a look' : `${healthIssues.length} things need a look`}</b><br><span translate="no">${escapeHTML(healthIssues.map(l10nOrSame).join(' · '))}</span></span></div>`
+                : `<div class="health-verdict ok">${ico('check')}<span><b>All good</b><br>Backups, storage, phones and errors checked</span></div>`;
+            rows.innerHTML = verdict + html + `<button class="btn-pill interactive-btn health-again" onclick="triggerHaptic(); loadHealth()">${ico('refresh')}Check again</button>`;
         } catch (e) { rows.innerHTML = healthRow('bad', 'Server', "Couldn't check"); }
         finally { rows.removeAttribute('aria-busy'); }
     }
@@ -4866,7 +4899,6 @@
     function closeSetDisplay() { document.getElementById('setDisplayOverlay').style.display = 'none'; }
     function closeSetYou() { document.getElementById('setYouOverlay').style.display = 'none'; }
 
-    function toggleSwipeSetting() { swipeActionsEnabled = !swipeActionsEnabled; document.getElementById('swipeToggleInput').checked = swipeActionsEnabled; safeSetStorage('house_swipe_actions', swipeActionsEnabled); render(); }
     function toggleSmartRounding() {
         if (smartRounding()) delete db.smartRounding; else db.smartRounding = true;
         document.getElementById('smartRoundingInput').checked = smartRounding();
@@ -5109,6 +5141,22 @@
         }
         return prev[b.length] <= k;
     }
+    /** (7.60) Nothing found: the query with each unknown word swapped for the closest word that is in these texts ('' if none) */
+    function didYouMean(q, texts) {
+        const words = q.toLowerCase().split(/\s+/).filter(Boolean); if (!words.length || words.length > 4) return '';
+        const vocab = new Set(); texts.forEach(t => String(t || '').toLowerCase().split(/[^\p{L}\p{N}#]+/u).forEach(w => { if (w.length >= 3 && !/^\d+$/.test(w)) vocab.add(w); }));
+        let changed = false;
+        const out = words.map(w => {
+            if (vocab.has(w) || /\d/.test(w) || w.length < 3) return w;
+            const maxK = w.length >= 8 ? 3 : 2;
+            for (let k = 1; k <= maxK; k++) { for (const v of vocab) if (editWithin(v, w, k)) { changed = true; return v; } }
+            return w;
+        });
+        return changed ? out.join(' ') : '';
+    }
+    function didYouMeanHTML(s, run) { return s ? `<div style="text-align:center; margin-top:-6px;"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); ${run}(${jsArg(s)})">Did you mean <b translate="no">${escapeHTML(s)}</b>?</button></div>` : ''; }
+    function searchTry(s) { const i = document.getElementById('searchInput'); i.value = s; runSearch(); }
+    function exSearchTry(s) { const i = document.getElementById('exSearch'); i.value = s; exSearchInput(); }
     function runSearch() {
         const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
         const out = document.getElementById('searchResults'), countEl = document.getElementById('searchCount');
@@ -5117,6 +5165,7 @@
         const { rate, fmt } = viewMoney(); const words = q.split(/\s+/).filter(Boolean);
         const hits = allExpenseEntries().filter(e => searchFiltered(e) && (!words.length || searchMatches(e, words, rate)));
         countEl.innerText = hits.length === 0 ? 'No matches' : hits.length > 100 ? `${hits.length} matches · showing the newest 100` : `${hits.length} match${hits.length === 1 ? '' : 'es'}`;
+        if (!hits.length && words.length) { const all = allExpenseEntries(); out.innerHTML = emptyState('search', 'Nothing matches.') + didYouMeanHTML(didYouMean(q, all.map(e => `${e.ex.desc || ''} ${e.ex.name || ''} ${e.ex.note || ''}`)), 'searchTry'); return; }
         out.innerHTML = sectionsHTML(hits.slice(0, 100), h => h.cycle, ({ ex, cycle, fallbackDate }) => {
             const exSym = ex.originalSym || viewMoney().sym;
             const custom = ex.involved && ex.involved.length > 0 && splitIsCustom(ex);
@@ -5146,29 +5195,6 @@
         (db.expenses || []).forEach(ex => { const t = primaryTag(ex); if (t) { tags[t] = tags[t] || { total: 0, n: 0 }; tags[t].total += ex.amount; tags[t].n++; } });
         (db.archives || []).filter(a => a.tag).forEach(a => { tags[a.tag] = tags[a.tag] || { total: 0, n: 0 }; tags[a.tag].total += Number(a.total) || 0; tags[a.tag].n += (a.details || []).length; });
         return { cycles, tags };
-    }
-    /** "My year": last 12 months for the signed-in person, across every cycle and hashtag bill. */
-    function myYearHtml(h, fmt) {
-        if (!currentUser) return '';
-        const me = currentUser; const now = new Date(); const from = new Date(now.getFullYear(), now.getMonth() - 11, 1).getTime();
-        const when = (ex) => { const p = (ex.date || '').split('/'); if (p.length === 3) { const d = new Date(+p[2], +p[1] - 1, +p[0]); if (!isNaN(d)) return d.getTime(); } return ex.timestamp || 0; };
-        let paid = 0, share = 0, count = 0, biggest = null; const months = Array(12).fill(0);
-        settlementLedgers().forEach(L => L.expenses.forEach(ex => {
-            const t = when(ex); if (t < from) return;
-            const inv = (ex.involved && ex.involved.length > 0 && splitIsCustom(ex)) ? ex.involved : (L.active || db.users);
-            if (inv.includes(me)) share += ex.amount / Math.max(inv.length, 1);
-            if (ex.name !== me) return;
-            paid += ex.amount; count++; if (!biggest || ex.amount > biggest.amount) biggest = ex;
-            const d = new Date(t); const idx = (d.getFullYear() - new Date(from).getFullYear()) * 12 + d.getMonth() - new Date(from).getMonth();
-            if (idx >= 0 && idx < 12) months[idx] += ex.amount;
-        }));
-        if (!count && share < 0.01) return '';
-        const diff = paid - share; const mmax = Math.max(...months, 0.01);
-        const label = (i) => new Date(new Date(from).getFullYear(), new Date(from).getMonth() + i, 1).toLocaleString('default', { month: 'narrow' });
-        return h(`My year · ${escapeHTML(me)}`) + `<div class="tiles"><div class="tile"><div class="k">You paid</div><div class="v">${fmt(paid)}</div></div><div class="tile"><div class="k">Your fair share</div><div class="v">${fmt(share)}</div></div></div>
-            <div class="card-text" style="margin-top:10px; color:var(--text-muted); font-size:0.84rem;">${Math.abs(diff) < 1 ? 'You paid almost exactly your share.' : diff > 0 ? `You paid <b style="color:var(--text-main);">${fmt(diff)}</b> more than your share (others pay you back).` : `You paid <b style="color:var(--text-main);">${fmt(-diff)}</b> less than your share (you pay others).`} ${count} expense${count === 1 ? '' : 's'} logged${biggest ? `, biggest ${fmt(biggest.amount)}${biggest.desc ? ' · ' + escapeHTML(biggest.desc.replace(/\s+/g, ' ').slice(0, 30)) : ''}` : ''}.</div>
-            <div class="month-chart">${months.map((m, i) => `<i title="${fmt(m)}" class="${i === 11 ? 'now' : ''}" style="height:${Math.max(m > 0 ? 4 : 1, m / mmax * 100).toFixed(1)}%;"></i>`).join('')}</div>
-            <div class="month-labels">${months.map((m, i) => `<span>${label(i)}</span>`).join('')}</div>`;
     }
 
     function openInsights() {
@@ -5252,7 +5278,6 @@
         if (catCache.size > 2000) catCache.clear();
         catCache.set(key, hits); return hits;
     }
-    function expenseCategory(desc) { return expenseCategories(desc)[0]; }
     // ---- Current Expenses: Filter & sort sheet (the icon next to the section's arrow). Picks inside a section are "any of";
     //      sections combine ("paid by Sohail" AND "groceries"). What's on shows as chips under the search box, each with ✕. ----
     const exF = { who: new Set(), with: new Set(), cat: new Set(), receipt: false, auto: false, edited: false, custom: false, min: '', max: '', from: '', to: '', sort: 'new' };
@@ -5346,30 +5371,9 @@
         row.style.display = chips.length ? 'flex' : 'none';
         row.innerHTML = chips.length ? chips.join('') + `<button type="button" class="cat-pill clear interactive-btn" onclick="exFilterPick('clear')">Clear all</button>` : '';
     }
-    // ---- < > buttons on sideways pill rows: each row is wrapped once; the buttons show only while there's more that way ----
-    const PILL_ROWS = '#catPills, #edCats, #autoCats, #exFilterRow, #searchFilters, .help-cats, #noticeFoot .composer-chips, .shop-suggest, #hashtagContainer, #mentionSuggest';
+    // ---- Sideways pill rows: they wrap now, so the old < > buttons do nothing (kept as no-ops for the callers) ----
     function pillArrowsScan() { /* rows wrap now: nothing to add */ }
-    function pillArrowsWrap(el) {
-        if (!el || el.dataset.psw || !el.parentNode) return; el.dataset.psw = '1';
-        const wrap = document.createElement('div'); wrap.className = 'ps-wrap' + (el.classList.contains('help-cats') ? ' help-row' : '');
-        el.parentNode.insertBefore(wrap, el); wrap.appendChild(el);
-        wrap.insertAdjacentHTML('beforeend', `<button type="button" class="ps-arr l" aria-label="Scroll left" tabindex="-1" onmousedown="event.preventDefault()">${ico('chevl')}</button><button type="button" class="ps-arr r" aria-label="Scroll right" tabindex="-1" onmousedown="event.preventDefault()">${ico('chev')}</button>`);
-        const [l, r] = wrap.querySelectorAll('.ps-arr');
-        const go = (dir) => { triggerHaptic(); el.scrollBy({ left: dir * Math.max(120, el.clientWidth * 0.7), behavior: revealMotionOff() ? 'auto' : 'smooth' }); };
-        l.addEventListener('click', (e) => { e.stopPropagation(); go(-1); }); r.addEventListener('click', (e) => { e.stopPropagation(); go(1); });
-        el.addEventListener('scroll', () => pillArrowsSync(el), { passive: true });
-        if (window.ResizeObserver) new ResizeObserver(() => pillArrowsSync(el)).observe(el);
-        if (window.MutationObserver) new MutationObserver(() => pillArrowsSync(el)).observe(el, { childList: true, attributes: true, attributeFilter: ['style', 'class'] });
-        pillArrowsSync(el);
-    }
     function pillArrowsSync(el) { return; /* rows wrap now */ }
-    function pillArrowsSyncOld(el) {
-        const w = el && el.parentElement; if (!w || !w.classList.contains('ps-wrap')) return;
-        const hidden = getComputedStyle(el).display === 'none'; if (w.hidden !== hidden) w.hidden = hidden; // the row hides itself (e.g. no suggestions): so does its wrapper
-        if (hidden) return;
-        const max = el.scrollWidth - el.clientWidth;
-        w.classList.toggle('can-l', max > 4 && el.scrollLeft > 4); w.classList.toggle('can-r', max > 4 && max - el.scrollLeft > 4);
-    }
     // ---- Shopping / Notices: the text box opens from a round + button, and folds back into it when you leave it empty ----
     function footIdle(id) {
         const f = document.getElementById(id); if (!f) return true; const t = f.querySelector('textarea');
@@ -6797,10 +6801,6 @@
         }
     }
 
-    async function checkTrueNetwork() {
-        if (!navigator.onLine) return false;
-        try { const controller = new AbortController(); const id = setTimeout(() => controller.abort(), 3000); await fetch('https://open.er-api.com/v6/latest/GBP', { method: 'HEAD', mode: 'no-cors', signal: controller.signal }); clearTimeout(id); return true; } catch (e) { return false; }
-    }
 
     async function fetchLiveRates() {
         // Rates come from another site (and a copy saved on this phone). Only positive numbers are taken: they end up inside buttons.
@@ -8343,11 +8343,6 @@
         if (document.activeElement && document.activeElement.id === 'jumpTop') document.activeElement.blur();
     }
 
-    function generateActionPills(ex) {
-        let html = `<button class="btn-pill interactive-btn" aria-label="Share Expense" onclick="triggerHaptic(); copyExpense(${jsArg(ex.id)})">Share</button>`;
-        if (ex.name === currentUser) { html += `<button class="btn-pill interactive-btn" aria-label="Edit Expense" onclick="triggerHaptic(); startExpenseEdit(${jsArg(ex.id)})">Edit</button> <button class="btn-pill danger interactive-btn" aria-label="Delete Expense" onclick="triggerHaptic(); deleteEx(${jsArg(ex.id)})">Delete</button>`; }
-        return html;
-    }
 
     // ---- Balance card sparkline: the cycle's running total, one point per day since it started ----
     function heroSparkSync(exps, totalText) {
@@ -9071,7 +9066,7 @@
         const fBtn = document.getElementById('exFilterBtn'); if (fBtn) fBtn.style.display = allShown || fOn ? '' : 'none';
         const list = document.getElementById('expenseList');
         const gsEmpty = (h) => `<div class="gs-card">${h}</div>`;
-        if (q && !displayExpenses.length) { document.getElementById('currentExpensesWrapper').classList.add('expanded'); setHTML(list, gsEmpty(emptyState('search', `Nothing in this cycle matches “${escapeHTML(exQuery.trim())}”.`))); }
+        if (q && !displayExpenses.length) { document.getElementById('currentExpensesWrapper').classList.add('expanded'); setHTML(list, gsEmpty(emptyState('search', `Nothing in this cycle matches “${escapeHTML(exQuery.trim())}”.`) + didYouMeanHTML(didYouMean(exQuery.trim(), (db.expenses || []).map(e => `${e.desc || ''} ${e.name || ''} ${e.note || ''}`)), 'exSearchTry'))); }
         else if (fOn && !displayExpenses.length) { document.getElementById('currentExpensesWrapper').classList.add('expanded'); setHTML(list, gsEmpty(emptyState('search', 'Nothing in this cycle matches these filters.'))); }
         else if (!displayExpenses || displayExpenses.length === 0) { document.getElementById('currentExpensesWrapper').classList.remove('expanded'); setHTML(list, gsEmpty(emptyState('receipt', `No expenses yet${activeHashtag ? ` for ${escapeHTML(activeHashtag)}` : ''}. Tap + to add the first one.`))); }
         else {
@@ -9161,6 +9156,14 @@
         const mine = currentUser && (from === currentUser || to === currentUser);
         return `<div class="pay-card timeline-item${settled ? ' settled' : ''}${mine ? ' mine' : ''}" data-key="${escapeHTML(key || '')}"><div class="pay-top"><div class="pay-people">${avatarHTML(from, 'sm')}<span class="pay-arrow${settled ? ' done' : from === currentUser ? ' owe' : to === currentUser ? ' owed' : ''}" title="${settled ? 'Paid' : from === currentUser ? 'You pay' : to === currentUser ? 'You get paid' : ''}">${ico('arrow')}</span>${avatarHTML(to, 'sm')}</div><div class="pay-names"><b>${escapeHTML(from)}</b> ${verb} <b>${escapeHTML(to)}</b><span class="pay-inl" translate="no">${String(amountText || '').replace(/<[^>]*>/g, '')}</span>${meta ? `<small>${meta}</small>` : ''}</div><div class="pay-amt${settled ? '' : ' owed'}">${amountText}</div></div>${actions ? `<div class="card-actions">${actions}</div>` : ''}${claimHtml || ''}</div>`;
     }
+    // (7.60) Tap an amount on a payment card or in Unpaid debts: it's copied, ready to paste into a bank app
+    document.addEventListener('click', (e) => {
+        const el = e.target && e.target.closest && e.target.closest('.pay-card [data-cu], #debtsOverlay [data-cu]'); if (!el) return;
+        const v = Math.abs(Number(el.dataset.v)); if (!isFinite(v) || v <= 0) return;
+        e.stopPropagation(); triggerHaptic();
+        const t = v.toFixed(2), done = () => showToast(`${t} COPIED`, 1500);
+        try { navigator.clipboard.writeText(t).then(done, () => showToast("COULDN'T COPY", 1500)); } catch (err) { showToast("COULDN'T COPY", 1500); }
+    }, true);
     function flashPayCard(key) { flashDone(Array.from(document.querySelectorAll('.pay-card, .up-row')).find(el => el.dataset.key === key)); }
     /** (7.54) How a payment was made: db.paidHow[key] = 'cash' | 'bank' (picked on the paid card by either of the two) */
     function paidHowOf(holder, key) { const o = holder && holder.paidHow; const v = o && typeof o === 'object' ? o[key] : ''; return v === 'cash' || v === 'bank' ? v : ''; }
@@ -9586,7 +9589,6 @@
         finally { addBtn.disabled = false; addBtn.style.opacity = '1'; isSubmitting = false; }
     }
 
-    function editEx(id) { startExpenseEdit(id); }
 
     // ---- Inline edit in the expense sheet: details, note and who it's split between ----
     let expenseEditing = false;
@@ -9599,7 +9601,7 @@
         const ex = (db.expenses || []).find(e => e.id === id); if (!ex) return;
         if (ex.name !== currentUser) { showToast("Cannot edit others' expenses.", 3000); return; }
         if (document.getElementById('expenseOverlay').style.display !== 'flex') openExpense(id);
-        expenseEditing = true; openExpenseId = id;
+        expenseEditing = true; openExpenseId = id; expEditSnap = expSnapOf(ex);
         let rawDesc = ex.desc || '', note = ''; const noteMatch = rawDesc.match(/^\[(.*?)\] \n (.*)/); if (noteMatch) { note = noteMatch[1]; rawDesc = noteMatch[2]; }
         const exCur = expenseCurrency(ex); if (!(extractAmount(rawDesc) > 0)) rawDesc = `${(ex.amount * exCur.rate).toFixed(2)} ${rawDesc}`.trim(); // no number in the text: start from the amount
         const active = db.activeUsers && db.activeUsers.length ? db.activeUsers : db.users;
@@ -9619,8 +9621,17 @@
         ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
     }
     function cancelExpenseEdit() { expenseEditing = false; document.querySelector('#expenseOverlay h2').innerText = 'Expense'; refreshExpenseSheet(); }
-    function saveExpenseEdit(id) {
-        const ex = (db.expenses || []).find(e => e.id === id); if (!ex || ex.name !== currentUser) return;
+    // (7.60) The expense as it was when editing began: if it changes meanwhile (the same person on another phone), or is deleted, say so
+    let expEditSnap = '';
+    function expSnapOf(ex) { return JSON.stringify([ex.amount, ex.desc || '', ex.involved || [], ex.cats || []]); }
+    function saveExpenseEdit(id, force) {
+        const ex = (db.expenses || []).find(e => e.id === id);
+        if (!ex) { showToast("THIS EXPENSE WAS DELETED WHILE YOU WERE EDITING IT", 3500); return; }
+        if (ex.name !== currentUser) return;
+        if (!force && expEditSnap && expSnapOf(ex) !== expEditSnap) {
+            customConfirm("<b>This expense changed while you were editing it</b><br><br>It was changed on another phone. Save your version over it?", () => saveExpenseEdit(id, true));
+            return;
+        }
         const raw = document.getElementById('edAmt').value.substring(0, 500); const note = document.getElementById('edNote').value.trim();
         const { sym, rate } = expenseCurrency(ex); const extracted = extractAmount(raw);
         if (!raw.trim() || !(extracted > 0)) { showToast("No valid amount found.", 3000); return; }

@@ -1,6 +1,6 @@
 // House Expenses service worker: offline copy of the page + web push notifications.
 // Bump CACHE_NAME together with APP_VERSION in index.html.
-const CACHE_NAME = 'house-expenses-v7.59.2';
+const CACHE_NAME = 'house-expenses-v7.60.0';
 const APP_SHELL = ['./', 'index.html', 'manifest.json', 'icon-512.png', 'fonts/inter.woff2'];
 
 self.addEventListener('install', (e) => {
@@ -26,11 +26,19 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return;
 
   if (req.mode === 'navigate') {
-    // Network first so updates show up straight away; cached page when offline
-    e.respondWith(fetch(req).then((res) => {
-      if (res.ok) { const copy = res.clone(); caches.open(CACHE_NAME).then((c) => c.put('index.html', copy)); }
+    // Network first so updates show up straight away; the saved page when offline, or when the network is slow
+    // (7.60: no answer within 2.5 s on a weak signal). The download carries on and is kept for next time.
+    const net = fetch(req).then((res) => {
+      if (res.ok) { const copy = res.clone(); return caches.open(CACHE_NAME).then((c) => c.put('index.html', copy)).then(() => res, () => res); }
       return res;
-    }).catch(async () => (await caches.match(req, { ignoreSearch: true })) || caches.match('index.html')));
+    });
+    e.waitUntil(net.catch(() => {}));
+    const saved = () => caches.match(req, { ignoreSearch: true }).then((hit) => hit || caches.match('index.html'));
+    e.respondWith(new Promise((resolve) => {
+      let done = false; const give = (r) => { if (!done && r) { done = true; resolve(r); } };
+      const slow = setTimeout(() => saved().then(give), 2500);
+      net.then((res) => { clearTimeout(slow); give(res); }, () => { clearTimeout(slow); saved().then((hit) => { give(hit); if (!hit) resolve(Response.error()); }); });
+    }));
     return;
   }
   // Static files only (the update checker fetches index.html?t=… and must always reach the network)
