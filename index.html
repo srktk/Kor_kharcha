@@ -6,12 +6,12 @@
     <!-- Security policy: even if some text slipped through unescaped, the page can only talk to its own server and load
          scripts from here and cdnjs, so nothing can be sent to another site. ('unsafe-inline' is needed by the inline
          onclick handlers.) Add any new outside address here or it will be blocked. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://house-expenses.srktk00.workers.dev; font-src 'self' data:; connect-src 'self' data: blob: https://house-expenses.srktk00.workers.dev https://srktk.github.io https://open.er-api.com https://world.openfoodfacts.org https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com; frame-src https://house-expenses-e677b.firebaseapp.com https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://house-expenses.srktk00.workers.dev; font-src 'self' data:; connect-src 'self' data: blob: https://house-expenses.srktk00.workers.dev https://srktk.github.io https://open.er-api.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com; frame-src https://house-expenses-e677b.firebaseapp.com https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.61.0">
+    <meta name="app-version" content="7.62.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -756,10 +756,6 @@
         .chat-btn.primary.is-close { background: var(--surface-2); color: var(--text-muted); box-shadow: none; }
         .chat-btn.is-close svg { width: 20px; height: 20px; }
         .stack { display: flex; flex-direction: column; gap: 8px; }
-        /* (7.61) '?' beside a setting: tap for a short explanation (tipPop) */
-        .tip-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; margin-inline-start: 6px; margin-inline-end: 8px; flex-shrink: 0; border-radius: 50%; font-size: 0.68rem; font-weight: 800; line-height: 1; background: var(--border); color: var(--text-muted); vertical-align: 1px; cursor: help; }
-        .tip-btn::after { content: ''; position: absolute; inset: -4px -6px; } /* (small: a tap on the row's middle must still reach the row) */
-        .tip-pop { position: fixed; z-index: 100001; max-width: min(300px, calc(100vw - 24px)); padding: 10px 13px; border-radius: 14px; background: var(--text-main); color: var(--bg); font-size: 0.82rem; font-weight: 500; line-height: 1.4; box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
         .card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; text-align: left; }
         .card.selected { border-color: var(--accent); background: var(--accent-soft); }
         .card-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
@@ -1383,6 +1379,23 @@
         .lock-alt { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin-top: 16px; font-size: 0.88rem; }
         .acct-lead { margin: 0 0 14px; font-size: 0.86rem; line-height: 1.45; color: var(--text-muted); }
         .acct-form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+        .acct-form[hidden] { display: none; }
+        .shop-go { display: flex; align-items: center; gap: 10px; width: 100%; margin: 0 0 10px; padding: 11px 14px; border: 0; border-radius: 16px; background: var(--accent); color: var(--on-accent); font: inherit; text-align: start; cursor: pointer; }
+        .shop-go.on { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--text-main); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); cursor: default; }
+        .shop-go .sg-ic { display: inline-flex; flex-shrink: 0; } .shop-go .sg-ic svg { width: 22px; height: 22px; }
+        .shop-go .sg-t { flex: 1; min-width: 0; display: flex; flex-direction: column; } .shop-go b { font-size: 0.92rem; } .shop-go small { font-size: 0.76rem; opacity: 0.85; }
+        .cal-ghost { position: fixed; z-index: 100002; pointer-events: none; margin: 0; opacity: 0.92; transform: scale(1.03) rotate(-1deg); box-shadow: 0 14px 34px rgba(0,0,0,0.28); }
+        .cal-item.cal-dragging { opacity: 0.35; }
+        body.cal-drag-on, body.cal-drag-on * { user-select: none; -webkit-user-select: none; }
+        .cal-day.drop { outline: 2px solid var(--accent); outline-offset: -2px; background: color-mix(in srgb, var(--accent) 18%, transparent); }
+        #calBody .cal-item[data-mv] { -webkit-touch-callout: none; }
+        .link-card { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text-main); text-decoration: none; min-width: 0; }
+        .link-card[hidden] { display: none; }
+        .link-card .lt-t { font-weight: 700; font-size: 0.86rem; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+        .link-card .lt-h { font-size: 0.74rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .search-recent { margin: 4px 2px 14px; } .search-recent .card-meta { display: flex; justify-content: space-between; align-items: center; font-weight: 600; margin-bottom: 8px; }
+        .search-recent-list { display: flex; flex-wrap: wrap; gap: 6px; } .search-recent-list .btn-pill { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        #afBox { margin-top: 10px; }
         .acct-form .chat-note { margin: 0; }
         .acct-form textarea.chat-note { min-height: 76px; resize: vertical; }
         .acct-btns { display: flex; gap: 10px; }
@@ -1658,6 +1671,7 @@
 <div id="shoppingOverlay" class="sheet-overlay dock" style="display:none;">
     <div class="login-card sheet tall">
         <div class="sheet-head"><h2>Shopping List</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeShopping()" data-ic="x"></button></div>
+        <div id="shopTrip"></div>
         <div id="shopList" class="sheet-body"></div>
         <div id="shopBoughtActions" style="display:none; gap:8px; margin-top:10px;">
             <button class="btn-glowing small interactive-btn" style="flex:1;" onclick="triggerHaptic(); shopToExpense()">Add as expense</button>
@@ -1668,8 +1682,6 @@
             <div id="shopSuggest" class="shop-suggest" aria-label="Usual items"></div>
             <div class="composer">
                 <textarea id="shopInput" aria-label="New shopping items" class="composer-input" rows="1" maxlength="1000" placeholder="Add items, e.g. milk, eggs" oninput="growBox(this); shopSuggestSync()" onkeydown="if(event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); addShopItems(); }"></textarea>
-                <button id="shopScanBtn" type="button" class="chat-btn interactive-btn" hidden aria-label="Scan a barcode" onclick="triggerHaptic(); document.getElementById('shopScanInput').click()" data-ic="barcode"></button>
-                <input type="file" id="shopScanInput" accept="image/*" capture="environment" style="display:none;" onchange="shopScanPicked(this)">
                 <button id="shopAddBtn" class="chat-btn primary interactive-btn" aria-label="Add to the list" onclick="triggerHaptic(); footSend('shopFoot')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></button>
             </div>
         </div>
@@ -1803,7 +1815,7 @@
         <div class="sheet-head"><h2>Settings</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeSettings()" data-ic="x"></button></div>
 
         <div class="group">
-            <button class="row-item interactive-btn" onclick="triggerHaptic(); openSetFlat();"><span class="ri-icon" data-ic="home"></span><span class="ri-label">Flat<span class="ri-sub">Name, code, owner account, your flats</span></span><span class="ri-end" data-ic="chev"></span></button>
+            <button class="row-item interactive-btn" onclick="triggerHaptic(); openSetFlat();"><span class="ri-icon" data-ic="home"></span><span class="ri-label">Flat<span class="ri-sub">Name, code, invite, switch, owner</span></span><span class="ri-end" data-ic="chev"></span></button>
             <button class="row-item interactive-btn" onclick="triggerHaptic(); openSetDisplay();"><span class="ri-icon" data-ic="palette"></span><span class="ri-label">Display<span class="ri-sub">Theme, language, text size, colour, currency</span></span><span class="ri-end" data-ic="chev"></span></button>
             <button class="row-item interactive-btn" onclick="triggerHaptic(); openSetYou();"><span class="ri-icon" data-ic="user"></span><span class="ri-label">You<span class="ri-sub">Photo, away dates, payment link</span></span><span class="ri-end" data-ic="chev"></span></button>
             <button class="row-item interactive-btn" onclick="triggerHaptic(); openNotifPrefs();"><span class="ri-icon" data-ic="bell"></span><span class="ri-label">What Notifies Me</span><span class="ri-end" data-ic="chev"></span></button>
@@ -1820,6 +1832,11 @@
             <button class="row-item interactive-btn" onclick="triggerHaptic(); openExport();"><span class="ri-icon" data-ic="download"></span><span class="ri-label">Export<span class="ri-sub">PDF, Excel, CSV and receipt photos</span></span><span class="ri-end" data-ic="chev"></span></button>
         </div>
 
+        <div class="group-label">Help</div>
+        <div class="group">
+            <button id="fixPhoneRow" class="row-item interactive-btn" onclick="triggerHaptic(); fixThisPhone();"><span class="ri-icon" data-ic="refresh"></span><span class="ri-label">Fix this phone<span class="ri-sub">If something looks wrong: downloads everything again from the server</span></span><span class="ri-end" data-ic="chev"></span></button>
+        </div>
+
         <div class="sheet-foot"><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); closeSettings()">Done</button></div>
     </div>
 </div>
@@ -1827,11 +1844,19 @@
 <div id="setFlatOverlay" class="sheet-overlay" style="display:none;">
     <div class="login-card sheet">
         <div class="sheet-head"><h2>Flat</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeSetFlat()" data-ic="x"></button></div>
+        <div class="group-label">This flat</div>
         <div class="group">
-            <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); flatRename(); event.preventDefault();"><span class="ri-icon" data-ic="home"></span><span class="ri-label">Flat name<span id="setFlatName" class="ri-sub"></span></span></a>
-            <div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="lock"></span><span class="ri-label">Flat code<span class="ri-sub">Housemates type it with the password</span></span><span class="tip-btn" data-tip="Each flat has its own code. A new housemate types the code and the password once, then the phone stays signed in." aria-hidden="true">?</span><span id="setFlatCode" translate="no" class="acct-row-code"></span><button class="btn-pill interactive-btn" onclick="triggerHaptic(); copyFlatCode()">Copy</button></div>
-            <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openAccount(); event.preventDefault();"><span class="ri-icon" data-ic="shield"></span><span class="ri-label">Flat owner<span class="ri-sub">Change the password, start a flat, approve friends</span></span></a>
-            <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openFlats(); event.preventDefault();"><span class="ri-icon" data-ic="swap"></span><span class="ri-label">Switch or join a flat</span></a>
+            <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); flatRename(); event.preventDefault();"><span class="ri-icon" data-ic="home"></span><span class="ri-label">Flat name<span id="setFlatName" class="ri-sub"></span></span><span class="ri-end" data-ic="chev"></span></a>
+            <div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="lock"></span><span class="ri-label">Flat code<span class="ri-sub">Housemates type it with the password</span></span><span id="setFlatCode" translate="no" class="acct-row-code"></span><button class="btn-pill interactive-btn" onclick="triggerHaptic(); copyFlatCode()">Copy</button></div>
+            <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openInvite(); event.preventDefault();"><span class="ri-icon" data-ic="users"></span><span class="ri-label">Invite a housemate<span class="ri-sub">A QR code and link to the app</span></span><span class="ri-end" data-ic="chev"></span></a>
+        </div>
+        <div class="group-label">Your flats</div>
+        <div class="group">
+            <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openFlats(); event.preventDefault();"><span class="ri-icon" data-ic="swap"></span><span class="ri-label">Switch or join a flat<span class="ri-sub">Flats on this phone, or join another</span></span><span class="ri-end" data-ic="chev"></span></a>
+        </div>
+        <div class="group-label">Owner</div>
+        <div class="group">
+            <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openAccount(); event.preventDefault();"><span class="ri-icon" data-ic="shield"></span><span class="ri-label">Flat owner<span class="ri-sub">Password, phones, two-step sign-in, new flats</span></span><span class="ri-end" data-ic="chev"></span></a>
         </div>
         <div class="sheet-foot"><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); closeSetFlat()">Done</button></div>
     </div>
@@ -1849,7 +1874,7 @@
                 <span class="ri-icon" data-ic="globe"></span><span class="ri-label">Language<span class="ri-sub">Only on this phone</span></span>
                 <select id="langSelect" class="lang-select interactive-btn" translate="no" aria-label="Language" onchange="triggerHaptic(); setLang(this.value)"></select>
             </div>
-            <button id="phoneNameRow" class="row-item interactive-btn" onclick="triggerHaptic(); setPhoneName()"><span class="ri-icon" data-ic="phone"></span><span class="ri-label">This phone's name<span id="phoneNameSub" class="ri-sub">Shown in the owner's list of phones</span></span><span class="tip-btn" data-tip="Helps tell phones apart in the owner's list of phones, for example to take a lost phone off." aria-hidden="true">?</span><span class="ri-end" data-ic="chev"></span></button>
+            <button id="phoneNameRow" class="row-item interactive-btn" onclick="triggerHaptic(); setPhoneName()"><span class="ri-icon" data-ic="phone"></span><span class="ri-label">This phone's name<span id="phoneNameSub" class="ri-sub">Shown in the owner's list of phones</span></span><span class="ri-end" data-ic="chev"></span></button>
             <div id="digitsRow" class="row-item interactive-btn" style="display:none;" onclick="triggerHaptic(); setLocalDigits(!localDigits())">
                 <span class="ri-icon" data-ic="hash"></span><span class="ri-label">Numbers as ۱۲۳<span class="ri-sub">Instead of 123. Only on this phone</span></span>
                 <span class="toggle-switch"><input type="checkbox" aria-label="Numbers as ۱۲۳" id="digitsInput" style="pointer-events:none;"><span class="toggle-slider" style="pointer-events:none;"></span></span>
@@ -1867,7 +1892,7 @@
                 <span class="swatches" style="width:100%; margin-top:10px; gap:7px; justify-content:space-between;"><button class="swatch interactive-btn" data-accent="teal" aria-label="Teal" style="--sw:#0d9488;" onclick="setAccent('teal')"></button><button class="swatch interactive-btn" data-accent="blue" aria-label="Blue" style="--sw:#2563eb;" onclick="setAccent('blue')"></button><button class="swatch interactive-btn" data-accent="purple" aria-label="Purple" style="--sw:#7c3aed;" onclick="setAccent('purple')"></button><button class="swatch interactive-btn" data-accent="orange" aria-label="Orange" style="--sw:#ea580c;" onclick="setAccent('orange')"></button><button class="swatch interactive-btn" data-accent="green" aria-label="Green" style="--sw:#16a34a;" onclick="setAccent('green')"></button><button class="swatch interactive-btn" data-accent="pink" aria-label="Pink" style="--sw:#db2777;" onclick="setAccent('pink')"></button><button class="swatch interactive-btn" data-accent="red" aria-label="Red" style="--sw:#dc2626;" onclick="setAccent('red')"></button><button class="swatch interactive-btn" data-accent="indigo" aria-label="Indigo" style="--sw:#4f46e5;" onclick="setAccent('indigo')"></button><button class="swatch interactive-btn" data-accent="amber" aria-label="Amber" style="--sw:#d97706;" onclick="setAccent('amber')"></button><label class="swatch swatch-pick interactive-btn" data-accent="pick" title="Any colour" style="--sw:var(--accent);"><input type="color" id="accentPick" aria-label="Pick any colour" value="#0d9488" oninput="setAccent(this.value, true)" onchange="setAccent(this.value)"></label></span>
             </div>
             <div class="row-item" style="cursor:default;">
-                <span class="ri-icon" data-ic="coins"></span><span class="ri-label">Show amounts in<span class="ri-sub">Only on this phone</span></span><span class="tip-btn" data-tip="Only changes how amounts look on this phone, at today's rate. Everything is still saved in pounds." aria-hidden="true">?</span>
+                <span class="ri-icon" data-ic="coins"></span><span class="ri-label">Show amounts in<span class="ri-sub">Only on this phone</span></span>
                 <select id="currency" aria-label="Currency" class="interactive-btn" onchange="triggerHaptic(); safeSetStorage('house_currency', this.value); render()">
                     <option value="GBP">£ GBP</option>
                     <option value="PKR">Rs PKR</option>
@@ -1886,8 +1911,8 @@
         <div class="sheet-head"><h2>You</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeSetYou()" data-ic="x"></button></div>
         <div class="group">
             <button class="row-item interactive-btn" onclick="triggerHaptic(); openPhoto();"><span class="ri-icon" data-ic="user"></span><span class="ri-label">My Photo<span class="ri-sub">Shown next to your name</span></span><span id="myPhotoState" class="ri-end"></span><span class="ri-end" data-ic="chev"></span></button>
-            <button class="row-item interactive-btn" onclick="triggerHaptic(); openAway();"><span class="ri-icon" data-ic="calendar"></span><span class="ri-label">Away dates<span class="ri-sub">Left out of splits while you're away</span></span><span class="tip-btn" data-tip="Expenses split with everyone leave you out on the days you're away. Splits picked by hand stay as they are." aria-hidden="true">?</span><span class="ri-end" data-ic="chev"></span></button>
-            <button class="row-item interactive-btn" onclick="triggerHaptic(); setPayLink();"><span class="ri-icon" data-ic="card"></span><span class="ri-label">My Payment Link<span class="ri-sub">Monzo or PayPal link for the Pay button</span></span><span class="tip-btn" data-tip="Housemates who owe you get a Pay button that opens this link. Monzo and PayPal links fill in the amount." aria-hidden="true">?</span><span class="ri-end" data-ic="chev"></span></button>
+            <button class="row-item interactive-btn" onclick="triggerHaptic(); openAway();"><span class="ri-icon" data-ic="calendar"></span><span class="ri-label">Away dates<span class="ri-sub">Left out of splits while you're away</span></span><span class="ri-end" data-ic="chev"></span></button>
+            <button class="row-item interactive-btn" onclick="triggerHaptic(); setPayLink();"><span class="ri-icon" data-ic="card"></span><span class="ri-label">My Payment Link<span class="ri-sub">Monzo or PayPal link for the Pay button</span></span><span class="ri-end" data-ic="chev"></span></button>
         </div>
         <div class="sheet-foot"><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); closeSetYou()">Done</button></div>
     </div>
@@ -2036,22 +2061,22 @@
                 <span class="toggle-switch"><input type="checkbox" aria-label="Toggle Smart Rounding" id="smartRoundingInput" style="pointer-events:none;"><span class="toggle-slider" style="pointer-events:none;"></span></span>
             </div>
             <div class="row-item interactive-btn" onclick="triggerHaptic(); toggleNeedReceipt()">
-                <span class="ri-icon" data-ic="image"></span><span class="ri-label">Receipt needed<span class="ri-sub">Nobody can add an expense without a receipt photo</span></span><span class="tip-btn" data-tip="When on, nobody can add an expense without a photo of the receipt. Expenses already added stay as they are." aria-hidden="true">?</span>
+                <span class="ri-icon" data-ic="image"></span><span class="ri-label">Receipt needed<span class="ri-sub">Nobody can add an expense without a receipt photo</span></span>
                 <span class="toggle-switch"><input type="checkbox" aria-label="Receipt needed" id="needReceiptInput" style="pointer-events:none;"><span class="toggle-slider" style="pointer-events:none;"></span></span>
             </div>
             <div class="row-item" style="cursor:default;">
-                <span class="ri-icon" data-ic="calendar"></span><span class="ri-label">Settle by<span class="ri-sub">Past months' payments are due by this day</span></span><span class="tip-btn" data-tip="Unpaid amounts from past months show as due by this day of the month, and as late after it." aria-hidden="true">?</span>
+                <span class="ri-icon" data-ic="calendar"></span><span class="ri-label">Settle by<span class="ri-sub">Past months' payments are due by this day</span></span>
                 <select id="settleBySelect" class="interactive-btn" aria-label="Day of the month payments are due" onchange="triggerHaptic(); updateSettleBy()"></select>
             </div>
         </div>
         <div class="group-label">Data</div>
         <div class="group">
             <div id="packRow" class="row-item" style="cursor:default;">
-                <span class="ri-icon" data-ic="archive"></span><span class="ri-label">Old cycles<span class="ri-sub" id="packSub"></span></span><span class="tip-btn" data-tip="Cycles that ended over 2 years ago can be packed away, so the house data stays small and quick. Bring them back any time." aria-hidden="true">?</span>
+                <span class="ri-icon" data-ic="archive"></span><span class="ri-label">Old cycles<span class="ri-sub" id="packSub"></span></span>
                 <button id="packBtn" class="btn-pill interactive-btn" onclick="triggerHaptic(); packOld()">Pack away</button>
             </div>
             <div id="packList"></div>
-            <button id="trashBtn" class="row-item interactive-btn" onclick="triggerHaptic(); openTrash();"><span class="ri-icon" data-ic="trash"></span><span class="ri-label">Recovery Vault<span class="ri-sub">Bring back deleted expenses</span></span><span class="tip-btn" data-tip="Deleted expenses wait here for a while, then they're gone for good. Choose how long inside." aria-hidden="true">?</span><span class="ri-end" data-ic="chev"></span></button>
+            <button id="trashBtn" class="row-item interactive-btn" onclick="triggerHaptic(); openTrash();"><span class="ri-icon" data-ic="trash"></span><span class="ri-label">Recovery Vault<span class="ri-sub">Bring back deleted expenses</span></span><span class="ri-end" data-ic="chev"></span></button>
             <div class="row-item" style="cursor:default;">
                 <span class="ri-icon" data-ic="clock"></span><span class="ri-label">Keep deleted items for</span>
                 <select id="trashExpirySelect" class="interactive-btn" aria-label="How long deleted expenses stay in the Vault" onchange="triggerHaptic(); updateTrashExpiry()">
@@ -2060,7 +2085,7 @@
                     <option value="30">30 days</option>
                 </select>
             </div>
-            <button id="restoreBtn" class="row-item interactive-btn" onclick="triggerHaptic(); openRestore();"><span class="ri-icon" data-ic="restore"></span><span class="ri-label">Restore Backup<span class="ri-sub">Put all house data back to an earlier point</span></span><span class="tip-btn" data-tip="The server saves a copy of all the house data every night. Restoring puts one of those copies back for everyone." aria-hidden="true">?</span><span class="ri-end" data-ic="chev"></span></button>
+            <button id="restoreBtn" class="row-item interactive-btn" onclick="triggerHaptic(); openRestore();"><span class="ri-icon" data-ic="restore"></span><span class="ri-label">Restore Backup<span class="ri-sub">Put all house data back to an earlier point</span></span><span class="ri-end" data-ic="chev"></span></button>
         </div>
         <div class="group-label">Test</div>
         <div class="group">
@@ -2200,7 +2225,7 @@
         <input id="lockCode" aria-label="Flat code" placeholder="Flat code" class="chat-note" maxlength="8" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="next" style="margin-bottom:10px; text-align:center; font-size:1.15rem; font-weight:700; letter-spacing:4px; text-transform:uppercase;">
         <input type="password" id="lockInput" placeholder="Password" aria-label="Flat password" class="chat-note" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" style="margin-bottom:14px; text-align:center; font-size:1.3rem; font-weight:700; letter-spacing:6px;" autocomplete="off">
         <button type="submit" class="btn-glowing primary interactive-btn">Unlock</button>
-        <div class="lock-alt"><button type="button" id="lockFlatsBtn" class="link-btn interactive-btn" style="display:none;" onclick="triggerHaptic(); openFlats()">My other flats</button><button type="button" class="link-btn interactive-btn" onclick="triggerHaptic(); openAccount()">Start a new flat</button></div>
+        <div class="lock-alt"><button type="button" id="lockFlatsBtn" class="link-btn interactive-btn" style="display:none;" onclick="triggerHaptic(); openFlats()">My other flats</button><button type="button" class="link-btn interactive-btn" onclick="triggerHaptic(); openAccount('new')">Start a new flat</button></div>
     </form>
 </div>
 
@@ -2215,7 +2240,7 @@
             <button type="submit" class="btn-glowing interactive-btn">Join</button>
         </form>
         <p id="flatsMsg" class="acct-msg" role="status"></p>
-        <div class="sheet-foot"><button class="btn-glowing interactive-btn" onclick="triggerHaptic(); openAccount()">Start a new flat</button><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); closeFlats()">Done</button></div>
+        <div class="sheet-foot"><button class="btn-glowing interactive-btn" onclick="triggerHaptic(); openAccount('new')">Start a new flat</button><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); closeFlats()">Done</button></div>
     </div>
 </div>
 <div id="accountOverlay" class="sheet-overlay" style="display:none; z-index:15600;">
@@ -2452,7 +2477,6 @@
         download: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>', hash: '<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',
         help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 16.5h.01"/>',
         calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', calplus: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 13v6M9 16h6"/>',
-        barcode: '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10.5 8v8M14 8v8M17 8v8"/>',
         camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
         image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
         receipt: '<path d="M5 3v18l2.5-1.5L10 21l2-1.5 2 1.5 2.5-1.5L19 21V3l-2.5 1.5L14 3l-2 1.5L10 3 7.5 4.5z"/><path d="M9 9h6M9 13h6"/>',
@@ -2470,7 +2494,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.61.0";
+    const APP_VERSION = "7.62.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -2771,12 +2795,19 @@
     }
     function acctKeep(s) { if (typeof s === 'string' && /^[0-9a-f]{64}$/.test(s)) safeSetStorage('acct_sess', s); }
 
-    function openAccount() {
+    let acctNewWanted = false;
+    function openAccount(want) {
+        acctNewWanted = want === 'new';
         if (document.activeElement) document.activeElement.blur();
         const menu = document.getElementById('sideMenu'); if (menu.classList.contains('open')) toggleMenu();
         document.getElementById('accountOverlay').style.display = 'flex'; acctSay('');
         document.getElementById('acctBody').innerHTML = skelCards(2);
         renderAccount();
+    }
+    function acctNewToggle() {
+        const f = document.getElementById('afBox'), b = document.getElementById('afOpen'); if (!f) return;
+        f.hidden = !f.hidden; if (b) b.setAttribute('aria-expanded', String(!f.hidden));
+        if (!f.hidden) { const n = document.getElementById('afName'); if (n) n.focus(); }
     }
     function closeAccount() { document.getElementById('accountOverlay').style.display = 'none'; }
     let acctSeq = 0;
@@ -2806,7 +2837,7 @@
         let info; try { info = await acctApi('/account/me'); } catch (e) {
             if (seq !== acctSeq) return;
             if (e && e.message === 'need_code') { // (7.61) two-step sign-in: this phone types a code once
-                b.innerHTML = out + `<p class="acct-lead">Two-step sign-in is on. Type the 6-digit code from your code app.</p><form class="acct-form" onsubmit="event.preventDefault(); acctCode();"><input id="acCode" class="chat-note" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="6-digit code"><button type="submit" class="btn-glowing primary interactive-btn">Continue</button></form>`;
+                b.innerHTML = out + `<p class="acct-lead">Two-step sign-in is on. Type the 6-digit code from your code app.</p><form class="acct-form" onsubmit="event.preventDefault(); acctCode();"><input id="acCode" class="chat-note" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="6-digit code"><button type="submit" class="btn-glowing primary interactive-btn">Continue</button></form>${spareLinkHTML('acCode')}`;
                 fillIcons(b); const i = document.getElementById('acCode'); if (i) i.focus(); return;
             }
             b.innerHTML = out; fillIcons(b); acctSay(acctErr(e), true); return;
@@ -2818,12 +2849,14 @@
         const canClaim = !!houseKey() && !testMode() && isSuper() && !flats.some(f => f.code === (flatCode() || 'HOUSE'));
         if (canClaim) h += `<div class="group-label">This flat</div><p class="acct-lead">Link <b>${escapeHTML(flatLabel())}</b> to your account, so you can change its password and approve friends. Only the super admin can, and only once.</p>
                 <button class="btn-glowing primary interactive-btn" style="width:100%; margin-bottom:16px;" onclick="triggerHaptic(); acctClaim()">Link this flat to my account</button>`;
+        let hNew = '', hFriends = '';
         if (flats.length) {
-            h += `<div class="group-label">Your flats</div><div class="group">` + flats.map(acctFlatHTML).join('') + `</div>`;
+            h += `<div class="group-label">Flats you own</div><div class="group">` + flats.map(acctFlatHTML).join('') + `</div>`;
         }
         if (info.approved && flats.length < 3) {
-            h += `<div class="group-label">Start a new flat</div>
-                <form class="acct-form" onsubmit="event.preventDefault(); acctCreateFlat();">
+            const openNew = acctNewWanted || !flats.length; acctNewWanted = false;
+            hNew += `<div class="group"><button id="afOpen" class="row-item interactive-btn" aria-expanded="${openNew}" onclick="triggerHaptic(); acctNewToggle()"><span class="ri-icon" data-ic="plus"></span><span class="ri-label">Start a new flat<span class="ri-sub">${escapeHTML(l10nOrSame('{0} of 3 flats used').replace('{0}', flats.length))}</span></span><span class="ri-end" data-ic="chev"></span></button></div>
+                <form id="afBox" class="acct-form"${openNew ? '' : ' hidden'} onsubmit="event.preventDefault(); acctCreateFlat();">
                     <input id="afName" class="chat-note" placeholder="Flat name, e.g. Flat 4B" aria-label="Flat name" maxlength="40" autocomplete="off">
                     <input id="afMe" class="chat-note" placeholder="Your name" aria-label="Your name" maxlength="30" autocomplete="off">
                     <textarea id="afMates" class="chat-note" placeholder="Housemates' names, one per line (you can add more later)" aria-label="Housemates' names"></textarea>
@@ -2833,14 +2866,15 @@
                     <button type="submit" class="btn-glowing primary interactive-btn">Start flat</button>
                 </form>`;
         } else if (!info.approved && !canClaim) {
-            h += `<p class="acct-lead">To start a flat, ask the person who gave you the app to approve <b>${email}</b>, then open this page again.</p>`;
+            hNew += `<p class="acct-lead">To start a flat, ask the person who gave you the app to approve <b>${email}</b>, then open this page again.</p>`;
         }
         if (flats.length) {
             const mine = Array.isArray(info.approvedByMe) ? info.approvedByMe.filter(x => typeof x === 'string') : [];
-            h += `<div class="group-label">Friends who can start a flat</div><div class="group">` + (mine.map(e => `<div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="users"></span><span class="ri-label">${escapeHTML(e)}</span><button class="btn-pill danger interactive-btn" onclick="triggerHaptic(); acctUnapprove(${jsArg(e)})">Remove</button></div>`).join('') || `<div class="row-item" style="cursor:default;"><span class="ri-label"><span class="ri-sub" style="margin:0;">Nobody yet. Approve up to 5 friends.</span></span></div>`) + `</div>
+            hFriends += `<div class="group-label">Friends who can start a flat</div><div class="group">` + (mine.map(e => `<div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="users"></span><span class="ri-label">${escapeHTML(e)}</span><button class="btn-pill danger interactive-btn" onclick="triggerHaptic(); acctUnapprove(${jsArg(e)})">Remove</button></div>`).join('') || `<div class="row-item" style="cursor:default;"><span class="ri-label"><span class="ri-sub" style="margin:0;">Nobody yet. Approve up to 5 friends.</span></span></div>`) + `</div>
                 <form class="acct-form" onsubmit="event.preventDefault(); acctApprove();"><div class="acct-pw" style="margin:0;"><input id="apEmail" class="chat-note" type="email" placeholder="Friend's email" aria-label="Friend's email" autocapitalize="none" spellcheck="false"><button type="submit" class="btn-pill interactive-btn">Approve</button></div></form>`;
         }
-        h += `<div class="group-label">Security</div><div class="group" id="acctSec">${skelRows(2, 'acct-skel')}</div>`;
+        // (7.62) In order: your flats, security, friends, then starting a new flat (folded once you have one)
+        h += `<div class="group-label">Security</div><div class="group" id="acctSec">${skelRows(2, 'acct-skel')}</div>` + hFriends + hNew;
         b.innerHTML = h; fillIcons(b); pwEyes(b); acctSecLoad();
     }
     // (7.61) Security on Your account: two-step sign-in and the phones signed in to it
@@ -2851,14 +2885,35 @@
         const phones = (Array.isArray(r.phones) ? r.phones : []).filter(p => p && typeof p.id === 'string');
         box.innerHTML = `<div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="shield"></span><span class="ri-label">Two-step sign-in<span class="ri-sub">${r.twoStep ? 'On: a new phone also needs a code from your code app' : 'Off: your password is enough'}</span></span>`
                 + `<button class="btn-pill interactive-btn" onclick="triggerHaptic(); ${r.twoStep ? 'acct2faOffAsk()' : 'acct2faSetup()'}">${r.twoStep ? 'Turn off' : 'Turn on'}</button></div>`
+            + (r.twoStep ? `<div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="lock"></span><span class="ri-label">Spare codes<span class="ri-sub">${escapeHTML(l10nOrSame('{0} left').replace('{0}', Number(r.spareLeft) || 0))} · ${escapeHTML(l10nOrSame('Each works once if you lose the code app'))}</span></span><button class="btn-pill interactive-btn" onclick="triggerHaptic(); acctSpareNew()">New codes</button></div>` : '')
             + `<div id="acct2fa" class="acct-panel" style="display:none;"></div>`
             + phones.map(p => `<div class="acct-phone"><span class="ri-icon" data-ic="phone"></span><span class="ri-label">${escapeHTML(String(p.device || 'Phone').slice(0, 40))}${p.current ? ` (${escapeHTML(l10nOrSame('this phone'))})` : ''}<span class="ri-sub">Used ${escapeHTML(agoLabel(p.last))}</span></span></div>`).join('')
             + (phones.some(p => !p.current) ? `<button class="btn-glowing danger interactive-btn" style="width:100%; margin-top:8px;" onclick="triggerHaptic(); acctSignOutOthers()">Sign out the other phones</button>` : '');
         fillIcons(box);
     }
+    /** (7.62) A 6-digit code, or a spare code (8 letters and digits, a dash optional) */
+    function acctCodeVal(id) {
+        const v = acctVal(id).trim().toLowerCase().replace(/[\s-]/g, '');
+        return /^\d{6}$/.test(v) || /^[a-z2-7]{8}$/.test(v) ? v : '';
+    }
+    function spareLinkHTML(id) { return `<button type="button" class="link-btn interactive-btn" style="align-self:center; margin-top:6px;" onclick="triggerHaptic(); spareUse('${id}')">Use a spare code</button>`; }
+    function spareUse(id) { const i = document.getElementById(id); if (!i) return; i.setAttribute('inputmode', 'text'); i.maxLength = 9; i.placeholder = l10nOrSame('Spare code'); i.setAttribute('autocapitalize', 'none'); i.value = ''; i.focus(); }
+    /** (7.62) Spare codes, shown once: copy or write them down */
+    function spareShow(codes) {
+        const box = document.getElementById('acct2fa'); if (!box || !Array.isArray(codes)) return;
+        const list = codes.filter(c => typeof c === 'string' && /^[a-z2-7-]{9}$/.test(c));
+        box.innerHTML = `<p class="acct-lead"><b>Spare codes.</b> Keep them somewhere safe: each one works once, instead of a code from the app. They're only shown now.</p><p class="acct-key spare-codes" translate="no">${list.join('<br>')}</p><button class="btn-pill interactive-btn" style="width:100%;" onclick="triggerHaptic(); spareCopy()">Copy</button>`;
+        spareLast = list.join('\n');
+        box.style.display = 'block';
+    }
+    let spareLast = '';
+    function spareCopy() { copyToClipboard(spareLast).then(() => showToast('CODES COPIED', 1600)); }
+    function acctSpareNew() {
+        acctConfirm('Make 10 new spare codes? The old ones stop working.', () => acctBusy(async () => { const r = await acctApi('/account/2fa/spare', {}); await acctSecLoad(); spareShow(r.spare); }));
+    }
     async function acctCode() {
-        const code = acctVal('acCode').replace(/\D/g, '');
-        if (code.length !== 6) return acctSay('Type the 6-digit code', true);
+        const code = acctCodeVal('acCode');
+        if (!code) return acctSay('Type the 6-digit code', true);
         await acctBusy(async () => { await acctApi('/account/2fa/verify', { code }); acctSay(''); await renderAccount(); });
     }
     async function acct2faSetup() {
@@ -2870,7 +2925,7 @@
                 <div id="acct2faQr" class="acct-qr"></div><p class="acct-key" translate="no">${escapeHTML(secret.replace(/(.{4})/g, '$1 ').trim())}</p>
                 <p class="acct-lead">2. Type the 6-digit code it shows.</p>
                 <form class="acct-pw" style="margin:0;" onsubmit="event.preventDefault(); acct2faOn();"><input id="ac2faCode" class="chat-note" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="6-digit code"><button type="submit" class="btn-pill primary interactive-btn">Turn on</button></form>
-                <p class="acct-lead" style="margin-top:8px;">If you lose the code app, the app's admin can turn it off for you.</p>`;
+                <p class="acct-lead" style="margin-top:8px;">After this you get spare codes, for if you lose the code app.</p>`;
             box.style.display = 'block';
             try {
                 const q = (await loadQrLib())(0, 'M'); q.addData(uri); q.make(); const n = q.getModuleCount(); let d = '';
@@ -2883,16 +2938,16 @@
     async function acct2faOn() {
         const code = acctVal('ac2faCode').replace(/\D/g, '');
         if (code.length !== 6) return acctSay('Type the 6-digit code', true);
-        await acctBusy(async () => { await acctApi('/account/2fa/enable', { code }); acctSay('Two-step sign-in is on'); await acctSecLoad(); });
+        await acctBusy(async () => { const r = await acctApi('/account/2fa/enable', { code }); acctSay('Two-step sign-in is on'); await acctSecLoad(); spareShow(r.spare); });
     }
     function acct2faOffAsk() {
         const box = document.getElementById('acct2fa'); if (!box) return;
-        box.innerHTML = `<p class="acct-lead">Type a code from your code app to turn it off.</p><form class="acct-pw" style="margin:0;" onsubmit="event.preventDefault(); acct2faOff();"><input id="ac2faCode" class="chat-note" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="6-digit code"><button type="submit" class="btn-pill danger interactive-btn">Turn off</button></form>`;
+        box.innerHTML = `<p class="acct-lead">Type a code from your code app to turn it off.</p><form class="acct-pw" style="margin:0;" onsubmit="event.preventDefault(); acct2faOff();"><input id="ac2faCode" class="chat-note" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="6-digit code"><button type="submit" class="btn-pill danger interactive-btn">Turn off</button></form>${spareLinkHTML('ac2faCode')}`;
         box.style.display = 'block'; const i = document.getElementById('ac2faCode'); if (i) i.focus();
     }
     async function acct2faOff() {
-        const code = acctVal('ac2faCode').replace(/\D/g, '');
-        if (code.length !== 6) return acctSay('Type the 6-digit code', true);
+        const code = acctCodeVal('ac2faCode');
+        if (!code) return acctSay('Type the 6-digit code', true);
         await acctBusy(async () => { await acctApi('/account/2fa/disable', { code }); acctSay('Two-step sign-in is off'); await acctSecLoad(); });
     }
     function acctSignOutOthers() {
@@ -3686,19 +3741,26 @@
     }
     window.addEventListener('resize', () => tabPillSync(false));
     tabsBuild();
-    // (7.61) '?' tips beside settings: a tap shows the explanation in a bubble; any other tap or a scroll closes it
-    function tipClose() { const p = document.getElementById('tipPop'); if (p) p.remove(); return p; }
-    document.addEventListener('click', (e) => {
-        const t = e.target && e.target.closest && e.target.closest('.tip-btn'), was = tipClose();
-        if (!t) return;
-        e.stopPropagation(); e.preventDefault(); if (was && was._for === t) return;
-        const p = document.createElement('div'); p.id = 'tipPop'; p.className = 'tip-pop'; p.setAttribute('role', 'status');
-        p.textContent = l10nOrSame(t.dataset.tip || ''); p._for = t; document.body.appendChild(p);
-        const r = t.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight;
-        p.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)) + 'px';
-        p.style.top = (r.bottom + 8 + h < innerHeight ? r.bottom + 8 : Math.max(12, r.top - h - 8)) + 'px';
-    }, true);
-    document.addEventListener('scroll', tipClose, true);
+    // (7.62) A pop-up grows out of the button that opened it (a tap in the last 0.6 s); otherwise it slides up as before
+    (function sheetFromTap() {
+        let tap = null; const shown = new WeakMap();
+        // the tap that opens it: a pop-up opened in the same moment as a real tap (not a keyboard click, not code later on)
+        document.addEventListener('click', (e) => { if (!e.detail) return; tap = { x: e.clientX, y: e.clientY, t: Date.now() }; setTimeout(() => { tap = null; }, 0); }, true);
+        const grow = (ov) => {
+            const card = ov.querySelector(':scope > .login-card'); if (!card || !tap || Date.now() - tap.t > 600 || revealMotionOff() || ov.classList.contains('dock')) return;
+            // only from the main screen: a pop-up that replaces another appears in place at once (see navMarkClosing)
+            if (navClosing.length || [...document.querySelectorAll('.sheet-overlay, .dialog-overlay, #menuOverlay')].some(o => o !== ov && (o.style.display === 'flex' || o.style.display === 'block'))) return;
+            const ox = tap.x - card.offsetLeft, oy = tap.y - card.offsetTop; tap = null;
+            if (ox < -40 || oy < -40) return;
+            card.getAnimations().forEach(a => { if (a.animationName) a.cancel(); });
+            card.animate([{ transform: 'scale(0.25)', opacity: 0, transformOrigin: `${ox}px ${oy}px` }, { transform: 'scale(1)', opacity: 1, transformOrigin: `${ox}px ${oy}px` }], { duration: 300, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
+        };
+        const mo = new MutationObserver((list) => list.forEach(m => {
+            const ov = m.target, on = ov.style.display === 'flex' || ov.style.display === 'block';
+            if (on && !shown.get(ov)) grow(ov); shown.set(ov, on);
+        }));
+        document.querySelectorAll('.sheet-overlay, .dialog-overlay').forEach(ov => { shown.set(ov, ov.style.display === 'flex'); mo.observe(ov, { attributes: true, attributeFilter: ['style'] }); });
+    })();
     // ---- Closing a pop-up plays the reverse of opening: the sheet slides down (a box pops out on wide screens) while the dim
     //      fades. Its own code hides it at once as always (style.display none), so Back, taps and the screen logic never meet a
     //      half-closed pop-up; .nav-closing only keeps it drawn, untouchable, until the motion ends. ----
@@ -4116,6 +4178,20 @@
         if(db.auditLog.length > 200) db.auditLog.pop();
     }
 
+    /** (7.62) "Fix this phone": forget this phone's saved copy of the flat and the app's stored files, then load fresh from the
+        server. Sign-in, flats and settings stay. Changes not sent yet would be lost, so it says so first. */
+    function fixThisPhone() {
+        if (testMode()) { showToast('NOT IN TEST MODE', 2000); return; }
+        const waiting = flatBusy();
+        customConfirm(waiting ? "<b>Some changes on this phone haven't reached the server yet.</b> Fixing now loses them. Better: get online and wait for them to send. Fix anyway?" : "Download everything again from the server? Your sign-in and settings stay.", async () => {
+            showToast('FIXING...', 8000);
+            ['house_db_backup', 'house_db_flat', 'house_db_ver', 'house_synced_sig', 'house_needs_sync', 'house_unsynced', 'img_queue', 'currency_rates_cache', 'house_lang_pack', 'err_queue'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+            needsSync = false; localDbLoaded = false;
+            try { if (window.caches) for (const k of await caches.keys()) if (k !== 'share-in') await caches.delete(k); } catch (e) {}
+            try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.update(); } catch (e) {}
+            location.reload();
+        });
+    }
     function customConfirm(msg, action) {
         if(document.activeElement) document.activeElement.blur(); 
         document.getElementById('confirmMessage').innerHTML = msg; confirmAction = action; document.getElementById('confirmOverlay').style.display = 'flex';
@@ -4341,7 +4417,7 @@
     const calMonday = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; };
     function calWeekStep(dir) { triggerHaptic(); calWeek = dir ? new Date(calWeek.getFullYear(), calWeek.getMonth(), calWeek.getDate() + 7 * dir) : calMonday(Date.now()); renderCalendar(); }
     function calSetView(v) { if (v !== 'list' && v !== 'month' && v !== 'week') return; triggerHaptic(); calView = v; try { localStorage.setItem('cal_view', v); } catch (e) {} renderCalendar(); }
-    const calItemHTML = (it) => `<div class="card cal-item interactive-btn" onclick="triggerHaptic(); ${it.act}"><span class="ci-ic ${it.kind}" aria-hidden="true">${ico(CAL_IC[it.kind])}</span><div class="ci-main"><button type="button" class="ci-t ci-btn" onclick="event.stopPropagation(); triggerHaptic(); ${it.act}">${escapeHTML(it.title)}</button><div class="ci-s">${escapeHTML(it.sub)}</div>${it.rsvp ? rsvpHTML(it.rsvp[0], it.rsvp[1]) : it.save ? `<div class="rsvp" onclick="event.stopPropagation()">${calSaveBtn('event', it.save)}</div>` : ''}</div></div>`;
+    const calItemHTML = (it) => `<div class="card cal-item interactive-btn"${it.mv ? ` data-mv="${escapeHTML(it.mv)}"` : ''} onclick="triggerHaptic(); ${it.act}"><span class="ci-ic ${it.kind}" aria-hidden="true">${ico(CAL_IC[it.kind])}</span><div class="ci-main"><button type="button" class="ci-t ci-btn" onclick="event.stopPropagation(); triggerHaptic(); ${it.act}">${escapeHTML(it.title)}</button><div class="ci-s">${escapeHTML(it.sub)}</div>${it.rsvp ? rsvpHTML(it.rsvp[0], it.rsvp[1]) : it.save ? `<div class="rsvp" onclick="event.stopPropagation()">${calSaveBtn('event', it.save)}</div>` : ''}</div></div>`;
     function calFormOpen() {
         const today = isoDay(Date.now()), d = calSel >= today ? calSel : today;
         document.getElementById('calTitle').value = ''; document.getElementById('calTime').value = ''; document.getElementById('calToNotes').checked = true; document.getElementById('calRemindAll').checked = false; document.getElementById('calRepeat').value = ''; calRepeatSync();
@@ -4364,8 +4440,8 @@
     /** Everything dated between two days (YYYY-MM-DD, inclusive): { day: [items] } */
     function calItems(from, to) {
         const out = {}; const add = (day, it) => { if (day >= from && day <= to) (out[day] = out[day] || []).push(it); };
-        calEvents().forEach(e => calOccur(e, from, to).forEach(day => add(day, { kind: 'event', title: e.title.slice(0, 120), sub: (e.time ? e.time + ' · ' : '') + (CAL_REPEAT[e.repeat] ? CAL_REPEAT[e.repeat] + ' · ' : '') + 'Calendar · ' + (e.by || '?'), time: e.time || '', act: `calEventDelete(${jsArg(e.id)})`, rsvp: CAL_REPEAT[e.repeat] ? null : ['event', e.id], rep: CAL_REPEAT[e.repeat] ? e.id : '', save: e.id })));
-        liveNotices().forEach(n => { if (n.event) add(n.event, { kind: 'note', title: String(n.text || '').split('\n')[0].slice(0, 120) || 'Event', sub: (n.eventTime ? n.eventTime + ' · ' : '') + 'Note by ' + (n.by || '?'), time: n.eventTime || '', act: `navCloseAll(); openNotices(${jsArg(n.id)})`, rsvp: ['note', n.id] }); });
+        calEvents().forEach(e => calOccur(e, from, to).forEach(day => add(day, { kind: 'event', title: e.title.slice(0, 120), sub: (e.time ? e.time + ' · ' : '') + (CAL_REPEAT[e.repeat] ? CAL_REPEAT[e.repeat] + ' · ' : '') + 'Calendar · ' + (e.by || '?'), time: e.time || '', act: `calEventDelete(${jsArg(e.id)})`, rsvp: CAL_REPEAT[e.repeat] ? null : ['event', e.id], rep: CAL_REPEAT[e.repeat] ? e.id : '', save: e.id, mv: 'event:' + e.id })));
+        liveNotices().forEach(n => { if (n.event) add(n.event, { kind: 'note', title: String(n.text || '').split('\n')[0].slice(0, 120) || 'Event', sub: (n.eventTime ? n.eventTime + ' · ' : '') + 'Note by ' + (n.by || '?'), time: n.eventTime || '', act: `navCloseAll(); openNotices(${jsArg(n.id)})`, rsvp: ['note', n.id], mv: 'note:' + n.id }); });
         (Array.isArray(db.ious) ? db.ious : []).forEach(i => { if (i && i.due && !i.paid && (i.from === currentUser || i.to === currentUser)) add(String(i.due), { kind: 'iou', title: `${i.from} pays ${i.to} ${viewMoney().fmt(Number(i.amt) || 0)}`, sub: 'IOU due' + (i.note ? ' · ' + i.note : ''), act: 'navCloseAll(); openDebts()' }); });
         awayList().forEach(a => {
             if (!a || typeof a.from !== 'string' || typeof a.to !== 'string') return;
@@ -4415,7 +4491,7 @@
         let h = seg + `<div class="cal-head"><button class="cal-nav interactive-btn" aria-label="Previous month" onclick="calStep(-1)">${ico('chevl')}</button><b>${escapeHTML(title)}</b><button class="cal-nav interactive-btn" aria-label="Next month" onclick="calStep(1)">${ico('chev')}</button><button class="btn-pill interactive-btn" onclick="calToday()">Today</button></div>`;
         h += `<div class="cal-grid" role="group" aria-label="${escapeHTML(title)}">${wds.map(w => `<div class="cal-wd">${w}</div>`).join('')}` + cells.map(d => {
             const iso = isoDay(d.getTime()), its = items[iso] || [], kinds = [...new Set(its.map(x => x.kind))];
-            return `<button class="cal-day interactive-btn${d.getMonth() !== m ? ' out' : ''}${iso === today ? ' today' : ''}${iso === calSel ? ' sel' : ''}" aria-label="${escapeHTML(FMT_DM.format(d))}${its.length ? `, ${its.length} event${its.length === 1 ? '' : 's'}` : ''}" aria-pressed="${iso === calSel}" onclick="calPick('${iso}')">${d.getDate()}<span class="cal-dots">${kinds.slice(0, 4).map(k => `<i class="${k}"></i>`).join('')}</span></button>`;
+            return `<button class="cal-day interactive-btn${d.getMonth() !== m ? ' out' : ''}${iso === today ? ' today' : ''}${iso === calSel ? ' sel' : ''}" aria-label="${escapeHTML(FMT_DM.format(d))}${its.length ? `, ${its.length} event${its.length === 1 ? '' : 's'}` : ''}" aria-pressed="${iso === calSel}" data-day="${iso}" onclick="calPick('${iso}')">${d.getDate()}<span class="cal-dots">${kinds.slice(0, 4).map(k => `<i class="${k}"></i>`).join('')}</span></button>`;
         }).join('') + '</div>';
         h += `<div class="cal-key"><span><i class="event"></i>Events</span><span><i class="note"></i>Notes</span><span><i class="auto"></i>Automatic</span><span><i class="iou"></i>IOU due</span><span><i class="away"></i>Away</span></div>`;
         const selD = (() => { const [a, b, c] = calSel.split('-').map(Number); return new Date(a, b - 1, c); })();
@@ -4435,6 +4511,57 @@
         }
         h += linkBox;
         body.innerHTML = h;
+    }
+    // (7.62) Press and hold an event or a dated note under the month, then drag it onto another day to move it
+    (function calDrag() {
+        let timer = null, src = null, ghost = null, over = null, sx = 0, sy = 0, fired = false, offX = 0, offY = 0;
+        const cancel = () => { clearTimeout(timer); timer = null; };
+        const end = () => {
+            if (ghost) ghost.remove(); ghost = null; if (src) src.classList.remove('cal-dragging'); src = null;
+            if (over) over.classList.remove('drop'); over = null; document.body.classList.remove('cal-drag-on');
+        };
+        document.addEventListener('pointerdown', (e) => {
+            fired = false; // (a hold that ended outside the calendar must not swallow a later tap)
+            const c = e.target.closest && e.target.closest('#calBody .cal-item[data-mv]'); if (!c || calView !== 'month' || e.button > 0) return;
+            if (e.target.closest('.rsvp, .cal-save')) return;
+            sx = e.clientX; sy = e.clientY; src = c; cancel();
+            timer = setTimeout(() => {
+                timer = null; if (!src) return; fired = true; haptic('tick');
+                const r = src.getBoundingClientRect(); offX = sx - r.left; offY = sy - r.top;
+                ghost = src.cloneNode(true); ghost.classList.add('cal-ghost'); ghost.style.width = r.width + 'px'; ghost.style.left = r.left + 'px'; ghost.style.top = r.top + 'px';
+                ghost.removeAttribute('onclick'); document.body.appendChild(ghost); src.classList.add('cal-dragging'); document.body.classList.add('cal-drag-on');
+                showToast('DRAG IT ONTO A DAY', 1600);
+            }, 450);
+        }, { passive: true });
+        document.addEventListener('pointermove', (e) => {
+            if (timer && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) { cancel(); src = null; }
+            if (!ghost) return;
+            ghost.style.left = (e.clientX - offX) + 'px'; ghost.style.top = (e.clientY - offY) + 'px';
+            ghost.style.visibility = 'hidden'; const under = document.elementFromPoint(e.clientX, e.clientY); ghost.style.visibility = '';
+            const day = under && under.closest && under.closest('#calBody .cal-day[data-day]');
+            if (day !== over) { if (over) over.classList.remove('drop'); over = day || null; if (over) { over.classList.add('drop'); haptic('tick'); } }
+        }, { passive: true });
+        document.addEventListener('touchmove', (e) => { if (ghost) e.preventDefault(); }, { passive: false }); // (the sheet must not scroll while dragging)
+        document.addEventListener('pointerup', () => {
+            cancel(); if (!ghost) { src = null; return; }
+            const mv = src && src.dataset.mv, day = over && over.dataset.day; end();
+            if (mv && day) calMoveTo(mv, day);
+        }, true);
+        document.addEventListener('pointercancel', () => { cancel(); end(); }, true);
+        document.addEventListener('click', (e) => { if (fired) { fired = false; if (e.target.closest && e.target.closest('#calBody')) { e.stopPropagation(); e.preventDefault(); } } }, true);
+    })();
+    function calMoveTo(mv, day) {
+        const i = mv.indexOf(':'), kind = mv.slice(0, i), id = mv.slice(i + 1);
+        const x = kind === 'event' ? calEvents().find(e => e.id === id) : (db.notices || []).find(n => n && n.id === id && n.event);
+        if (!x || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
+        const from = kind === 'event' ? x.date : x.event; if (from === day) return;
+        if (x.by !== currentUser && !isAdmin()) { showToast(`ONLY ${escapeHTML(x.by || 'WHO ADDED IT').toUpperCase()} OR AN ADMIN CAN MOVE IT`, 2500); return; }
+        if (day < isoDay(Date.now())) { showToast("PICK TODAY OR A LATER DAY", 2200); return; }
+        const [y, m, d] = day.split('-').map(Number), title = kind === 'event' ? x.title : String(x.text || '').split('\n')[0];
+        if (kind === 'event') x.date = day; else { x.event = day; if (x.exp) x.exp = new Date(y, m - 1, d + 2).getTime(); }
+        if (x.rsvp) delete x.rsvp; // a new day: everyone answers again
+        logAudit(`Moved ${String(title).slice(0, 40)} to ${FMT_DM.format(new Date(y, m - 1, d))}`, null, kind === 'event');
+        calSel = day; renderNotices(); renderCalendar(); executeActionWithSave(); showToast('MOVED', 1400);
     }
     // ---- The calendar in Google / Apple / Outlook: a secret link to a feed of the events, dated notes and away dates ----
     let calLinkUrl = '';
@@ -4988,6 +5115,11 @@
                 html += healthRow(fail > 2 && fail > ok / 10 ? 'warn' : 'ok', 'Notifications delivered (7 days)', fail ? `${ok} · ${fail} failed` : `${ok}`);
             }
             html += `<button class="btn-pill interactive-btn health-test" onclick="triggerHaptic(); pushTestMe()">${ico('bell')}Send me a test notification</button>`;
+            if (s.slow7 && typeof s.slow7 === 'object') { // (7.62) requests the server took over 2 seconds to answer this week
+                const n = Number(s.slow7.n) || 0, w = (Array.isArray(s.slow7.worst) ? s.slow7.worst : []).filter(x => x && typeof x.p === 'string' && Number(x.ms) > 0);
+                html += healthRow(n > 20 ? 'bad' : n > 3 ? 'warn' : 'ok', 'Slow answers (over 2 s, 7 days)', String(n));
+                if (n && w.length) html += `<div class="health-row card-meta" style="margin:0;" translate="no">${w.slice(0, 3).map(x => `${escapeHTML(x.p)} ${(Number(x.ms) / 1000).toFixed(1)} s`).join(' · ')}</div>`;
+            }
             if (s.seen && typeof s.seen === 'object') { // when each housemate last opened the app (their newest trusted phone)
                 const here = houseUsers(), cut = Date.now() - 30 * 864e5;
                 const away = here.filter(u => !(Number(s.seen[u]) > cut));
@@ -5315,8 +5447,20 @@
         renderSearchFilters(); document.getElementById('searchOverlay').style.display = 'flex';
         runSearch(); setTimeout(() => document.getElementById('searchInput').focus(), 100);
     }
-    function closeSearch() { document.getElementById('searchOverlay').style.display = 'none'; }
-    function scheduleSearch() { clearTimeout(searchTimer); searchTimer = setTimeout(runSearch, 150); }
+    function closeSearch() { searchRemember(); document.getElementById('searchOverlay').style.display = 'none'; }
+    function scheduleSearch() { clearTimeout(searchTimer); searchTimer = setTimeout(runSearch, 150); clearTimeout(searchKeepT); searchKeepT = setTimeout(searchRemember, 2500); }
+    // (7.62) The last 5 searches that found something, on this phone only: shown under the box while it's empty
+    let searchKeepT = null, searchLastHit = '';
+    function searchRecent() { try { const a = JSON.parse(localStorage.getItem('search_recent') || '[]'); return Array.isArray(a) ? a.filter(x => typeof x === 'string' && x).slice(0, 5) : []; } catch (e) { return []; } }
+    function searchRemember() {
+        clearTimeout(searchKeepT); const q = searchLastHit.trim(); if (!q || q.length < 2) return;
+        safeSetStorage('search_recent', JSON.stringify([q, ...searchRecent().filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0, 5)));
+    }
+    function searchForget() { try { localStorage.removeItem('search_recent'); } catch (e) {} runSearch(); }
+    function searchRecentHTML() {
+        const r = searchRecent(); if (!r.length) return '';
+        return `<div class="search-recent"><div class="card-meta">Recent searches <button class="link-btn interactive-btn" onclick="triggerHaptic(); searchForget()">Clear</button></div><div class="search-recent-list">${r.map(q => `<button class="btn-pill interactive-btn" translate="no" onclick="triggerHaptic(); searchTry(${jsArg(q)})">${escapeHTML(q)}</button>`).join('')}</div></div>`;
+    }
     function searchMatches(entry, words, rate) {
         const ex = entry.ex; if (!ex) return false;
         const text = [ex.desc, ex.name, ex.date || entry.fallbackDate, entry.cycle, (ex.involved || []).join(' ')].join(' ').toLowerCase();
@@ -5366,9 +5510,10 @@
         const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
         const out = document.getElementById('searchResults'), countEl = document.getElementById('searchCount');
         const filt = searchF.who.size || searchF.receipt || searchF.current;
-        if (!q && !filt) { countEl.innerText = ''; out.innerHTML = emptyState('search', 'Searches every cycle, including archives.<br>Try a word, a name, an amount like <b>12.50</b>, or a <b>#tag</b>.'); return; }
+        if (!q && !filt) { countEl.innerText = ''; searchLastHit = ''; out.innerHTML = searchRecentHTML() + emptyState('search', 'Searches every cycle, including archives.<br>Try a word, a name, an amount like <b>12.50</b>, or a <b>#tag</b>.'); return; }
         const { rate, fmt } = viewMoney(); const words = q.split(/\s+/).filter(Boolean);
         const hits = allExpenseEntries().filter(e => searchFiltered(e) && (!words.length || searchMatches(e, words, rate)));
+        searchLastHit = hits.length && q ? (document.getElementById('searchInput').value || '').trim().slice(0, 60) : '';
         countEl.innerText = hits.length === 0 ? 'No matches' : hits.length > 100 ? `${hits.length} matches · showing the newest 100` : `${hits.length} match${hits.length === 1 ? '' : 'es'}`;
         if (!hits.length && words.length) { const all = allExpenseEntries(); out.innerHTML = emptyState('search', 'Nothing matches.') + didYouMeanHTML(didYouMean(q, all.map(e => `${e.ex.desc || ''} ${e.ex.name || ''} ${e.ex.note || ''}`)), 'searchTry'); return; }
         out.innerHTML = sectionsHTML(hits.slice(0, 100), h => h.cycle, ({ ex, cycle, fallbackDate }) => {
@@ -5974,8 +6119,38 @@
     function noteLong(t) { t = String(t || ''); return t.length > 260 || t.split('\n').length > 6; }
     function noteTextHTML(n) {
         const long = noteLong(n.text), shut = long && !openNotes.has(String(n.id));
-        return `<div class="card-text${shut ? ' folded' : ''}">${mentionify(linkify(n.text))}</div>`
+        return `<div class="card-text${shut ? ' folded' : ''}">${mentionify(linkify(n.text))}</div>${noteLinksHTML(n.text)}`
             + (long ? `<button class="link-btn note-more interactive-btn" aria-expanded="${!shut}" onclick="triggerHaptic(); noteMore(${jsArg(n.id)})">${shut ? 'Show more' : 'Show less'}</button>` : '');
+    }
+    // (7.62) A link in a note shows the page's title under the text (the server reads it: GET /link-title). Kept on this
+    // phone (newest 100); a link with no title is tried again after a day. Only shown once a title is known.
+    let linkTitles = null; const ltBusy = new Set();
+    function ltCache() { if (!linkTitles) { try { linkTitles = JSON.parse(localStorage.getItem('link_titles') || '{}') || {}; } catch (e) { linkTitles = {}; } if (typeof linkTitles !== 'object' || Array.isArray(linkTitles)) linkTitles = {}; } return linkTitles; }
+    function noteLinksHTML(text) {
+        const urls = [...new Set(String(text || '').match(/https?:\/\/[^\s<]+/g) || [])].slice(0, 2);
+        return urls.map(u => {
+            const safe = sanitizeURL(u); let host = ''; try { host = new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } if (!safe) return '';
+            const c = ltCache()[u], t = c && typeof c.t === 'string' ? c.t : '';
+            return `<a class="link-card" href="${escapeHTML(safe)}" target="_blank" rel="noopener" data-lt="${escapeHTML(u)}"${t ? '' : ' hidden'}><span class="lt-t" translate="no">${escapeHTML(t)}</span><span class="lt-h" translate="no">${escapeHTML(host)}</span></a>`;
+        }).join('');
+    }
+    async function linkTitlesFill() {
+        if (!houseKey() || testMode() || navigator.onLine === false) return;
+        const c0 = ltCache(), now = Date.now();
+        const want = [...new Set([...document.querySelectorAll('#noticeList .link-card[hidden][data-lt]')].map(e => e.dataset.lt))]
+            .filter(u => !ltBusy.has(u) && !(c0[u] && (c0[u].t || now - c0[u].at < 864e5))).slice(0, 4);
+        for (const u of want) {
+            ltBusy.add(u); let t = '';
+            try {
+                const r = await secureFetch(`${API_URL}/link-title?u=${encodeURIComponent(u)}`, { headers: apiHeaders() }, 10000);
+                if (r.status === 429) { ltBusy.delete(u); return; }
+                if (r.ok) { const j = await r.json(); t = j && typeof j.title === 'string' ? j.title.slice(0, 120) : ''; }
+            } catch (e) { ltBusy.delete(u); continue; }
+            const c = ltCache(); c[u] = { t, at: Date.now() };
+            const keys = Object.keys(c); if (keys.length > 100) keys.sort((a, b) => (c[a].at || 0) - (c[b].at || 0)).slice(0, keys.length - 100).forEach(k => delete c[k]);
+            safeSetStorage('link_titles', JSON.stringify(c)); ltBusy.delete(u);
+            if (t) document.querySelectorAll('#noticeList .link-card[data-lt]').forEach(a => { if (a.dataset.lt === u) { a.querySelector('.lt-t').textContent = t; a.hidden = false; } });
+        }
     }
     function noteMore(id) { const k = String(id); if (!openNotes.delete(k)) openNotes.add(k); renderNotices(); }
     let notesOldOpen = false; // (7.61) the Older notes fold
@@ -5999,6 +6174,7 @@
         if (localDbLoaded) seenNoticeIds = new Set((db.notices || []).map(n => n.id)); // notes added after this slide in
         unsyncedMarks();
         updateNoticeCount(); renderSideCol(); eventStripSync();
+        if (localDbLoaded) setTimeout(linkTitlesFill, 0);
     }
     async function saveNotice() {
         const input = document.getElementById('noticeInput'); let text = (input.value || '').trim().slice(0, 1000);
@@ -6260,11 +6436,39 @@
     }
     function setupHide() { safeSetStorage(setupKey(), '1'); eventStripSync(); }
     /** Home: upcoming dated notes as a countdown strip under the balance card (next 60 days, soonest first) */
+    // (7.62) "I'm going to the shop": db.shopTrip = { by, t, until } (15 minutes). Housemates get a notification (kind 'shop',
+    // so it follows their shopping setting) and a chip on Home to add things while there's time.
+    const SHOP_TRIP_MS = 15 * 60e3;
+    function shopTripNow() {
+        const s = db.shopTrip, now = Date.now();
+        return s && typeof s === 'object' && typeof s.by === 'string' && s.by && Number(s.until) > now && Number(s.until) - now <= SHOP_TRIP_MS + 6e4 ? s : null;
+    }
+    function shopTripLeft(s) { return l10nOrSame('{0} min left').replace('{0}', Math.max(1, Math.ceil((Number(s.until) - Date.now()) / 6e4))); }
+    function shopTripHTML() {
+        const s = shopTripNow();
+        if (!s) return currentUser ? `<button type="button" class="shop-go interactive-btn" onclick="triggerHaptic(); shopTripStart()"><span class="sg-ic" aria-hidden="true">${ico('cart')}</span><span class="sg-t"><b>I'm going to the shop</b><small>Housemates get 15 minutes to add things</small></span></button>` : '';
+        const mine = s.by === currentUser;
+        return `<div class="shop-go on" role="status"><span class="sg-ic" aria-hidden="true">${ico('cart')}</span><span class="sg-t"><b>${mine ? escapeHTML(l10nOrSame('Going to the shop')) : `<span translate="no">${escapeHTML(s.by)}</span> ${escapeHTML(l10nOrSame('is at the shop'))}`}</b><small>${escapeHTML(shopTripLeft(s))}</small></span>${mine ? `<button type="button" class="btn-pill interactive-btn" onclick="triggerHaptic(); shopTripEnd()">Done</button>` : ''}</div>`;
+    }
+    function shopTripStart() {
+        if (!currentUser || shopTripNow()) return;
+        const last = db.shopTrip; if (last && last.by === currentUser && Date.now() - Number(last.t) < 10 * 60e3) { showToast('YOU TOLD THEM A FEW MINUTES AGO', 2200); return; } // (no stream of notifications)
+        const now = Date.now(); db.shopTrip = { by: currentUser, t: now, until: now + SHOP_TRIP_MS };
+        logAudit('Going to the shop: add anything you need in the next 15 minutes', null, false, 'shop');
+        shopTripSync(); executeActionWithSave(); showToast('HOUSEMATES TOLD', 1600);
+    }
+    function shopTripEnd() { const s = shopTripNow(); if (!s || s.by !== currentUser) return; s.until = Date.now(); shopTripSync(); executeActionWithSave(); }
+    function shopTripSync() { const a = document.getElementById('shopTrip'); if (a) setHTML(a, shopTripHTML()); eventStripSync(); }
+    function shopTripChipHTML() {
+        const s = shopTripNow(); if (!s || s.by === currentUser) return '';
+        return `<button class="event-chip trip-chip interactive-btn" onclick="triggerHaptic(); openShopping(); footOpen('shopFoot', true)"><span class="ev-ic">${ico('cart')}</span><span class="ev-t"><span translate="no">${escapeHTML(s.by)}</span> ${escapeHTML(l10nOrSame('is at the shop'))}</span><span class="ev-left soon">${escapeHTML(l10nOrSame('Add'))} · ${escapeHTML(shopTripLeft(s))}</span></button>`;
+    }
+    setInterval(() => { if (db && db.shopTrip) shopTripSync(); }, 30000);
     function eventStripSync() {
         const el = document.getElementById('eventStrip'); if (!el) return;
         const today = isoDay(Date.now()), until = isoDay(Date.now() + 60 * 864e5);
         const list = liveNotices().filter(n => n && n.event && n.event >= today && n.event <= until).sort((a, b) => a.event < b.event ? -1 : 1).slice(0, 3);
-        const since = setupCardHTML() + sinceCardHTML();
+        const since = shopTripChipHTML() + setupCardHTML() + sinceCardHTML();
         setHTML(el, since + list.map(n => { const e = eventLeft(n.event); return `<button class="event-chip interactive-btn" onclick="triggerHaptic(); openNotices(${jsArg(n.id)})"><span class="ev-ic">${ico('calendar')}</span><span class="ev-t">${escapeHTML(n.text.split('\n')[0].slice(0, 60))}</span>${evWhoHTML(n)}<span class="ev-left${e.left === 'today' || e.left === 'tomorrow' ? ' soon' : ''}">${escapeHTML(e.left === 'today' ? 'Today' : e.left === 'tomorrow' ? 'Tomorrow' : e.left)}</span></button>`; }).join(''));
         el.style.display = list.length || since ? '' : 'none';
     }
@@ -6417,7 +6621,7 @@
     /** The words the widgets and the long-press shortcuts use (Android app), in the app's language: sent once a start */
     const NATIVE_TEXT = ['Open the app to load', 'Updated just now', 'Updated a minute ago', 'Updated {0} minutes ago', 'Updated an hour ago', 'Updated {0} hours ago',
         'Updated a day ago', 'Updated {0} days ago', 'Shopping list', 'Shopping list · {0} to buy', 'Nothing to buy', 'Coming up', 'Nothing coming up', 'Today', 'Tomorrow',
-        'Money', 'Notes and events', 'Reminders', 'Other updates', 'Expenses, payments and settling up', 'Notes, polls and the calendar', 'Things added to the shopping list', 'Payments due, events today, meter readings',
+        '{0} changes', '+{0} more', 'Money', 'Notes and events', 'Reminders', 'Other updates', 'Expenses, payments and settling up', 'Notes, polls and the calendar', 'Things added to the shopping list', 'Payments due, events today, meter readings',
         'Mark as bought', '+ {0} more', 'Not saved yet', "1 change is waiting. Open the app when you're online to save it.", "{0} changes are waiting. Open the app when you're online to save them.", 'Waiting to save', 'Shows a dot on the app icon while changes wait to be saved', 'Notices', 'Pinned note', 'No notes yet']; // (+ the notification types in the phone's settings)
     const NATIVE_WORDS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     let nativeTextSent = '';
@@ -6528,26 +6732,6 @@
     }
     /** (7.61) Bought items leave the list by themselves a day after they were ticked (not while being turned into an expense).
         Items ticked before 7.61 have no time: they get one now. True when the list changed. */
-    // (7.61) Scan a barcode: the phone reads it from a photo (BarcodeDetector, Android) and Open Food Facts gives the
-    // product's name, which goes into the box to add (only the number is sent; nothing about the house)
-    { const b = document.getElementById('shopScanBtn'); if (b) b.hidden = !('BarcodeDetector' in window); }
-    async function shopScanPicked(input) {
-        const f = input.files && input.files[0]; input.value = ''; if (!f) return;
-        showToast('READING THE BARCODE...', 9000);
-        let code = '', name = '';
-        try { const found = await new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] }).detect(await createImageBitmap(f)); code = found.length ? String(found[0].rawValue || '') : ''; } catch (e) {}
-        if (!/^\d{6,14}$/.test(code)) { showToast('NO BARCODE FOUND. TRY CLOSER', 2500); return; }
-        try {
-            const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_en,brands`, AbortSignal.timeout ? { signal: AbortSignal.timeout(8000) } : {});
-            const p = r.ok ? ((await r.json()) || {}).product || {} : {};
-            const n = String(p.product_name_en || p.product_name || '').trim(), br = String(p.brands || '').split(',')[0].trim();
-            name = (br && n && !n.toLowerCase().includes(br.toLowerCase()) ? br + ' ' + n : n).replace(/[,;\s]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
-        } catch (e) {}
-        if (!name) { showToast(navigator.onLine === false ? 'NO INTERNET' : 'NOT IN THE PRODUCT LIST. TYPE IT IN', 2500); return; }
-        const i = document.getElementById('shopInput'); footOpen('shopFoot', true);
-        i.value = (i.value.trim() ? i.value.trim().replace(/,$/, '') + ', ' : '') + name; growBox(i); shopSuggestSync();
-        showToast(`${escapeHTML(l10nOrSame('Found'))}: ${escapeHTML(name)}`, 1800);
-    }
     function shopClearOld() {
         if (!Array.isArray(db.shopping)) return false;
         let changed = false; const now = Date.now(), before = db.shopping.length;
@@ -6557,6 +6741,7 @@
     }
     function closeShopping() { const i = document.getElementById('shopInput'); if (i) i.value = ''; document.getElementById('shoppingOverlay').style.display = 'none'; }
     function renderShopping() {
+        { const a = document.getElementById('shopTrip'); if (a) setHTML(a, shopTripHTML()); }
         const all = db.shopping || [];
         const byT = (a, b) => b.t - a.t;
         const list = all.filter(x => !x.done && !x.na).sort(byT).concat(all.filter(x => !x.done && x.na).sort(byT), all.filter(x => x.done).sort(byT));
@@ -7713,6 +7898,7 @@
             const swapIn = (list) => Array.isArray(list) ? list.map(u => u === oldName ? n : u) : list;
             (db.ious || []).forEach(i => { if (!i) return; ['from', 'to', 'by'].forEach(f => { if (i[f] === oldName) i[f] = n; }); });
             (db.notices || []).forEach(x => { if (!x) return; if (x.by === oldName) x.by = n; if (x.hidden && typeof x.hidden === 'object' && x.hidden.by === oldName) x.hidden.by = n; x.seen = swapIn(x.seen); if (x.reacts && typeof x.reacts === 'object' && oldName in x.reacts) { x.reacts[n] = x.reacts[oldName]; delete x.reacts[oldName]; } const v = x.poll && x.poll.votes; if (v && typeof v === 'object' && oldName in v) { v[n] = v[oldName]; delete v[oldName]; } });
+            if (db.shopTrip && db.shopTrip.by === oldName) db.shopTrip.by = n;
             (db.shopping || []).forEach(x => { if (!x) return; if (x.by === oldName) x.by = n; if (x.doneBy === oldName) x.doneBy = n; if (x.naBy === oldName) x.naBy = n; if (x.claimBy === oldName) x.claimBy = n; if (x.naSeen) x.naSeen = swapIn(x.naSeen); });
             // Automatic expenses (who pays, who set it up, the split), calendar events, categories and the "left" list follow the new name too
             (db.autos || []).forEach(r => { if (!r) return; if (r.by === oldName) r.by = n; if (r.madeBy === oldName) r.madeBy = n; if (Array.isArray(r.involved)) r.involved = swapIn(r.involved); });
@@ -8256,6 +8442,7 @@
             if (a.who != null) { a.who = names(a.who).slice(0, 2); if (!a.who.length) delete a.who; }
         });
         db.notices = items(db.notices); db.shopping = items(db.shopping);
+        if (db.shopTrip != null) { const s = db.shopTrip; if (!s || typeof s !== 'object' || Array.isArray(s) || typeof s.by !== 'string' || !s.by || !isFinite(Number(s.t)) || !isFinite(Number(s.until))) delete db.shopTrip; else db.shopTrip = { by: s.by.slice(0, 40), t: Number(s.t), until: Number(s.until) }; } // (7.62)
         if (db.events != null) {
             const seenEv = new Set();
             db.events = items(db.events).filter(e => typeof e.id === 'string' && /^v[a-z0-9]{3,24}$/.test(e.id) && !seenEv.has(e.id) && seenEv.add(e.id) && typeof e.title === 'string' && e.title.trim() && /^\d{4}-\d{2}-\d{2}$/.test(String(e.date))).slice(-CAL_EVENTS_MAX);
