@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.62.0">
+    <meta name="app-version" content="7.63.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -838,6 +838,18 @@
         .fl-end { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; } .fl-bal:empty { display: none; }
         .fl-btns { display: flex; gap: 6px; }
         .prof-year { text-align: center; margin: 10px 4px 0; }
+        .cat-change { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+        /* (7.63) Unpaid debts with nothing open for you: one calm card */
+        .settled-calm { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 26px 16px 22px; margin: 4px 0 6px; border-radius: 20px; background: color-mix(in srgb, var(--success, #16a34a) 9%, var(--surface)); }
+        .settled-calm .sc-ic { width: 46px; height: 46px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--bg); background: var(--success, #16a34a); margin-bottom: 6px; }
+        .settled-calm .sc-ic svg { width: 24px; height: 24px; }
+        .settled-calm b { font-size: 1.15rem; }
+        .settled-calm span:last-child { color: var(--text-muted); font-size: 0.85rem; }
+        /* (7.63) An expense split between only some housemates: their initials under it */
+        .split-who { display: flex; align-items: center; margin-top: 4px; }
+        .split-who .avatar { width: 18px; height: 18px; font-size: 0.55rem; margin-left: -5px; box-shadow: 0 0 0 2px var(--gs-bg); }
+        .split-who .avatar:first-child { margin-left: 0; }
+        .split-who .sw-more { font-size: 0.68rem; font-weight: 700; color: var(--text-muted); margin-left: 4px; }
         .fl-warn { color: var(--danger); font-weight: 600; }
         html[lang="en"] .pay-inl { display: none; } /* (other languages say the amount in the sentence: "Mansoor ne Shahzeb ko £14 dene hain") */
         .calm-home { align-items: center; gap: 14px; margin: 12px 0 0; padding: 18px 18px; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); }
@@ -1001,6 +1013,10 @@
         .sheet-overlay.dock { z-index: 150; padding: 0 14px calc(10px + env(safe-area-inset-bottom) + var(--kb, 0px)); align-items: flex-end !important; }
         body.dock-open #tabGlass { z-index: 151; opacity: 0; }
         body.dock-open #tabBar { z-index: 152; }
+        /* (7.63) Scrolling down the page, the tab bar slides away; scrolling up (or reaching the end) brings it back */
+        #tabBar, #tabGlass { transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1); }
+        body.tabs-away:not(.adding):not(.add-closing):not(.dock-open) #tabBar, body.tabs-away:not(.adding):not(.add-closing):not(.dock-open) #tabGlass { transform: translateY(calc(100% + 16px + env(safe-area-inset-bottom))); }
+        @media (prefers-reduced-motion: reduce) { #tabBar, #tabGlass { transition: none; } }
         .sheet-overlay.dock > .login-card.sheet { max-width: 452px !important; height: calc(100dvh - 24px - max(14px, env(safe-area-inset-top)) - env(safe-area-inset-bottom) - var(--kb, 0px)) !important; max-height: 760px !important; border-radius: 32px !important; border: 1px solid var(--glass-rim); box-shadow: var(--glass-shadow); padding: 22px 16px calc(var(--tabbar-h) + 14px) !important; animation: dock-grow 0.46s cubic-bezier(0.32, 0.72, 0, 1); }
         .sheet-overlay.dock > .login-card.sheet::before { display: none; }
         .sheet-overlay.dock > .login-card.sheet > * { animation: dock-fade 0.34s 0.1s cubic-bezier(0.32, 0.72, 0, 1) backwards; }
@@ -1387,6 +1403,7 @@
         .cal-ghost { position: fixed; z-index: 100002; pointer-events: none; margin: 0; opacity: 0.92; transform: scale(1.03) rotate(-1deg); box-shadow: 0 14px 34px rgba(0,0,0,0.28); }
         .cal-item.cal-dragging { opacity: 0.35; }
         body.cal-drag-on, body.cal-drag-on * { user-select: none; -webkit-user-select: none; }
+        .cw-day.drop { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 18%, transparent); }
         .cal-day.drop { outline: 2px solid var(--accent); outline-offset: -2px; background: color-mix(in srgb, var(--accent) 18%, transparent); }
         #calBody .cal-item[data-mv] { -webkit-touch-callout: none; }
         .link-card { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text-main); text-decoration: none; min-width: 0; }
@@ -1395,7 +1412,7 @@
         .link-card .lt-h { font-size: 0.74rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .search-recent { margin: 4px 2px 14px; } .search-recent .card-meta { display: flex; justify-content: space-between; align-items: center; font-weight: 600; margin-bottom: 8px; }
         .search-recent-list { display: flex; flex-wrap: wrap; gap: 6px; } .search-recent-list .btn-pill { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        #afBox { margin-top: 10px; }
+        #afFields { margin-top: 4px; }
         .acct-form .chat-note { margin: 0; }
         .acct-form textarea.chat-note { min-height: 76px; resize: vertical; }
         .acct-btns { display: flex; gap: 10px; }
@@ -1589,6 +1606,29 @@
             .sheet-head { margin-bottom: 8px; }
             .sheet-head h2 { font-size: 1.12rem !important; }
             .sheet-overlay.dock > .login-card.sheet { max-width: 640px !important; }
+            /* (7.63) Sideways with the keyboard up only a strip of screen is left: the form gets all of it. The top bar steps
+               aside, the add box may reach the top, and a sheet scrolls as one piece (title and buttons too) instead of
+               keeping its title and buttons pinned around a tiny middle. */
+            body.kb-open.adding #topNav { visibility: hidden; }
+            body.kb-open #inputSection { max-height: calc(var(--vis, 100dvh) - var(--tabbar-h) - 16px - env(safe-area-inset-bottom)); padding-top: 8px !important; padding-bottom: 6px !important; }
+            body.kb-open #inputSection .chat-textarea { height: 44px; min-height: 44px !important; }
+            body.kb-open .login-card.sheet { max-height: calc(100dvh - 4px - var(--kb, 0px)) !important; padding-top: 8px !important; padding-bottom: 10px !important; border-radius: 16px 16px 0 0 !important; }
+            body.kb-open .login-card.sheet::before { display: none; }
+            body.kb-open .login-card.sheet.tall { display: block; height: calc(100dvh - 4px - var(--kb, 0px)); }
+            body.kb-open .login-card.sheet.tall .sheet-body { overflow: visible; min-height: 0; }
+            body.kb-open .sheet-head { margin-bottom: 4px; }
+            body.kb-open .sheet-head h2, body.kb-open .ask-sheet h3 { font-size: 1rem !important; margin-bottom: 4px; }
+            body.kb-open .ask-head .dialog-icon { display: none; }
+            body.kb-open .sheet-foot { margin-top: 8px; }
+            /* (7.63) The pinned button row covered the very field you were typing in: it now scrolls with the form, and
+               the field is brought to the middle of the strip. The add box drops the tab row under it. */
+            body.kb-open .sheet-overlay > .login-card.sheet > .sheet-foot:last-child, body.kb-open #historyList > .sheet-foot:last-child { position: static; }
+            body.kb-open .sheet-foot .btn-glowing { min-height: 40px; padding-top: 8px !important; padding-bottom: 8px !important; }
+            body.kb-open { --tabbar-h: 0px; }
+            body.kb-open #tabBar, body.kb-open:not(.adding) #tabGlass { display: none; }
+            body.kb-open .sheet-overlay.dock { padding-bottom: calc(4px + var(--kb, 0px)); }
+            body.kb-open .sheet-overlay.dock > .login-card.sheet { height: calc(100dvh - 8px - var(--kb, 0px)) !important; padding: 10px 14px 10px !important; }
+            body.kb-open #optionsMenu { padding-bottom: 2px; }
         }
     </style>
 </head>
@@ -1835,6 +1875,7 @@
         <div class="group-label">Help</div>
         <div class="group">
             <button id="fixPhoneRow" class="row-item interactive-btn" onclick="triggerHaptic(); fixThisPhone();"><span class="ri-icon" data-ic="refresh"></span><span class="ri-label">Fix this phone<span class="ri-sub">If something looks wrong: downloads everything again from the server</span></span><span class="ri-end" data-ic="chev"></span></button>
+            <button id="feedbackRow" class="row-item interactive-btn" onclick="triggerHaptic(); sendFeedback();"><span class="ri-icon" data-ic="edit"></span><span class="ri-label">Send feedback<span class="ri-sub">An idea or a problem? The flat's main admin reads it</span></span><span class="ri-end" data-ic="chev"></span></button>
         </div>
 
         <div class="sheet-foot"><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); closeSettings()">Done</button></div>
@@ -2252,6 +2293,15 @@
     </div>
 </div>
 
+<div id="newFlatOverlay" class="sheet-overlay ask-overlay" style="display:none; z-index:15700;" onclick="if (event.target === this) { triggerHaptic(); closeNewFlat(); }">
+    <form class="login-card sheet ask-sheet" role="dialog" aria-modal="true" aria-labelledby="afTitle" onsubmit="event.preventDefault(); triggerHaptic(); acctCreateFlat();">
+        <div class="ask-head"><span class="dialog-icon" data-ic="plus"></span><h3 id="afTitle">Start a new flat</h3></div>
+        <div id="afFields" class="acct-form"></div>
+        <p id="afMsg" class="acct-msg" role="status"></p>
+        <div class="sheet-foot"><button type="button" class="btn-glowing interactive-btn" onclick="triggerHaptic(); closeNewFlat()">Cancel</button><button type="submit" class="btn-glowing primary interactive-btn">Start flat</button></div>
+    </form>
+</div>
+
 <div id="lightboxOverlay" role="dialog" aria-label="Receipt photo" onclick="lbBackdropTap(event)">
     <button class="lb-btn lightbox-close interactive-btn" aria-label="Close photo" onclick="closeLightbox(event)" data-ic="x"></button>
     <button class="lb-btn lightbox-rotate interactive-btn" aria-label="Rotate photo" onclick="rotateLightboxImg(event)" data-ic="rotate"></button>
@@ -2494,7 +2544,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.62.0";
+    const APP_VERSION = "7.63.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -2762,10 +2812,10 @@
     const acctSay = (msg, bad) => flatSay('acctMsg', msg, bad);
     const acctVal = (id) => { const el = document.getElementById(id); return el ? String(el.value || '') : ''; };
     let acctBusyNow = false;
-    async function acctBusy(fn) {
-        if (acctBusyNow) return; acctBusyNow = true; acctSay('Please wait...');
-        const btns = document.querySelectorAll('#acctBody button'); btns.forEach(b => { b.disabled = true; });
-        try { await fn(); } catch (e) { const m = acctErr(e); acctSay(m, !!m); } finally { acctBusyNow = false; btns.forEach(b => { b.disabled = false; }); }
+    async function acctBusy(fn, say = acctSay) {
+        if (acctBusyNow) return; acctBusyNow = true; say('Please wait...');
+        const btns = document.querySelectorAll('#acctBody button, #newFlatOverlay button'); btns.forEach(b => { b.disabled = true; });
+        try { await fn(); } catch (e) { const m = acctErr(e); say(m, !!m); } finally { acctBusyNow = false; btns.forEach(b => { b.disabled = false; }); }
     }
     async function acctApi(path, body, extra) {
         const { auth } = await fb(); const u = auth.currentUser; if (!u) throw new Error('signed_out');
@@ -2804,12 +2854,20 @@
         document.getElementById('acctBody').innerHTML = skelCards(2);
         renderAccount();
     }
-    function acctNewToggle() {
-        const f = document.getElementById('afBox'), b = document.getElementById('afOpen'); if (!f) return;
-        f.hidden = !f.hidden; if (b) b.setAttribute('aria-expanded', String(!f.hidden));
-        if (!f.hidden) { const n = document.getElementById('afName'); if (n) n.focus(); }
+    // (7.63) "Start a new flat" is a pop-up over the Flat owner page
+    function openNewFlat() {
+        const box = document.getElementById('afFields'); if (!box) return;
+        box.innerHTML = `<input id="afName" class="chat-note" placeholder="Flat name, e.g. Flat 4B" aria-label="Flat name" maxlength="40" autocomplete="off">
+                    <input id="afMe" class="chat-note" placeholder="Your name" aria-label="Your name" maxlength="30" autocomplete="off">
+                    <textarea id="afMates" class="chat-note" placeholder="Housemates' names, one per line (you can add more later)" aria-label="Housemates' names"></textarea>
+                    <input id="afPass" class="chat-note" placeholder="Flat password, 6+ characters (you'll tell housemates)" aria-label="Flat password" maxlength="40" autocomplete="off">
+                    <label class="field-label" for="afLang">Language (new phones in the flat start in it)</label>
+                    <select id="afLang" class="chat-note" translate="no">${langOptionsHTML(langNow())}</select>`;
+        flatSay('afMsg', ''); document.getElementById('newFlatOverlay').style.display = 'flex';
+        setTimeout(() => { const n = document.getElementById('afName'); if (n) n.focus(); }, 80);
     }
-    function closeAccount() { document.getElementById('accountOverlay').style.display = 'none'; }
+    function closeNewFlat() { const o = document.getElementById('newFlatOverlay'); if (o) o.style.display = 'none'; }
+    function closeAccount() { closeNewFlat(); document.getElementById('accountOverlay').style.display = 'none'; }
     let acctSeq = 0;
     async function renderAccount() {
         const b = document.getElementById('acctBody'); let user = null; const seq = ++acctSeq;
@@ -2849,22 +2907,13 @@
         const canClaim = !!houseKey() && !testMode() && isSuper() && !flats.some(f => f.code === (flatCode() || 'HOUSE'));
         if (canClaim) h += `<div class="group-label">This flat</div><p class="acct-lead">Link <b>${escapeHTML(flatLabel())}</b> to your account, so you can change its password and approve friends. Only the super admin can, and only once.</p>
                 <button class="btn-glowing primary interactive-btn" style="width:100%; margin-bottom:16px;" onclick="triggerHaptic(); acctClaim()">Link this flat to my account</button>`;
-        let hNew = '', hFriends = '';
+        let hNew = '', hFriends = '', autoNew = false;
         if (flats.length) {
             h += `<div class="group-label">Flats you own</div><div class="group">` + flats.map(acctFlatHTML).join('') + `</div>`;
         }
         if (info.approved && flats.length < 3) {
-            const openNew = acctNewWanted || !flats.length; acctNewWanted = false;
-            hNew += `<div class="group"><button id="afOpen" class="row-item interactive-btn" aria-expanded="${openNew}" onclick="triggerHaptic(); acctNewToggle()"><span class="ri-icon" data-ic="plus"></span><span class="ri-label">Start a new flat<span class="ri-sub">${escapeHTML(l10nOrSame('{0} of 3 flats used').replace('{0}', flats.length))}</span></span><span class="ri-end" data-ic="chev"></span></button></div>
-                <form id="afBox" class="acct-form"${openNew ? '' : ' hidden'} onsubmit="event.preventDefault(); acctCreateFlat();">
-                    <input id="afName" class="chat-note" placeholder="Flat name, e.g. Flat 4B" aria-label="Flat name" maxlength="40" autocomplete="off">
-                    <input id="afMe" class="chat-note" placeholder="Your name" aria-label="Your name" maxlength="30" autocomplete="off">
-                    <textarea id="afMates" class="chat-note" placeholder="Housemates' names, one per line (you can add more later)" aria-label="Housemates' names"></textarea>
-                    <input id="afPass" class="chat-note" placeholder="Flat password, 6+ characters (you'll tell housemates)" aria-label="Flat password" maxlength="40" autocomplete="off">
-                    <label class="field-label" for="afLang">Language (new phones in the flat start in it)</label>
-                    <select id="afLang" class="chat-note" translate="no">${langOptionsHTML(langNow())}</select>
-                    <button type="submit" class="btn-glowing primary interactive-btn">Start flat</button>
-                </form>`;
+            autoNew = acctNewWanted; acctNewWanted = false; // the pop-up opens by itself only when you came for it
+            hNew += `<div class="group"><button id="afOpen" class="row-item interactive-btn" aria-haspopup="dialog" onclick="triggerHaptic(); openNewFlat()"><span class="ri-icon" data-ic="plus"></span><span class="ri-label">Start a new flat<span class="ri-sub">${escapeHTML(l10nOrSame('{0} of 3 flats used').replace('{0}', flats.length))}</span></span><span class="ri-end" data-ic="chev"></span></button></div>`;
         } else if (!info.approved && !canClaim) {
             hNew += `<p class="acct-lead">To start a flat, ask the person who gave you the app to approve <b>${email}</b>, then open this page again.</p>`;
         }
@@ -2876,6 +2925,7 @@
         // (7.62) In order: your flats, security, friends, then starting a new flat (folded once you have one)
         h += `<div class="group-label">Security</div><div class="group" id="acctSec">${skelRows(2, 'acct-skel')}</div>` + hFriends + hNew;
         b.innerHTML = h; fillIcons(b); pwEyes(b); acctSecLoad();
+        if (autoNew) openNewFlat();
     }
     // (7.61) Security on Your account: two-step sign-in and the phones signed in to it
     async function acctSecLoad() {
@@ -3006,7 +3056,7 @@
         const c = f.code, first = c === 'HOUSE', name = escapeHTML(f.name || c);
         return `<div class="row-item acct-flat" style="cursor:default;"><span class="ri-icon" data-ic="home"></span><span class="ri-label">${name}<span class="ri-sub">Code ${c}</span></span>
             <div class="acct-acts"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); acctPanel('${c}', 'pw')">Change password</button><button class="btn-pill interactive-btn" onclick="triggerHaptic(); acctPanel('${c}', 'ph')">Phones</button><button class="btn-pill interactive-btn" onclick="triggerHaptic(); acctPanel('${c}', 'tr')">Hand over</button>${first ? '' : `<button class="btn-pill danger interactive-btn" onclick="triggerHaptic(); acctPanel('${c}', 'cl')">Close flat</button>`}</div>
-            <div id="acpwRow_${c}" class="acct-pw" style="display:none;"><input id="acpw_${c}" class="chat-note" placeholder="New password, 6+ characters" aria-label="New flat password" autocomplete="off" maxlength="40"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); acctChangePw('${c}')">Save</button></div>
+            <p id="acpwAge_${c}" class="acct-lead" style="display:none;"></p><div id="acpwRow_${c}" class="acct-pw" style="display:none;"><input id="acpw_${c}" class="chat-note" placeholder="New password, 6+ characters" aria-label="New flat password" autocomplete="off" maxlength="40"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); acctChangePw('${c}')">Save</button></div>
             <div id="acphRow_${c}" class="acct-panel" style="display:none;"></div>
             <div id="actrRow_${c}" class="acct-panel" style="display:none;"><p class="acct-lead">Moving out? Give ${name} to someone else's account. They become its owner (password, phones, restoring backups); you stop being it.</p><div class="acct-pw" style="margin:0;"><input id="actr_${c}" class="chat-note" type="email" placeholder="Their email" aria-label="New owner's email" autocapitalize="none" spellcheck="false"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); acctTransfer('${c}', ${jsArg(f.name || c)})">Hand over</button></div></div>
             ${first ? '' : `<div id="acclRow_${c}" class="acct-panel" style="display:none;"><p class="acct-lead"><b>This deletes everything in ${name}</b>: expenses, notes, photos and backups, for everyone. It can't be undone. Type the code <b>${c}</b> to close it.</p><button class="btn-pill interactive-btn acct-dl" onclick="triggerHaptic(); acctExportFlat('${c}')"><span class="ic" data-ic="download"></span>Download everything first</button><div class="acct-pw" style="margin:0;"><input id="accl_${c}" class="chat-note" placeholder="${c}" aria-label="Type the flat code to confirm" autocapitalize="characters" autocomplete="off" maxlength="6"><button class="btn-pill danger interactive-btn" onclick="triggerHaptic(); acctCloseFlat('${c}')">Close flat</button></div></div>`}</div>`;
@@ -3015,8 +3065,10 @@
         const ids = { pw: 'acpwRow_', ph: 'acphRow_', tr: 'actrRow_', cl: 'acclRow_' };
         let opened = false;
         Object.keys(ids).forEach(k => { const el = document.getElementById(ids[k] + code); if (!el) return; const show = k === which && el.style.display === 'none'; el.style.display = show ? (k === 'pw' ? 'flex' : 'block') : 'none'; if (show) opened = true; });
+        const ag = document.getElementById('acpwAge_' + code); if (ag) ag.style.display = 'none';
         if (!opened) return;
         if (which === 'ph') acctPhones(code);
+        if (which === 'pw') acctPinAge(code);
         const f = document.getElementById({ pw: 'acpw_', tr: 'actr_', cl: 'accl_' }[which] + code); if (f) f.focus();
     }
     /** A confirm box above the account sheet (which sits higher than the usual pop-ups) */
@@ -3026,6 +3078,17 @@
         // (another flat kept on this phone: its saved token, so you can't take your own phone off by mistake)
         const t = code === (flatCode() || 'HOUSE') ? deviceToken() : String((savedFlats().find(f => f.code === code) || {}).device || ''); if (!/^[0-9a-f]{64}$/.test(t) || !crypto.subtle) return '';
         try { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16); } catch (e) { return ''; }
+    }
+    /** (7.63) Above Change password: how long the flat's password has stayed the same */
+    async function acctPinAge(code) {
+        const el = document.getElementById('acpwAge_' + code); if (!el) return;
+        try {
+            const r = await acctApi(`/account/flats/${code}/phones`), p = (r && r.pin) || {}, row = document.getElementById('acpwRow_' + code);
+            const t = Number(p.at) || Number(p.atLeast) || 0; if (!t || !row || row.style.display === 'none') return;
+            const old = Date.now() - t > 180 * 864e5;
+            el.innerHTML = escapeHTML(p.at ? `Password last changed ${agoLabel(t)}.` : `Password unchanged since at least ${FMT_DAY_YEAR.format(new Date(t))}.`) + (old ? ` <span>Changing it now and then keeps old phones out.</span>` : '');
+            el.style.display = '';
+        } catch (e) { /* the box works without it */ }
     }
     async function acctPhones(code) {
         const box = document.getElementById('acphRow_' + code); if (!box) return; box.innerHTML = skelRows(2, 'acct-skel');
@@ -3097,16 +3160,17 @@
     async function acctCreateFlat() {
         const name = acctVal('afName').trim(), me = sanitizeName(acctVal('afMe')), pw = acctVal('afPass').trim();
         const mates = acctVal('afMates').split(/[\n,]/).map(x => sanitizeName(x)).filter(Boolean), lang = langOk(acctVal('afLang')) ? acctVal('afLang') : 'en';
-        if (!name) return acctSay("Give the flat a name", true);
-        if (!me) return acctSay("Type your name", true);
-        if (pw.length < 6) return acctSay("Flat password: at least 6 characters", true);
+        const say = (m, bad) => flatSay('afMsg', m, bad);
+        if (!name) return say("Give the flat a name", true);
+        if (!me) return say("Type your name", true);
+        if (pw.length < 6) return say("Flat password: at least 6 characters", true);
         await acctBusy(async () => {
             const r = await acctApi('/account/flats', { name, adminName: me, housemates: mates, password: pw, lang });
             if (!FLAT_RE.test(r.code)) throw new Error('bad_code');
             if (lang !== langNow()) await setLang(lang, { reload: false }); // this phone too (the flat opens with a reload)
-            acctSay(`Flat started. Its code is ${r.code}. Opening it...`);
-            setTimeout(() => { if (!enterFlat(r.code, pw, me, '', appLocked)) acctSay(`Flat started (code ${r.code}). Open it from Your flats once your changes are saved`); }, 900);
-        });
+            say(`Flat started. Its code is ${r.code}. Opening it...`);
+            setTimeout(() => { if (!enterFlat(r.code, pw, me, '', appLocked)) { closeNewFlat(); acctSay(`Flat started (code ${r.code}). Open it from Your flats once your changes are saved`); renderAccount(); } }, 900);
+        }, say);
     }
     async function acctClaim() {
         await acctBusy(async () => {
@@ -3552,7 +3616,7 @@
         openSearch: 'searchOverlay', openInsights: 'insightsOverlay', openNotices: 'noticeOverlay', openShopping: 'shoppingOverlay',
         openRestore: 'restoreOverlay', openManageUsers: 'manageUsersOverlay', showEditHistory: 'historyOverlay', openNotifPrefs: 'historyOverlay',
         showMoveOut: 'historyOverlay', removeChoice: 'historyOverlay', showProfile: 'historyOverlay', openExport: 'historyOverlay', iouNew: 'historyOverlay', showHealthProblems: 'historyOverlay', showAppErrors: 'historyOverlay', openPhotoClear: 'historyOverlay', openExpense: 'expenseOverlay', openPast: 'pastOverlay', openInbox: 'inboxOverlay', startExpenseEdit: 'expenseOverlay', openPhoto: 'photoOverlay', openDebts: 'debtsOverlay', openAdmin: 'adminOverlay', openAbout: 'aboutOverlay', openInvite: 'inviteOverlay', openAccount: 'accountOverlay', openFlats: 'flatsOverlay', openCalendar: 'calendarOverlay', calFormOpen: 'calAddOverlay', openAutoForm: 'autoFormOverlay', openExFilter: 'exFilterOverlay', openAuto: 'autoOverlay', openAway: 'historyOverlay', openRecap: 'historyOverlay', showCategoryExpenses: 'historyOverlay' };
-    const NAV_DIALOGS = { reactPicker: 'reactPickerClose', promptOverlay: 'closePrompt', confirmOverlay: 'closeConfirm', lightboxOverlay: 'closeLightbox', ctxOverlay: 'closeCtx' };
+    const NAV_DIALOGS = { newFlatOverlay: 'closeNewFlat', reactPicker: 'reactPickerClose', promptOverlay: 'closePrompt', confirmOverlay: 'closeConfirm', lightboxOverlay: 'closeLightbox', ctxOverlay: 'closeCtx' };
     let navStack = []; // [{ id: sheet id or 'menu', child: the screen opened from it, scrolls: [[element, scrollTop]] }]
     let navBusy = false, navUserBack = false, navClickAttr = '';
     function navBack() { navUserBack = true; try { return navCloseTop(); } finally { navUserBack = false; } }
@@ -3845,7 +3909,11 @@
         const check = () => {
             const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
             full = Math.max(full, window.innerHeight, h);
+            const kbWas = document.body.classList.contains('kb-open');
             document.body.classList.toggle('kb-open', h < full - 120);
+            // (7.63) Sideways, the keyboard leaves a strip: once it's up, bring the field you're typing in into that strip
+            if (!kbWas && h < full - 120 && window.innerWidth > window.innerHeight) setTimeout(kbBringIntoView, 120);
+            if (kbWas !== (h < full - 120) && document.body.classList.contains('adding') && typeof addGlassFit === 'function') addGlassFit(); // (the tab row steps aside sideways)
             // How much of the window the keyboard covers (its password / autofill bar included): sheets and dialogs end above it
             const vv = window.visualViewport;
             // When the page itself got shorter for the keyboard (browsers: resizes-content; the Android app: its window ends
@@ -3862,6 +3930,24 @@
         if (window.visualViewport) { window.visualViewport.addEventListener('resize', check); window.visualViewport.addEventListener('scroll', check); }
         window.addEventListener('resize', check);
         window.addEventListener('orientationchange', () => { full = 0; setTimeout(check, 400); });
+        // Moving to the next field while the keyboard stays up (sideways): the same again
+        document.addEventListener('focusin', () => { if (document.body.classList.contains('kb-open') && window.innerWidth > window.innerHeight) setTimeout(kbBringIntoView, 60); });
+    })();
+    /** (7.63) Sideways with the keyboard up: the field you're typing in goes to the middle of the strip that's left */
+    function kbBringIntoView() {
+        const el = document.activeElement; if (!el || !el.matches || !el.matches('input, textarea, select, [contenteditable="true"]')) return;
+        if (el.closest('#inputSection')) keepInAddBox(el); else el.scrollIntoView({ block: 'center' });
+    }
+    // ---- (7.63) The tab bar slides away while you scroll the page down and comes back when you scroll up ----
+    (function () {
+        let y0 = window.scrollY, run = 0;
+        window.addEventListener('scroll', () => {
+            const y = window.scrollY, dy = y - y0, b = document.body; y0 = y;
+            const end = y + window.innerHeight >= document.documentElement.scrollHeight - 8;
+            if (y < 80 || end || b.classList.contains('adding') || b.classList.contains('dock-open') || b.classList.contains('kb-open')) { run = 0; b.classList.remove('tabs-away'); return; }
+            run = (dy > 0) === (run > 0) ? run + dy : dy;
+            if (run > 28) b.classList.add('tabs-away'); else if (run < -14) b.classList.remove('tabs-away');
+        }, { passive: true });
     })();
 
     window.addEventListener('pageshow', (e) => {
@@ -4202,7 +4288,7 @@
 
     function customPrompt(msg, defaultValue, action, inputMode = "text") {
         if(document.activeElement) document.activeElement.blur(); 
-        document.getElementById('promptMessage').innerHTML = msg; const input = document.getElementById('promptInput'); input.oninput = null; input.value = defaultValue || ""; input.inputMode = inputMode; promptAction = action; document.getElementById('promptOverlay').style.display = 'flex'; setTimeout(() => input.focus(), 100);
+        document.getElementById('promptMessage').innerHTML = msg; const input = document.getElementById('promptInput'); input.oninput = null; input.value = defaultValue || ""; input.inputMode = inputMode; input.removeAttribute('maxlength'); input.placeholder = ''; promptAction = action; document.getElementById('promptOverlay').style.display = 'flex'; setTimeout(() => input.focus(), 100);
     }
     function closePrompt() { document.getElementById('promptOverlay').style.display = 'none'; promptAction = null; }
     function executePrompt() { if (promptAction) promptAction(document.getElementById('promptInput').value); closePrompt(); }
@@ -4476,7 +4562,7 @@
             const thisWeek = isoDay(calWeek.getTime()) === isoDay(calMonday(Date.now()).getTime());
             let wh = seg + `<div class="cal-head"><button class="cal-nav interactive-btn" aria-label="Previous week" onclick="calWeekStep(-1)">${ico('chevl')}</button><b>${escapeHTML(FMT_DM.format(days[0]))} – ${escapeHTML(FMT_DM.format(days[6]))}</b><button class="cal-nav interactive-btn" aria-label="Next week" onclick="calWeekStep(1)">${ico('chev')}</button>${thisWeek ? '' : `<button class="btn-pill interactive-btn" onclick="calWeekStep(0)">This week</button>`}</div><div class="cal-week">`;
             wh += days.map(d => { const iso = isoDay(d.getTime()), its = all[iso] || [];
-                return `<div class="cw-day${iso === today ? ' today' : ''}"><div class="cw-date"><span class="cw-wd">${escapeHTML(wd.format(d))}</span><span class="cw-n">${d.getDate()}</span></div><div class="cw-items">${its.length ? its.map(calItemHTML).join('') : '<span class="card-meta">Nothing</span>'}</div></div>`; }).join('');
+                return `<div class="cw-day${iso === today ? ' today' : ''}" data-day="${iso}"><div class="cw-date"><span class="cw-wd">${escapeHTML(wd.format(d))}</span><span class="cw-n">${d.getDate()}</span></div><div class="cw-items">${its.length ? its.map(calItemHTML).join('') : '<span class="card-meta">Nothing</span>'}</div></div>`; }).join('');
             body.innerHTML = wh + '</div>' + linkBox; return;
         }
         if (calView === 'list') { // everything in the next 3 months, day by day
@@ -4522,7 +4608,7 @@
         };
         document.addEventListener('pointerdown', (e) => {
             fired = false; // (a hold that ended outside the calendar must not swallow a later tap)
-            const c = e.target.closest && e.target.closest('#calBody .cal-item[data-mv]'); if (!c || calView !== 'month' || e.button > 0) return;
+            const c = e.target.closest && e.target.closest('#calBody .cal-item[data-mv]'); if (!c || (calView !== 'month' && calView !== 'week') || e.button > 0) return; // (7.63) week view too
             if (e.target.closest('.rsvp, .cal-save')) return;
             sx = e.clientX; sy = e.clientY; src = c; cancel();
             timer = setTimeout(() => {
@@ -4538,7 +4624,7 @@
             if (!ghost) return;
             ghost.style.left = (e.clientX - offX) + 'px'; ghost.style.top = (e.clientY - offY) + 'px';
             ghost.style.visibility = 'hidden'; const under = document.elementFromPoint(e.clientX, e.clientY); ghost.style.visibility = '';
-            const day = under && under.closest && under.closest('#calBody .cal-day[data-day]');
+            const day = under && under.closest && under.closest('#calBody .cal-day[data-day], #calBody .cw-day[data-day]');
             if (day !== over) { if (over) over.classList.remove('drop'); over = day || null; if (over) { over.classList.add('drop'); haptic('tick'); } }
         }, { passive: true });
         document.addEventListener('touchmove', (e) => { if (ghost) e.preventDefault(); }, { passive: false }); // (the sheet must not scroll while dragging)
@@ -5099,6 +5185,8 @@
             html += healthRow(age(s.lastBackup) > 36 ? 'warn' : 'ok', 'Daily backup', dayLabel(s.lastBackup));
             html += healthRow(age(s.lastR2Backup) > 36 ? 'warn' : 'ok', 'Backup copy (R2)', dayLabel(s.lastR2Backup));
             html += healthRow(s.problems24h ? 'bad' : 'ok', 'Problems (24 h)', s.problems24h ? `${s.problems24h} · View` : 'None', s.problems24h ? 'triggerHaptic(); showHealthProblems()' : '');
+            { const n = Array.isArray(s.feedback) ? s.feedback.length : 0; // (7.63)
+              html += healthRow('ok', 'Feedback (90 days)', n ? `${n} · View` : 'None', n ? 'triggerHaptic(); showFeedback()' : ''); }
             { const n = Array.isArray(s.appErrors) ? s.appErrors.length : 0;
               html += healthRow(n ? 'warn' : 'ok', 'App errors on phones (14 days)', n ? `${n} · View` : 'None', n ? 'triggerHaptic(); showAppErrors()' : ''); }
             if (s.dbBytes) {
@@ -5218,6 +5306,27 @@
         document.getElementById('historyOverlay').querySelector('h2').innerText = 'Problems (last 24 h)';
         document.getElementById('historyList').innerHTML = lastHealth.problems.map(p => `<div class="card"><div class="card-meta" style="margin:0 0 3px;"><span class="tag danger">${escapeHTML(p.kind)}</span> ${new Date(p.t).toLocaleString()}</div><div class="card-text">${escapeHTML(p.text)}</div></div>`).join('')
             + (lastHealth.problems24h > lastHealth.problems.length ? `<div class="card-meta" style="text-align:center;">Showing the latest ${lastHealth.problems.length} of ${lastHealth.problems24h}</div>` : '');
+        document.getElementById('historyOverlay').style.display = 'flex';
+    }
+    /** (7.63) Settings > Help > Send feedback: goes to the flat's super admin (a push) and System Health */
+    function sendFeedback() {
+        if (testMode()) { showToast('NOT IN TEST MODE', 2000); return; }
+        customPrompt('<b>Send feedback</b><br>An idea, or something that went wrong? Your name and app version go with it.', '', async (v) => {
+            const text = String(v || '').trim(); if (!text) return;
+            try {
+                const res = await secureFetch(`${API_URL}/feedback`, { method: 'POST', headers: apiHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ text: text.slice(0, 600), u: currentUser || '', v: APP_VERSION, app: window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() ? 'android' : 'web' }) }, 8000);
+                if (res.status === 429) { showToast('ENOUGH FEEDBACK FOR TODAY. TRY TOMORROW', 3000); return; }
+                if (!res.ok) throw new Error('send');
+                showToast('THANKS, SENT', 2000);
+            } catch (e) { showToast("COULDN'T SEND. CHECK THE CONNECTION", 3000); }
+        });
+        const inp = document.getElementById('promptInput'); if (inp) { inp.maxLength = 600; inp.placeholder = l10nOrSame('Type here'); }
+    }
+    function showFeedback() {
+        const list = lastHealth && Array.isArray(lastHealth.feedback) ? lastHealth.feedback : [];
+        if (!list.length) return;
+        document.getElementById('historyOverlay').querySelector('h2').innerText = 'Feedback';
+        document.getElementById('historyList').innerHTML = list.map(e => `<div class="card"><div class="card-meta" style="margin:0 0 3px;"><span translate="no">${escapeHTML(e.user || '?')} · ${escapeHTML(e.v || '?')}</span> · ${escapeHTML(FMT_DAY_YEAR.format(new Date(Number(e.t) || 0)))}</div><div class="card-text" translate="no" style="white-space:pre-wrap; overflow-wrap:anywhere;">${escapeHTML(e.text || '')}</div></div>`).join('');
         document.getElementById('historyOverlay').style.display = 'flex';
     }
     function showAppErrors() {
@@ -5797,7 +5906,7 @@
         const box = document.getElementById(CAT_BOX[ctx]); if (!box) return;
         const sel = catSel[ctx], keepX = box.scrollLeft; const t = document.getElementById(CAT_TEXT[ctx]);
         // Nothing picked: the guessed ones get a dashed outline, so you can see what will be used
-        const guess = sel.size || !t || !t.value.trim() ? new Set() : new Set(expenseCategories(t.value).map(c => c.id));
+        const guess = sel.size || !t || !t.value.trim() ? new Set() : new Set(ctx === 'add' && catLearned(t.value) || expenseCategories(t.value).map(c => c.id));
         box.innerHTML = allCats().map(c => { const on = sel.has(c.id); return `<button type="button" class="cat-pill interactive-btn${!on && guess.has(c.id) ? ' guess' : ''}" aria-pressed="${on}" title="${c.custom ? 'Hold to delete' : escapeHTML(c.name)}" onmousedown="event.preventDefault()" onclick="catPillToggle(${jsArg(ctx)}, ${jsArg(c.id)})"${c.custom ? ` oncontextmenu="event.preventDefault(); catDelete(${jsArg(c.id)}, ${jsArg(ctx)})"` : ''}><span class="ce" aria-hidden="true">${escapeHTML(c.emo)}</span>${escapeHTML(c.name)}</button>`; }).join('')
             + `<button type="button" class="cat-pill add interactive-btn" onmousedown="event.preventDefault()" onclick="triggerHaptic(); catNew(${jsArg(ctx)})">＋ New</button>`;
         box.scrollLeft = keepX; catClamp(ctx);
@@ -5821,8 +5930,25 @@
     function catPillToggle(ctx, id) { triggerHaptic(); const s = catSel[ctx]; if (s.has(id)) s.delete(id); else if (s.size < 6) s.add(id); catPillsRender(ctx); }
     function catSetPicks(ctx, ids) { catSel[ctx] = new Set((Array.isArray(ids) ? ids : []).filter(id => catById(id))); catPillsRender(ctx); }
     /** Saved on an expense: the picked ids, or nothing (then it's guessed from the words) */
+    /** (7.63) Categories learned from the flat: a word used before in an expense whose categories were picked by hand
+        (newest first), e.g. "tesco" once marked Groceries + Cleaning. Null when no word was seen before. */
+    let catLearnMap = null, catLearnKey = '';
+    function catLearned(text) {
+        const exps = db.expenses || [], key = exps.length + ':' + ((exps[exps.length - 1] || {}).id || '');
+        if (!catLearnMap || key !== catLearnKey) {
+            catLearnKey = key; catLearnMap = new Map();
+            exps.slice().sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0)).forEach(ex => { // older first: newer picks win
+                const ids = ex && Array.isArray(ex.cats) ? ex.cats.filter(id => catById(id)) : []; if (!ids.length) return;
+                catWords(ex.desc).forEach(w => catLearnMap.set(w, ids));
+            });
+        }
+        for (const w of catWords(text)) { const ids = catLearnMap.get(w); if (ids) return ids.slice(0, 6); }
+        return null;
+    }
+    function catWords(s) { return String(s || '').toLowerCase().replace(/#[\w-]+/g, ' ').replace(/[^a-zÀ-ɏ\s-]+/g, ' ').split(/\s+/).filter(w => w.length >= 3 && !CAT_FILLER.has(w)); }
     function catApply(ex, ctx) {
         const ids = [...catSel[ctx]].filter(id => catById(id)).slice(0, 6); if (ids.length) { ex.cats = ids; return; }
+        if (ctx === 'add') { const l = catLearned(ex.desc); if (l) { ex.cats = l; return; } } // (7.63)
         delete ex.cats; // nothing picked: worked out from the words (expenseCategories) - plus your own categories named in them
         if (ctx !== 'add') return;
         const text = String(ex.desc || '').toLowerCase(), own = customCats().filter(c => shopNameIn(c.name, text)); if (!own.length) return;
@@ -5860,6 +5986,16 @@
     }
     /** "By category" block for a list of expenses (Insights month and year) */
     let catLists = []; // the expense lists behind the category cards on screen (tap a row to see them)
+    function catSums(exps) { const s = {}; (exps || []).forEach(ex => { const cs = exCats(ex), a = Number(ex.amount) || 0; if (!cs.length) return; cs.forEach(c => { const k = c.group || c.id; s[k] = (s[k] || 0) + a / cs.length; }); }); return s; }
+    /** (7.63) Insights: the category that changed most from the cycle (or month) before (at least 5 either way) */
+    function catChangeHTML(cur, prev) {
+        if (!Array.isArray(prev) || !prev.length || !Array.isArray(cur) || !cur.length) return '';
+        const a = catSums(cur), b = catSums(prev); let best = null, bestD = 0;
+        new Set([...Object.keys(a), ...Object.keys(b)]).forEach(k => { const d = (a[k] || 0) - (b[k] || 0); if (k !== 'other' && Math.abs(d) > Math.abs(bestD)) { best = k; bestD = d; } });
+        if (!best || Math.abs(bestD) < 5) return '';
+        const { fmt } = viewMoney(), c = catById(best), name = c ? c.name : 'Other';
+        return `<div class="card cat-change"><span class="cat-badge" aria-hidden="true">${escapeHTML(c ? c.emo : '•')}</span><div><b><span>${escapeHTML(name)}</span> <span>${escapeHTML(fmt(Math.abs(bestD)))} ${bestD > 0 ? 'more' : 'less'}</span></b><div class="card-meta" style="margin:0;">${insightsMode === 'month' ? (bestD > 0 ? 'Biggest rise from the month before' : 'Biggest drop from the month before') : (bestD > 0 ? 'Biggest rise from the cycle before' : 'Biggest drop from the cycle before')}</div></div></div>`;
+    }
     function categoryBarsHtml(exps, opts = {}) {
         const { fmt } = viewMoney(); const sums = {}; let total = 0;
         exps.forEach(ex => { const cs = exCats(ex), a = Number(ex.amount) || 0; cs.forEach(c => { const k = c.group || c.id; sums[k] = (sums[k] || 0) + a / cs.length; }); total += a; }); // a mixed expense is shared between its categories
@@ -5923,6 +6059,7 @@
             html += people.map(u => `<div><div class="card-row" style="font-size:0.82rem; margin-bottom:5px;"><span style="display:flex; align-items:center; gap:8px; font-weight:600;">${avatarHTML(u, 'sm')}${escapeHTML(u)}</span><span style="color:var(--text-muted);">paid <b style="color:var(--text-main);">${fmt(paid[u])}</b> · share ${fmt(share[u])}</span></div>
                 <div class="bar"><i style="width:${(paid[u] / pmax * 100).toFixed(1)}%;"></i></div><div class="bar thin"><i style="width:${(share[u] / pmax * 100).toFixed(1)}%;"></i></div></div>`).join('') + '</div>';
             html += categoryBarsHtml(c.expenses);
+            html += catChangeHTML(c.expenses, (cycles[insightsCycle + 1] || {}).expenses); // (7.63)
             const top = c.expenses.slice().sort((a, b) => b.amount - a.amount).slice(0, 5);
             html += h('Biggest expenses') + '<div class="group">' + top.map(ex => `<div class="health-row"><span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><b>${escapeHTML(ex.name)}</b> · ${formatDescDisplay(ex.desc, ex.originalSym || viewMoney().sym)}</span><span class="hv">${fmt(ex.amount)}</span></div>`).join('') + '</div>';
         }
@@ -7646,15 +7783,15 @@
             return mine ? payCardHTML(currentUser, n, 'owes', amt, '', false, actions, banner, '') : payCardHTML(n, currentUser, 'owes', amt, '', false, actions, banner, '');
         };
         const verdict = Math.abs(o.total) <= 0.01 ? (names.length ? "Overall you're all square." : "You're all square with everyone.") : o.total < 0 ? `Overall you pay ${fmt(-o.total)}` : `Overall you get back ${fmt(o.total)}`;
-        let html = `<div class="tiles" style="margin-bottom:6px;"><div class="tile"><div class="k">You owe</div><div class="v">${cu('t:owe', sum(owe))}</div></div><div class="tile"><div class="k">Owed to you</div><div class="v">${cu('t:owed', sum(owed))}</div></div></div>`;
-        html += `<div class="card-meta" style="text-align:center; margin:6px 0 4px;">${escapeHTML(verdict)}</div>`;
-        if (!names.length) html += emptyState('check', 'Nothing outstanding.');
+        const plan = housePlan();
+        // (7.63) Nothing open for you: one calm line instead of two £0.00 tiles and an empty list
+        let html = !names.length ? `<div class="settled-calm"><span class="sc-ic" aria-hidden="true">${ico('check')}</span><b>All settled</b><span>${plan.length ? "You're square with everyone." : 'Nobody in the flat owes anything.'}</span></div>` : `<div class="tiles" style="margin-bottom:6px;"><div class="tile"><div class="k">You owe</div><div class="v">${cu('t:owe', sum(owe))}</div></div><div class="tile"><div class="k">Owed to you</div><div class="v">${cu('t:owed', sum(owed))}</div></div></div>`;
+        if (names.length) html += `<div class="card-meta" style="text-align:center; margin:6px 0 4px;">${escapeHTML(verdict)}</div>`;
         if (owe.length) html += `<div class="group-label" style="margin-top:12px;">You owe</div><div class="stack">${owe.map(card).join('')}</div>`;
         if (owed.length) {
             html += `<div class="group-label" style="margin-top:12px; display:flex; align-items:center; justify-content:space-between;">Owed to you${owed.length > 1 ? `<button class="btn-pill interactive-btn" style="text-transform:none; letter-spacing:0;" onclick="triggerHaptic(); remindEveryone()">Remind everyone</button>` : ''}</div><div class="stack">${owed.map(card).join('')}</div>`;
         }
         // The whole house: the fewest payments that would clear every debt, in every cycle
-        const plan = housePlan();
         if (plan.length) html += `<div class="group-label" style="margin-top:16px;">Whole house · ${plan.length} payment${plan.length === 1 ? '' : 's'} clear everything</div><div class="card house-plan">${plan.map(t => `<div class="hp-row${t.from === currentUser || t.to === currentUser ? ' me' : ''}">${avatarHTML(t.from, 'xs')}<b>${escapeHTML(t.from)}</b><span class="pay-arrow${t.from === currentUser ? ' owe' : t.to === currentUser ? ' owed' : ''}">${ico('arrow')}</span>${avatarHTML(t.to, 'xs')}<b>${escapeHTML(t.to)}</b><span class="hp-amt">${fmt(t.amt)}</span></div>`).join('')}</div>`;
         if (names.length) html += `<div class="card-meta" style="text-align:center; margin-top:12px;">"Settled" marks every payment between the two of you as paid, in every cycle. To mark just one, use Settlements or Past cycles.</div>`;
         html += iouSectionHTML();
@@ -8869,7 +9006,8 @@
         const yearAgo = Date.now() - 365 * 864e5; const year = all.reduce((s, e) => s + ((e.timestamp || 0) >= yearAgo ? Number(e.amount) || 0 : 0), 0);
         const recent = all.slice().sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)).slice(0, 12);
         const status = name === currentUser ? 'You' : (db.activeUsers || []).includes(name) ? 'Housemate' : (db.users.includes(name) ? 'Away this cycle' : 'Moved out');
-        let html = `<div class="prof-hero">${avatarHTML(name)}<h3>${escapeHTML(name)}</h3><div class="card-meta" style="margin:0;">${status}</div></div>`;
+        const mi = db.movedIn && /^\d{4}-\d{2}-\d{2}$/.test(db.movedIn[name] || '') ? db.movedIn[name].split('-').map(Number) : null; // (7.63)
+        let html = `<div class="prof-hero">${avatarHTML(name)}<h3>${escapeHTML(name)}</h3><div class="card-meta" style="margin:0;">${status}${mi ? ` · ${l10nOrSame('Moved in')} ${escapeHTML(FMT_DM.format(new Date(mi[0], mi[1] - 1, mi[2])))}` : ''}</div></div>`;
         html += `<div class="tiles"><div class="tile"><div class="k">Paid this cycle</div><div class="v">${fmt(paid)}</div></div><div class="tile"><div class="k">Share this cycle</div><div class="v">${fmt(share)}</div></div></div>`;
         html += `<div class="tiles" style="margin-top:8px;"><div class="tile"><div class="k">Expenses this cycle</div><div class="v">${count}</div></div><div class="tile"><div class="k">Last 12 months</div><div class="v">${fmt(year)}</div></div></div>`;
         { // (7.52) the last 12 months: what they paid against their fair share, every cycle and #tag bill
@@ -8885,6 +9023,10 @@
             html += Math.abs(net) <= 0.01 ? `<div class="prof-between square">You're all square</div>`
                 : net < 0 ? `<div class="prof-between owe">You owe ${escapeHTML(name)} ${fmt(-net)}</div>` : `<div class="prof-between owed">${escapeHTML(name)} owes you ${fmt(net)}</div>`;
             if (Math.abs(net) > 0.01) html += `<button class="btn-glowing small interactive-btn" style="width:100%; margin-top:8px;" onclick="triggerHaptic(); closeHistory(); openDebts()">Open Settle Up</button>`;
+        }
+        { // (7.63) the last payment they made or got (from the activity log)
+            const lp = (db.auditLog || []).find(a => a && (a.kind === 'pay' || a.kind === 'pastpay') && Array.isArray(a.who) && a.who.includes(name));
+            if (lp) html += `<div class="prof-year card-meta"><b>${l10nOrSame('Last payment')}</b> · ${escapeHTML(agoLabel(lp.t))}<br><span translate="no">${escapeHTML(String(lp.act || '').slice(0, 160))}</span></div>`;
         }
         html += categoryBarsHtml((db.expenses || []).filter(e => e && e.name === name), { title: `${name === currentUser ? 'What you paid for' : 'What ' + escapeHTML(name) + ' paid for'} · this cycle`, click: false });
         if (recent.length) html += `<div class="group-label" style="margin-top:16px;">Recent expenses</div><div class="stack">` + recent.map(e => {
@@ -9087,7 +9229,7 @@
     }, true);
     // Tap a picture in a list: that housemate's page
     document.addEventListener('click', (e) => {
-        if (selIds) return; const av = e.target.closest && e.target.closest('.avatar[data-who]'); if (!av || av.closest('.rsvp-who')) return; // the Going faces open "Who's going"
+        if (selIds) return; const av = e.target.closest && e.target.closest('.avatar[data-who]'); if (!av || av.closest('.rsvp-who, .split-who')) return; // the Going faces open "Who's going"
         if (!av.closest('.ex-row, .inbox-item, #auditList .card, #searchResults .card, .pay-card, .arc-who-row, .ex-hero, #debtsList .card, .sd-person, .seen-by, #noticeList .card')) return;
         e.stopPropagation(); e.preventDefault(); triggerHaptic(); showProfile(av.dataset.who);
     }, true);
@@ -9557,7 +9699,7 @@
             displayExpenses.slice(0, exLimit).forEach((ex, renderIndex) => {
                 const exSym = ex.originalSym || sym, descText = formatDescText(ex.desc, exSym);
                 let splitNote = ""; let involvedArr = (ex.involved && ex.involved.length > 0 && splitIsCustom(ex)) ? ex.involved : null;
-                if (involvedArr) { splitNote = `<div style="font-size:0.72rem; color:var(--accent-strong); margin-top:3px; font-weight:600;">Split: ${escapeHTML(involvedArr.join(', '))}</div>`; }
+                if (involvedArr) { const sl = `${l10nOrSame('Split')}: ${involvedArr.join(', ')}`; splitNote = `<div class="split-who" role="img" aria-label="${escapeHTML(sl)}" title="${escapeHTML(sl)}">${involvedArr.slice(0, 6).map(n => avatarHTML(n, 'xs')).join('')}${involvedArr.length > 6 ? `<span class="sw-more">+${involvedArr.length - 6}</span>` : ''}</div>`; } // (7.63) their initials
                 let exDate = ex.date || db.startDate || "Unknown Date";
                 const groupKey = exNoDays ? '_' : exDate;
                 if (groupKey !== currentGroupDate) { listHtml += `${currentGroupDate === null ? '' : '</div>'}<div class="gs-card ex-day"><div class="ex-day-date">${exNoDays ? (exF.sort === 'high' ? 'Highest first' : 'Lowest first') : formatNiceDate(exDate)}</div>`; currentGroupDate = groupKey; }
