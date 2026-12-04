@@ -6,12 +6,12 @@
     <!-- Security policy: even if some text slipped through unescaped, the page can only talk to its own server and load
          scripts from here and cdnjs, so nothing can be sent to another site. ('unsafe-inline' is needed by the inline
          onclick handlers.) Add any new outside address here or it will be blocked. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://house-expenses.srktk00.workers.dev; font-src 'self' data:; connect-src 'self' data: blob: https://house-expenses.srktk00.workers.dev https://open.er-api.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com; frame-src https://house-expenses-e677b.firebaseapp.com https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://house-expenses.srktk00.workers.dev; font-src 'self' data:; connect-src 'self' data: blob: https://house-expenses.srktk00.workers.dev https://srktk.github.io https://open.er-api.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com; frame-src https://house-expenses-e677b.firebaseapp.com https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.58.0">
+    <meta name="app-version" content="7.59.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -982,6 +982,22 @@
             .wrapper { max-width: 1440px; grid-template-columns: minmax(0, 400px) minmax(0, 1fr) minmax(0, 350px); }
             #sideCol { display: flex; flex-direction: column; gap: 14px; grid-column: 3; grid-row: 2 / 7; align-self: start; position: sticky; top: 66px; max-height: calc(100dvh - 86px - var(--tabbar-h)); overflow-y: auto; padding: 0 16px 16px 4px; }
         }
+        /* Tablets held sideways (and smaller laptops): the third column too, a little narrower */
+        @media (min-width: 1024px) and (max-width: 1279px) and (orientation: landscape) {
+            .wrapper { max-width: 1240px; grid-template-columns: minmax(0, 330px) minmax(0, 1fr) minmax(0, 300px); }
+            #sideCol { display: flex; flex-direction: column; gap: 14px; grid-column: 3; grid-row: 2 / 7; align-self: start; position: sticky; top: 66px; max-height: calc(100dvh - 86px - var(--tabbar-h)); overflow-y: auto; padding: 0 12px 16px 4px; }
+        }
+        /* With a third column, an expense opens beside the list (over that column), not as a pop-up: the list stays usable,
+           and tapping another expense shows that one instead */
+        @media (min-width: 1280px), (min-width: 1024px) and (orientation: landscape) {
+            #expenseOverlay { background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; pointer-events: none; animation: none;
+                align-items: flex-start !important; justify-content: flex-end; padding: 66px max(14px, calc((100vw - 1440px) / 2 + 14px)) 0 0; }
+            #expenseOverlay > .login-card.sheet { pointer-events: auto; max-width: 330px !important; max-height: calc(100dvh - 92px - var(--tabbar-h)) !important; box-shadow: var(--shadow-lg); }
+        }
+        @media (min-width: 1024px) and (max-width: 1279px) and (orientation: landscape) { /* the narrower third column */
+            #expenseOverlay { padding-right: max(12px, calc((100vw - 1240px) / 2 + 12px)); }
+            #expenseOverlay > .login-card.sheet { max-width: 284px !important; }
+        }
         .sc-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; }
         .sc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
         .sc-head h3 { font-size: 0.95rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
@@ -1324,6 +1340,12 @@
         .since-card .ev-ic svg { width: 16px; height: 16px; }
         .since-card .sc-main { flex: 1; min-width: 0; }
         .since-card .sc-t { font-size: 0.8rem; font-weight: 800; }
+        .setup-card { align-items: flex-start; }
+        .setup-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 0; font-size: 0.84rem; font-weight: 600; color: var(--text-main); background: none; border: 0; text-align: start; cursor: pointer; }
+        .setup-row .ic svg { width: 15px; height: 15px; }
+        .setup-row .ri-end { margin-inline-start: auto; color: var(--text-muted); }
+        .setup-row.done { color: var(--text-muted); font-weight: 500; text-decoration: line-through; cursor: default; }
+        .setup-row.done .ic { color: var(--accent-strong); }
         .since-card .sc-s { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; line-height: 1.35; }
         .since-card .sc-s b { color: var(--text-main); }
         .sc-x { width: 30px; height: 30px; border: 0; border-radius: 50%; background: transparent; color: var(--text-muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
@@ -1988,6 +2010,7 @@
             <div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="coins"></span><span class="ri-label">What it does<span class="ri-sub">Splits the house bills fairly, works out who pays whom with the fewest payments, and keeps every past cycle.</span></span></div>
             <div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="shield"></span><span class="ri-label">Your data<span class="ri-sub">Kept on the house's own private server, locked with the house PIN. Backed up every night.</span></span></div>
             <div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="refresh"></span><span class="ri-label">Updates<span class="ri-sub">The website updates by itself. On Android, install the newest app file when one is shared.</span></span></div>
+            <button id="aboutApkRow" class="row-item interactive-btn" style="display:none;" onclick="triggerHaptic(); checkAppUpdate(true)"><span class="ri-icon" data-ic="download"></span><span class="ri-label">Check for an app update<span class="ri-sub">Downloads the newest Android app if there is one</span></span><span class="ri-end" data-ic="chev"></span></button>
             <div id="aboutDevice" class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="user"></span><span class="ri-label">This phone<span id="aboutDeviceSub" class="ri-sub"></span></span></div>
         </div>
         <div class="sheet-foot"><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); closeAbout()">Done</button></div>
@@ -2447,7 +2470,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.58.0";
+    const APP_VERSION = "7.59.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -2820,7 +2843,7 @@
             wrap.appendChild(b);
         });
     }
-    pwEyes(document); // the lock screen and Join a flat
+    requestAnimationFrame(() => setTimeout(() => pwEyes(document), 0)); // the lock screen and Join a flat (after the first screen is drawn: it measures)
     /** One of your flats (code: [A-Z0-9] only): its tools open one at a time underneath */
     function acctFlatHTML(f) {
         const c = f.code, first = c === 'HOUSE', name = escapeHTML(f.name || c);
@@ -3459,7 +3482,9 @@
         // text kept as a draft. Left open underneath, it stayed "on top": Back closed the hidden box first, and tapping
         // outside / swiping down the pop-up did nothing. Question boxes still show over the add box.
         if (document.body.classList.contains('adding') && navTopPage()) closeAddBox();
-        const open = !!navTop(), lock = open || navShown('loginOverlay'), root = document.documentElement;
+        // (an expense beside the list on a wide screen leaves the page scrolling: it's a panel, not a pop-up)
+        const panel = typeof WIDE !== 'undefined' && WIDE && WIDE.matches && navTop() === 'expenseOverlay' && !navStack.length;
+        const open = !!navTop(), lock = (open && !panel) || navShown('loginOverlay'), root = document.documentElement;
         // Measured before locking (the scrollbar is still there): 0 on phones, whose scrollbars take no room
         if (lock && !root.classList.contains('scroll-lock')) root.classList.toggle('lock-gutter', window.innerWidth - root.clientWidth > 0);
         root.classList.toggle('scroll-lock', lock);
@@ -3481,7 +3506,16 @@
         if (navClosing.length) { const list = navClosing; navClosing = []; list.forEach(el => (swapped || el.style.display === 'flex' || el.style.display === 'block') ? navEndClosing(el) : navExit(el)); }
         // Opened again while still sliding away: back in place at once
         added.forEach(l => { const el = document.getElementById(l === 'menu' ? 'menuOverlay' : l); if (el && el.classList.contains('nav-closing')) navEndClosing(el); });
-        navPrevLayers = layers;
+        // One screen replaced another (Settings → Display, Back): it slides in from the side, deeper from the end, back from the start
+        if (swapped && !revealMotionOff()) {
+            const inn = added.find(l => NAV_SHEETS[l] && !DOCKS.includes(l)), out = removed.find(l => NAV_SHEETS[l] && !DOCKS.includes(l));
+            const card = inn && out && document.querySelector(`#${inn} > .login-card`);
+            if (card) {
+                const dir = (navStack.length >= navPrevDepth ? 1 : -1) * (document.documentElement.hasAttribute('data-rtl') ? -1 : 1);
+                card.animate([{ transform: `translateX(${dir * 24}%)`, opacity: 0.3 }, { transform: 'translateX(0)', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
+            }
+        }
+        navPrevLayers = layers; navPrevDepth = navStack.length;
         dockSync(); tabPillSync(); jumpTopSync();
     }
     const DOCKS = ['shoppingOverlay', 'noticeOverlay'];
@@ -3557,7 +3591,7 @@
         el.classList.remove('nav-closing'); el.inert = false;
         if (anims) anims.forEach(a => a.cancel()); // in the same step as hiding, so its open position never shows again
     }
-    let navPrevLayers = [];
+    let navPrevLayers = [], navPrevDepth = 0;
     function navShownLayers() {
         return [...Object.keys(NAV_DIALOGS), ...Object.keys(NAV_SHEETS), 'loginOverlay', 'menu'].filter(navShown).concat(document.body.classList.contains('adding') ? ['addBox'] : []);
     }
@@ -3608,7 +3642,13 @@
 
     // Unexpected errors are kept (a few per run, queued while offline) and sent to the flat's server, where admins can
     // read them under Admin Panel > System Health. Network hiccups are not errors worth keeping.
-    const errSeen = new Set(); let errTimer = null;
+    const errSeen = new Set(); let errTimer = null, errLastTap = '';
+    // What was tapped last, by the name of what it runs (never what anyone typed): helps find which step went wrong
+    document.addEventListener('click', (e) => {
+        const el = e.target && e.target.closest && e.target.closest('[onclick]'); if (!el) return;
+        const names = (el.getAttribute('onclick') || '').match(/[A-Za-z_$][\w$]*(?=\()/g) || [];
+        errLastTap = names.find(n => !/^(triggerHaptic|haptic|event|preventDefault|stopPropagation)$/.test(n)) || errLastTap;
+    }, true);
     function errQueue() { try { const q = JSON.parse(localStorage.getItem('err_queue') || '[]'); return Array.isArray(q) ? q : []; } catch (e) { return []; } }
     function noteError(m) {
         try {
@@ -3616,6 +3656,8 @@
             m = String(m || '').slice(0, 250);
             if (!m || /failed to fetch|networkerror|aborterror|load failed|network ?request|timed? ?out/i.test(m) || errSeen.has(m) || errSeen.size >= 5) return;
             errSeen.add(m);
+            let where = ''; try { where = ` · screen: ${(typeof navTop === 'function' && navTop()) || 'home'}${errLastTap ? ` · last tap: ${errLastTap}` : ''}`; } catch (e) {}
+            m = (m + where).slice(0, 250);
             safeSetStorage('err_queue', JSON.stringify(errQueue().concat({ t: Date.now(), m, v: APP_VERSION, u: currentUser || '', app: isNativeApp() ? 'android' : 'web', f: flatCode() || 'HOUSE' }).slice(-5)));
             clearTimeout(errTimer); errTimer = setTimeout(sendErrors, 3000);
         } catch (e) { /* the error log must never cause one */ }
@@ -3712,9 +3754,12 @@
         box.style.display = names.length > 1 ? '' : 'none';
         const shown = auditWho ? all.filter(l => l.by === auditWho) : all;
         if (!shown.length) { list.innerHTML = emptyState('clipboard', 'No history recorded.'); return; }
-        list.innerHTML = sectionsHTML(shown, log => dayHead(log.t), log => `<div class="card"><div style="display:flex; gap:10px; align-items:flex-start;">${avatarHTML(log.by, 'sm')}<div style="min-width:0; flex:1;">
-                <div class="card-text"><b>${escapeHTML(log.by)}</b> ${escapeHTML(log.act)}</div>
-                ${log.trg ? `<div class="card-meta" style="color:var(--accent-strong);">${auditTargetLabel(log.trg)}</div>` : ''}
+        list.innerHTML = sectionsHTML(shown, log => dayHead(log.t), log => `<div class="card"><div style="display:flex; gap:10px; align-items:flex-start;">${avatarHTML(log.by, 'sm')}<div style="min-width:0; flex:1;">
+
+                <div class="card-text"><b>${escapeHTML(log.by)}</b> ${escapeHTML(log.act)}</div>
+
+                ${log.trg ? `<div class="card-meta" style="color:var(--accent-strong);">${auditTargetLabel(log.trg)}</div>` : ''}
+
                 <div class="card-meta">${isNaN(new Date(log.t)) ? '' : FMT_TIME.format(new Date(log.t))}</div></div></div></div>`);
     }
     function setAuditWho(v) { auditWho = typeof v === 'string' ? v : ''; renderAuditLog(); document.getElementById('auditList').scrollTop = 0; }
@@ -3974,11 +4019,35 @@
     }
     /** This phone is older than the version the owner asked for: say so (once per app open) */
     let updateAsked = false;
+    // ---- (7.59) The Android app updates itself: each release puts version.json on the website and the APK on GitHub
+    //      (releases/latest). The app looks a few times a day; a newer one is offered once, and About can look any time. ----
+    const APK_URL = 'https://github.com/srktk/Kor_kharcha/releases/latest/download/HouseExpenses.apk';
+    let apkChecking = false;
+    async function checkAppUpdate(asked = false) {
+        if (!isNativeApp() || apkChecking || (!asked && (!currentUser || testMode()))) return;
+        let last = 0; try { last = Number(localStorage.getItem('apk_check')) || 0; } catch (e) {}
+        if (!asked && Date.now() - last < 6 * 3600e3) return;
+        apkChecking = true;
+        try {
+            const ac = new AbortController(); setTimeout(() => ac.abort(), 8000); // a plain request: extra headers would make GitHub Pages refuse it
+            const res = await fetch(`https://srktk.github.io/Kor_kharcha/version.json?t=${Date.now()}`, { cache: 'no-store', signal: ac.signal });
+            const j = res.ok ? await res.json() : null, v = j && typeof j.v === 'string' && /^\d+\.\d+\.\d+$/.test(j.v) ? j.v : '';
+            if (!v) throw new Error('no version');
+            safeSetStorage('apk_check', String(Date.now()));
+            let skipped = ''; try { skipped = localStorage.getItem('apk_offered') || ''; } catch (e) {}
+            if (verCmp(v, APP_VERSION) <= 0) { if (asked) showToast("YOU HAVE THE NEWEST APP", 2500); return; }
+            if (!asked && skipped === v) return;
+            safeSetStorage('apk_offered', v);
+            customConfirm(`<b>New app version ${escapeHTML(v)}</b><br><br>You're on ${APP_VERSION}. Tap Confirm to download it, then open the downloaded file to install. Your settings stay.`, openApkDownload);
+        } catch (e) { if (asked) showToast("COULDN'T CHECK - ARE YOU ONLINE?", 3000); }
+        finally { apkChecking = false; }
+    }
+    function openApkDownload() { const a = document.createElement('a'); a.href = APK_URL; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
     function checkMinVersion() {
         if (updateAsked || !db.minVer || !db.minVer.v || verCmp(APP_VERSION, db.minVer.v) >= 0 || !currentUser) return;
         updateAsked = true;
         const native = isNativeApp();
-        customConfirm(`<b>Update needed</b><br><br>${escapeHTML(superAdmin() || 'An admin')} asked everyone to update to version ${escapeHTML(String(db.minVer.v))}. You're on ${APP_VERSION}.<br><br>${native ? `Install the newest app file (ask ${escapeHTML(superAdmin() || 'an admin')} for it).` : 'Tap Confirm to load the new version now.'}`, () => { if (!native) { try { navigator.serviceWorker && navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.update())); } catch (e) {} setTimeout(() => location.reload(), 300); } });
+        customConfirm(`<b>Update needed</b><br><br>${escapeHTML(superAdmin() || 'An admin')} asked everyone to update to version ${escapeHTML(String(db.minVer.v))}. You're on ${APP_VERSION}.<br><br>${native ? 'Tap Confirm to download the newest app, then open the downloaded file to install it.' : 'Tap Confirm to load the new version now.'}`, () => { if (native) { openApkDownload(); return; } { try { navigator.serviceWorker && navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.update())); } catch (e) {} setTimeout(() => location.reload(), 300); } });
     }
     function closeAdmin() { document.getElementById('adminOverlay').style.display = 'none'; }
     /* ---- Away dates (db.away = [{id, who, from, to}] as YYYY-MM-DD): an expense in THIS cycle dated while someone is away,
@@ -4052,6 +4121,7 @@
         const menu = document.getElementById('sideMenu'); if (menu.classList.contains('open')) toggleMenu();
         document.getElementById('aboutVersion').innerText = `Version ${APP_VERSION}${testMode() ? ' · test mode' : ''}`;
         document.getElementById('aboutDeviceSub').innerText = `${isNativeApp() ? 'Android app' : 'Website'} · signed in as ${currentUser || 'nobody'}`;
+        document.getElementById('aboutApkRow').style.display = isNativeApp() ? '' : 'none';
         document.getElementById('aboutOverlay').style.display = 'flex';
     }
     function closeAbout() { document.getElementById('aboutOverlay').style.display = 'none'; }
@@ -4914,13 +4984,15 @@
     
     // On the page (not in the add box, which scrolls and would cut it off): above the field, or below it when there's no room
     { const dd = document.getElementById('hashtagAutocomplete'); if (dd) document.body.appendChild(dd); }
-    function tagDropPlace(dd, field) {
+    function tagDropPlace(dd, field, again) {
         const box = document.getElementById('inputSection').getBoundingClientRect(), r = field.getBoundingClientRect();
         const navB = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topnav-h')) || 0;
         const above = r.top - navB - 14, below = window.innerHeight - r.bottom - 14;
         dd.style.left = (box.left + 10) + 'px'; dd.style.width = Math.max(120, box.width - 20) + 'px';
         if (above >= 90 || above >= below) { dd.style.top = ''; dd.style.bottom = (window.innerHeight - r.top + 6) + 'px'; dd.style.maxHeight = Math.max(60, Math.min(160, above)) + 'px'; }
         else { dd.style.bottom = ''; dd.style.top = (r.bottom + 6) + 'px'; dd.style.maxHeight = Math.max(60, Math.min(160, below)) + 'px'; }
+        // the add box can still move a moment later (the preview line, the box growing): place it again then
+        if (!again) [0, 320].forEach(ms => setTimeout(() => { if (dd.style.display !== 'none') tagDropPlace(dd, field, true); }, ms));
     }
     function applyTag(fullTag, targetId) { const input = document.getElementById(targetId); input.value = input.value.replace(/#([\w-]+)$/, fullTag); document.getElementById('hashtagAutocomplete').style.display = 'none'; input.focus(); }
     function toggleHashtag(tag) { if (editingId) { showToast("Finish editing before changing tags.", 3000); return; } if (activeHashtag === tag) { activeHashtag = null; } else { activeHashtag = tag; } render(); }
@@ -5017,8 +5089,25 @@
                 if (Math.abs(ex.amount - n) < 0.005 || Math.abs(ex.amount * rate - n) < 0.005) return true;
                 if (!w.includes('.') && (Math.floor(ex.amount) === n || Math.floor(ex.amount * rate) === n)) return true; // "12" finds 12.49
             }
-            return text.includes(w);
+            return text.includes(w) || nearWord(text, w);
         });
+    }
+    /** A search word with a small typo still finds the word ("electrcity" -> electricity): 1 letter off, 2 for long words */
+    function nearWord(hay, w) {
+        if (w.length < 5 || /\d/.test(w)) return false; // (short words: "rent" would find "tent")
+        const k = w.length >= 8 ? 2 : 1;
+        // the whole word, or its start ("grocries" -> groceries, "electr" typed as "elecr" -> electricity)
+        return hay.split(/[^\p{L}\p{N}#]+/u).some(t => editWithin(t, w, k) || (t.length > w.length && editWithin(t.slice(0, w.length), w, k)));
+    }
+    function editWithin(a, b, k) { // Levenshtein distance <= k, giving up early
+        if (Math.abs(a.length - b.length) > k) return false;
+        let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+        for (let i = 1; i <= a.length; i++) {
+            const cur = [i]; let best = i;
+            for (let j = 1; j <= b.length; j++) { cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (cur[j] < best) best = cur[j]; }
+            if (best > k) return false; prev = cur;
+        }
+        return prev[b.length] <= k;
     }
     function runSearch() {
         const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
@@ -5348,7 +5437,9 @@
     const catSel = { add: new Set(), ed: new Set(), auto: new Set() };
     const CAT_BOX = { add: 'catPills', ed: 'edCats', auto: 'autoCats' };
     const CAT_TEXT = { add: 'amtInput', ed: 'edAmt', auto: 'autoText' };
+    var catAddStale = true; // the add box's category buttons need drawing the next time it opens
     function catPillsRender(ctx) {
+        if (ctx === 'add') catAddStale = false;
         const box = document.getElementById(CAT_BOX[ctx]); if (!box) return;
         const sel = catSel[ctx], keepX = box.scrollLeft; const t = document.getElementById(CAT_TEXT[ctx]);
         // Nothing picked: the guessed ones get a dashed outline, so you can see what will be used
@@ -5927,12 +6018,34 @@
     }
     /** Home strip: the faces of who's going (up to 3) */
     function evWhoHTML(n) { const r = n.rsvp && typeof n.rsvp === 'object' && !Array.isArray(n.rsvp) ? n.rsvp : {}; const yes = Object.keys(r).filter(u => r[u] === 1); return yes.length ? `<span class="ev-who" aria-label="${yes.length} going">${yes.slice(0, 3).map(u => avatarHTML(u, 'xs')).join('')}</span>` : ''; }
+    /** (7.59) Home, for a new flat's super admin: the few steps that set it up. Goes once they're all done or it's closed. */
+    function setupSteps() {
+        const av = db.appVer && typeof db.appVer === 'object' ? db.appVer : {};
+        return [
+            ['home', 'Name the flat', !!(typeof db.flatName === 'string' && db.flatName), 'flatRename()'],
+            ['users', 'Add your housemates', houseUsers().length > 1, 'openAdmin(); openManageUsers()'],
+            ['share', 'Invite them to the app', Object.keys(av).some(u => u !== currentUser), 'openInvite()'],
+            ['card', 'Add your payment link', !!(db.payLinks && db.payLinks[currentUser]), 'setPayLink()'],
+            ['coins', 'Add the first expense', (db.expenses || []).length > 0 || (db.archives || []).length > 0, 'openQuickAdd()'],
+        ];
+    }
+    function setupKey() { return `setup_hide:${flatCode() || 'HOUSE'}`; }
+    function setupCardHTML() {
+        if (!localDbLoaded || !currentUser || !isSuper() || testMode() || (db.archives || []).length) return ''; // only while the flat is new
+        try { if (localStorage.getItem(setupKey())) return ''; } catch (e) { return ''; }
+        const steps = setupSteps(), done = steps.filter(s => s[2]).length; if (done === steps.length) return '';
+        return `<div class="since-card setup-card"><span class="ev-ic">${ico('list')}</span><div class="sc-main"><div class="sc-t">Set up your flat · ${done} of ${steps.length}</div>`
+            + steps.map(([ic, t, ok, go]) => ok ? `<div class="setup-row done"><span class="ic">${ico('check')}</span>${escapeHTML(t)}</div>`
+                : `<button class="setup-row interactive-btn" onclick="triggerHaptic(); ${go}"><span class="ic">${ico(ic)}</span>${escapeHTML(t)}<span class="ic ri-end">${ico('chev')}</span></button>`).join('')
+            + `</div><button class="sc-x interactive-btn" aria-label="Hide the setup list" onclick="triggerHaptic(); setupHide()">${ico('x')}</button></div>`;
+    }
+    function setupHide() { safeSetStorage(setupKey(), '1'); eventStripSync(); }
     /** Home: upcoming dated notes as a countdown strip under the balance card (next 60 days, soonest first) */
     function eventStripSync() {
         const el = document.getElementById('eventStrip'); if (!el) return;
         const today = isoDay(Date.now()), until = isoDay(Date.now() + 60 * 864e5);
         const list = liveNotices().filter(n => n && n.event && n.event >= today && n.event <= until).sort((a, b) => a.event < b.event ? -1 : 1).slice(0, 3);
-        const since = sinceCardHTML();
+        const since = setupCardHTML() + sinceCardHTML();
         setHTML(el, since + list.map(n => { const e = eventLeft(n.event); return `<button class="event-chip interactive-btn" onclick="triggerHaptic(); openNotices(${jsArg(n.id)})"><span class="ev-ic">${ico('calendar')}</span><span class="ev-t">${escapeHTML(n.text.split('\n')[0].slice(0, 60))}</span>${evWhoHTML(n)}<span class="ev-left${e.left === 'today' || e.left === 'tomorrow' ? ' soon' : ''}">${escapeHTML(e.left === 'today' ? 'Today' : e.left === 'tomorrow' ? 'Tomorrow' : e.left)}</span></button>`; }).join(''));
         el.style.display = list.length || since ? '' : 'none';
     }
@@ -6366,7 +6479,7 @@
     }
 
     // ---- Third column on wide computer screens: shopping list (tick, "I'll get it", quick add), notes and your settle-up total ----
-    var WIDE = window.matchMedia('(min-width: 1280px)'); // var: safe to read before this line has run
+    var WIDE = window.matchMedia('(min-width: 1280px), (min-width: 1024px) and (orientation: landscape)'); // var: safe to read before this line has run
     function renderSideCol() {
         const col = document.getElementById('sideCol'); if (!col || !WIDE || !WIDE.matches) return;
         if (!localDbLoaded || !currentUser) { col.innerHTML = `<div class="sc-card">${skelCards(2)}</div><div class="sc-card">${skelCards(2)}</div>`; return; }
@@ -6787,7 +6900,7 @@
             if (!currentUser) document.getElementById('loginOverlay').style.display = 'flex'; else { document.getElementById('loginOverlay').style.display = 'none'; document.getElementById('topUserName').innerText = currentUser; const menuUser = document.getElementById('menuUserName'); if(menuUser) menuUser.innerText = currentUser; render(); }
             if (pushLocalChanges) { setNeedsSync(true); setTimeout(() => saveData(), 50); } else { offlineActionsCount = 0; updateOfflineBadge(); }
             processUploadQueue(); refreshWebPush(); setTimeout(maybeShowNotifCard, 2500);
-            setTimeout(() => { noteMyVersion(); checkMinVersion(); }, 1500);
+            setTimeout(() => { noteMyVersion(); checkMinVersion(); checkAppUpdate(); }, 1500);
             sinceInit(); eventStripSync(); flatUiSync(); rememberFlat(); defaultFlatStart();
             try { const st = sessionStorage.getItem('start_toast'); if (st) { sessionStorage.removeItem('start_toast'); setTimeout(() => showToast(`That flat was closed. Now in <span translate="no">${escapeHTML(st)}</span>`, 3500), 300); } } catch (e) {} // (7.53: why this flat opened)
             if (linkFlat && linkFlat !== (flatCode() || 'HOUSE') && !flatLinkShown) { flatLinkShown = true; setTimeout(openFlats, 600); } // an invite to another flat
@@ -6845,6 +6958,7 @@
         if (!currentUser) return;
         const wasOpen = document.body.classList.contains('adding');
         document.body.classList.add('adding'); document.body.classList.toggle('editing', !!editingId);
+        if (catAddStale) catPillsRender('add');
         if (!wasOpen) {
             const hasNote = !!document.getElementById('groupNote').value.trim(); // a draft's note shows, an empty note field doesn't
             showNow(document.getElementById('optionsMenu'), hasNote ? 'block' : 'none'); setNoteChip(hasNote);
@@ -7495,7 +7609,7 @@
     }
     function exMatches(ex, q, sym, rate) {
         const hay = [ex.name, formatDescText(ex.desc, ex.originalSym || sym), ex.desc, money2(ex.amount * rate), String(ex.amount), formatNiceDate(ex.date || ''), (ex.involved || []).join(' ')].join(' ').toLowerCase();
-        return q.split(/\s+/).filter(Boolean).every(w => hay.includes(w));
+        return q.split(/\s+/).filter(Boolean).every(w => hay.includes(w) || nearWord(hay, w));
     }
     /** Plain text made safe for HTML, with the searched words marked */
     function hlText(text, q) {
@@ -8895,6 +9009,7 @@
     }
     function render() {
         requestAnimationFrame(() => fadeEndSync(null));
+        eventStripSync(); // (the setup list follows what's been done)
         if (localDbLoaded) { const cb = document.getElementById('calBody'), mb = document.getElementById('meterBody'); if (cb && cb.dataset.skel) renderCalendar(); if (mb && mb.dataset.skel) renderMeters(); } // were waiting for the data
         feedEventWidget(); feedNoteWidget();
         if (!L10N && !l10nFlatTried && localDbLoaded && !langPicked() && langOk(db.lang) && db.lang !== 'en') { l10nFlatTried = true; try { l10nStart(); } catch (e) {} } // the flat's language
@@ -8982,7 +9097,7 @@
             exMoreWatch();
         }
         if (selIds) selSync();
-        pillArrowsScan(); catPillsRender('add');
+        pillArrowsScan(); if (document.body.classList.contains('adding')) catPillsRender('add'); else catAddStale = true; // (drawn when the add box opens)
         if (localDbLoaded) seenExpenseIds = new Set((db.expenses || []).map(e => e.id)); // rows added after the first load slide in
 
         let totalLocal = Math.round(totalBase * rate * 100) / 100; let activeCount = Math.max(db.activeUsers.length, 1); let avgPerHead = Math.round((totalLocal / activeCount) * 100) / 100;
@@ -9351,6 +9466,27 @@
         input.value = ''; try { if (input.files && input.files.length) input.files = new DataTransfer().files; } catch (e) {}
         photoChipsSync(); updateAmtPreview(true); showToast("PHOTO REMOVED", 1200);
     }
+    /** On a computer: paste a receipt picture into the add box, or drop one on the page */
+    function attachPhotoFiles(list) {
+        const files = Array.from(list || []).filter(f => f && /^image\//.test(f.type)).slice(0, 6);
+        if (!files.length || !currentUser || editingId) return false;
+        try {
+            const input = document.getElementById('receiptInput'), dt = new DataTransfer();
+            Array.from(input.files || []).forEach(f => dt.items.add(f)); files.forEach(f => dt.items.add(f));
+            input.files = dt.files;
+        } catch (e) { showToast("COULDN'T ADD THE PHOTO", 2000); return false; }
+        openAddBox(); photoChipsSync(); updateAmtPreview(true);
+        showToast(files.length === 1 ? 'PHOTO ADDED' : `${files.length} PHOTOS ADDED`, 1800);
+        return true;
+    }
+    document.addEventListener('paste', e => {
+        const t = e.target; if (!t || (t.id !== 'amtInput' && t.id !== 'groupNote')) return;
+        const files = e.clipboardData && e.clipboardData.files;
+        if (files && files.length && attachPhotoFiles(files)) e.preventDefault();
+    });
+    const photoDropOk = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files') && currentUser && !editingId && (!navTop() || navTop() === 'addBox' || (navTop() === 'expenseOverlay' && WIDE && WIDE.matches && !navStack.length));
+    document.addEventListener('dragover', e => { if (photoDropOk(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
+    document.addEventListener('drop', e => { if (photoDropOk(e)) { e.preventDefault(); attachPhotoFiles(e.dataTransfer.files); } });
 
     async function addExpense() {
         if (isSubmitting) return; const addBtn = document.getElementById('mainAddBtn'); if(addBtn.disabled) return;
