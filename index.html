@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.55.0">
+    <meta name="app-version" content="7.56.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -838,6 +838,7 @@
         .meter-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .fl-sum { margin: 0 0 10px; padding: 14px 16px; border-radius: 18px; background: var(--accent-soft); }
         .fl-sum .card-meta { margin: 0; } .fl-sum-v { font-size: 1.35rem; font-weight: 800; margin: 2px 0; }
+        .fl-def { border: 0; background: none; padding: 6px 0 2px; min-height: 28px; color: var(--accent-strong); font: inherit; font-weight: 600; cursor: pointer; } .fl-def[aria-pressed="true"] { color: var(--success); }
         .fl-row { align-items: flex-start !important; } .fl-row .fl-next { margin-top: 3px; } .fl-new { color: var(--accent); font-weight: 700; }
         .fl-end { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; } .fl-bal:empty { display: none; }
         .fl-btns { display: flex; gap: 6px; }
@@ -1552,6 +1553,7 @@
     <div class="login-card sheet tall">
         <div class="sheet-head"><h2>Audit Trail</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeAuditLog()" data-ic="x"></button></div>
         <p class="sheet-sub">Every change anyone made, newest first.</p>
+        <div id="auditWho" class="add-chips" role="group" aria-label="Show changes by" style="padding:0 0 10px; display:none;"></div>
         <div id="auditList" class="sheet-body"></div>
     </div>
 </div>
@@ -1655,7 +1657,7 @@
                 <div class="card help-card"><span class="ri-icon" data-ic="list"></span><div><div class="card-title">Categories</div><p>The little icons on each expense come from its words: ⚡ electricity (bijli, even misspelt), 🔥 gas, 📶 internet, and 🛒 groceries for everything else. An expense with several things shows several icons. Insights shows the totals per category.</p></div></div>
                 <div class="card help-card"><span class="ri-icon" data-ic="calendar"></span><div><div class="card-title">Away dates</div><p>Settings → Away dates. Expenses in this cycle dated while you're away, split between everyone, leave you out automatically.</p></div></div>
                 <div class="card help-card"><span class="ri-icon" data-ic="search"></span><div><div class="card-title">Find anything</div><p>More → Search looks through every cycle. Tap your name at the top to see only your own expenses.</p></div></div>
-                <div class="card help-card"><span class="ri-icon" data-ic="trash"></span><div><div class="card-title">Deleted by mistake?</div><p>Ask Shahzeb: deleted expenses stay in the Recovery Vault for a while and can be brought back.</p></div></div>
+                <div class="card help-card"><span class="ri-icon" data-ic="trash"></span><div><div class="card-title">Deleted by mistake?</div><p>Ask an admin: deleted expenses stay in the Recovery Vault for a while and can be brought back.</p></div></div>
             </div>
 
             <div id="helpSettle" class="group-label">Settling up</div>
@@ -1932,7 +1934,7 @@
         <div class="group">
             <div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="coins"></span><span class="ri-label">What it does<span class="ri-sub">Splits the house bills fairly, works out who pays whom with the fewest payments, and keeps every past cycle.</span></span></div>
             <div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="shield"></span><span class="ri-label">Your data<span class="ri-sub">Kept on the house's own private server, locked with the house PIN. Backed up every night.</span></span></div>
-            <div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="refresh"></span><span class="ri-label">Updates<span class="ri-sub">The website updates by itself. On Android, install the newest app file when Shahzeb shares one.</span></span></div>
+            <div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="refresh"></span><span class="ri-label">Updates<span class="ri-sub">The website updates by itself. On Android, install the newest app file when one is shared.</span></span></div>
             <div id="aboutDevice" class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="user"></span><span class="ri-label">This phone<span id="aboutDeviceSub" class="ri-sub"></span></span></div>
         </div>
         <div class="sheet-foot"><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); closeAbout()">Done</button></div>
@@ -1974,6 +1976,11 @@
                 <span class="ri-icon" data-ic="calendar"></span><span class="ri-label">Settle by<span class="ri-sub">Past months' payments are due by this day</span></span>
                 <select id="settleBySelect" class="interactive-btn" aria-label="Day of the month payments are due" onchange="triggerHaptic(); updateSettleBy()"></select>
             </div>
+            <div id="packRow" class="row-item" style="cursor:default;">
+                <span class="ri-icon" data-ic="archive"></span><span class="ri-label">Old cycles<span class="ri-sub" id="packSub"></span></span>
+                <button id="packBtn" class="btn-pill interactive-btn" onclick="triggerHaptic(); packOld()">Pack away</button>
+            </div>
+            <div id="packList"></div>
             <button id="trashBtn" class="row-item interactive-btn" onclick="triggerHaptic(); openTrash();"><span class="ri-icon" data-ic="trash"></span><span class="ri-label">Recovery Vault<span class="ri-sub">Bring back deleted expenses</span></span><span class="ri-end" data-ic="chev"></span></button>
             <div class="row-item" style="cursor:default;">
                 <span class="ri-icon" data-ic="clock"></span><span class="ri-label">Keep deleted items for</span>
@@ -2373,7 +2380,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.55.0";
+    const APP_VERSION = "7.56.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -2447,14 +2454,33 @@
         return true;
     }
     window.addEventListener('storage', (e) => { if (e.key === 'house_flat' || e.key === null) flatMoved(); });
+    /** (7.56) With several flats: the one this phone opens in, and the one the widgets show. '' = none chosen */
+    function defaultFlat() {
+        let d = ''; try { d = localStorage.getItem('house_default') || ''; } catch (e) {}
+        return d && (savedFlats().some(f => f.code === d) || (houseKey() && d === (flatCode() || 'HOUSE'))) ? d : '';
+    }
+    function widgetsHere() { const d = defaultFlat(); return !d || d === (flatCode() || 'HOUSE'); }
+    function setDefaultFlat(code) {
+        if (defaultFlat() === code) { try { localStorage.removeItem('house_default'); } catch (e) {} } else safeSetStorage('house_default', code);
+        openFlats();
+        if (widgetsHere()) { lastWidgetSig = lastShopWidgetSig = lastNoteWidgetSig = lastEvWidgetSig = ''; updateHomeWidget(); feedShopWidget(); feedEventWidget(); feedNoteWidget(); }
+    }
+    /** A fresh start of the app opens the default flat (not a reload after switching, or an invite link) */
+    function defaultFlatStart() {
+        let first = false; try { first = !sessionStorage.getItem('flat_started'); sessionStorage.setItem('flat_started', '1'); } catch (e) {}
+        const d = defaultFlat();
+        if (!first || !d || d === (flatCode() || 'HOUSE') || linkFlat || testMode() || flatBusy()) return;
+        const f = savedFlats().find(x => x.code === d); if (f) enterFlat(f.code, f.key, f.user, f.device);
+    }
     function flatSay(id, msg, bad) { const el = document.getElementById(id); if (el) { el.textContent = msg || ''; el.classList.toggle('bad', !!bad); } }
     function openFlats() {
         if (document.activeElement) document.activeElement.blur();
         const menu = document.getElementById('sideMenu'); if (menu.classList.contains('open')) toggleMenu();
         const cur = houseKey() ? (flatCode() || 'HOUSE') : '';
         const l = savedFlats().filter(f => f.code !== cur);
-        const c = (f) => escapeHTML(f.code);
-        const row = (f, here) => `<div class="row-item fl-row" data-code="${c(f)}" style="cursor:default;"><span class="ri-icon" data-ic="home"></span><span class="ri-label"><span translate="no">${escapeHTML(f.name || f.code)}</span><span class="ri-sub">${here ? 'This flat · ' : ''}Code <span translate="no">${c(f)}</span>${f.user ? ` · <span translate="no">${escapeHTML(f.user)}</span>` : ''}<b class="fl-new"></b></span><span class="ri-sub fl-next"></span><span class="ri-sub fl-warn"></span></span><span class="fl-end"><span class="tag fl-bal"></span>${here ? '' : `<span class="fl-btns"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); flatOpen(${jsArg(f.code)})">Open</button><button class="btn-pill danger interactive-btn" aria-label="Forget this flat" onclick="triggerHaptic(); flatForget(${jsArg(f.code)})">Forget</button></span>`}</span></div>`;
+        const c = (f) => escapeHTML(f.code), def = defaultFlat(), multi = (cur ? 1 : 0) + l.length > 1;
+        const defBtn = (f) => !multi ? '' : `<span class="ri-sub"><button type="button" class="fl-def interactive-btn" aria-pressed="${def === f.code}" onclick="triggerHaptic(); setDefaultFlat(${jsArg(f.code)})">${def === f.code ? (isNativeApp() ? 'Default flat · opens first, on the widgets' : 'Default flat · opens first') : 'Make default'}</button></span>`;
+        const row = (f, here) => `<div class="row-item fl-row" data-code="${c(f)}" style="cursor:default;"><span class="ri-icon" data-ic="home"></span><span class="ri-label"><span translate="no">${escapeHTML(f.name || f.code)}</span><span class="ri-sub">${here ? 'This flat · ' : ''}Code <span translate="no">${c(f)}</span>${f.user ? ` · <span translate="no">${escapeHTML(f.user)}</span>` : ''}<b class="fl-new"></b></span><span class="ri-sub fl-next"></span><span class="ri-sub fl-warn"></span>${defBtn(f)}</span><span class="fl-end"><span class="tag fl-bal"></span>${here ? '' : `<span class="fl-btns"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); flatOpen(${jsArg(f.code)})">Open</button><button class="btn-pill danger interactive-btn" aria-label="Forget this flat" onclick="triggerHaptic(); flatForget(${jsArg(f.code)})">Forget</button></span>`}</span></div>`;
         document.getElementById('flatsList').innerHTML = (cur && l.length ? `<div id="flatsSum" class="fl-sum"><div class="card-meta">Across your ${l.length + 1} flats</div><div class="fl-sum-v">…</div><div class="card-meta fl-sum-sub"></div></div>` : '')
             + ((cur ? row({ code: cur, name: flatLabel(), user: currentUser }, true) : '') + l.map(f => row(f, false)).join('') || `<div class="row-item" style="cursor:default;"><span class="ri-label">No flats on this phone yet</span></div>`);
         fillIcons(document.getElementById('flatsList')); flatsPeekFill();
@@ -2504,7 +2530,7 @@
             try {
                 const h = { 'X-House-Key': f.key }; if (f.code !== 'HOUSE') h['X-Flat'] = f.code; if (f.device) h['X-Device-Token'] = f.device; if (f.user) h['X-House-User'] = encodeURIComponent(f.user);
                 const res = await fetch(`${API_URL}/db`, { headers: h, cache: 'no-store' });
-                if (res.status === 401) { const b = await res.json().catch(() => ({})); if (b && b.error === 'no_flat') { flatWipeHere(f.code); const r = document.querySelector(`#flatsList .fl-row[data-code="${f.code}"]`); if (r) { r.querySelector('.fl-next').textContent = 'Closed by its owner. Taken off this phone'; const bt = r.querySelector('.fl-btns'); if (bt) bt.remove(); } return; } }
+                if (res.status === 401) { const b = await res.json().catch(() => ({})); if (b && b.error === 'no_flat' && await flatGoneCheck(f.code)) { const r = document.querySelector(`#flatsList .fl-row[data-code="${f.code}"]`); if (r) { r.querySelector('.fl-next').textContent = 'Closed by its owner. Taken off this phone'; const bt = r.querySelector('.fl-btns'); if (bt) bt.remove(); } return; } }
                 warn(f.code, h);
                 if (res.ok) { const d = await res.json(); p = flatPeek(d && d.record ? d.record : d, f.user, f.seen); }
             } catch (e) { /* offline */ }
@@ -2518,6 +2544,22 @@
     }
     /** (7.53) A flat that no longer exists: off the list, and if it's the one open here, everything it left on this phone */
     let flatGoneNow = false;
+    const flatGoneAsking = new Set();
+    /** (7.55) The server said a flat doesn't exist: ask once more a moment later, and only then forget it here.
+        true = it's really gone (and has been wiped), false = it answered differently (or no connection) */
+    async function flatGoneCheck(code, msg) {
+        if (flatGoneAsking.has(code)) return false; flatGoneAsking.add(code);
+        try {
+            await new Promise(r => setTimeout(r, 1500));
+            const here = code === (flatCode() || 'HOUSE'), f = here ? null : savedFlats().find(x => x.code === code);
+            if (!here && !f) return false;
+            const h = here ? apiHeaders() : Object.assign({ 'X-House-Key': f.key, 'X-Flat': code }, f.device ? { 'X-Device-Token': f.device } : {});
+            const res = await fetch(`${API_URL}/db`, { headers: h, cache: 'no-store' });
+            if (res.status !== 401) return false;
+            const b = await res.json().catch(() => ({})); if (!b || b.error !== 'no_flat') return false;
+            flatWipeHere(code, msg); return true;
+        } catch (e) { return false; } finally { flatGoneAsking.delete(code); }
+    }
     function flatWipeHere(code, msg) {
         setSavedFlats(savedFlats().filter(x => x.code !== code));
         if (code !== (flatCode() || 'HOUSE') || flatGoneNow) return;
@@ -2777,7 +2819,7 @@
         await acctBusy(async () => {
             acctSay('Making the .zip…');
             const zip = new JSZip(); zip.file('house-data.json', JSON.stringify(data, null, 1));
-            const urls = [...new Set((JSON.stringify(data).match(/https?:\/\/[^"\s,\\]+\/r\/[^"\s,\\]+/g) || []).filter(u => !/\/delete\//.test(u) && sanitizeURL(u)))];
+            const urls = [...new Set((JSON.stringify(data).match(/https?:\/\/[^"\s,\\]+\/r\/[^"\s,\\]+/g) || []).filter(u => !/\/delete\//.test(u) && u.startsWith(API_URL + '/r/')))];
             let n = 0;
             for (let i = 0; i < urls.length; i += 8) await Promise.all(urls.slice(i, i + 8).map(async (u, j) => {
                 try { const r = await fetch(u, { mode: 'cors' }); if (r.ok) { const b = await r.blob(); zip.file(`Photos/${String(i + j + 1).padStart(4, '0')}.${b.type === 'image/png' ? 'png' : 'jpg'}`, b); n++; } } catch (e) { /* that photo is gone */ }
@@ -3559,16 +3601,28 @@
         if (menu.classList.contains('open')) toggleMenu();
         
         
-        const list = document.getElementById('auditList');
-        if (!db.auditLog || db.auditLog.length === 0) { list.innerHTML = emptyState('clipboard', 'No history recorded.'); }
-        else {
-            list.innerHTML = sectionsHTML(db.auditLog.filter(log => !log || log.kind !== 'iou' || (Array.isArray(log.who) && log.who.includes(currentUser))), log => dayHead(log.t), log => `<div class="card"><div style="display:flex; gap:10px; align-items:flex-start;">${avatarHTML(log.by, 'sm')}<div style="min-width:0; flex:1;">
-                <div class="card-text"><b>${escapeHTML(log.by)}</b> ${escapeHTML(log.act)}</div>
-                ${log.trg ? `<div class="card-meta" style="color:var(--accent-strong);">${auditTargetLabel(log.trg)}</div>` : ''}
-                <div class="card-meta">${isNaN(new Date(log.t)) ? '' : FMT_TIME.format(new Date(log.t))}</div></div></div></div>`);
-        }
+        auditWho = ''; renderAuditLog();
         document.getElementById('auditOverlay').style.display = 'flex';
     }
+    /** (7.56) Activity, optionally only one person's changes (chips at the top) */
+    let auditWho = '';
+    function renderAuditLog() {
+        const list = document.getElementById('auditList'), box = document.getElementById('auditWho');
+        const all = (Array.isArray(db.auditLog) ? db.auditLog : []).filter(log => log && typeof log === 'object' && (log.kind !== 'iou' || (Array.isArray(log.who) && log.who.includes(currentUser))));
+        const hu = houseUsers(), rank = (n) => { const i = hu.indexOf(n); return i < 0 ? 999 : i; };
+        const names = [...new Set(all.map(l => typeof l.by === 'string' ? l.by : '').filter(Boolean))].sort((x, y) => rank(x) - rank(y) || x.localeCompare(y)).slice(0, 30);
+        if (auditWho && !names.includes(auditWho)) auditWho = '';
+        const chip = (v, label) => `<button type="button" class="add-chip interactive-btn" aria-pressed="${auditWho === v}" onclick="triggerHaptic(); setAuditWho(${jsArg(v)})">${label}</button>`;
+        box.innerHTML = names.length > 1 ? chip('', 'Everyone') + names.map(n => chip(n, `<span translate="no">${escapeHTML(n)}</span>`)).join('') : '';
+        box.style.display = names.length > 1 ? '' : 'none';
+        const shown = auditWho ? all.filter(l => l.by === auditWho) : all;
+        if (!shown.length) { list.innerHTML = emptyState('clipboard', 'No history recorded.'); return; }
+        list.innerHTML = sectionsHTML(shown, log => dayHead(log.t), log => `<div class="card"><div style="display:flex; gap:10px; align-items:flex-start;">${avatarHTML(log.by, 'sm')}<div style="min-width:0; flex:1;">
+                <div class="card-text"><b>${escapeHTML(log.by)}</b> ${escapeHTML(log.act)}</div>
+                ${log.trg ? `<div class="card-meta" style="color:var(--accent-strong);">${auditTargetLabel(log.trg)}</div>` : ''}
+                <div class="card-meta">${isNaN(new Date(log.t)) ? '' : FMT_TIME.format(new Date(log.t))}</div></div></div></div>`);
+    }
+    function setAuditWho(v) { auditWho = typeof v === 'string' ? v : ''; renderAuditLog(); document.getElementById('auditList').scrollTop = 0; }
     function closeAuditLog() { 
         document.getElementById('auditOverlay').style.display = 'none';
     }
@@ -3787,7 +3841,7 @@
         document.getElementById('smartRoundingInput').checked = smartRounding();
         document.getElementById('needReceiptInput').checked = !!db.needReceipt;
         { const s = document.getElementById('settleBySelect'); s.innerHTML = `<option value="0">${l10nOrSame('Off')}</option>` + [...Array(28)].map((_, i) => `<option value="${i + 1}">${escapeHTML(l10nOrSame('{0} of the month').replace('{0}', ordinalDay(i + 1)))}</option>`).join(''); s.value = String(settleByDay()); }
-        document.getElementById('trashExpirySelect').value = trashExpiryDays.toString();
+        document.getElementById('trashExpirySelect').value = trashExpiryDays.toString(); renderPackBox();
         document.getElementById('testModeInput').checked = testMode();
         renderVersionRows();
         document.getElementById('adminOverlay').style.display = 'flex';
@@ -3829,7 +3883,7 @@
         if (updateAsked || !db.minVer || !db.minVer.v || verCmp(APP_VERSION, db.minVer.v) >= 0 || !currentUser) return;
         updateAsked = true;
         const native = isNativeApp();
-        customConfirm(`<b>Update needed</b><br><br>Shahzeb asked everyone to update to version ${escapeHTML(String(db.minVer.v))}. You're on ${APP_VERSION}.<br><br>${native ? 'Install the newest app file Shahzeb shared (or ask Shahzeb for it).' : 'Tap Confirm to load the new version now.'}`, () => { if (!native) { try { navigator.serviceWorker && navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.update())); } catch (e) {} setTimeout(() => location.reload(), 300); } });
+        customConfirm(`<b>Update needed</b><br><br>${escapeHTML(superAdmin() || 'An admin')} asked everyone to update to version ${escapeHTML(String(db.minVer.v))}. You're on ${APP_VERSION}.<br><br>${native ? `Install the newest app file (ask ${escapeHTML(superAdmin() || 'an admin')} for it).` : 'Tap Confirm to load the new version now.'}`, () => { if (!native) { try { navigator.serviceWorker && navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.update())); } catch (e) {} setTimeout(() => location.reload(), 300); } });
     }
     function closeAdmin() { document.getElementById('adminOverlay').style.display = 'none'; }
     /* ---- Away dates (db.away = [{id, who, from, to}] as YYYY-MM-DD): an expense in THIS cycle dated while someone is away,
@@ -3846,6 +3900,7 @@
             if (v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) { showToast('Pick a day', 2000); return; }
             if (!db.movedIn || typeof db.movedIn !== 'object' || Array.isArray(db.movedIn)) db.movedIn = {};
             const [y, m, d] = (v || '2000-01-01').split('-').map(Number);
+            if (v && (!db.minVer || verCmp(db.minVer.v, '7.55.0') < 0)) db.minVer = { v: '7.55.0', t: Date.now() }; // (older apps would undo it)
             if (v && v > exIsoDate({ date: db.startDate })) { db.movedIn[u] = v; logAudit(`${u} moved in on ${FMT_DM.format(new Date(y, m - 1, d))}: earlier bills this cycle aren't split with them`, null, true); }
             else { delete db.movedIn[u]; logAudit(`${u} is in every bill this cycle`, null, true); }
             executeActionWithSave(); render(); openManageUsersList();
@@ -4656,6 +4711,60 @@
         const t0 = new Date(); t0.setHours(0, 0, 0, 0); const days = Math.round((due - t0) / 864e5);
         const txt = days > 1 ? `Due in ${days} days` : days === 1 ? 'Due tomorrow' : days === 0 ? 'Due today' : `Late · was due ${FMT_DM.format(due)}`;
         return `<span class="tag${days < 0 ? ' danger' : ''} due-tag">${txt}</span>`;
+    }
+    // ---- (7.56) Pack away: cycles that ended over 2 years ago go into a file on the server and out of the data, so it
+    // stays small and quick. They can be brought back. db.packed = [{ id, n, from, to (YYYY-MM-DD), t }] ----
+    let packBusy = false;
+    function packCutoff() { const d = new Date(); d.setFullYear(d.getFullYear() - 2); return isoDay(d.getTime()); }
+    function oldCycles() { const c = packCutoff(); return (db.archives || []).filter(a => a && typeof a.end === 'string' && exIsoDate({ date: a.end }) && exIsoDate({ date: a.end }) < c); }
+    function renderPackBox() {
+        const old = oldCycles(), sub = document.getElementById('packSub'), btn = document.getElementById('packBtn'); if (!sub) return;
+        sub.textContent = old.length === 0 ? 'None ended over 2 years ago' : old.length === 1 ? '1 cycle ended over 2 years ago' : `${old.length} cycles ended over 2 years ago`;
+        btn.style.display = old.length ? '' : 'none';
+        const mon = (iso) => /^\d{4}-\d{2}-\d{2}$/.test(iso || '') ? FMT_MONTH_YEAR.format(new Date(iso + 'T12:00')) : '';
+        document.getElementById('packList').innerHTML = (Array.isArray(db.packed) ? db.packed : []).map(p => `<div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="archive"></span><span class="ri-label">${p.n === 1 ? '1 cycle packed away' : `${Number(p.n) || 0} cycles packed away`}<span class="ri-sub">${escapeHTML(mon(p.from))} – ${escapeHTML(mon(p.to))}</span></span><button class="btn-pill interactive-btn" onclick="triggerHaptic(); unpackCycles(${jsArg(p.id)})">Bring back</button></div>`).join('');
+        fillIcons(document.getElementById('packList'));
+    }
+    function packOld() {
+        if (!isOwner()) return; if (testMode()) { showToast("NOT IN TEST MODE", 2500); return; }
+        const n = oldCycles().length; if (!n) return;
+        customConfirm(`Pack away <b>${n}</b> old ${n === 1 ? 'cycle' : 'cycles'}?<br><span style="font-size:0.8rem; font-weight:500; color:var(--text-muted);">They ended over 2 years ago. They leave the app (and search and stats) and are kept in a file on the server. You can bring them back here.</span>`, () => doPack());
+    }
+    async function doPack() {
+        if (packBusy || isSyncing) { showToast("SYNCING - TRY AGAIN IN A MOMENT", 2500); return; }
+        const old = oldCycles(); if (!old.length) return; packBusy = true; showToast("PACKING...", 0);
+        try {
+            const res = await secureFetch(`${API_URL}/pack`, { method: 'POST', headers: apiHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ cycles: old }) }, 30000);
+            if (res.status === 507) { showToast("PHOTO STORAGE IS FULL - COULDN'T PACK THEM", 3500); return; }
+            const b = res.ok ? await res.json().catch(() => null) : null;
+            if (!b || typeof b.id !== 'string' || !/^[0-9a-f-]{36}$/.test(b.id)) throw new Error(String(res.status));
+            const gone = new Set(old.map(arcSig)); db.archives = (db.archives || []).filter(a => !gone.has(arcSig(a)));
+            const days = (k) => old.map(a => exIsoDate({ date: a[k] })).filter(Boolean).sort();
+            const from = days('start')[0] || '', to = days('end').pop() || '';
+            db.packed = [{ id: b.id, n: old.length, from, to, t: Date.now() }].concat(Array.isArray(db.packed) ? db.packed : []);
+            logAudit(old.length === 1 ? 'Packed away 1 old cycle' : `Packed away ${old.length} old cycles`, null, true); executeActionWithSave(); render(); renderPackBox();
+            showToast("PACKED AWAY", 2000);
+        } catch (e) { showToast("COULDN'T PACK THEM - CHECK YOUR CONNECTION", 3000); }
+        finally { packBusy = false; }
+    }
+    async function unpackCycles(id) {
+        if (!isOwner()) return; if (testMode()) { showToast("NOT IN TEST MODE", 2500); return; }
+        if (packBusy || isSyncing) { showToast("SYNCING - TRY AGAIN IN A MOMENT", 2500); return; }
+        packBusy = true; showToast("BRINGING THEM BACK...", 0);
+        try {
+            const res = await secureFetch(`${API_URL}/pack/${encodeURIComponent(id)}`, { headers: apiHeaders() }, 30000);
+            if (!res.ok) throw new Error(String(res.status));
+            const b = await res.json();
+            const cyc = (Array.isArray(b && b.cycles) ? b.cycles : []).filter(a => a && typeof a === 'object' && !Array.isArray(a) && typeof a.start === 'string' && typeof a.end === 'string');
+            const have = new Set((db.archives || []).map(arcSig)), add = cyc.filter(a => !have.has(arcSig(a)));
+            const end = (a) => exIsoDate({ date: a.end }) || '';
+            db.archives = (db.archives || []).concat(add).map((a, i) => [a, i]).sort((x, y) => (end(y[0]) > end(x[0]) ? 1 : end(y[0]) < end(x[0]) ? -1 : x[1] - y[1])).map(x => x[0]); // newest first, as always
+            db.packed = (Array.isArray(db.packed) ? db.packed : []).filter(p => p.id !== id); if (!db.packed.length) delete db.packed;
+            initializeDB();
+            logAudit(add.length === 1 ? 'Brought back 1 packed cycle' : `Brought back ${add.length} packed cycles`, null, true); executeActionWithSave(); render(); renderPackBox();
+            showToast("BROUGHT BACK", 2000);
+        } catch (e) { showToast("COULDN'T BRING THEM BACK - CHECK YOUR CONNECTION", 3000); }
+        finally { packBusy = false; }
     }
     function toggleNeedReceipt() { // (7.53) one setting for the whole house
         if (db.needReceipt) delete db.needReceipt; else db.needReceipt = true;
@@ -5784,7 +5893,7 @@
     let lastEvWidgetSig = '', lastEvWidgetT = 0, lastNoteWidgetSig = '';
     /** (7.54) The notes widget: the newest pinned note, or else the newest note */
     function feedNoteWidget() {
-        if (!isNativeApp() || typeof window.updateNoteWidget !== 'function' || !localDbLoaded || !currentUser) return;
+        if (!isNativeApp() || typeof window.updateNoteWidget !== 'function' || !localDbLoaded || !currentUser || !widgetsHere()) return;
         try {
             const list = liveNotices().filter(n => n && typeof n.text === 'string' && n.text.trim()).sort((a, b) => (b.t || 0) - (a.t || 0));
             const pick = list.find(n => n.pinned) || list[0];
@@ -5794,7 +5903,7 @@
         } catch (e) { console.warn('note widget update failed', e); }
     }
     function feedEventWidget() {
-        if (!isNativeApp() || typeof window.updateEventWidget !== 'function' || !localDbLoaded || !currentUser) return;
+        if (!isNativeApp() || typeof window.updateEventWidget !== 'function' || !localDbLoaded || !currentUser || !widgetsHere()) return;
         try {
             const all = calItems(isoDay(Date.now()), isoDay(Date.now() + 45 * 864e5)), items = [];
             Object.keys(all).sort().forEach(day => all[day].forEach(it => {
@@ -5827,13 +5936,14 @@
         try { window.updateNativeText({ text, shortcuts: [sc('add_expense', 'Add expense', 'Add an expense', 'houseexpenses://add'), sc('shopping', 'Shopping list', 'Open the shopping list', 'houseexpenses://shopping'), sc('settle', 'Settle up', 'What you owe and are owed', 'houseexpenses://settle'), sc('notices', 'Notices', 'Open the noticeboard', 'houseexpenses://notices')] }); } catch (e) { console.warn('widget text', e); }
     }
     function feedShopWidget() { // not "updateShopWidget": that is the name native-shim.js gives the bridge
-        if (!isNativeApp() || typeof window.updateShopWidget !== 'function' || !localDbLoaded) return;
+        if (!isNativeApp() || typeof window.updateShopWidget !== 'function' || !localDbLoaded || !widgetsHere()) return;
         applyWidgetTicks();
         try {
             const todo = (db.shopping || []).filter(s => !s.done && !s.na).sort((a, b) => b.t - a.t);
             const items = todo.slice(0, 12).map(s => s.text + (s.claimBy ? ` (${s.claimBy === currentUser ? l10nOrSame('you') : s.claimBy})` : ''));
             const ids = todo.slice(0, 12).map(s => shopLocked(s) ? '' : String(s.id)); // (7.53) the widget's tick: not on what someone else is getting
-            const headers = testMode() || !currentUser ? null : apiHeaders();
+            const headers = testMode() || !currentUser || !deviceToken() ? null : apiHeaders(); // (7.55: only with this phone's token: never X-Want-Device)
+            if (headers) delete headers['X-Want-Device'];
             const sig = todo.length + '|' + items.join('|') + '|' + ids.join('|') + JSON.stringify(headers); if (sig === lastShopWidgetSig && Date.now() - lastShopWidgetT < 60000) return;
             lastShopWidgetSig = sig; lastShopWidgetT = Date.now();
             window.updateShopWidget({ count: todo.length, items, ids, t: Date.now(), api: API_URL, headers });
@@ -6215,7 +6325,7 @@
     // ---- Home-screen widget (Android app): your overall balance, refreshed whenever the app redraws ----
     let lastWidgetSig = '', lastWidgetT = 0;
     function updateHomeWidget() {
-        if (!isNativeApp() || typeof window.updateWidget !== 'function' || !currentUser || !localDbLoaded) return;
+        if (!isNativeApp() || typeof window.updateWidget !== 'function' || !currentUser || !localDbLoaded || !widgetsHere()) return;
         try {
             const { fmt } = viewMoney(); const o = outstandingFor(currentUser);
             const line = l10nOrSame(Math.abs(o.total) <= 0.01 ? 'All square' : o.total < 0 ? `You owe ${fmt(-o.total)}` : `You're owed ${fmt(o.total)}`);
@@ -6488,7 +6598,7 @@
         try {
             const response = await fetch(url, { ...options, signal: controller.signal, cache: 'no-store', headers: { ...options.headers, 'Pragma': 'no-cache', 'Cache-Control': 'no-cache' } }); clearTimeout(id); noteDeviceToken(response);
             if (response.status === 401 && String(url).startsWith(API_URL)) { const b = await response.clone().json().catch(() => ({})); if (b && (b.error === 'removed' || b.error === 'expired')) { try { localStorage.removeItem('house_device'); } catch (e) {} phoneRemoved = b.error; }
-                if (b && b.error === 'no_flat' && localDbLoaded && flatCode() && flatCode() !== 'HOUSE') setTimeout(() => flatWipeHere(flatCode(), "This flat was closed by its owner. Its copy on this phone was deleted"), 0); } // (7.53)
+                if (b && b.error === 'no_flat' && localDbLoaded && flatCode() && flatCode() !== 'HOUSE') flatGoneCheck(flatCode(), "This flat was closed by its owner. Its copy on this phone was deleted"); } // (7.53; asked twice: 7.55)
             const contentType = response.headers.get("content-type"); if (contentType && contentType.indexOf("text/html") !== -1 && !url.includes('api.imgbb')) { throw new Error("CAPTIVE_PORTAL_DETECTED"); } return response;
         } catch (error) { clearTimeout(id); throw error; }
     }
@@ -6532,7 +6642,7 @@
             if (pushLocalChanges) { setNeedsSync(true); setTimeout(() => saveData(), 50); } else { offlineActionsCount = 0; updateOfflineBadge(); }
             processUploadQueue(); refreshWebPush(); setTimeout(maybeShowNotifCard, 2500);
             setTimeout(() => { noteMyVersion(); checkMinVersion(); }, 1500);
-            sinceInit(); eventStripSync(); flatUiSync(); rememberFlat();
+            sinceInit(); eventStripSync(); flatUiSync(); rememberFlat(); defaultFlatStart();
             try { const st = sessionStorage.getItem('start_toast'); if (st) { sessionStorage.removeItem('start_toast'); setTimeout(() => showToast(`That flat was closed. Now in <span translate="no">${escapeHTML(st)}</span>`, 3500), 300); } } catch (e) {} // (7.53: why this flat opened)
             if (linkFlat && linkFlat !== (flatCode() || 'HOUSE') && !flatLinkShown) { flatLinkShown = true; setTimeout(openFlats, 600); } // an invite to another flat
         } catch (e) {
@@ -6540,7 +6650,7 @@
             else if (e.message === "REMOVED") { const m = phoneGoneMsg(); phoneRemoved = false; forgetHouseKey(); showLock(m); }
             else if (e.message === "NOFLAT") { // (7.53) a flat this phone had open was closed by its owner: its copy here goes too
                 const fc = flatCode() || 'HOUSE'; let had = false; try { had = localStorage.getItem('house_db_flat') === fc || savedFlats().some(f => f.code === fc); } catch (x) {}
-                if (had && fc !== 'HOUSE') flatWipeHere(fc, "This flat was closed by its owner. Its copy on this phone was deleted");
+                if (had && fc !== 'HOUSE') { showToast("CHECKING THE FLAT...", 0); flatGoneCheck(fc, "This flat was closed by its owner. Its copy on this phone was deleted").then(gone => { if (!gone && !flatGoneNow) { showToast("OFFLINE - LOCAL MODE", 2000); loadLocalBackup(); } }); }
                 else { forgetHouseKey(); showLock("No flat has that code. Check it and try again"); } // (the code stays stored: typing another one starts clean there)
             }
             else if (e.message === "LOCKED") { showLock("Too many wrong PINs on this network. Try again in an hour"); }
@@ -7647,6 +7757,11 @@
         db.notices.forEach(n => { if (n.mute != null) { const m = rsvpClean(n.mute); if (m) { Object.keys(m).forEach(k => { if (m[k] !== 1) delete m[k]; }); n.mute = m; } else delete n.mute; } }); // muted by (name: 1)
         db.notices.forEach(n => { if (n.rsvp != null) { const r = rsvpClean(n.rsvp); if (r && n.event) n.rsvp = r; else delete n.rsvp; } if (isObj(n.poll) && n.poll.closes != null) { const c = Number(n.poll.closes); if (isFinite(c) && c > 0) n.poll.closes = c; else delete n.poll.closes; } });
         if (db.settleClaims != null) { db.settleClaims = objOr(db.settleClaims); Object.keys(db.settleClaims).forEach(k => { const c = db.settleClaims[k]; if (!isObj(c) || typeof c.by !== 'string' || !isFinite(Number(c.amt))) delete db.settleClaims[k]; else c.amt = Number(c.amt); }); }
+        if (db.packed != null) { // (7.56) cycles packed away into a file on the server
+            db.packed = items(db.packed).filter(p => isObj(p) && typeof p.id === 'string' && /^[0-9a-f-]{36}$/.test(p.id)).slice(0, 100)
+                .map(p => ({ id: p.id, n: Math.max(0, Math.floor(Number(p.n) || 0)), from: /^\d{4}-\d{2}-\d{2}$/.test(p.from) ? p.from : '', to: /^\d{4}-\d{2}-\d{2}$/.test(p.to) ? p.to : '', t: Number(p.t) || 0 }));
+            if (!db.packed.length) delete db.packed;
+        }
         db.archives = items(db.archives);
         db.archives.forEach(a => {
             a.details = items(a.details); tidy(a.details);
