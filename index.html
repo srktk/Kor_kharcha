@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.60.0">
+    <meta name="app-version" content="7.60.1">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -2443,7 +2443,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.60.0";
+    const APP_VERSION = "7.60.1";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -2460,7 +2460,22 @@
         });
     }
     function apiHeaders(extra) { const t = deviceToken(), f = flatCode(), u = typeof currentUser === 'string' && currentUser ? { 'X-House-User': encodeURIComponent(currentUser) } : {}; const nm = phoneName(); if (nm) u['X-Device-Name'] = encodeURIComponent(nm); u['X-App-Info'] = `${APP_VERSION} ${langNow()}`; return Object.assign({ 'X-House-Key': houseKey() }, f && f !== 'HOUSE' ? { 'X-Flat': f } : {}, t ? { 'X-Device-Token': t } : { 'X-Want-Device': '1' }, u, extra || {}); }
-    function noteDeviceToken(res) { try { const t = res && res.headers.get('X-Device-Token'); if (t && /^[0-9a-f]{64}$/.test(t)) localStorage.setItem('house_device', t); } catch (e) {} return res; }
+    function noteDeviceToken(res) { try { const t = res && res.headers.get('X-Device-Token'); if (t && /^[0-9a-f]{64}$/.test(t)) { localStorage.setItem('house_device', t); setTimeout(ownerPhoneMark, 0); } } catch (e) {} return res; }
+    // (7.60.1) The flat owner's own phone (signed in to Your account here) tells the server so, once per flat: the owner
+    // signs in as anyone in the flats they own, and those names picked on it never send "a phone signed in as you".
+    // Only phones that have used Your account (acct_on) load the sign-in code for this.
+    function ownerPhoneMark() {
+        try {
+            const tok = deviceToken(), k = 'owner_phone:' + (flatCode() || 'HOUSE');
+            if (!tok || !localStorage.getItem('acct_on') || testMode()) return;
+            const seen = localStorage.getItem(k) || ''; if (seen.endsWith(tok.slice(0, 12))) return; // done for this phone (or not the owner here)
+            (async () => {
+                const { auth } = await fb(); const u = auth.currentUser; if (!u) { localStorage.removeItem('acct_on'); return; }
+                const res = await secureFetch(`${API_URL}/owner-phone`, { method: 'POST', headers: apiHeaders({ Authorization: 'Bearer ' + await u.getIdToken() }) }, 10000);
+                if (res.ok) safeSetStorage(k, 'yes:' + tok.slice(0, 12)); else if (res.status === 403) safeSetStorage(k, 'no:' + tok.slice(0, 12));
+            })().catch(() => {});
+        } catch (e) {}
+    }
     // Full-screen lock: nothing in the app is usable or visible until the house PIN is accepted by the server.
     let appLocked = false;
     function forgetHouseKey() { try { localStorage.removeItem('house_key'); } catch (e) {} }
@@ -2703,6 +2718,7 @@
     }
     async function acctApi(path, body, extra) {
         const { auth } = await fb(); const u = auth.currentUser; if (!u) throw new Error('signed_out');
+        if (!localStorage.getItem('acct_on')) { safeSetStorage('acct_on', '1'); setTimeout(ownerPhoneMark, 0); } // (7.60.1) this phone uses Your account
         const res = await secureFetch(API_URL + path, { method: body ? 'POST' : 'GET', headers: Object.assign({ Authorization: 'Bearer ' + await u.getIdToken() }, body ? { 'Content-Type': 'application/json' } : {}, extra || {}), body: body ? JSON.stringify(body) : undefined }, 15000);
         const out = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error((out && out.error) || 'http_' + res.status);
@@ -2802,7 +2818,7 @@
     }
     async function acctResend() { await acctBusy(async () => { const { au, auth } = await fb(); await au.sendEmailVerification(auth.currentUser); acctSay("Sent. Check your inbox (and spam)"); }); }
     async function acctSignOut() {
-        await acctBusy(async () => { const { au, auth } = await fb(); await au.signOut(auth); try { const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication; if (P) await P.signOut(); } catch (e) {} acctSay(''); await renderAccount(); });
+        await acctBusy(async () => { const { au, auth } = await fb(); await au.signOut(auth); try { localStorage.removeItem('acct_on'); } catch (e) {} try { const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication; if (P) await P.signOut(); } catch (e) {} acctSay(''); await renderAccount(); });
     }
     /** Every password box gets an eye button to show / hide what's typed */
     function pwEyes(root) {
@@ -6900,7 +6916,7 @@
             if (!currentUser) document.getElementById('loginOverlay').style.display = 'flex'; else { document.getElementById('loginOverlay').style.display = 'none'; document.getElementById('topUserName').innerText = currentUser; const menuUser = document.getElementById('menuUserName'); if(menuUser) menuUser.innerText = currentUser; render(); }
             if (pushLocalChanges) { setNeedsSync(true); setTimeout(() => saveData(), 50); } else { offlineActionsCount = 0; updateOfflineBadge(); }
             processUploadQueue(); refreshWebPush(); setTimeout(maybeShowNotifCard, 2500);
-            setTimeout(() => { noteMyVersion(); checkMinVersion(); checkAppUpdate(); }, 1500);
+            setTimeout(() => { noteMyVersion(); checkMinVersion(); checkAppUpdate(); ownerPhoneMark(); }, 1500);
             sinceInit(); eventStripSync(); flatUiSync(); rememberFlat(); defaultFlatStart();
             try { const st = sessionStorage.getItem('start_toast'); if (st) { sessionStorage.removeItem('start_toast'); setTimeout(() => showToast(`That flat was closed. Now in <span translate="no">${escapeHTML(st)}</span>`, 3500), 300); } } catch (e) {} // (7.53: why this flat opened)
             if (linkFlat && linkFlat !== (flatCode() || 'HOUSE') && !flatLinkShown) { flatLinkShown = true; setTimeout(openFlats, 600); } // an invite to another flat
