@@ -11,16 +11,16 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.57.0">
+    <meta name="app-version" content="7.58.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
     <title>House Expenses </title>
     
     <!-- integrity = the exact file (checked against cdnjs's published hashes, Nov 2026): a changed copy is refused, not run -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoeqMV/TJlSKda6FXzoEyYGjTe+vXA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha512-XMVd28F1oH/O71fzwBnV7HucLxVwtxf26XV8P4wPk26EDxuGZ91N8bsOttmnomcCD3CS5ZMRL50H0GgOHvegtg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoeqMV/TJlSKda6FXzoEyYGjTe+vXA==" crossorigin="anonymous" referrerpolicy="no-referrer" async></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer" async></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha512-XMVd28F1oH/O71fzwBnV7HucLxVwtxf26XV8P4wPk26EDxuGZ91N8bsOttmnomcCD3CS5ZMRL50H0GgOHvegtg==" crossorigin="anonymous" referrerpolicy="no-referrer" async></script>
     
     <script>
         const themeQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -59,6 +59,18 @@
             if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#000000' : '#f2f4f7');
             document.querySelectorAll('[data-theme-mode]').forEach((b) => b.classList.toggle('active', b.dataset.themeMode === mode));
             const st = document.getElementById('themeState'); if (st) st.innerText = { system: 'System', light: 'Light', dark: 'Dark' }[mode];
+            feedWidgetLook();
+        }
+        // The Android widgets wear the same theme and accent colour (asked after the page has its colours)
+        let widgetLookSig = '';
+        function feedWidgetLook() {
+            setTimeout(() => {
+                if (typeof window.updateWidgetLook !== 'function') return;
+                const root = document.documentElement, c = document.createElement('canvas').getContext('2d');
+                c.fillStyle = '#2dd4bf'; c.fillStyle = getComputedStyle(root).getPropertyValue('--accent').trim();
+                const d = { dark: root.getAttribute('data-theme') === 'dark', accent: /^#[0-9a-f]{6}$/i.test(c.fillStyle) ? c.fillStyle : '#2dd4bf' };
+                const sig = d.dark + d.accent; if (sig !== widgetLookSig) { widgetLookSig = sig; window.updateWidgetLook(d); }
+            }, 0);
         }
         applyTheme();
         themeQuery.addEventListener('change', applyTheme);
@@ -760,7 +772,7 @@
         .sheet-foot > * { flex: 1; }
         /* A pop-up's buttons stay at its bottom edge while the rest scrolls: with the keyboard up the pop-up is short, and
            Cancel / Add had scrolled out of sight under it */
-        .sheet-overlay:not(.dock) > .login-card.sheet > .sheet-foot:last-child { position: sticky; bottom: calc(-18px - env(safe-area-inset-bottom)); z-index: 3; background: var(--surface);
+        .sheet-overlay:not(.dock) > .login-card.sheet > .sheet-foot:last-child, #historyList > .sheet-foot:last-child { position: sticky; bottom: calc(-18px - env(safe-area-inset-bottom)); z-index: 3; background: var(--surface);
             margin: 14px -18px calc(-18px - env(safe-area-inset-bottom)); padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); }
         .chat-btn.primary.is-close { background: var(--surface-2); color: var(--text-muted); box-shadow: none; }
         .chat-btn.is-close svg { width: 20px; height: 20px; }
@@ -770,6 +782,8 @@
         .card-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
         .card-title { font-size: 0.93rem; font-weight: 600; color: var(--text-main); line-height: 1.4; word-break: break-word; overflow-wrap: anywhere; }
         .card-text { font-size: 0.88rem; color: var(--text-main); line-height: 1.5; word-break: break-word; overflow-wrap: anywhere; }
+        .card-text.folded { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden; }
+        .note-more { margin-top: 4px; font-size: 0.82rem; }
         .card-meta { font-size: 0.75rem; color: var(--text-muted); margin-top: 3px; line-height: 1.4; }
         .card-amt { font-size: 1rem; font-weight: 700; color: var(--text-main); font-variant-numeric: tabular-nums; white-space: nowrap; }
         .card-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
@@ -936,6 +950,18 @@
         #syncWrap.unsaved { display: block; }
         @media (hover: hover) and (pointer: fine) { #syncWrap { display: block; } }
 
+        /* ---- Small tablets (and big phones on their side): balances and settle up on the left, the expense list beside
+           them; the long lists get wider sheets ---- */
+        @media (min-width: 700px) and (max-width: 959px) {
+            .wrapper { max-width: 940px; display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); grid-template-rows: auto auto auto auto auto 1fr; column-gap: 16px; align-items: start; }
+            .wrapper > #topNav { grid-column: 1 / -1; grid-row: 1; }
+            #heroSection { grid-column: 1; grid-row: 2; }
+            #eventStrip { grid-column: 1; grid-row: 3; }
+            #settlementsWrapper { grid-column: 1; grid-row: 4; }
+            #pastLink { grid-column: 1; grid-row: 5; }
+            #currentExpensesWrapper { grid-column: 2; grid-row: 2 / 7; margin-top: 6px; }
+            .sheet-overlay:not(.dock) > .login-card.sheet.tall { max-width: 640px !important; }
+        }
         /* ---- Computer / tablet: two columns, sheets as centred cards ---- */
         @media (min-width: 960px) {
             .wrapper { max-width: 1100px; display: grid; grid-template-columns: minmax(0, 430px) minmax(0, 1fr); grid-template-rows: auto auto auto auto auto 1fr; align-items: start; padding-bottom: calc(var(--tabbar-h) + 48px); }
@@ -1660,7 +1686,7 @@
                 <div class="card help-card"><span class="ri-icon" data-ic="swipe"></span><div><div class="card-title">Hold an expense</div><p>Press and hold one (right-click on a computer) for Share, Add again, Edit, Delete or Select many. Tap one to see its details, receipts and edit history.</p></div></div>
                 <div class="card help-card"><span class="ri-icon" data-ic="hash"></span><div><div class="card-title">Hashtag bills</div><p>Put a tag like <b>#rent</b> in an expense to keep it in its own pot with its own split. Tap the tag on the balance card to see only that bill.</p></div></div>
                 <div class="card help-card"><span class="ri-icon" data-ic="list"></span><div><div class="card-title">Categories</div><p>The little icons on each expense come from its words: ⚡ electricity (bijli, even misspelt), 🔥 gas, 📶 internet, and 🛒 groceries for everything else. An expense with several things shows several icons. Insights shows the totals per category.</p></div></div>
-                <div class="card help-card"><span class="ri-icon" data-ic="calendar"></span><div><div class="card-title">Away dates</div><p>Settings → Away dates. Expenses in this cycle dated while you're away, split between everyone, leave you out automatically.</p></div></div>
+                <div class="card help-card"><span class="ri-icon" data-ic="calendar"></span><div><div class="card-title">Away dates</div><p>Settings → You → Away dates. Expenses in this cycle dated while you're away, split between everyone, leave you out automatically.</p></div></div>
                 <div class="card help-card"><span class="ri-icon" data-ic="search"></span><div><div class="card-title">Find anything</div><p>More → Search looks through every cycle. Tap your name at the top to see only your own expenses.</p></div></div>
                 <div class="card help-card"><span class="ri-icon" data-ic="trash"></span><div><div class="card-title">Deleted by mistake?</div><p>Ask an admin: deleted expenses stay in the Recovery Vault for a while and can be brought back.</p></div></div>
             </div>
@@ -1697,7 +1723,7 @@
             <div class="stack">
                 <div class="card help-card"><span class="ri-icon" data-ic="user"></span><div><div class="card-title">Your photo and profile</div><p>Tap your picture in More to change your photo or open your profile. Tap your name to go straight to your profile.</p></div></div>
                 <div class="card help-card"><span class="ri-icon" data-ic="bell"></span><div><div class="card-title">Notifications</div><p>The bell shows what changed; tap an item to go to it. Settings → What Notifies Me chooses which changes reach your phone. With phone notifications off, Home shows a "Since you last opened" card instead.</p></div></div>
-                <div class="card help-card"><span class="ri-icon" data-ic="card"></span><div><div class="card-title">Your payment link</div><p>Settings → My Payment Link: add your Monzo or PayPal link so the Pay button takes people straight there.</p></div></div>
+                <div class="card help-card"><span class="ri-icon" data-ic="card"></span><div><div class="card-title">Your payment link</div><p>Settings → You → My Payment Link: add your Monzo or PayPal link so the Pay button takes people straight there.</p></div></div>
                 <div class="card help-card"><span class="ri-icon" data-ic="palette"></span><div><div class="card-title">Make it yours</div><p>Settings → Display: theme, text size, accent colour and which currency amounts are shown in. These only change your phone.</p></div></div>
                 <div class="card help-card"><span class="ri-icon" data-ic="shield"></span><div><div class="card-title">Admins</div><p>Admins have Settings → Admin Panel (housemates, Recovery Vault, backups, test mode). The super admin makes other admins and can hand the role on; only the super admin can rename or remove an admin.</p></div></div>
                 <div class="card help-card"><span class="ri-icon" data-ic="logout"></span><div><div class="card-title">Switch user</div><p>More → Switch User if someone else uses this phone. More → About app shows the version you're on.</p></div></div>
@@ -1759,15 +1785,44 @@
     <div class="login-card sheet">
         <div class="sheet-head"><h2>Settings</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeSettings()" data-ic="x"></button></div>
 
-        <div class="group-label">Flat</div>
+        <div class="group">
+            <button class="row-item interactive-btn" onclick="triggerHaptic(); openSetFlat();"><span class="ri-icon" data-ic="home"></span><span class="ri-label">Flat<span class="ri-sub">Name, code, owner account, your flats</span></span><span class="ri-end" data-ic="chev"></span></button>
+            <button class="row-item interactive-btn" onclick="triggerHaptic(); openSetDisplay();"><span class="ri-icon" data-ic="palette"></span><span class="ri-label">Display<span class="ri-sub">Theme, language, text size, colour, currency</span></span><span class="ri-end" data-ic="chev"></span></button>
+            <button class="row-item interactive-btn" onclick="triggerHaptic(); openSetYou();"><span class="ri-icon" data-ic="user"></span><span class="ri-label">You<span class="ri-sub">Photo, away dates, payment link</span></span><span class="ri-end" data-ic="chev"></span></button>
+            <button class="row-item interactive-btn" onclick="triggerHaptic(); openNotifPrefs();"><span class="ri-icon" data-ic="bell"></span><span class="ri-label">What Notifies Me</span><span class="ri-end" data-ic="chev"></span></button>
+        </div>
+
+
+        <div id="adminGroup" style="display:none;"><div class="group-label">Admin</div>
+        <div class="group">
+            <button id="adminBtn" class="row-item interactive-btn" style="display:none;" onclick="triggerHaptic(); openAdmin();"><span class="ri-icon" data-ic="shield"></span><span class="ri-label">Admin Panel<span class="ri-sub">Owner-only settings and tools</span></span><span class="ri-end" data-ic="chev"></span></button>
+        </div></div>
+
+        <div class="group-label">Export</div>
+        <div class="group">
+            <button class="row-item interactive-btn" onclick="triggerHaptic(); openExport();"><span class="ri-icon" data-ic="download"></span><span class="ri-label">Export<span class="ri-sub">PDF, Excel, CSV and receipt photos</span></span><span class="ri-end" data-ic="chev"></span></button>
+        </div>
+
+        <div class="sheet-foot"><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); closeSettings()">Done</button></div>
+    </div>
+</div>
+
+<div id="setFlatOverlay" class="sheet-overlay" style="display:none;">
+    <div class="login-card sheet">
+        <div class="sheet-head"><h2>Flat</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeSetFlat()" data-ic="x"></button></div>
         <div class="group">
             <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); flatRename(); event.preventDefault();"><span class="ri-icon" data-ic="home"></span><span class="ri-label">Flat name<span id="setFlatName" class="ri-sub"></span></span></a>
             <div class="row-item" style="cursor:default;"><span class="ri-icon" data-ic="lock"></span><span class="ri-label">Flat code<span class="ri-sub">Housemates type it with the password</span></span><span id="setFlatCode" translate="no" class="acct-row-code"></span><button class="btn-pill interactive-btn" onclick="triggerHaptic(); copyFlatCode()">Copy</button></div>
             <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openAccount(); event.preventDefault();"><span class="ri-icon" data-ic="shield"></span><span class="ri-label">Flat owner<span class="ri-sub">Change the password, start a flat, approve friends</span></span></a>
             <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openFlats(); event.preventDefault();"><span class="ri-icon" data-ic="swap"></span><span class="ri-label">Switch or join a flat</span></a>
         </div>
+        <div class="sheet-foot"><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); closeSetFlat()">Done</button></div>
+    </div>
+</div>
 
-        <div class="group-label">Display</div>
+<div id="setDisplayOverlay" class="sheet-overlay" style="display:none;">
+    <div class="login-card sheet">
+        <div class="sheet-head"><h2>Display</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeSetDisplay()" data-ic="x"></button></div>
         <div class="group">
             <div class="row-item" style="cursor:default; flex-wrap:wrap;">
                 <span class="ri-icon" data-ic="moon"></span><span class="ri-label">Theme<span class="ri-sub">System follows your phone's dark mode</span></span>
@@ -1801,26 +1856,19 @@
                 </select>
             </div>
         </div>
+        <div class="sheet-foot"><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); closeSetDisplay()">Done</button></div>
+    </div>
+</div>
 
-        <div class="group-label">You</div>
+<div id="setYouOverlay" class="sheet-overlay" style="display:none;">
+    <div class="login-card sheet">
+        <div class="sheet-head"><h2>You</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeSetYou()" data-ic="x"></button></div>
         <div class="group">
             <button class="row-item interactive-btn" onclick="triggerHaptic(); openPhoto();"><span class="ri-icon" data-ic="user"></span><span class="ri-label">My Photo<span class="ri-sub">Shown next to your name</span></span><span id="myPhotoState" class="ri-end"></span><span class="ri-end" data-ic="chev"></span></button>
             <button class="row-item interactive-btn" onclick="triggerHaptic(); openAway();"><span class="ri-icon" data-ic="calendar"></span><span class="ri-label">Away dates<span class="ri-sub">Left out of splits while you're away</span></span><span class="ri-end" data-ic="chev"></span></button>
             <button class="row-item interactive-btn" onclick="triggerHaptic(); setPayLink();"><span class="ri-icon" data-ic="card"></span><span class="ri-label">My Payment Link<span class="ri-sub">Monzo or PayPal link for the Pay button</span></span><span class="ri-end" data-ic="chev"></span></button>
-            <button class="row-item interactive-btn" onclick="triggerHaptic(); openNotifPrefs();"><span class="ri-icon" data-ic="bell"></span><span class="ri-label">What Notifies Me</span><span class="ri-end" data-ic="chev"></span></button>
         </div>
-
-        <div id="adminGroup" style="display:none;"><div class="group-label">Admin</div>
-        <div class="group">
-            <button id="adminBtn" class="row-item interactive-btn" style="display:none;" onclick="triggerHaptic(); openAdmin();"><span class="ri-icon" data-ic="shield"></span><span class="ri-label">Admin Panel<span class="ri-sub">Owner-only settings and tools</span></span><span class="ri-end" data-ic="chev"></span></button>
-        </div></div>
-
-        <div class="group-label">Export</div>
-        <div class="group">
-            <button class="row-item interactive-btn" onclick="triggerHaptic(); openExport();"><span class="ri-icon" data-ic="download"></span><span class="ri-label">Export<span class="ri-sub">PDF, Excel, CSV and receipt photos</span></span><span class="ri-end" data-ic="chev"></span></button>
-        </div>
-
-        <div class="sheet-foot"><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); closeSettings()">Done</button></div>
+        <div class="sheet-foot"><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); closeSetYou()">Done</button></div>
     </div>
 </div>
 
@@ -1953,22 +2001,14 @@
 <div id="adminOverlay" class="sheet-overlay" style="display:none;">
     <div class="login-card sheet">
         <div class="sheet-head"><h2>Admin Panel</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeAdmin()" data-ic="x"></button></div>
-        <div class="group-label">Test</div>
+        <div class="group-label">People</div>
         <div class="group">
-            <div class="row-item interactive-btn" onclick="triggerHaptic(); testMode() ? stopTestMode() : startTestMode()">
-                <span class="ri-icon" data-ic="flask"></span><span class="ri-label">Test mode<span class="ri-sub">Try anything on this phone only: nothing is saved and nobody is notified</span></span>
-                <span class="toggle-switch"><input type="checkbox" aria-label="Test mode" id="testModeInput" style="pointer-events:none;"><span class="toggle-slider" style="pointer-events:none;"></span></span>
-            </div>
-            <button class="row-item interactive-btn" onclick="triggerHaptic(); startTestMode(true)"><span class="ri-icon" data-ic="home"></span><span class="ri-label">Try a demo house<span class="ri-sub">Test mode with made-up expenses, notes and IOUs instead of the real data</span></span><span class="ri-end" data-ic="chev"></span></button>
-        </div>
-        <div class="group-label">App versions</div>
-        <div class="group">
+            <button class="row-item interactive-btn" onclick="triggerHaptic(); openManageUsers();"><span class="ri-icon" data-ic="users"></span><span class="ri-label">Manage Housemates<span class="ri-sub">Add, rename, remove; admins</span></span><span class="ri-end" data-ic="chev"></span></button>
             <div id="versionRows"></div>
             <button class="row-item interactive-btn" onclick="triggerHaptic(); askUpdate()"><span class="ri-icon" data-ic="refresh"></span><span class="ri-label">Ask everyone to update<span class="ri-sub" id="minVerSub">Anyone on an older version gets an "Update now" message</span></span><span class="ri-end" data-ic="chev"></span></button>
         </div>
-        <div class="group-label">House</div>
+        <div class="group-label">Money</div>
         <div class="group">
-            <button class="row-item interactive-btn" onclick="triggerHaptic(); openManageUsers();"><span class="ri-icon" data-ic="users"></span><span class="ri-label">Manage Housemates<span class="ri-sub">Add, rename, remove; admins</span></span><span class="ri-end" data-ic="chev"></span></button>
             <div id="smartRoundingContainer" class="row-item interactive-btn" onclick="triggerHaptic(); toggleSmartRounding()">
                 <span class="ri-icon" data-ic="coins"></span><span class="ri-label">Smart rounding<span class="ri-sub">Round settle-up amounts to 10p, for the whole house</span></span>
                 <span class="toggle-switch"><input type="checkbox" aria-label="Toggle Smart Rounding" id="smartRoundingInput" style="pointer-events:none;"><span class="toggle-slider" style="pointer-events:none;"></span></span>
@@ -1981,6 +2021,9 @@
                 <span class="ri-icon" data-ic="calendar"></span><span class="ri-label">Settle by<span class="ri-sub">Past months' payments are due by this day</span></span>
                 <select id="settleBySelect" class="interactive-btn" aria-label="Day of the month payments are due" onchange="triggerHaptic(); updateSettleBy()"></select>
             </div>
+        </div>
+        <div class="group-label">Data</div>
+        <div class="group">
             <div id="packRow" class="row-item" style="cursor:default;">
                 <span class="ri-icon" data-ic="archive"></span><span class="ri-label">Old cycles<span class="ri-sub" id="packSub"></span></span>
                 <button id="packBtn" class="btn-pill interactive-btn" onclick="triggerHaptic(); packOld()">Pack away</button>
@@ -1996,6 +2039,14 @@
                 </select>
             </div>
             <button id="restoreBtn" class="row-item interactive-btn" onclick="triggerHaptic(); openRestore();"><span class="ri-icon" data-ic="restore"></span><span class="ri-label">Restore Backup<span class="ri-sub">Put all house data back to an earlier point</span></span><span class="ri-end" data-ic="chev"></span></button>
+        </div>
+        <div class="group-label">Test</div>
+        <div class="group">
+            <div class="row-item interactive-btn" onclick="triggerHaptic(); testMode() ? stopTestMode() : startTestMode()">
+                <span class="ri-icon" data-ic="flask"></span><span class="ri-label">Test mode<span class="ri-sub">Try anything on this phone only: nothing is saved and nobody is notified</span></span>
+                <span class="toggle-switch"><input type="checkbox" aria-label="Test mode" id="testModeInput" style="pointer-events:none;"><span class="toggle-slider" style="pointer-events:none;"></span></span>
+            </div>
+            <button class="row-item interactive-btn" onclick="triggerHaptic(); startTestMode(true)"><span class="ri-icon" data-ic="home"></span><span class="ri-label">Try a demo house<span class="ri-sub">Test mode with made-up expenses, notes and IOUs instead of the real data</span></span><span class="ri-end" data-ic="chev"></span></button>
         </div>
         <div id="healthCard">
             <div class="group-label" style="display:flex; justify-content:space-between; align-items:center;">System Health <button class="link-btn interactive-btn" style="text-transform:none; letter-spacing:0; font-size:0.78rem;" onclick="triggerHaptic(); loadHealth()">Refresh</button></div>
@@ -2396,7 +2447,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.57.0";
+    const APP_VERSION = "7.58.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -3315,13 +3366,13 @@
     // and remembers it; Back (phone button / gesture) or the ✕ then returns to it, with its scroll position, instead of home.
     // One history entry ({nav:true}) sits above the page while anything is open, so Back on the home screen leaves the app.
     const NAV_SHEETS = { // sheet id → its close function, topmost first (historyOverlay sits above the others)
-        tourOverlay: 'closeTour', printOverlay: 'closePrintPage', cropOverlay: 'closeCrop', accountOverlay: 'closeAccount', flatsOverlay: 'closeFlats', calAddOverlay: 'closeCalForm', autoFormOverlay: 'closeAutoForm', historyOverlay: 'closeHistory', photoOverlay: 'closePhoto', expenseOverlay: 'closeExpense', inboxOverlay: 'closeInbox', restoreOverlay: 'closeRestore', trashOverlay: 'closeTrash', manageUsersOverlay: 'closeManageUsers', adminOverlay: 'closeAdmin', aboutOverlay: 'closeAbout', inviteOverlay: 'closeInvite', calendarOverlay: 'closeCalendar', meterOverlay: 'closeMeters', exFilterOverlay: 'closeExFilter', autoOverlay: 'closeAuto', settingsOverlay: 'closeSettings',
+        tourOverlay: 'closeTour', printOverlay: 'closePrintPage', cropOverlay: 'closeCrop', accountOverlay: 'closeAccount', flatsOverlay: 'closeFlats', calAddOverlay: 'closeCalForm', autoFormOverlay: 'closeAutoForm', historyOverlay: 'closeHistory', photoOverlay: 'closePhoto', expenseOverlay: 'closeExpense', inboxOverlay: 'closeInbox', restoreOverlay: 'closeRestore', trashOverlay: 'closeTrash', manageUsersOverlay: 'closeManageUsers', adminOverlay: 'closeAdmin', aboutOverlay: 'closeAbout', inviteOverlay: 'closeInvite', calendarOverlay: 'closeCalendar', meterOverlay: 'closeMeters', exFilterOverlay: 'closeExFilter', autoOverlay: 'closeAuto', setFlatOverlay: 'closeSetFlat', setDisplayOverlay: 'closeSetDisplay', setYouOverlay: 'closeSetYou', settingsOverlay: 'closeSettings',
         helpOverlay: 'closeHelp', shoppingOverlay: 'closeShopping', noticeOverlay: 'closeNotices',
         insightsOverlay: 'closeInsights', searchOverlay: 'closeSearch', auditOverlay: 'closeAuditLog', pastOverlay: 'closePast', debtsOverlay: 'closeDebts' };
-    const NAV_OPENERS = { openTour: 'tourOverlay', openPrintPage: 'printOverlay', openMeters: 'meterOverlay', openCrop: 'cropOverlay', openHelp: 'helpOverlay', openAuditLog: 'auditOverlay', openSettings: 'settingsOverlay', openTrash: 'trashOverlay',
+    const NAV_OPENERS = { openTour: 'tourOverlay', openPrintPage: 'printOverlay', openMeters: 'meterOverlay', openCrop: 'cropOverlay', openHelp: 'helpOverlay', openAuditLog: 'auditOverlay', openSettings: 'settingsOverlay', openSetFlat: 'setFlatOverlay', openSetDisplay: 'setDisplayOverlay', openSetYou: 'setYouOverlay', openTrash: 'trashOverlay',
         openSearch: 'searchOverlay', openInsights: 'insightsOverlay', openNotices: 'noticeOverlay', openShopping: 'shoppingOverlay',
         openRestore: 'restoreOverlay', openManageUsers: 'manageUsersOverlay', showEditHistory: 'historyOverlay', openNotifPrefs: 'historyOverlay',
-        showMoveOut: 'historyOverlay', removeChoice: 'historyOverlay', showProfile: 'historyOverlay', openExport: 'historyOverlay', iouNew: 'historyOverlay', showHealthProblems: 'historyOverlay', openPhotoClear: 'historyOverlay', openExpense: 'expenseOverlay', openPast: 'pastOverlay', openInbox: 'inboxOverlay', startExpenseEdit: 'expenseOverlay', openPhoto: 'photoOverlay', openDebts: 'debtsOverlay', openAdmin: 'adminOverlay', openAbout: 'aboutOverlay', openInvite: 'inviteOverlay', openAccount: 'accountOverlay', openFlats: 'flatsOverlay', openCalendar: 'calendarOverlay', calFormOpen: 'calAddOverlay', openAutoForm: 'autoFormOverlay', openExFilter: 'exFilterOverlay', openAuto: 'autoOverlay', openAway: 'historyOverlay', openRecap: 'historyOverlay', showCategoryExpenses: 'historyOverlay' };
+        showMoveOut: 'historyOverlay', removeChoice: 'historyOverlay', showProfile: 'historyOverlay', openExport: 'historyOverlay', iouNew: 'historyOverlay', showHealthProblems: 'historyOverlay', showAppErrors: 'historyOverlay', openPhotoClear: 'historyOverlay', openExpense: 'expenseOverlay', openPast: 'pastOverlay', openInbox: 'inboxOverlay', startExpenseEdit: 'expenseOverlay', openPhoto: 'photoOverlay', openDebts: 'debtsOverlay', openAdmin: 'adminOverlay', openAbout: 'aboutOverlay', openInvite: 'inviteOverlay', openAccount: 'accountOverlay', openFlats: 'flatsOverlay', openCalendar: 'calendarOverlay', calFormOpen: 'calAddOverlay', openAutoForm: 'autoFormOverlay', openExFilter: 'exFilterOverlay', openAuto: 'autoOverlay', openAway: 'historyOverlay', openRecap: 'historyOverlay', showCategoryExpenses: 'historyOverlay' };
     const NAV_DIALOGS = { reactPicker: 'reactPickerClose', promptOverlay: 'closePrompt', confirmOverlay: 'closeConfirm', lightboxOverlay: 'closeLightbox', ctxOverlay: 'closeCtx' };
     let navStack = []; // [{ id: sheet id or 'menu', child: the screen opened from it, scrolls: [[element, scrollTop]] }]
     let navBusy = false, navUserBack = false, navClickAttr = '';
@@ -3555,7 +3606,34 @@
         }
     });
 
+    // Unexpected errors are kept (a few per run, queued while offline) and sent to the flat's server, where admins can
+    // read them under Admin Panel > System Health. Network hiccups are not errors worth keeping.
+    const errSeen = new Set(); let errTimer = null;
+    function errQueue() { try { const q = JSON.parse(localStorage.getItem('err_queue') || '[]'); return Array.isArray(q) ? q : []; } catch (e) { return []; } }
+    function noteError(m) {
+        try {
+            if (testMode()) return;
+            m = String(m || '').slice(0, 250);
+            if (!m || /failed to fetch|networkerror|aborterror|load failed|network ?request|timed? ?out/i.test(m) || errSeen.has(m) || errSeen.size >= 5) return;
+            errSeen.add(m);
+            safeSetStorage('err_queue', JSON.stringify(errQueue().concat({ t: Date.now(), m, v: APP_VERSION, u: currentUser || '', app: isNativeApp() ? 'android' : 'web', f: flatCode() || 'HOUSE' }).slice(-5)));
+            clearTimeout(errTimer); errTimer = setTimeout(sendErrors, 3000);
+        } catch (e) { /* the error log must never cause one */ }
+    }
+    async function sendErrors() {
+        try {
+            if (testMode() || !houseKey()) return;
+            const here = flatCode() || 'HOUSE', items = errQueue().filter(e => e && e.f === here);
+            if (!items.length) return;
+            const res = await secureFetch(`${API_URL}/errlog`, { method: 'POST', headers: apiHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ items }) }, 8000);
+            if (res.ok) safeSetStorage('err_queue', JSON.stringify(errQueue().filter(e => !items.some(x => x.t === e.t && x.m === e.m))));
+        } catch (e) { /* next time */ }
+    }
+    setTimeout(sendErrors, 9000);
+
     window.onerror = function(message, source, lineno, colno, error) {
+        const at = error && /\bat (?:async )?([\w$.]+) \(/.exec(String(error.stack || '')); // the function's name still helps in the app's compacted page
+        noteError(`${message}${at ? ` in ${at[1]}` : ''}${lineno ? ` (line ${lineno})` : ''}`);
         showToast("System recovered from an unexpected error.", 4000);
         isSubmitting = false;
         if(document.getElementById('mainAddBtn')) {
@@ -3571,6 +3649,7 @@
     };
     
     window.addEventListener('unhandledrejection', function(event) {
+        const why = event && event.reason; if (why && why.name !== 'AbortError') noteError(`${why.name || 'Rejected'}: ${why.message || why}`);
         showToast("Network sync recovered.", 3000);
         isSubmitting = false;
         isProcessingQueue = false;
@@ -4626,6 +4705,8 @@
             html += healthRow(age(s.lastBackup) > 36 ? 'warn' : 'ok', 'Daily backup', dayLabel(s.lastBackup));
             html += healthRow(age(s.lastR2Backup) > 36 ? 'warn' : 'ok', 'Backup copy (R2)', dayLabel(s.lastR2Backup));
             html += healthRow(s.problems24h ? 'bad' : 'ok', 'Problems (24 h)', s.problems24h ? `${s.problems24h} · View` : 'None', s.problems24h ? 'triggerHaptic(); showHealthProblems()' : '');
+            { const n = Array.isArray(s.appErrors) ? s.appErrors.length : 0;
+              html += healthRow(n ? 'warn' : 'ok', 'App errors on phones (14 days)', n ? `${n} · View` : 'None', n ? 'triggerHaptic(); showAppErrors()' : ''); }
             if (s.dbBytes) {
                 const frac = s.dbBytes / s.dbCap; const perCycle = 8500; // ~8.5 KB per monthly cycle (Nov 2026)
                 const years = Math.max(0, (s.dbCap * 0.9 - s.dbBytes) / perCycle / 12);
@@ -4699,7 +4780,21 @@
             + (lastHealth.problems24h > lastHealth.problems.length ? `<div class="card-meta" style="text-align:center;">Showing the latest ${lastHealth.problems.length} of ${lastHealth.problems24h}</div>` : '');
         document.getElementById('historyOverlay').style.display = 'flex';
     }
+    function showAppErrors() {
+        const list = lastHealth && Array.isArray(lastHealth.appErrors) ? lastHealth.appErrors : [];
+        if (!list.length) return;
+        document.getElementById('historyOverlay').querySelector('h2').innerText = 'App errors';
+        document.getElementById('historyList').innerHTML = list.map(e => `<div class="card"><div class="card-meta" style="margin:0 0 3px;" translate="no">${escapeHTML(e.user || '?')} · ${escapeHTML(e.v || '?')} · ${e.app === 'android' ? 'app' : 'web'} · ${Number(e.t) > 0 ? escapeHTML(FMT_DM.format(new Date(Number(e.t)))) : ''}</div><div class="card-text" translate="no">${escapeHTML(e.text || '')}</div></div>`).join('');
+        document.getElementById('historyOverlay').style.display = 'flex';
+    }
     function closeSettings() { document.getElementById('settingsOverlay').style.display = 'none'; }
+    // Settings' short pages: each is its own sheet, so Back returns to Settings
+    function openSetFlat() { flatUiSync(); document.getElementById('setFlatOverlay').style.display = 'flex'; }
+    function openSetDisplay() { document.getElementById('setDisplayOverlay').style.display = 'flex'; }
+    function openSetYou() { document.getElementById('setYouOverlay').style.display = 'flex'; }
+    function closeSetFlat() { document.getElementById('setFlatOverlay').style.display = 'none'; }
+    function closeSetDisplay() { document.getElementById('setDisplayOverlay').style.display = 'none'; }
+    function closeSetYou() { document.getElementById('setYouOverlay').style.display = 'none'; }
 
     function toggleSwipeSetting() { swipeActionsEnabled = !swipeActionsEnabled; document.getElementById('swipeToggleInput').checked = swipeActionsEnabled; safeSetStorage('house_swipe_actions', swipeActionsEnabled); render(); }
     function toggleSmartRounding() {
@@ -5397,7 +5492,7 @@
         const loginOpen = document.getElementById('loginOverlay').style.display === 'flex';
         if (appLocked || !currentUser || loginOpen || isSyncing || !localDbLoaded) { pendingQuickAdd = true; return; } // run after first sync / unlock / user pick
         pendingQuickAdd = false;
-        ['searchOverlay', 'insightsOverlay', 'historyOverlay', 'settingsOverlay', 'auditOverlay', 'trashOverlay', 'noticeOverlay', 'shoppingOverlay'].forEach(id => { const el = document.getElementById(id); if (el && el.style.display === 'flex') el.style.display = 'none'; });
+        ['searchOverlay', 'insightsOverlay', 'historyOverlay', 'settingsOverlay', 'setFlatOverlay', 'setDisplayOverlay', 'setYouOverlay', 'auditOverlay', 'trashOverlay', 'noticeOverlay', 'shoppingOverlay'].forEach(id => { const el = document.getElementById(id); if (el && el.style.display === 'flex') el.style.display = 'none'; });
         const menu = document.getElementById('sideMenu'); if (menu.classList.contains('open')) toggleMenu();
         const el = document.getElementById('amtInput'); if (!el) return;
         openAddBox();
@@ -5572,11 +5667,20 @@
         }, 380);
     }
     function closeNotices() { cancelNoticeEdit(); reactPickerClose(); document.getElementById('noticeOverlay').style.display = 'none'; }
+    // A long note shows its first lines, then "Show more" (which notes are open is only remembered until the app closes)
+    const openNotes = new Set();
+    function noteLong(t) { t = String(t || ''); return t.length > 260 || t.split('\n').length > 6; }
+    function noteTextHTML(n) {
+        const long = noteLong(n.text), shut = long && !openNotes.has(String(n.id));
+        return `<div class="card-text${shut ? ' folded' : ''}">${mentionify(linkify(n.text))}</div>`
+            + (long ? `<button class="link-btn note-more interactive-btn" aria-expanded="${!shut}" onclick="triggerHaptic(); noteMore(${jsArg(n.id)})">${shut ? 'Show more' : 'Show less'}</button>` : '');
+    }
+    function noteMore(id) { const k = String(id); if (!openNotes.delete(k)) openNotes.add(k); renderNotices(); }
     function renderNotices() {
         const list = liveNotices().concat(isAdmin() ? (db.notices || []).filter(n => noticeLive(n) && noteHidden(n)) : []).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.t - a.t);
         setHTML(document.getElementById('noticeList'), !localDbLoaded ? skelCards(3) : list.length ? list.map(n => `<div class="card${n.pinned ? ' selected' : ''}${noteHidden(n) ? ' hidden-note' : ''}${seenNoticeIds && !seenNoticeIds.has(n.id) ? ' enter' : ''}" data-nid="${escapeHTML(n.id)}">
                 ${n.pinned || n.exp || n.event || n.poll || noteMutedByMe(n) || noteHidden(n) ? `<div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">${noteHidden(n) ? `<span class="tag danger">${ico('eyeoff').replace('<svg', '<svg width="12" height="12"')}Hidden by ${escapeHTML(n.hidden.by || 'an admin')} · only admins see it</span>` : ''}${noteMutedByMe(n) ? `<span class="tag muted">${ico('bellOff').replace('<svg', '<svg width="12" height="12"')}Muted</span>` : ''}${n.poll ? `<span class="tag">${ico('chart').replace('<svg', '<svg width="12" height="12"')}Poll</span>` : ''}${eventTagHTML(n)}${n.pinned ? `<span class="tag">${ico('pin').replace('<svg', '<svg width="12" height="12"')}Pinned</span>` : ''}${n.exp ? `<span class="tag muted">${ico('clock').replace('<svg', '<svg width="12" height="12"')}${expiryLabel(n.exp)}</span>` : ''}</div>` : ''}
-                ${n.event ? `<div class="ev-note">${evBadgeHTML(n.event)}<div class="ev-main"><div class="card-text">${mentionify(linkify(n.text))}</div></div></div>` : `<div class="card-text">${mentionify(linkify(n.text))}</div>`}${notePhotosHTML(n)}${pollHTML(n)}${n.event ? rsvpHTML('note', n.id) : ''}${reactsHTML(n)}${seenByHTML(n)}
+                ${n.event ? `<div class="ev-note">${evBadgeHTML(n.event)}<div class="ev-main">${noteTextHTML(n)}</div></div>` : noteTextHTML(n)}${notePhotosHTML(n)}${pollHTML(n)}${n.event ? rsvpHTML('note', n.id) : ''}${reactsHTML(n)}${seenByHTML(n)}
                 <div class="card-row" style="margin-top:10px;"><span style="display:flex; align-items:center; gap:8px;" class="card-meta">${avatarHTML(n.by || '?', 'sm')}${escapeHTML(n.by || '')} · ${new Date(n.t).toLocaleDateString()}</span>
                 <span class="note-acts"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); toggleNoticePin(${jsArg(n.id)})">${n.pinned ? 'Unpin' : 'Pin'}</button>${n.by === currentUser
                     ? `<button class="btn-pill interactive-btn" onclick="triggerHaptic(); editNotice(${jsArg(n.id)})">Edit</button><button class="btn-pill danger interactive-btn" onclick="triggerHaptic(); deleteNotice(${jsArg(n.id)})">Delete</button>`
@@ -6349,7 +6453,7 @@
             + `<label class="choice interactive-btn" style="align-items:center;"><span class="ch-text"><b>Shopping list additions</b><small>When someone adds items to the shopping list.</small></span><input id="notifShopping" type="checkbox" ${p.shopping === false ? '' : 'checked'}></label></div>`
             + `<div class="group-label" style="margin-top:12px;">Events you're going to</div><div class="group">`
             + evOpt('morning', 'The morning of', 'At 9am on the day.') + evOpt('hour', 'An hour before', 'For events with a time. Events without one still remind you in the morning.') + evOpt('off', 'No reminders', "You still see them in the calendar.") + `</div>`
-            + `<button class="btn-glowing primary interactive-btn" style="margin-top:8px;" onclick="triggerHaptic(); saveNotifPrefs()">Save</button>`;
+            + `<div class="sheet-foot"><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); saveNotifPrefs()">Save</button></div>`;
         document.getElementById('historyOverlay').style.display = 'flex';
     }
     function saveNotifPrefs() {
@@ -7054,7 +7158,7 @@
     // ---- Accent colour (this phone only) ----
     function setAccent(name, quiet) {
         if (!quiet) triggerHaptic();
-        safeSetStorage('house_accent', String(name || 'teal')); applyAccent();
+        safeSetStorage('house_accent', String(name || 'teal')); applyAccent(); feedWidgetLook();
         if (!quiet && currentUser) render(); // the balance card sparkline / share picture read the colour
     }
 
@@ -7644,6 +7748,7 @@
         showToast("GENERATING PDF...", 0);
         try {
             await exportLangStart(true);
+            if (!window.jspdf) { showToast("Couldn't load the PDF maker - are you online?", 3000); return; }
             const { jsPDF } = window.jspdf; const doc = new jsPDF(); const { sym: s0, rate } = viewMoney();
             const sym = s0 === '€' || s0 === '£' || s0 === '$' ? s0 : s0 + ' '; // the PDF's built-in font has these three
             const m = (v) => sym + (v * rate).toFixed(2);
@@ -7684,6 +7789,7 @@
         cycles = cycles || exportCycles();
         showToast("COMPILING ZIP...", 0);
         try {
+            if (typeof JSZip === 'undefined') { showToast("Couldn't load the zip maker. Are you online?", 3000); return; }
             const zip = new JSZip(); const imgFolder = zip.folder("Receipts"); let allUrls = [];
             const extractUrls = (receiptField) => { if(!receiptField) return; if(typeof receiptField === 'string' && receiptField.startsWith('[')) { try { JSON.parse(receiptField).forEach(u => allUrls.push(u)); } catch(e){} } else if(typeof receiptField === 'string') { receiptField.split(',').forEach(u => allUrls.push(u.trim())); } else if(Array.isArray(receiptField)) { receiptField.forEach(u => allUrls.push(u)); } };
             cycles.forEach(c => c.exps.forEach(ex => extractUrls(ex.receipt)));
@@ -8556,8 +8662,8 @@
             <label class="field-label" for="iouNote">What for (optional)</label><input id="iouNote" class="chat-note" maxlength="80" autocomplete="off" placeholder="Taxi, concert ticket..." style="margin-bottom:12px;">
             <label class="field-label" for="iouDue">Settle by (optional)</label><input id="iouDue" type="date" class="chat-note" min="${isoDay(Date.now())}" style="margin-bottom:4px;">
             <div class="card-meta" style="margin:0 0 14px;">You both get a reminder the day before, and on the day if it's still not paid.</div>
-            <button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); iouSave()">Save IOU</button>
-            <div class="card-meta" style="text-align:center; margin-top:10px;">Kept out of the house split. Only the two of you see it in the app and get notified - but it is saved with the house data, so keep the note free of secrets.</div>`;
+            <div class="card-meta" style="text-align:center; margin-top:10px;">Kept out of the house split. Only the two of you see it in the app and get notified - but it is saved with the house data, so keep the note free of secrets.</div>
+            <div class="sheet-foot"><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); iouSave()">Save IOU</button></div>`;
         document.getElementById('historyOverlay').style.display = 'flex';
     }
     function iouDir(lent) { iouLent = lent; triggerHaptic(); document.getElementById('iouLentBtn').classList.toggle('active', lent); document.getElementById('iouBorrowedBtn').classList.toggle('active', !lent); }
