@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.59.1">
+    <meta name="app-version" content="7.59.2">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -2470,7 +2470,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.59.1";
+    const APP_VERSION = "7.59.2";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -9468,10 +9468,11 @@
     }
     /** On a computer: paste a receipt picture into the add box, or drop one on the page */
     function attachPhotoFiles(list) {
-        const files = Array.from(list || []).filter(f => f && /^image\//.test(f.type)).slice(0, 6);
+        const input = document.getElementById('receiptInput'), have = (input.files || []).length;
+        const files = Array.from(list || []).filter(f => f && /^image\//.test(f.type)).slice(0, Math.max(0, 10 - have)); // 10 photos at most
         if (!files.length || !currentUser || editingId) return false;
         try {
-            const input = document.getElementById('receiptInput'), dt = new DataTransfer();
+            const dt = new DataTransfer();
             Array.from(input.files || []).forEach(f => dt.items.add(f)); files.forEach(f => dt.items.add(f));
             input.files = dt.files;
         } catch (e) { showToast("COULDN'T ADD THE PHOTO", 2000); return false; }
@@ -9485,8 +9486,10 @@
         if (files && files.length && attachPhotoFiles(files)) e.preventDefault();
     });
     const photoDropOk = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files') && currentUser && !editingId && (!navTop() || navTop() === 'addBox' || (navTop() === 'expenseOverlay' && WIDE && WIDE.matches && !navStack.length));
-    document.addEventListener('dragover', e => { if (photoDropOk(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
-    document.addEventListener('drop', e => { if (photoDropOk(e)) { e.preventDefault(); attachPhotoFiles(e.dataTransfer.files); } });
+    // a file dropped anywhere else does nothing (the browser would otherwise leave the app to show it, losing what was typed)
+    const fileDrag = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files') && !(e.target && e.target.closest && e.target.closest('input[type=file]'));
+    document.addEventListener('dragover', e => { if (!fileDrag(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = photoDropOk(e) ? 'copy' : 'none'; });
+    document.addEventListener('drop', e => { if (!fileDrag(e)) return; e.preventDefault(); if (photoDropOk(e)) attachPhotoFiles(e.dataTransfer.files); });
 
     async function addExpense() {
         if (isSubmitting) return; const addBtn = document.getElementById('mainAddBtn'); if(addBtn.disabled) return;
