@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.59.0">
+    <meta name="app-version" content="7.59.1">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -2470,7 +2470,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.59.0";
+    const APP_VERSION = "7.59.1";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -4992,7 +4992,7 @@
         if (above >= 90 || above >= below) { dd.style.top = ''; dd.style.bottom = (window.innerHeight - r.top + 6) + 'px'; dd.style.maxHeight = Math.max(60, Math.min(160, above)) + 'px'; }
         else { dd.style.bottom = ''; dd.style.top = (r.bottom + 6) + 'px'; dd.style.maxHeight = Math.max(60, Math.min(160, below)) + 'px'; }
         // the add box can still move a moment later (the preview line, the box growing): place it again then
-        if (!again) [0, 320].forEach(ms => setTimeout(() => { if (dd.style.display !== 'none') tagDropPlace(dd, field, true); }, ms));
+        if (!again) [0, 320, 800].forEach(ms => setTimeout(() => { if (dd.style.display !== 'none') tagDropPlace(dd, field, true); }, ms));
     }
     function applyTag(fullTag, targetId) { const input = document.getElementById(targetId); input.value = input.value.replace(/#([\w-]+)$/, fullTag); document.getElementById('hashtagAutocomplete').style.display = 'none'; input.focus(); }
     function toggleHashtag(tag) { if (editingId) { showToast("Finish editing before changing tags.", 3000); return; } if (activeHashtag === tag) { activeHashtag = null; } else { activeHashtag = tag; } render(); }
