@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.68.0">
+    <meta name="app-version" content="7.69.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -40,8 +40,10 @@
                 const rgb = [n >> 16, (n >> 8) & 255, n & 255], lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
                 const L = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]), toHex = (c) => '#' + c.map((x) => x.toString(16).padStart(2, '0')).join('');
                 const shade = (to, ok, t0) => { for (let t = t0; t < 0.95; t += 0.03) { const c = rgb.map((x) => Math.round(x + (to - x) * t)); if (ok(L(c))) return toHex(c); } return to ? '#ffffff' : '#000000'; };
-                root.style.setProperty('--cu-ink', shade(0, (l) => 1.05 / (l + 0.05) >= 4.6, 0.18)); root.style.setProperty('--cu-deep', shade(0, (l) => 1.05 / (l + 0.05) >= 4.5, 0)); // (7.68) white text on it root.style.setProperty('--cu-ink-d', shade(255, (l) => (l + 0.05) / 0.062 >= 4.6, 0.48));
+                root.style.setProperty('--cu-ink', shade(0, (l) => 1.05 / (l + 0.05) >= 4.6, 0.18)); root.style.setProperty('--cu-deep', shade(0, (l) => 1.05 / (l + 0.05) >= 4.5, 0)); /* (7.68) white text on it */ root.style.setProperty('--cu-ink-d', shade(255, (l) => (l + 0.05) / 0.062 >= 4.6, 0.48));
+                root.toggleAttribute('data-pale', L(rgb) > 0.3); // (7.69) pale colours: dark text on the Balance card
             } else {
+                root.removeAttribute('data-pale');
                 root.style.removeProperty('--cu'); root.style.removeProperty('--cu-on'); root.style.removeProperty('--cu-ink'); root.style.removeProperty('--cu-ink-d'); root.style.removeProperty('--cu-deep');
                 if (['blue', 'purple', 'orange'].includes(acc)) root.setAttribute('data-accent', acc); else { root.removeAttribute('data-accent'); acc = 'teal'; }
             }
@@ -186,24 +188,24 @@
         .spin { animation: spin 1s linear infinite; }
 
         /* ---- Balance card ---- */
-        .hero-section { margin: 6px 16px 4px; padding: 15px 16px 14px; border-radius: var(--r-2xl); background: var(--hero-gradient); color: #fff; position: relative; overflow: hidden; box-shadow: 0 14px 34px color-mix(in srgb, var(--accent) 28%, transparent); }
+        .hero-section { margin: 6px 16px 4px; padding: 15px 16px 14px; border-radius: var(--r-2xl); background: var(--hero-gradient); color: rgb(var(--hi)); position: relative; overflow: hidden; box-shadow: 0 14px 34px color-mix(in srgb, var(--accent) 28%, transparent); }
         [data-theme="dark"] .hero-section { box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45); }
         .hero-section::before { content: ''; position: absolute; top: -70px; right: -60px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.22), rgba(255,255,255,0) 70%); pointer-events: none; }
         .hero-section::after { content: ''; position: absolute; bottom: -90px; left: -40px; width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.10), rgba(255,255,255,0) 70%); pointer-events: none; }
         .hero-section > * { position: relative; z-index: 1; }
-        .hero-label { font-size: 0.8rem; font-weight: 600; color: rgba(255,255,255,0.85); display: block; transition: 0.3s; }
-        .hero-value { font-size: clamp(1.95rem, 1.55rem + 1.7vw, 2.5rem); font-weight: 800; color: #fff; letter-spacing: -1.2px; margin: 2px 0 10px; line-height: 1.05; font-variant-numeric: tabular-nums; word-break: break-all; overflow-wrap: anywhere; }
+        .hero-label { font-size: 0.8rem; font-weight: 600; color: rgb(var(--hi) / 0.85); display: block; transition: 0.3s; }
+        .hero-value { font-size: clamp(1.95rem, 1.55rem + 1.7vw, 2.5rem); font-weight: 800; color: rgb(var(--hi)); letter-spacing: -1.2px; margin: 2px 0 10px; line-height: 1.05; font-variant-numeric: tabular-nums; word-break: break-all; overflow-wrap: anywhere; }
         .hero-stats-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-3); } /* (big text: the values wrap instead of pushing out) */
-        .stat-block { display: flex; flex-direction: column; gap: var(--sp-1); background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.14); border-radius: var(--r-m); padding: 7px 11px; gap: 1px; }
+        .stat-block { display: flex; flex-direction: column; gap: var(--sp-1); background: rgb(var(--hi) / 0.14); border: 1px solid rgb(var(--hi) / 0.14); border-radius: var(--r-m); padding: 7px 11px; gap: 1px; }
         .stat-block svg { flex-shrink: 0; }
-        .stat-block .label { font-size: 0.7rem; color: rgba(255,255,255,0.8); font-weight: 600; }
-        .stat-block .val { overflow-wrap: anywhere; font-size: 0.95rem; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
-        #hashtagContainer .name-pill { background: rgba(255,255,255,0.16) !important; color: #fff !important; border: 1px solid rgba(255,255,255,0.22) !important; }
-        #hashtagContainer .name-pill.main { background: #fff !important; color: #0d1321 !important; }
-        #monthlyTrendText { color: rgba(255,255,255,0.82) !important; text-align: left !important; margin: -8px 0 12px !important; font-weight: 500 !important; font-size: 0.72rem !important; }
+        .stat-block .label { font-size: 0.7rem; color: rgb(var(--hi) / 0.8); font-weight: 600; }
+        .stat-block .val { overflow-wrap: anywhere; font-size: 0.95rem; font-weight: 700; color: rgb(var(--hi)); font-variant-numeric: tabular-nums; }
+        #hashtagContainer .name-pill { background: rgb(var(--hi) / 0.16) !important; color: rgb(var(--hi)) !important; border: 1px solid rgb(var(--hi) / 0.22) !important; }
+        #hashtagContainer .name-pill.main { background: rgb(var(--hi)) !important; color: rgb(var(--hi-on)) !important; }
+        #monthlyTrendText { color: rgb(var(--hi) / 0.82) !important; text-align: left !important; margin: -8px 0 12px !important; font-weight: 500 !important; font-size: 0.72rem !important; }
         #monthlyTrendText:empty { display: none; }
-        .hero-end-btn { margin-top: 10px; width: 100%; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.25); color: #fff; padding: 8px 14px; border-radius: var(--r-m); font-weight: 700; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: var(--sp-3); }
-        .hero-end-btn:active { background: rgba(255,255,255,0.26); }
+        .hero-end-btn { margin-top: 10px; width: 100%; background: rgb(var(--hi) / 0.16); border: 1px solid rgb(var(--hi) / 0.25); color: rgb(var(--hi)); padding: 8px 14px; border-radius: var(--r-m); font-weight: 700; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: var(--sp-3); }
+        .hero-end-btn:active { background: rgb(var(--hi) / 0.26); }
 
         /* ---- Section cards ---- */
         .content-section { margin: 12px 16px 0; padding: 0 16px; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); border-top: none !important; transition: background-color 0.3s; }
@@ -319,7 +321,7 @@
         .cw-wd { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; } .cw-n { font-size: 1.2rem; font-weight: 800; width: 34px; height: 34px; line-height: 34px; text-align: center; border-radius: 50%; margin-top: 2px; }
         .cw-day.today .cw-n { background: var(--accent); color: var(--on-accent); }
         /* (7.65) Week view as a time grid */
-        .cal-wgrid { display: grid; grid-template-columns: 28px repeat(7, minmax(0, 1fr)); margin-bottom: 14px; }
+        .cal-wgrid { display: grid; grid-template-columns: 28px repeat(var(--wn, 7), minmax(0, 1fr)); margin-bottom: 14px; }
         .cw-day.cwg-col { flex-direction: column; gap: 0; padding: 0; border-bottom: 0; border-left: 1px solid var(--border); min-width: 0; }
         .cwg-hours { display: flex; flex-direction: column; min-width: 0; }
         .cwg-head { height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
@@ -432,7 +434,7 @@
         .cal-item, .cal-up { display: flex; align-items: center; gap: var(--sp-4); padding: 10px 12px; }
         .cal-up .ci-ic, .cal-item .ci-ic { width: 32px; height: 32px; flex-shrink: 0; border-radius: var(--r-s); display: inline-flex; align-items: center; justify-content: center; color: #fff; }
         .cal-up .ci-ic svg, .cal-item .ci-ic svg { width: var(--ic-m); height: var(--ic-m); }
-        .ci-ic.note { background: var(--accent); } .ci-ic.event { background: #0ea5e9; } .ci-ic.iou { background: #f59e0b; } .ci-ic.away { background: #8b5cf6; } .ci-ic.auto { background: #22c55e; }
+        .ci-ic.note { background: var(--accent); color: var(--on-accent, #fff); } .ci-ic.event { background: #0ea5e9; } .ci-ic.iou { background: #f59e0b; } .ci-ic.away { background: #8b5cf6; } .ci-ic.auto { background: #22c55e; }
         .ci-main { flex: 1; min-width: 0; }
         .ci-t { font-weight: 700; font-size: 0.9rem; overflow-wrap: anywhere; }
         .ci-btn { display: block; width: 100%; padding: 0; margin: 0; border: 0; background: none; color: inherit; font-family: inherit; line-height: inherit; text-align: start; cursor: pointer; }
@@ -1060,7 +1062,7 @@
         body.dock-open #tabBar { z-index: 152; }
         /* (7.63) Scrolling down the page, the tab bar slides away; scrolling up (or reaching the end) brings it back */
         #tabBar, #tabGlass { transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1); }
-        body.tabs-away:not(.adding):not(.add-closing):not(.dock-open) #tabBar, body.tabs-away:not(.adding):not(.add-closing):not(.dock-open) #tabGlass { transform: translateY(calc(100% + 16px + env(safe-area-inset-bottom))); }
+        body.tabs-away:not(.adding):not(.add-closing):not(.dock-open) #tabBar, body.tabs-away:not(.adding):not(.add-closing):not(.dock-open) #tabGlass { transform: translateY(calc(100% + 34px + env(safe-area-inset-bottom))); }
         @media (prefers-reduced-motion: reduce) { #tabBar, #tabGlass { transition: none; } }
         .sheet-overlay.dock > .login-card.sheet { max-width: 452px !important; height: calc(100dvh - 24px - max(14px, env(safe-area-inset-top)) - env(safe-area-inset-bottom) - var(--kb, 0px)) !important; max-height: 760px !important; border-radius: 32px !important; border: 1px solid var(--glass-rim); box-shadow: var(--glass-shadow); padding: 22px 16px calc(var(--tabbar-h) + 14px) !important; animation: dock-grow 0.46s cubic-bezier(0.32, 0.72, 0, 1); }
         .sheet-overlay.dock > .login-card.sheet::before { display: none; }
@@ -1186,7 +1188,7 @@
         @media (prefers-reduced-motion: reduce) { .row-item.interactive-btn:active, .card.tappable:active, .past-link:active, .choice:active, .ex-row:active { transform: none; } }
         /* ---- Balance card: this cycle's running total, day by day ---- */
         #heroSpark { position: absolute; top: 14px; right: 16px; pointer-events: none; }
-        #heroSpark .sp-cap { display: inline-block; padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); font-size: 0.68rem; font-weight: 800; color: #fff; letter-spacing: 0.3px; white-space: nowrap; }
+        #heroSpark .sp-cap { display: inline-block; padding: 3px 10px; border-radius: 999px; background: rgb(var(--hi) / 0.18); font-size: 0.68rem; font-weight: 800; color: rgb(var(--hi)); letter-spacing: 0.3px; white-space: nowrap; }
         /* ---- Empty lists: a small drawing (a stack of cards with the screen's icon, a soft glow and sparkles) ---- */
         .empty-art { position: relative; display: block; width: 150px; height: 112px; margin: 0 auto 12px; }
         .empty-art svg.ea-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -1249,7 +1251,7 @@
         #noticeList .card.unsynced::after, #shopList .unsynced::after { content: ''; position: absolute; top: 9px; right: 9px; width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; animation: unsync-pulse 1.6s ease-in-out infinite; pointer-events: none; }
         @media (prefers-reduced-motion: reduce) { #noticeList .card.unsynced::after, #shopList .unsynced::after { animation: none; } }
         /* ---- Any accent colour: extra presets and the colour picker set --cu (data-accent="custom") ---- */
-        html[data-accent="custom"] { --accent: var(--cu); --accent-strong: var(--cu-ink, color-mix(in srgb, var(--cu) 82%, black)); --on-accent: var(--cu-on); --accent-glow: color-mix(in srgb, var(--cu) 14%, transparent); --accent-soft: color-mix(in srgb, var(--cu) 10%, transparent); --hero-gradient: linear-gradient(140deg, color-mix(in srgb, var(--cu-deep, var(--cu)) 58%, black) 0%, var(--cu-deep, var(--cu)) 50%, color-mix(in srgb, var(--cu-deep, var(--cu)) 55%, #7c3aed) 130%); }
+        html[data-accent="custom"] { --accent: var(--cu); --accent-strong: var(--cu-ink, color-mix(in srgb, var(--cu) 82%, black)); --on-accent: var(--cu-on); --accent-glow: color-mix(in srgb, var(--cu) 14%, transparent); --accent-soft: color-mix(in srgb, var(--cu) 10%, transparent); --hero-gradient: linear-gradient(140deg, color-mix(in srgb, var(--cu) 58%, black) 0%, var(--cu) 50%, color-mix(in srgb, var(--cu) 55%, #7c3aed) 130%); }
         html[data-theme="dark"][data-accent="custom"] { --accent: color-mix(in srgb, var(--cu) 72%, white); --accent-strong: var(--cu-ink-d, color-mix(in srgb, var(--cu) 48%, white)); --on-accent: color-mix(in srgb, var(--cu) 20%, black); --accent-glow: color-mix(in srgb, var(--cu) 24%, transparent); --accent-soft: color-mix(in srgb, var(--cu) 15%, transparent); --hero-gradient: linear-gradient(140deg, color-mix(in srgb, var(--cu-deep, var(--cu)) 28%, black) 0%, color-mix(in srgb, var(--cu-deep, var(--cu)) 78%, black) 55%, color-mix(in srgb, var(--cu-deep, var(--cu)) 50%, #6d28d9) 135%); }
         .swatches { flex-wrap: wrap; }
         .swatch.on { box-shadow: 0 0 0 2px var(--sw) !important; }
@@ -1367,7 +1369,7 @@
         .help-cats::-webkit-scrollbar { display: none; }
         .help-cats button { flex-shrink: 0; }
         #helpOverlay .group-label { scroll-margin-top: 8px; }
-        .recap-hero { padding: 18px 20px; border-radius: var(--r-xl); background: var(--hero-gradient); color: #fff; }
+        .recap-hero { padding: 18px 20px; border-radius: var(--r-xl); background: var(--hero-gradient); color: rgb(var(--hi)); }
         .recap-hero .rh-k { font-size: 0.75rem; font-weight: 700; opacity: 0.85; }
         .recap-hero .rh-v { font-size: clamp(1.9rem, 1.55rem + 1.6vw, 2.4rem); font-weight: 800; letter-spacing: -1px; margin: 4px 0 2px; }
         .recap-hero .rh-s { font-size: 0.78rem; opacity: 0.9; }
@@ -1567,7 +1569,7 @@
         .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
         .cat-who { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin-top: 5px; }
         .cat-who-pill { display: inline-flex; align-items: center; gap: var(--sp-1); padding: 2px 8px 2px 2px; border-radius: 999px; background: var(--input-bg); font-size: 0.7rem; font-weight: 700; color: var(--text-main); white-space: nowrap; }
-        .recap-hero .cat-who { margin-top: 10px; gap: var(--sp-2); } .recap-hero .cat-who-pill { background: rgba(255, 255, 255, 0.18); color: inherit; font-size: 0.78rem; padding: 3px 10px 3px 3px; }
+        .recap-hero .cat-who { margin-top: 10px; gap: var(--sp-2); } .recap-hero .cat-who-pill { background: rgb(var(--hi) / 0.18); color: inherit; font-size: 0.78rem; padding: 3px 10px 3px 3px; }
         .cat-who-pill .avatar { width: 18px !important; height: 18px !important; min-width: 18px; font-size: 0.58rem !important; line-height: 18px; border-width: 0 !important; box-shadow: none !important; }
         .cat-name { font-size: 0.86rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .cat-bar { height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--text-muted) 16%, transparent); margin-top: 6px; overflow: hidden; max-width: 160px; }
@@ -1642,7 +1644,7 @@
             :root { --tabbar-h: 52px; }
             #tabBar .tab { font-size: 0; gap: 0; }
             #tabBar .tab svg { width: 24px; height: 24px; }
-            .tab-add span { width: 42px; height: 42px; }
+            .tab-add span { width: 42px; height: 42px; translate: none; }
             .login-card.sheet { max-width: 640px !important; max-height: calc(100dvh - 14px - var(--kb, 0px)) !important; padding-top: 14px !important; }
             .sheet-head { margin-bottom: 8px; }
             .sheet-head h2 { font-size: 1.12rem !important; }
@@ -1768,7 +1770,7 @@
             #tabBar .tab { font-size: 0.56rem; }
             .seg button { padding-left: 4px; padding-right: 4px; font-size: 0.76rem; }
             .cal-day { height: 34px; font-size: 0.74rem; }
-            .cal-wgrid { grid-template-columns: 22px repeat(7, minmax(0, 1fr)); }
+            .cal-wgrid { grid-template-columns: 22px repeat(var(--wn, 7), minmax(0, 1fr)); }
             .row-item { padding-left: 10px; padding-right: 10px; gap: var(--sp-4); }
             .group-label { margin-left: 2px; margin-right: 2px; }
         }
@@ -1904,11 +1906,109 @@
             #tabBar { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 64px; }
             #tabGlass { height: calc(var(--rail-n, 5) * 64px + 14px); }
             #tabGlass::before { display: none; }
-            #tabBar .tab { font-size: 0.62rem; }
+            #tabBar .tab, #tabBar .tab:not(.active) { font-size: 0.62rem; gap: var(--sp-1); }
+            #tabBar .tab:not(.active) svg { width: var(--ic-l); height: var(--ic-l); }
+            .tab-add span { translate: none; width: 50px; height: 50px; }
+            .input-section { left: 96px; right: 0; bottom: 22px; max-width: 560px; padding: 14px 14px 14px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 26px; box-shadow: var(--shadow-lg); pointer-events: auto; }
             #tabPill { top: 0; left: 6px; right: 6px; bottom: auto; width: auto !important; }
             body.tabs-away:not(.adding):not(.add-closing):not(.dock-open) #tabBar, body.tabs-away:not(.adding):not(.add-closing):not(.dock-open) #tabGlass { transform: none; }
             :root { --tabbar-h: 0px; }
         }
+        /* ---- 7.69: phone layout round ---- */
+        :root { --hi: 255 255 255; --hi-on: 13 19 33; }
+        html[data-pale]:not([data-theme="dark"]) { --hi: 17 24 39; --hi-on: 255 255 255; }
+        html[data-pale][data-accent="custom"]:not([data-theme="dark"]) { --hero-gradient: linear-gradient(140deg, color-mix(in srgb, var(--cu) 86%, #64748b) 0%, var(--cu) 55%, color-mix(in srgb, var(--cu) 86%, #a78bfa) 130%); }
+        html[data-pale]:not([data-theme="dark"]) :is(.hero-section, .recap-hero) { box-shadow: inset 0 0 0 1px var(--border), 0 10px 28px rgba(16, 24, 40, 0.10); }
+        html[data-pale]:not([data-theme="dark"]) :is(.ci-ic.note, .cl-row.today .cl-badge) { box-shadow: inset 0 0 0 1px var(--border); }
+        /* the category on the payer's picture */
+        .av-wrap { position: relative; flex-shrink: 0; display: inline-flex; align-self: flex-start; }
+        .av-emo { position: absolute; right: -6px; bottom: -4px; width: 20px; height: 20px; margin: 0; border-radius: 50%; background: var(--gs-bg, var(--surface)); box-shadow: 0 0 0 2px var(--gs-bg, var(--surface)), 0 1px 3px rgba(0, 0, 0, 0.18); display: inline-flex; align-items: center; justify-content: center; font-size: 0.68rem; line-height: 1; }
+        .cat-more { font-size: 0.82rem; line-height: 1; flex-shrink: 0; }
+        /* calendar list: a timeline, the date down the left */
+        .cl-row { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: var(--sp-4); position: relative; padding-bottom: 14px; }
+        .cl-row .cal-lday { display: contents; }
+        .cl-row .cl-badge { grid-column: 1; grid-row: 1 / span 2; align-self: start; width: 44px; position: sticky; top: 6px; z-index: 1; }
+        .cl-row .cal-lday > span:not(.cl-badge) { grid-column: 2; grid-row: 1; margin: 4px 2px 8px; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); }
+        .cl-row > .stack { grid-column: 2; grid-row: 2; }
+        .cl-row::before { content: ''; position: absolute; left: 21px; top: 46px; bottom: 4px; width: 2px; border-radius: 1px; background: var(--border); }
+        html[data-rtl] .cl-row::before { left: auto; right: 21px; }
+        .cl-row.today .cl-badge { background: var(--accent); color: var(--on-accent); } .cl-row.today .cl-badge b { color: inherit; }
+        .cl-row:first-of-type { margin-top: 12px; }
+        /* the view picker in the header row (phones) */
+        .cal-vsel { flex: none; width: auto; font: inherit; font-size: 0.8rem; font-weight: 700; padding: 7px 26px 7px 11px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-main); background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 9px center / 12px; appearance: none; -webkit-appearance: none; cursor: pointer; }
+        html[data-rtl] .cal-vsel { padding: 7px 11px 7px 26px; background-position: left 9px center; }
+        .cal-head.ch-end { justify-content: flex-end; }
+        @media (max-width: 600px) {
+            .cal-head { gap: var(--sp-2); }
+            .cal-head b, .cal-head .cal-title { min-width: 0; font-size: 0.95rem; }
+            .cal-head > b, .cal-head .cal-title b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .cal-head .btn-pill { padding: 6px 10px; font-size: 0.74rem; }
+            /* week grid: the hours sit inside the grid, the days get the width */
+            .cal-wgrid { grid-template-columns: 0 repeat(var(--wn, 7), minmax(0, 1fr)); }
+            .cwg-hours .cwg-tm small { right: auto; left: 3px; transform: translateY(1px); font-size: 0.5rem; opacity: 0.8; }
+            html[data-rtl] .cwg-hours .cwg-tm small { left: auto; right: 3px; }
+            .cwg-hours .cwg-ad small { display: none; }
+            /* the search box at the bottom, by your thumb */
+            #searchOverlay .login-card.sheet.tall > #searchInput { order: 9; margin: 10px 0 0 !important; }
+        }
+        /* tall phones: the month fills the height */
+        @media (max-width: 600px) and (min-height: 740px) {
+            #calendarOverlay .cal-day { height: clamp(38px, 6.2vh, 58px); font-size: 0.9rem; }
+            #calendarOverlay .cal-dots { height: 6px; } #calendarOverlay .cal-dots i { width: 6px; height: 6px; }
+        }
+        /* Insights: cycle totals as upright bars; category names inside their bars */
+        .cyc-chart { display: flex; gap: var(--sp-2); overflow-x: auto; padding: 2px 2px 8px; position: relative; scrollbar-width: none; }
+        .cyc-chart::-webkit-scrollbar { display: none; }
+        .cyc-chart .cycle-bar { flex: 0 0 62px; display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); padding: 8px 2px; }
+        .cyc-chart .bar { width: 24px; height: 112px; display: flex; align-items: flex-end; border-radius: var(--r-s); }
+        .cyc-chart .bar i { width: 100%; display: block; border-radius: var(--r-s); }
+        .cyc-chart .cycle-bar:not(.selected) .bar i { opacity: 0.55; }
+        .cyc-chart .amt { min-width: 0; font-size: 0.66rem; text-align: center; white-space: nowrap; }
+        .cyc-chart .lbl { font-size: 0.66rem; text-align: center; white-space: nowrap; }
+        .cat-mid { position: relative; padding: 7px 10px; border-radius: var(--r-s); background: color-mix(in srgb, var(--text-muted) 9%, transparent); overflow: hidden; }
+        .cat-mid .cat-bar { position: absolute; inset: 0; height: auto; margin: 0; max-width: none; border-radius: 0; background: none; }
+        .cat-mid .cat-bar i { border-radius: 0; background: color-mix(in srgb, var(--accent) 24%, transparent); }
+        .cat-mid .cat-name { position: relative; }
+        /* tab bar: words on the current tab only; a bigger + standing up out of the bar */
+        #tabBar .tab:not(.active) { font-size: 0; gap: 0; }
+        #tabBar .tab:not(.active) svg { width: 24px; height: 24px; }
+        .tab-add span { width: 56px; height: 56px; translate: 0 -14px; box-shadow: 0 10px 22px color-mix(in srgb, var(--accent) 45%, transparent), 0 2px 6px rgba(0, 0, 0, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.55), inset 0 -2px 5px rgba(0, 0, 0, 0.1); }
+        .tab-add span svg { width: 26px; height: 26px; }
+        /* small icon buttons: a bigger place to tap than they look */
+        :is(.sheet-close, .sheet-back, .cal-nav, .icon-chip) { position: relative; }
+        :is(.sheet-close, .sheet-back, .cal-nav, .icon-chip)::before { content: ''; position: absolute; inset: -5px; }
+        /* labels inside their boxes: big while the box is empty, small at the top once you type */
+        .field-label:has(+ .chat-note) { position: relative; z-index: 2; height: 0; margin: 0 !important; padding: 0 15px; pointer-events: none; white-space: nowrap; font-size: 0.66rem; line-height: 1; transform: translateY(19px); transition: transform 0.16s, font-size 0.16s; text-align: start; }
+        .field-label:has(+ .chat-note:placeholder-shown:not(:focus)) { font-size: 0.86rem; transform: translateY(26px); }
+        .field-label + .chat-note { margin-top: 10px; padding-top: 23px !important; padding-bottom: 8px !important; }
+        .field-label + .chat-note:not(:focus)::placeholder { color: transparent; }
+        /* the page behind a pop-up shrinks back a little (phones) */
+        @media (max-width: 600px) {
+            .wrapper { transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1); transform-origin: 50% calc(var(--sy, 0px) + 50vh); }
+            html.page-back .wrapper { transform: scale(0.95); }
+        }
+        @media (prefers-reduced-motion: reduce) { .wrapper, .field-label { transition: none !important; } }
+        /* (7.69) phones: the long-press menu is a sheet from the bottom with big rows */
+        @media (max-width: 600px) {
+            #ctxMenu { left: 10px !important; right: 10px !important; top: auto !important; bottom: calc(10px + env(safe-area-inset-bottom)) !important; width: auto; border-radius: 26px; padding: 6px 10px 8px; animation: sheet-up 0.3s cubic-bezier(0.32, 0.72, 0, 1); }
+            #ctxMenu .ctx-item { min-height: 52px; font-size: 1rem; }
+        }
+        /* (7.69) Home: the coming-up events as cards you swipe sideways */
+        .ev-cards { display: flex; gap: var(--sp-3); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px 4px; scroll-padding: 0 16px; }
+        .ev-cards::-webkit-scrollbar { display: none; }
+        .ev-cards > .event-chip { flex: 0 0 76%; width: auto; min-width: 0; scroll-snap-align: start; display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; grid-template-areas: "ic who left" "t t t"; row-gap: var(--sp-3); align-items: center; min-height: 86px; text-align: start; }
+        .ev-cards > .event-chip:only-child { flex-basis: 100%; }
+        .ev-cards .ev-ic { grid-area: ic; } .ev-cards .ev-who { grid-area: who; justify-self: end; } .ev-cards .ev-left { grid-area: left; }
+        .ev-cards .ev-t { grid-area: t; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }
+        /* (7.69) messages at the bottom, above the tab bar (at the top while the add box is open) */
+        #loading { top: auto; bottom: calc(var(--tabbar-h) + 22px + env(safe-area-inset-bottom)); animation-name: toast-up; }
+        @keyframes toast-up { from { opacity: 0; transform: translateX(-50%) translateY(12px) scale(0.96); } }
+        body.adding #loading { top: max(14px, env(safe-area-inset-top)); bottom: auto; animation-name: toast-in; }
+        @media (min-width: 1100px) and (hover: hover) and (pointer: fine) { #loading, body.adding #loading { bottom: 24px; animation-name: toast-in-pc; } }
+        .cwg-head[role="button"] { cursor: pointer; }
+        /* (7.69) the expense page's buttons stay in reach at the bottom when its page is long enough to scroll */
+        #expenseOverlay .ex-actions { position: sticky; bottom: calc(-18px - env(safe-area-inset-bottom)); z-index: 3; margin: 14px -18px calc(-18px - env(safe-area-inset-bottom)); padding: 12px 18px calc(18px + env(safe-area-inset-bottom)); background: var(--surface); }
+        @media (max-width: 340px) { #expenseOverlay .ex-actions { margin-left: -12px; margin-right: -12px; padding-left: 12px; padding-right: 12px; } }
     </style>
 </head>
 <body class="booting">
@@ -2840,7 +2940,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.68.0";
+    const APP_VERSION = "7.69.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -4010,7 +4110,8 @@
         const open = !!navTop(), lock = (open && !panel) || navShown('loginOverlay'), root = document.documentElement;
         // Measured before locking (the scrollbar is still there): 0 on phones, whose scrollbars take no room
         if (lock && !root.classList.contains('scroll-lock')) root.classList.toggle('lock-gutter', window.innerWidth - root.clientWidth > 0);
-        root.classList.toggle('scroll-lock', lock);
+        if (lock && !root.classList.contains('scroll-lock')) root.style.setProperty('--sy', window.scrollY + 'px'); // (7.69) the page shrinks around what's on screen
+        root.classList.toggle('scroll-lock', lock); root.classList.toggle('page-back', lock && !navShown('loginOverlay') && !document.body.classList.contains('adding'));
         barsSync(lock || document.body.classList.contains('adding'));
         if (!open) navStack = [];
         navSyncHistory();
@@ -4097,8 +4198,8 @@
         const bar = document.getElementById('tabBar'), pill = document.getElementById('tabPill'); if (!bar || !pill) return;
         const tabs = bar.querySelectorAll(':scope > button'), i = activeTabIndex(), tab = tabs[i]; if (!tab) return;
         // (7.60) very big text: a word that doesn't fit its tab leaves all tabs as icons (the words stay for screen readers)
+        tabs.forEach((t, k) => t.classList.toggle('active', k === i)); // (7.69) first: only the current tab shows its word
         bar.classList.remove('tabs-icons'); bar.classList.toggle('tabs-icons', [...bar.querySelectorAll('.tab')].some(t => t.scrollWidth > t.clientWidth + 1));
-        tabs.forEach((t, k) => t.classList.toggle('active', k === i));
         if (!tab.offsetWidth) return; // not drawn yet
         const rail = TAB_RAIL.matches, T = rail ? 'translateY' : 'translateX', S = rail ? 'scaleY' : 'scaleX'; document.documentElement.style.setProperty('--rail-n', String(tabs.length)); // (7.68) a rail down the left on a computer
         const x = (rail ? tab.offsetTop : tab.offsetLeft) + 2, w = (rail ? tab.offsetHeight : tab.offsetWidth) - 4, from = pill._rail === rail ? pill._x : null; pill._rail = rail;
@@ -4810,20 +4911,24 @@
     // ---- Calendar (More → Calendar): dated notes, IOUs due, away dates and upcoming automatic expenses, by month.
     //      Adding an event here makes a dated note (it shows on Notices and counts down on Home, like one added there). ----
     let calMonth = null, calSel = '', calAddOpen = false;
-    let calView = (() => { try { const v = localStorage.getItem('cal_view'); return v === 'list' || v === 'week' || v === 'three' ? v : 'month'; } catch (e) { return 'month'; } })(); // Month grid or a List of the next 3 months (per phone)
+    let calView = (() => { try { const v = localStorage.getItem('cal_view'); return v === 'list' || v === 'week' || v === 'three' || v === 'day' ? v : 'month'; } catch (e) { return 'month'; } })(); // Month grid or a List of the next 3 months (per phone)
     let calWeek = null; // (7.54) Monday of the week shown in Week view
     const calMonday = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; };
     let cal3 = null; // (7.68) the first day of the 3-day view
+    let calDayD = null; // (7.69) the day of the Day view
     const calDay0 = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d; };
-    const calGridOn = () => calView === 'week' || calView === 'three';
+    const calGridOn = () => calView === 'week' || calView === 'three' || calView === 'day';
     let calHH = (() => { try { const v = Number(localStorage.getItem('cal_hh')); return v >= 26 && v <= 96 ? v : 44; } catch (e) { return 44; } })(); // (7.68) an hour's height in the grid (Ctrl + wheel)
+    /** (7.69) A day's name in the week grid: that day on its own */
+    function calOpenDay(iso) { const [y, m, d] = String(iso).split('-').map(Number); if (!y) return; calDayD = new Date(y, m - 1, d); calSetView('day'); }
     function calWeekStep(dir) {
         triggerHaptic();
-        if (calView === 'three') { const c = cal3 || calDay0(Date.now()); cal3 = dir ? new Date(c.getFullYear(), c.getMonth(), c.getDate() + 3 * dir) : calDay0(Date.now()); }
+        if (calView === 'day') { const c = calDayD || calDay0(Date.now()); calDayD = dir ? new Date(c.getFullYear(), c.getMonth(), c.getDate() + dir) : calDay0(Date.now()); }
+        else if (calView === 'three') { const c = cal3 || calDay0(Date.now()); cal3 = dir ? new Date(c.getFullYear(), c.getMonth(), c.getDate() + 3 * dir) : calDay0(Date.now()); }
         else calWeek = dir ? new Date(calWeek.getFullYear(), calWeek.getMonth(), calWeek.getDate() + 7 * dir) : calMonday(Date.now());
         renderCalendar(); calWeekScroll();
     }
-    function calSetView(v) { if (v !== 'list' && v !== 'month' && v !== 'week' && v !== 'three') return; triggerHaptic(); calView = v; calMP = 0; try { localStorage.setItem('cal_view', v); } catch (e) {} renderCalendar(); if (calGridOn()) calWeekScroll(); }
+    function calSetView(v) { if (v !== 'list' && v !== 'month' && v !== 'week' && v !== 'three' && v !== 'day') return; triggerHaptic(); calView = v; calMP = 0; try { localStorage.setItem('cal_view', v); } catch (e) {} renderCalendar(); if (calGridOn()) calWeekScroll(); }
     /** The colour key: folded behind a "Key" button on phones */
     function calKeyHTML() { return `<details class="cal-keyd"${window.matchMedia('(min-width: 600px)').matches ? ' open' : ''}><summary>Key</summary>${CAL_KEY}</details>`; }
     /** ISO week number */
@@ -4851,7 +4956,7 @@
     function openCalendar() {
         if (document.activeElement) document.activeElement.blur();
         const menu = document.getElementById('sideMenu'); if (menu.classList.contains('open')) toggleMenu();
-        const now = new Date(); calMonth = new Date(now.getFullYear(), now.getMonth(), 1); calSel = isoDay(Date.now()); calAddOpen = false; calWeek = calMonday(Date.now()); cal3 = calDay0(Date.now()); calMP = 0; { const f = document.getElementById('calFab'); if (f) f.classList.remove('fab-away'); }
+        const now = new Date(); calMonth = new Date(now.getFullYear(), now.getMonth(), 1); calSel = isoDay(Date.now()); calAddOpen = false; calWeek = calMonday(Date.now()); cal3 = calDay0(Date.now()); calDayD = calDay0(Date.now()); calMP = 0; { const f = document.getElementById('calFab'); if (f) f.classList.remove('fab-away'); }
         renderCalendar(); document.getElementById('calendarOverlay').style.display = 'flex'; if (calGridOn()) calWeekScroll();
     }
     function closeCalendar() { reactPickerClose(); document.getElementById('calendarOverlay').style.display = 'none'; }
@@ -4919,15 +5024,17 @@
         const from = isoDay(cells[0].getTime()), to = isoDay(cells[41].getTime()), items = calItems(from, to), today = isoDay(Date.now());
         const title = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' }).format(first);
         const wds = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-        const seg = `<div class="seg cal-view" role="tablist" aria-label="Calendar view">${[['month', 'Month'], ['week', 'Week'], ['three', '3 days'], ['list', 'List']].map(([v, l]) => `<button class="interactive-btn${calView === v ? ' active' : ''}" role="tab" aria-selected="${calView === v}" onclick="calSetView('${v}')">${l}</button>`).join('')}</div>`;
+        const calPhone = window.matchMedia('(max-width: 600px)').matches; // (7.69) phones: the view picker sits in the header row
+        const vsel = calPhone ? `<select class="cal-vsel" aria-label="Calendar view" onchange="calSetView(this.value)">${[['month', 'Month'], ['week', 'Week'], ['three', '3 days'], ['day', 'Day'], ['list', 'List']].map(([v, l]) => `<option value="${v}"${calView === v ? ' selected' : ''}>${l}</option>`).join('')}</select>` : '';
+        const seg = calPhone ? '' : `<div class="seg cal-view" role="tablist" aria-label="Calendar view">${[['month', 'Month'], ['week', 'Week'], ['three', '3 days'], ['day', 'Day'], ['list', 'List']].map(([v, l]) => `<button class="interactive-btn${calView === v ? ' active' : ''}" role="tab" aria-selected="${calView === v}" onclick="calSetView('${v}')">${l}</button>`).join('')}</div>`;
         const linkBox = `<div class="group-label">On your phone's calendar</div><div id="calLinkBox" class="card cal-link">${calLinkHTML()}</div>`;
         if (calGridOn()) { // (7.54) one week as a time grid; (7.68) or three days
-            if (!calWeek) calWeek = calMonday(Date.now()); if (!cal3) cal3 = calDay0(Date.now());
-            const n3 = calView === 'three', base = n3 ? cal3 : calWeek, N = n3 ? 3 : 7;
+            if (!calWeek) calWeek = calMonday(Date.now()); if (!cal3) cal3 = calDay0(Date.now()); if (!calDayD) calDayD = calDay0(Date.now());
+            const n1 = calView === 'day', n3 = calView === 'three' || n1, base = n1 ? calDayD : n3 ? cal3 : calWeek, N = n1 ? 1 : n3 ? 3 : 7;
             const days = [...Array(N)].map((_, i) => new Date(base.getFullYear(), base.getMonth(), base.getDate() + i));
             const all = calItems(isoDay(days[0].getTime()), isoDay(days[N - 1].getTime())), wd = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
-            const thisWeek = n3 ? isoDay(cal3.getTime()) === today : isoDay(calWeek.getTime()) === isoDay(calMonday(Date.now()).getTime());
-            let wh = seg + `<div class="cal-head"><button class="cal-nav interactive-btn" aria-label="${n3 ? 'Earlier days' : 'Previous week'}" onclick="calWeekStep(-1)">${ico('chevl')}</button><b>${escapeHTML(FMT_DM.format(days[0]))} – ${escapeHTML(FMT_DM.format(days[N - 1]))}</b><button class="cal-nav interactive-btn" aria-label="${n3 ? 'Later days' : 'Next week'}" onclick="calWeekStep(1)">${ico('chev')}</button>${thisWeek ? '' : `<button class="btn-pill interactive-btn" onclick="calWeekStep(0)">${n3 ? 'Today' : 'This week'}</button>`}</div>`;
+            const thisWeek = n3 ? isoDay(base.getTime()) === today : isoDay(calWeek.getTime()) === isoDay(calMonday(Date.now()).getTime());
+            let wh = seg + `<div class="cal-head"><button class="cal-nav interactive-btn" aria-label="${n1 ? 'Previous day' : n3 ? 'Earlier days' : 'Previous week'}" onclick="calWeekStep(-1)">${ico('chevl')}</button><b>${n1 ? `${escapeHTML(FMT_WDLONG.format(days[0]))}, ${escapeHTML(FMT_DM.format(days[0]))}` : `${escapeHTML(FMT_DM.format(days[0]))} – ${escapeHTML(FMT_DM.format(days[N - 1]))}`}</b><button class="cal-nav interactive-btn" aria-label="${n1 ? 'Next day' : n3 ? 'Later days' : 'Next week'}" onclick="calWeekStep(1)">${ico('chev')}</button>${thisWeek ? '' : `<button class="btn-pill interactive-btn" onclick="calWeekStep(0)">${n3 ? 'Today' : 'This week'}</button>`}${vsel}</div>`;
             // (7.65) A time grid: a column per day, things with a time drawn as long as they last; the rest at the top (all day)
             const HM = /^\d{2}:\d{2}$/, mins = (s) => { const [h, m] = s.split(':').map(Number); return h * 60 + m; }, H = calHH;
             const cols = days.map(d => { const iso = isoDay(d.getTime()), its = all[iso] || [];
@@ -4939,8 +5046,8 @@
             const evBtn = (it, cls, style, hgt, blk, quiet) => { const tm = it.hm && cls === 'cwg-ev' && !(hgt < 30), ln = hgt ? Math.max(1, Math.floor((hgt - 4 - (tm ? 12 : 0)) / 11.5)) : 1; // (the name wraps onto as many lines as the block has room for)
                 return `<button type="button" class="cal-item ${cls} ${it.kind}${it.off ? ' cal-off' : ''}${it.now ? ' now' : ''}${cls === 'cwg-chip' && it.bar != null ? ' bar' + it.bar + (quiet ? ' bq' : '') : ''}"${it.mv ? ` data-mv="${escapeHTML(it.mv)}"` : ''}${blk ? ` data-s="${blk.s}" data-e="${blk.e}"` : ''} style="${style || ''}${hgt ? ` --ln:${ln};` : ''}" onclick="triggerHaptic(); ${it.act}">${tm ? `<b>${escapeHTML(calSpan(it.hm, it.till))}</b>` : ''}<span>${escapeHTML(it.title)}</span>${blk && it.mv && it.edit ? '<i class="cwg-rs" aria-hidden="true"></i>' : ''}</button>`; };
             const nowIn = days.some(d => isoDay(d.getTime()) === today) && nowM >= h0 * 60 && nowM < h1 * 60, nowTop = (nowM - h0 * 60) * H / 60;
-            wh += `<div class="cal-wgrid" style="--ad:${adN}; --hh:${H}px;${n3 ? ' grid-template-columns: 28px repeat(3, minmax(0, 1fr));' : ''}"><div class="cwg-col cwg-hours"><div class="cwg-head"></div><div class="cwg-ad">${adN ? '<small>All day</small>' : ''}</div><div class="cwg-tm" style="height:${(h1 - h0) * H}px;">${[...Array(h1 - h0)].map((_, i) => i ? `<small style="top:${i * H}px;">${String(h0 + i).padStart(2, '0')}</small>` : '').join('')}${nowIn ? `<small class="cwg-nowt" style="top:${nowTop}px;">${calHm(nowM)}</small>` : ''}</div></div>`;
-            wh += cols.map((c, ci) => `<div class="cw-day cwg-col${c.iso === today ? ' today' : ''}${c.d.getDay() % 6 ? '' : ' wkend'}" data-day="${c.iso}"><div class="cwg-head"><span class="cw-wd">${escapeHTML(wd.format(c.d))}</span><span class="cw-n">${c.d.getDate()}</span></div>`
+            wh += `<div class="cal-wgrid" style="--ad:${adN}; --hh:${H}px;${n3 ? ` --wn: ${N};` : ''}"><div class="cwg-col cwg-hours"><div class="cwg-head"></div><div class="cwg-ad">${adN ? '<small>All day</small>' : ''}</div><div class="cwg-tm" style="height:${(h1 - h0) * H}px;">${[...Array(h1 - h0)].map((_, i) => i ? `<small style="top:${i * H}px;">${String(h0 + i).padStart(2, '0')}</small>` : '').join('')}${nowIn ? `<small class="cwg-nowt" style="top:${nowTop}px;">${calHm(nowM)}</small>` : ''}</div></div>`;
+            wh += cols.map((c, ci) => `<div class="cw-day cwg-col${c.iso === today ? ' today' : ''}${c.d.getDay() % 6 ? '' : ' wkend'}" data-day="${c.iso}"><div class="cwg-head"${n1 ? '' : ` role="button" tabindex="0" aria-label="Just this day" title="Just this day" onclick="calOpenDay('${c.iso}')"`}><span class="cw-wd">${escapeHTML(wd.format(c.d))}</span><span class="cw-n">${c.d.getDate()}</span></div>`
                 + `<div class="cwg-ad">${c.allDay.slice(0, c.allDay.length > adN ? adN - 1 : adN).map(it => evBtn(it, 'cwg-chip', '', 0, null, it.bar != null && !it.bar.includes('bs') && ci > 0)).join('')}${c.allDay.length > adN ? `<button type="button" class="cwg-more interactive-btn" aria-label="${c.allDay.length - adN + 1} more" onclick="triggerHaptic(); calPick('${c.iso}'); calSetView('month')">+${c.allDay.length - adN + 1}</button>` : ''}</div>`
                 + `<div class="cwg-tm" style="height:${(h1 - h0) * H}px;" data-h0="${h0}" onclick="calGridTap(event, '${c.iso}', ${h0})">${c.away.length ? `<i class="cwg-away"><span>${escapeHTML(c.away.map(a => a.title).join(', '))}</span></i>` : ''}${c.timed.map(b => { const hg = Math.max(18, (Math.min(b.e, h1 * 60) - b.s) * H / 60 - 2); return evBtn(b.it, 'cwg-ev', `top:${(b.s - h0 * 60) * H / 60}px; height:${hg}px; left:${b.lane / b.of * 100}%; width:${100 / b.of}%;`, hg, b); }).join('')}`
                 + `${nowIn ? `<i class="cwg-now${c.iso === today ? '' : ' dim'}" style="top:${nowTop}px;" aria-hidden="true"></i>` : ''}</div></div>`).join(''); // (7.68) the now line across the days shown
@@ -4948,10 +5055,10 @@
         }
         if (calView === 'list') { // everything in the next 3 months, day by day
             const until = isoDay(Date.now() + 91 * 864e5), all = calItems(today, until), dayList = Object.keys(all).sort(), tmr = isoDay(Date.now() + 864e5);
-            let shown = 0, lh = seg;
+            let shown = 0, lh = seg || `<div class="cal-head ch-end">${vsel}</div>`;
             for (const d of dayList) { if (shown >= 150) break; const its = all[d].slice(0, 150 - shown); shown += its.length; const [a, b, c] = d.split('-').map(Number);
                 const dt = new Date(a, b - 1, c); // (7.66) each day under a small date badge
-                lh += `<div class="cal-lday"><span class="cl-badge"><b>${c}</b><small>${escapeHTML(FMT_MONTH.format(dt))}</small></span><span>${d === today ? '<span>Today</span> · ' : d === tmr ? '<span>Tomorrow</span> · ' : ''}<span>${escapeHTML(FMT_WDLONG.format(dt))}</span></span></div><div class="stack">${its.map(calItemHTML).join('')}</div>`; }
+                lh += `<div class="cl-row${d === today ? ' today' : ''}"><div class="cal-lday"><span class="cl-badge"><b>${c}</b><small>${escapeHTML(FMT_MONTH.format(dt))}</small></span><span>${d === today ? '<span>Today</span> · ' : d === tmr ? '<span>Tomorrow</span> · ' : ''}<span>${escapeHTML(FMT_WDLONG.format(dt))}</span></span></div><div class="stack">${its.map(calItemHTML).join('')}</div></div>`; }
             if (!dayList.length) lh += emptyState('calendar', 'Nothing in the next 3 months. Tap <b>Add event</b> to put something on.');
             const total = dayList.reduce((k, d) => k + all[d].length, 0); if (total > shown) lh += `<div class="card-meta u-tc u-mt6">and ${total - shown} more</div>`;
             body.innerHTML = lh + linkBox; return;
@@ -4962,7 +5069,7 @@
                 + `<div class="cal-mpick" role="group" aria-label="${calMP}">${[...Array(12)].map((_, i) => `<button type="button" class="interactive-btn${i === m && calMP === y ? ' on' : ''}${i === nd.getMonth() && calMP === nd.getFullYear() ? ' now' : ''}" onclick="calMPSet(${i})">${escapeHTML(mf.format(new Date(calMP, i, 1)))}</button>`).join('')}</div>` + linkBox;
             return;
         }
-        let h = seg + `<div class="cal-split"><div class="cs-l">` + `<div class="cal-head"><button class="cal-nav interactive-btn" aria-label="Previous month" onclick="calStep(-1)">${ico('chevl')}</button><button type="button" class="cal-title interactive-btn" aria-label="${escapeHTML(title)}: pick a month" onclick="calMonthPick()"><b>${escapeHTML(title)}</b>${ico('chev')}</button><button class="cal-nav interactive-btn" aria-label="Next month" onclick="calStep(1)">${ico('chev')}</button><button class="btn-pill interactive-btn" onclick="calToday()">Today</button></div>`;
+        let h = seg + `<div class="cal-split"><div class="cs-l">` + `<div class="cal-head"><button class="cal-nav interactive-btn" aria-label="Previous month" onclick="calStep(-1)">${ico('chevl')}</button><button type="button" class="cal-title interactive-btn" aria-label="${escapeHTML(title)}: pick a month" onclick="calMonthPick()"><b>${escapeHTML(title)}</b>${ico('chev')}</button><button class="cal-nav interactive-btn" aria-label="Next month" onclick="calStep(1)">${ico('chev')}</button>${calSel === today && y === new Date().getFullYear() && m === new Date().getMonth() ? '' : '<button class="btn-pill interactive-btn" onclick="calToday()">Today</button>'}${vsel}</div>`;
         const split = window.matchMedia('(min-width: 960px), (orientation: landscape) and (max-height: 520px)').matches; // (7.68) else the chosen day opens under its week
         const selD = (() => { const [a, b, c] = calSel.split('-').map(Number); return new Date(a, b - 1, c); })();
         const dayItems = calItems(calSel, calSel)[calSel] || [];
@@ -6715,7 +6822,7 @@
         const pastTotals = cycles.slice(1).map(c => c.total).filter(t => t > 0);
         const avg = pastTotals.length ? pastTotals.reduce((a, b) => a + b, 0) / pastTotals.length : 0;
         let html = segHtml + h('Total per cycle') + `<div class="card-meta" style="margin:-4px 4px 8px;">Tap a cycle to see its details${avg ? ` · past average ${fmt(avg)}` : ''}</div>`;
-        html += shown.map((c, i) => `<div class="cycle-bar interactive-btn${i === insightsCycle ? ' selected' : ''}" role="button" onclick="triggerHaptic(); pickInsightsCycle(${i})"><span class="lbl">${escapeHTML(c.label)}</span><div class="bar"><i style="width:${Math.max(2, c.total / max * 100).toFixed(1)}%;"></i></div><span class="amt">${fmt(c.total)}</span></div>`).join('');
+        html += '<div class="cyc-chart">' + shown.map((c, i) => [c, i]).reverse().map(([c, i]) => `<div class="cycle-bar interactive-btn${i === insightsCycle ? ' selected' : ''}" role="button" onclick="triggerHaptic(); pickInsightsCycle(${i})"><span class="amt">${fmt(c.total)}</span><div class="bar"><i style="height:${Math.max(2, c.total / max * 100).toFixed(1)}%;"></i></div><span class="lbl">${escapeHTML(c.label)}</span></div>`).join('') + '</div>'; // (7.69) oldest left, newest right
         if (cycles.length > shown.length) html += `<div class="card-meta u-tc">Showing the latest ${shown.length} of ${cycles.length} cycles</div>`;
 
         const c = shown[insightsCycle];
@@ -6740,6 +6847,11 @@
             html += h('Biggest expenses') + '<div class="group">' + top.map(ex => `<div class="health-row"><span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><b>${escapeHTML(ex.name)}</b> · ${formatDescDisplay(ex.desc, ex.originalSym || viewMoney().sym)}</span><span class="hv">${fmt(ex.amount)}</span></div>`).join('') + '</div>';
         }
         const tagList = Object.entries(tags).sort((a, b) => b[1].total - a[1].total);
+        requestAnimationFrame(() => { // the chosen cycle in view (the newest at first)
+            const ch = document.querySelector('#insightsBody .cyc-chart'), sel = ch && ch.querySelector('.selected'); if (!sel) return;
+            const d = sel.getBoundingClientRect(), c = ch.getBoundingClientRect();
+            if (d.right > c.right) ch.scrollLeft += d.right - c.right + 6; else if (d.left < c.left) ch.scrollLeft -= c.left - d.left + 6;
+        });
         if (tagList.length) html += h('Hashtag bills (all time)') + '<div class="group">' + tagList.map(([t, v]) => `<div class="health-row"><span><span class="tag">${escapeHTML(t)}</span> <span class="u-muted">${v.n} expense${v.n === 1 ? '' : 's'}</span></span><span class="hv">${fmt(v.total)}</span></div>`).join('') + '</div>';
         insSet(html);
     }
@@ -7291,9 +7403,9 @@
         const today = isoDay(Date.now()), until = isoDay(Date.now() + 60 * 864e5);
         const list = liveNotices().filter(n => n && n.event && n.event <= until && calEndDay(String(n.event), n.eventEndDate) >= today).sort((a, b) => a.event < b.event ? -1 : 1).slice(0, 3); // (7.65) one over several days: until its last day
         const since = shopTripChipHTML() + setupCardHTML() + sinceCardHTML();
-        setHTML(el, since + list.map(n => { const e = eventLeft(n.event), r = calRec('note', n), now = calNow(r), off = r && r.cancelled;
+        setHTML(el, since + (list.length ? '<div class="ev-cards">' : '') + list.map(n => { const e = eventLeft(n.event), r = calRec('note', n), now = calNow(r), off = r && r.cancelled;
             const left = off ? 'Cancelled' : now ? 'On now' : e.left === 'today' ? 'Today' : e.left === 'tomorrow' ? 'Tomorrow' : e.past ? 'Today' : e.left; // (7.65) On now: between its start and end
-            return `<button class="event-chip interactive-btn${off ? ' cal-off' : ''}" onclick="triggerHaptic(); openNotices(${jsArg(n.id)})"><span class="ev-ic">${ico('calendar')}</span><span class="ev-t">${escapeHTML(n.text.split('\n')[0].slice(0, 60))}</span>${evWhoHTML(n)}<span class="ev-left${now ? ' now' : !off && (e.left === 'today' || e.left === 'tomorrow' || e.past) ? ' soon' : ''}">${escapeHTML(left)}</span></button>`; }).join(''));
+            return `<button class="event-chip interactive-btn${off ? ' cal-off' : ''}" onclick="triggerHaptic(); openNotices(${jsArg(n.id)})"><span class="ev-ic">${ico('calendar')}</span><span class="ev-t">${escapeHTML(n.text.split('\n')[0].slice(0, 60))}</span>${evWhoHTML(n)}<span class="ev-left${now ? ' now' : !off && (e.left === 'today' || e.left === 'tomorrow' || e.past) ? ' soon' : ''}">${escapeHTML(left)}</span></button>`; }).join('') + (list.length ? '</div>' : ''));
         el.style.display = list.length || since ? '' : 'none';
     }
     function expiryChipSync() { const s = document.getElementById('noticeExpiry'), l = document.getElementById('noticeExpiryLabel'); if (s && l && s.selectedIndex >= 0) l.textContent = s.options[s.selectedIndex].text; }
@@ -8343,7 +8455,7 @@
     function addGlassBase(glass) { const h = glass.style.height; glass.style.height = ''; const base = glass.offsetHeight; glass.style.height = h; return base; }
     function addGlassFit() {
         const glass = document.getElementById('tabGlass'), box = document.getElementById('inputSection');
-        glass.style.height = document.body.classList.contains('adding') ? (addGlassBase(glass) + box.offsetHeight) + 'px' : '';
+        glass.style.height = document.body.classList.contains('adding') && !TAB_RAIL.matches ? (addGlassBase(glass) + box.offsetHeight) + 'px' : '';
     }
     function addMotionEnd() { const list = addMotion; addMotion = []; list.forEach(a => a.cancel()); document.body.classList.remove('add-closing'); addGlassFit(); }
     function addBoxMotion(open) {
@@ -8351,6 +8463,13 @@
         const fromH = glass.getBoundingClientRect().height;
         addMotionEnd();
         if (revealMotionOff()) return;
+        if (TAB_RAIL.matches) { // (7.69) a computer: the box is a panel of its own; the glass stays on the rail
+            if (open) { addMotion = [box.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' })]; return; }
+            document.body.classList.add('add-closing');
+            const out = box.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(14px)' }], { duration: 170, easing: 'ease-in', fill: 'forwards' });
+            addMotion = [out, bd.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-out', fill: 'forwards' })];
+            out.onfinish = () => { if (addMotion[0] === out) addMotionEnd(); }; return;
+        }
         const base = addGlassBase(glass);
         if (open) {
             const toH = base + box.offsetHeight;
@@ -10397,6 +10516,8 @@
         card.style.display = calm ? 'flex' : 'none';
         ['settlementsWrapper', 'currentExpensesWrapper'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = calm ? 'none' : ''; });
     }
+    // (7.69) 360px and narrower: the payments as a list, not the diagram
+    const SD_NARROW = window.matchMedia('(max-width: 360px)'); if (SD_NARROW.addEventListener) SD_NARROW.addEventListener('change', () => { if (localDbLoaded) render(); });
     function render() {
         requestAnimationFrame(() => fadeEndSync(null));
         eventStripSync(); // (the setup list follows what's been done)
@@ -10479,9 +10600,9 @@
                 const flags = (ex.receipt ? `<span class="rc-badge" title="Has a receipt photo" aria-label="Has a receipt photo">${ico('receipt')}Receipt</span>` : '') + (ex.auto ? '<span>· Automatic</span>' : '') + (ex.edited ? '<span>· Edited</span>' : '') + (unsynced().has(ex.id) ? '<span class="unsync-flag">· Waiting to sync</span>' : '');
                 // Who paid is the title; what it was (amounts and note) sits underneath
                 const cats = exCats(ex), catNames = escapeHTML(cats.map(c => c.name).join(', '));
-                const rowInfo = `<div class="item-top"><div class="item-title">${hlText(ex.name, q)}</div><div class="item-amt">${amtStr}</div></div><div class="item-sub"><span class="cat-emo" title="${catNames}" aria-label="${catNames}">${escapeHTML(cats.map(c => c.emo).join(''))}</span>${descText ? `<span class="item-desc-t">${hlText(descText, q)}</span>` : ''}${flags}</div>${splitNote}`;
+                const rowInfo = `<div class="item-top"><div class="item-title">${hlText(ex.name, q)}</div><div class="item-amt">${amtStr}</div></div><div class="item-sub">${cats.length > 1 ? `<span class="cat-more" aria-hidden="true">${escapeHTML(cats.slice(1).map(c => c.emo).join(''))}</span>` : ''}${descText ? `<span class="item-desc-t">${hlText(descText, q)}</span>` : ''}${flags}</div>${splitNote}`;
                 const isNew = seenExpenseIds && !seenExpenseIds.has(ex.id);
-                listHtml += `<div class="linear-row timeline-item ex-row interactive-btn${isNew ? ' enter' : ''}${unsynced().has(ex.id) ? ' unsynced' : ''}" role="button" tabindex="0" data-id="${escapeHTML(ex.id)}" onclick="triggerHaptic(); openExpense(${jsArg(ex.id)})">${avatarHTML(ex.name)}<div class="item-main">${rowInfo}</div></div>`;
+                listHtml += `<div class="linear-row timeline-item ex-row interactive-btn${isNew ? ' enter' : ''}${unsynced().has(ex.id) ? ' unsynced' : ''}" role="button" tabindex="0" data-id="${escapeHTML(ex.id)}" onclick="triggerHaptic(); openExpense(${jsArg(ex.id)})"><span class="av-wrap">${avatarHTML(ex.name)}${cats.length ? `<span class="cat-emo av-emo" title="${catNames}" aria-label="${catNames}">${escapeHTML(cats[0].emo)}</span>` : ''}</span><div class="item-main">${rowInfo}</div></div>`;
             });
             setHTML(list, listHtml + `</div>` + (moreN ? `<div class="gs-card ex-more"><button id="exMoreBtn" type="button" class="btn-pill interactive-btn" onclick="triggerHaptic(); exShowMore()">${moreN === 1 ? 'Show 1 more' : `Show ${moreN} more`}</button></div>` : ''));
             exMoreWatch();
@@ -10534,7 +10655,7 @@
         const isOpen = (t) => t.amt - t.paid > 0.01;
         const gOpen = pays.filter(isOpen), gDone = pays.filter(t => !isOpen(t));
         const sdList = [...gOpen, ...gDone], sdCardMap = {}; sdList.forEach(t => { sdCardMap[t.key] = cardFor(t); });
-        const sHtml = settleDiagramHTML(sdList.map(t => ({ from: t.from, to: t.to, key: t.key, settled: !isOpen(t), left: isOpen(t) ? t.amt - t.paid : t.amt })), sdCardMap)
+        const sHtml = (SD_NARROW.matches ? '' : settleDiagramHTML(sdList.map(t => ({ from: t.from, to: t.to, key: t.key, settled: !isOpen(t), left: isOpen(t) ? t.amt - t.paid : t.amt })), sdCardMap))
             || sdList.map(t => sdCardMap[t.key]).join(''); // can't draw it (too many people): the plain cards
         setHTML(document.getElementById('settleList'), sHtml || `<div class="gs-card">${emptyState('check', 'Nothing to settle yet.')}</div>`);
         countUps(document.getElementById('settleList'));
