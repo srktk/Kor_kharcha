@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.63.0">
+    <meta name="app-version" content="7.65.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -316,6 +316,41 @@
         .cw-wd { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; } .cw-n { font-size: 1.2rem; font-weight: 800; width: 34px; height: 34px; line-height: 34px; text-align: center; border-radius: 50%; margin-top: 2px; }
         .cw-day.today .cw-n { background: var(--accent); color: #fff; }
         .cw-items { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+        /* (7.65) Week view as a time grid */
+        .cal-wgrid { display: grid; grid-template-columns: 28px repeat(7, minmax(0, 1fr)); margin-bottom: 14px; }
+        .cw-day.cwg-col { flex-direction: column; gap: 0; padding: 0; border-bottom: 0; border-left: 1px solid var(--border); min-width: 0; }
+        .cwg-hours { display: flex; flex-direction: column; min-width: 0; }
+        .cwg-head { height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+        .cwg-head .cw-n { width: 26px; height: 26px; line-height: 26px; font-size: 0.9rem; margin: 0; } .cwg-head .cw-wd { font-size: 0.58rem; }
+        .cwg-ad { height: calc(var(--ad) * 22px + 4px); display: flex; flex-direction: column; gap: 2px; padding: 2px 1px; border-bottom: 1px solid var(--border); box-sizing: border-box; }
+        .cwg-hours .cwg-ad small { font-size: 0.52rem; color: var(--text-muted); line-height: 1.1; }
+        .cwg-tm { position: relative; background: repeating-linear-gradient(to bottom, var(--border) 0 1px, transparent 1px var(--hh)); }
+        .cwg-hours .cwg-tm { background: none; }
+        .cwg-hours .cwg-tm small { position: absolute; right: 4px; transform: translateY(-50%); font-size: 0.56rem; color: var(--text-muted); }
+        .cal-item.cwg-ev, .cal-item.cwg-chip { display: block; position: absolute; padding: 2px 3px; margin: 0; border: 1px solid var(--surface); border-radius: 6px; font: inherit; font-size: 0.6rem; line-height: 1.2; text-align: start; overflow: hidden; overflow-wrap: anywhere; color: #fff; cursor: pointer; box-sizing: border-box; }
+        .cal-item.cwg-chip { position: static; height: 20px; flex-shrink: 0; white-space: nowrap; text-overflow: ellipsis; border: 0; }
+        .cwg-ev b { display: block; font-weight: 700; opacity: 0.92; }
+        .cwg-ev.event, .cwg-chip.event { background: #0369a1; } .cwg-ev.note, .cwg-chip.note { background: color-mix(in srgb, var(--accent) 78%, #000); }
+        .cwg-ev.iou, .cwg-chip.iou { background: #b45309; } .cwg-ev.away, .cwg-chip.away { background: #6d28d9; } .cwg-ev.auto, .cwg-chip.auto { background: #15803d; }
+        .cwg-ev.cal-off, .cwg-chip.cal-off { opacity: 0.55; text-decoration: line-through; }
+        .cwg-ev.now { box-shadow: 0 0 0 2px var(--success); }
+        .cwg-more { height: 20px; flex-shrink: 0; font: inherit; font-size: 0.6rem; font-weight: 700; border: 0; border-radius: 6px; background: var(--input-bg); color: var(--text-muted); padding: 0; cursor: pointer; }
+        .cwg-now { position: absolute; left: 0; right: 0; height: 2px; background: var(--danger); z-index: 1; pointer-events: none; }
+        /* (7.65) On now, cancelled, and an event's own page */
+        .tag.on-now { background: color-mix(in srgb, var(--success) 15%, transparent); color: var(--success); margin: 3px 4px 1px 0; }
+        .cal-off .ci-t, .cev-title.off { text-decoration: line-through; color: var(--text-muted); }
+        .cal-ev { display: flex; flex-direction: column; gap: 10px; }
+        .cev-top { display: flex; gap: 12px; align-items: flex-start; } .cev-main { flex: 1; min-width: 0; }
+        .cev-title { margin: 0; font-size: 1.1rem; font-weight: 800; overflow-wrap: anywhere; }
+        .cev-when { font-size: 0.85rem; color: var(--text-muted); margin-top: 3px; } .cev-tags { margin-top: 6px; display: flex; gap: 6px; }
+        .cev-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.88rem; }
+        .cev-rows { padding: 2px 14px; }
+        .cev-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; font-size: 0.85rem; border-bottom: 1px solid var(--border); }
+        .cev-row:last-child { border-bottom: 0; } .cev-row > span { color: var(--text-muted); } .cev-row > b { text-align: end; overflow-wrap: anywhere; }
+        .cev-going .rsvp { margin-top: 0; }
+        .cev-who h4 { margin: 10px 0 4px; font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
+        .cev-who ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 12px; } .cev-who li { display: flex; align-items: center; gap: 6px; font-size: 0.82rem; }
+        .cev-acts { margin-top: 2px; } .cev-acts .btn-pill { gap: 5px; } .cev-acts .btn-pill svg { width: 14px; height: 14px; }
         .cal-head b { flex: 1; font-size: 1.05rem; text-align: center; }
         .cal-nav { width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--surface); color: var(--text-main); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
         .cal-nav svg { width: 18px; height: 18px; }
@@ -408,6 +443,7 @@
         .auto-rule .ar-when svg { width: 13px; height: 13px; }
         .auto-rule.paused { opacity: 0.6; }
         .auto-rule .card-actions { margin-top: 8px; justify-content: flex-end; }
+        .auto-until { position: relative; overflow: hidden; } .auto-until input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; border: 0; padding: 0; cursor: pointer; }
         /* Pill rows wrap onto more lines: nothing is hidden off the side */
         .cat-pills, .ex-filter-row, #searchFilters, .help-cats, #noticeFoot .composer-chips, .shop-suggest, #hashtagContainer, #mentionSuggest { flex-wrap: wrap !important; overflow: visible !important; scroll-snap-type: none !important; }
         .cat-pills.clamp { max-height: 70px; overflow: hidden !important; }
@@ -845,11 +881,6 @@
         .settled-calm .sc-ic svg { width: 24px; height: 24px; }
         .settled-calm b { font-size: 1.15rem; }
         .settled-calm span:last-child { color: var(--text-muted); font-size: 0.85rem; }
-        /* (7.63) An expense split between only some housemates: their initials under it */
-        .split-who { display: flex; align-items: center; margin-top: 4px; }
-        .split-who .avatar { width: 18px; height: 18px; font-size: 0.55rem; margin-left: -5px; box-shadow: 0 0 0 2px var(--gs-bg); }
-        .split-who .avatar:first-child { margin-left: 0; }
-        .split-who .sw-more { font-size: 0.68rem; font-weight: 700; color: var(--text-muted); margin-left: 4px; }
         .fl-warn { color: var(--danger); font-weight: 600; }
         html[lang="en"] .pay-inl { display: none; } /* (other languages say the amount in the sentence: "Mansoor ne Shahzeb ko £14 dene hain") */
         .calm-home { align-items: center; gap: 14px; margin: 12px 0 0; padding: 18px 18px; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); }
@@ -1128,17 +1159,13 @@
         .group-label:has(+ .group, + .stack, + .card)::after { content: ''; position: absolute; bottom: 0; right: -18px; width: 18px; height: 18px; pointer-events: none; background: radial-gradient(circle at 100% 0, transparent 16.6px, var(--gs-border) 17px, var(--gs-border) 17.6px, var(--gs-bg) 18px); }
         .sheet-body:not(#insightsBody) > .group-label:has(+ .group, + .stack, + .card) { margin-bottom: -9px; } /* the list's flex gap */
         .group-label + .group:empty, .group-label + .stack:empty { display: none; }
-        /* ---- Bottom fade: lists fade out as they near the bottom bar / the bottom of their pop-up, instead of being cut off
-           (fadeEndSync drops it once a list is scrolled to its end, so the last item shows in full) ---- */
-        /* and at the top once scrolled, so items slide away under the title instead of being cut off */
-        @property --fade-top { syntax: '<length>'; inherits: false; initial-value: 0px; }
-        @property --fade-bottom { syntax: '<length>'; inherits: false; initial-value: 56px; }
-        .fade-end, .login-card.sheet.tall .sheet-body { --fade-top: 0px; --fade-bottom: 56px; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent 100%); transition: --fade-top 0.25s, --fade-bottom 0.25s; }
-        .fade-end.scrolled, .login-card.sheet.tall .sheet-body.scrolled { --fade-top: 32px; }
-        .fade-end.at-end, .login-card.sheet.tall .sheet-body.at-end { --fade-bottom: 0px; }
-        /* the home page: a fixed fade under the bar, the page's colour, so cards melt away behind it */
-        #bottomFade { position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--tabbar-h) + 46px + env(safe-area-inset-bottom)); background: linear-gradient(to bottom, transparent, var(--bg) 62%); z-index: 94; pointer-events: none; transition: opacity 0.25s; }
-        #bottomFade.at-end { opacity: 0; }
+        /* ---- (7.64) Scroll edges: no more fading. A hairline under the title once a list is scrolled, and one above the bottom
+           edge while there's more below (fadeEndSync sets .scrolled / .at-end); the page's top bar gets the same line ---- */
+        .fade-end, .login-card.sheet.tall .sheet-body { border-top: 1px solid transparent; border-bottom: 1px solid transparent; transition: border-color 0.2s; }
+        .fade-end.scrolled, .login-card.sheet.tall .sheet-body.scrolled { border-top-color: var(--border); }
+        .fade-end:not(.at-end), .login-card.sheet.tall .sheet-body:not(.at-end) { border-bottom-color: var(--border); }
+        #topNav { box-shadow: 0 1px 0 transparent; transition: box-shadow 0.2s; }
+        #topNav.scrolled { box-shadow: 0 1px 0 var(--border); }
         /* ---- Press-down: tappable cards and rows sink a little under the finger ---- */
         .row-item.interactive-btn, .card.tappable, .past-link, .choice, .ex-row { transition: transform 0.25s cubic-bezier(0.32, 0.72, 0, 1), background-color 0.15s; }
         .row-item.interactive-btn:active, .card.tappable:active, .past-link:active, .choice:active, .ex-row:active { transform: scale(0.975); }
@@ -1198,7 +1225,7 @@
         #selBar .sb-n { flex: 1; font-weight: 700; font-size: 0.9rem; }
         #selBar .btn-pill { display: inline-flex; align-items: center; gap: 5px; padding: 9px 12px; font-size: 0.8rem; }
         #selBar .btn-pill svg { width: 15px; height: 15px; }
-        body.selecting #bottomFade, body.selecting #jumpTop { opacity: 0; }
+        body.selecting #jumpTop { opacity: 0; }
         /* ---- Not synced yet: an amber dot on expenses this phone hasn't uploaded ---- */
         .ex-row .unsync-flag { color: #d97706; font-weight: 700; }
         [data-theme="dark"] .ex-row .unsync-flag { color: #fbbf24; }
@@ -1255,6 +1282,7 @@
         .shop-fold.open .shop-fold-chev { transform: rotate(90deg); }
         @media (prefers-reduced-motion: reduce) { .shop-fold-chev { transition: none; } }
         .shop-item.done .shop-text { text-decoration: line-through; }
+        .shop-note { display: block; font-size: 0.74rem; font-weight: 500; color: var(--text-muted); margin-top: 1px; overflow-wrap: anywhere; }
         .shop-top { display: flex; align-items: center; gap: 8px; min-height: 26px; margin: -2px -4px -2px 0; }
         .shop-meta { flex: 1; min-width: 0; display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 600; color: var(--text-muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
         .shop-meta .avatar { width: 18px; height: 18px; font-size: 0.55rem; flex-shrink: 0; }
@@ -1350,7 +1378,7 @@
         .event-chip .ev-ic svg { width: 16px; height: 16px; }
         .event-chip .ev-t { flex: 1; min-width: 0; font-size: 0.86rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .event-chip .ev-left { font-size: 0.74rem; font-weight: 800; color: var(--text-muted); white-space: nowrap; }
-        .event-chip .ev-left.soon { color: var(--accent-strong); }
+        .event-chip .ev-left.soon { color: var(--accent-strong); } .event-chip .ev-left.now { color: var(--success); } .event-chip.cal-off .ev-t { text-decoration: line-through; color: var(--text-muted); }
         #noticeFoot .composer-chips { display: none; }
         /* The text box hides behind a round + button; tapping it opens the box out of the button */
         .foot-fab { display: none; }
@@ -1993,6 +2021,12 @@
         <div id="meterBody" class="sheet-body"></div>
     </div>
 </div>
+<div id="calEvOverlay" class="sheet-overlay" style="display:none; z-index:9000;">
+    <div class="login-card sheet">
+        <div class="sheet-head"><h2 id="calEvTitle">Event</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); navBack()" data-ic="x"></button></div>
+        <div id="calEvBody" class="sheet-body cal-ev"></div>
+    </div>
+</div>
 <div id="calAddOverlay" class="sheet-overlay" style="display:none; z-index:9000;">
     <div class="login-card sheet">
         <div class="sheet-head"><h2 id="calAddTitle">New event</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); navBack()" data-ic="x"></button></div>
@@ -2001,14 +2035,17 @@
             <input id="calTitle" class="chat-note" maxlength="200" placeholder="e.g. Landlord visit" autocomplete="off" onkeydown="if (event.key === 'Enter') { event.preventDefault(); calAdd(); }">
             <div class="xf-row" style="margin-top:4px;">
                 <label style="flex:1; min-width:0;"><span class="field-label">Date</span><input id="calDate" type="date" class="chat-note" onclick="try { this.showPicker(); } catch (e) {}"></label>
-                <label style="flex:1; min-width:0;"><span class="field-label">Time (optional)</span><input id="calTime" type="time" class="chat-note"></label>
+                <label style="flex:1; min-width:0;"><span class="field-label">Starts (optional)</span><input id="calTime" type="time" class="chat-note"></label>
             </div>
-            <label style="display:block; margin-top:4px;"><span class="field-label">Repeats</span><select id="calRepeat" class="chat-note" onchange="calRepeatSync()"><option value="">Never</option><option value="weekly">Every week</option><option value="monthly">Every month</option><option value="yearly">Every year</option></select></label>
+            <div class="xf-row" style="margin-top:4px;"><label id="calEndDateWrap" style="flex:1; min-width:0;"><span class="field-label">Last day (optional)</span><input id="calEndDate" type="date" class="chat-note" onclick="try { this.showPicker(); } catch (e) {}"></label>
+            <label style="flex:1; min-width:0;"><span class="field-label">Ends (optional)</span><input id="calEnd" type="time" class="chat-note"></label></div>
+            <div class="xf-row" style="margin-top:4px;"><label style="flex:1; min-width:0; display:block;"><span class="field-label">Repeats</span><select id="calRepeat" class="chat-note" onchange="calRepeatSync()"><option value="">Never</option><option value="weekly">Every week</option><option value="monthly">Every month</option><option value="yearly">Every year</option></select></label>
+            <label id="calRemindWrap" style="flex:1; min-width:0; display:block;"><span class="field-label">Reminder</span><select id="calRemind" class="chat-note"><option value="">Each person's choice</option><option value="hour">An hour before</option><option value="day">The day before</option></select></label></div>
             <label id="calToNotesRow" class="sw-row" style="margin-top:8px;"><span>Also add to Notices<small>Shows on the noticeboard with a countdown on Home</small></span><input id="calToNotes" type="checkbox" class="sw" role="switch" checked></label>
-            <label class="sw-row" style="margin-top:8px;"><span>Remind everyone<small>The whole house gets a reminder on the day, not only who said Going</small></span><input id="calRemindAll" type="checkbox" class="sw" role="switch"></label>
+            <label id="calRemindAllRow" class="sw-row" style="margin-top:8px;"><span>Remind everyone<small>The whole house gets the reminder, not only who said Going</small></span><input id="calRemindAll" type="checkbox" class="sw" role="switch"></label>
             <p id="calRepeatNote" class="card-meta" style="display:none; margin:8px 2px 0;">Repeating events stay on the calendar (not on Notices).</p>
         </div>
-        <div class="sheet-foot"><button class="btn-glowing interactive-btn" onclick="triggerHaptic(); navBack()">Cancel</button><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); calAdd()">Add event</button></div>
+        <div class="sheet-foot"><button class="btn-glowing interactive-btn" onclick="triggerHaptic(); navBack()">Cancel</button><button id="calSaveBtn" class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); calAdd()">Add event</button></div>
     </div>
 </div>
 <div id="autoFormOverlay" class="sheet-overlay" style="display:none; z-index:9000;">
@@ -2033,6 +2070,7 @@
                     <label id="autoWdWrap"><span class="field-label">Day of the week</span><select id="autoWd" class="chat-note" onchange="autoHintSync()"><option value="0">Monday</option><option value="1">Tuesday</option><option value="2">Wednesday</option><option value="3">Thursday</option><option value="4">Friday</option><option value="5">Saturday</option><option value="6">Sunday</option></select></label>
                     <label><span class="field-label">Time</span><input id="autoTime" type="time" class="chat-note" value="09:00" onchange="autoHintSync()"></label>
                 </div>
+                <label id="autoUntilWrap" style="display:block; margin-top:6px;"><span class="field-label">Last one by (optional)</span><input id="autoUntil" type="date" class="chat-note" onclick="try { this.showPicker(); } catch (e) {}" onchange="autoHintSync()"></label>
                 <div id="autoHint" class="card-meta" style="margin:2px 2px 0;"></div>
         </div></div>
         <div class="sheet-foot"><button class="btn-glowing interactive-btn" onclick="triggerHaptic(); navBack()">Cancel</button><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); autoSave()">Save</button></div>
@@ -2464,7 +2502,6 @@
 <div id="addBackdrop" onclick="triggerHaptic(); navBack()"></div>
 <div id="tabGlass" aria-hidden="true"></div>
 <div id="selBar" role="toolbar" aria-label="Selected expenses"><span id="selN" class="sb-n"></span><button id="selCatBtn" class="btn-pill sb-act interactive-btn" style="display:none;" onclick="triggerHaptic(); selCat()"><span class="ic" data-ic="list"></span>Category</button><button class="btn-pill sb-act interactive-btn" onclick="triggerHaptic(); selTag()"><span class="ic" data-ic="hash"></span>Tag</button><button class="btn-pill danger sb-act interactive-btn" onclick="triggerHaptic(); selDelete()"><span class="ic" data-ic="trash"></span>Delete</button><button class="icon-chip interactive-btn" aria-label="Stop selecting" onclick="triggerHaptic(); endSelect()" data-ic="x"></button></div>
-<div id="bottomFade" aria-hidden="true"></div>
 <button id="jumpTop" class="interactive-btn" aria-label="Jump to top (drag to move it)" tabindex="-1" onclick="if (Date.now() - jumpDragEnd < 400) return; triggerHaptic(); jumpToTop()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></button>
 
 <section class="input-section" id="inputSection" aria-label="Add Expense Area">
@@ -2544,7 +2581,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.63.0";
+    const APP_VERSION = "7.65.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -3609,13 +3646,13 @@
     // and remembers it; Back (phone button / gesture) or the ✕ then returns to it, with its scroll position, instead of home.
     // One history entry ({nav:true}) sits above the page while anything is open, so Back on the home screen leaves the app.
     const NAV_SHEETS = { // sheet id → its close function, topmost first (historyOverlay sits above the others)
-        tourOverlay: 'closeTour', printOverlay: 'closePrintPage', cropOverlay: 'closeCrop', accountOverlay: 'closeAccount', flatsOverlay: 'closeFlats', calAddOverlay: 'closeCalForm', autoFormOverlay: 'closeAutoForm', historyOverlay: 'closeHistory', photoOverlay: 'closePhoto', expenseOverlay: 'closeExpense', inboxOverlay: 'closeInbox', restoreOverlay: 'closeRestore', trashOverlay: 'closeTrash', manageUsersOverlay: 'closeManageUsers', adminOverlay: 'closeAdmin', aboutOverlay: 'closeAbout', inviteOverlay: 'closeInvite', calendarOverlay: 'closeCalendar', meterOverlay: 'closeMeters', exFilterOverlay: 'closeExFilter', autoOverlay: 'closeAuto', setFlatOverlay: 'closeSetFlat', setDisplayOverlay: 'closeSetDisplay', setYouOverlay: 'closeSetYou', settingsOverlay: 'closeSettings',
+        tourOverlay: 'closeTour', printOverlay: 'closePrintPage', cropOverlay: 'closeCrop', accountOverlay: 'closeAccount', flatsOverlay: 'closeFlats', calAddOverlay: 'closeCalForm', calEvOverlay: 'closeCalEv', autoFormOverlay: 'closeAutoForm', historyOverlay: 'closeHistory', photoOverlay: 'closePhoto', expenseOverlay: 'closeExpense', inboxOverlay: 'closeInbox', restoreOverlay: 'closeRestore', trashOverlay: 'closeTrash', manageUsersOverlay: 'closeManageUsers', adminOverlay: 'closeAdmin', aboutOverlay: 'closeAbout', inviteOverlay: 'closeInvite', calendarOverlay: 'closeCalendar', meterOverlay: 'closeMeters', exFilterOverlay: 'closeExFilter', autoOverlay: 'closeAuto', setFlatOverlay: 'closeSetFlat', setDisplayOverlay: 'closeSetDisplay', setYouOverlay: 'closeSetYou', settingsOverlay: 'closeSettings',
         helpOverlay: 'closeHelp', shoppingOverlay: 'closeShopping', noticeOverlay: 'closeNotices',
         insightsOverlay: 'closeInsights', searchOverlay: 'closeSearch', auditOverlay: 'closeAuditLog', pastOverlay: 'closePast', debtsOverlay: 'closeDebts' };
     const NAV_OPENERS = { openTour: 'tourOverlay', openPrintPage: 'printOverlay', openMeters: 'meterOverlay', openCrop: 'cropOverlay', openHelp: 'helpOverlay', openAuditLog: 'auditOverlay', openSettings: 'settingsOverlay', openSetFlat: 'setFlatOverlay', openSetDisplay: 'setDisplayOverlay', openSetYou: 'setYouOverlay', openTrash: 'trashOverlay',
         openSearch: 'searchOverlay', openInsights: 'insightsOverlay', openNotices: 'noticeOverlay', openShopping: 'shoppingOverlay',
         openRestore: 'restoreOverlay', openManageUsers: 'manageUsersOverlay', showEditHistory: 'historyOverlay', openNotifPrefs: 'historyOverlay',
-        showMoveOut: 'historyOverlay', removeChoice: 'historyOverlay', showProfile: 'historyOverlay', openExport: 'historyOverlay', iouNew: 'historyOverlay', showHealthProblems: 'historyOverlay', showAppErrors: 'historyOverlay', openPhotoClear: 'historyOverlay', openExpense: 'expenseOverlay', openPast: 'pastOverlay', openInbox: 'inboxOverlay', startExpenseEdit: 'expenseOverlay', openPhoto: 'photoOverlay', openDebts: 'debtsOverlay', openAdmin: 'adminOverlay', openAbout: 'aboutOverlay', openInvite: 'inviteOverlay', openAccount: 'accountOverlay', openFlats: 'flatsOverlay', openCalendar: 'calendarOverlay', calFormOpen: 'calAddOverlay', openAutoForm: 'autoFormOverlay', openExFilter: 'exFilterOverlay', openAuto: 'autoOverlay', openAway: 'historyOverlay', openRecap: 'historyOverlay', showCategoryExpenses: 'historyOverlay' };
+        showMoveOut: 'historyOverlay', removeChoice: 'historyOverlay', showProfile: 'historyOverlay', openExport: 'historyOverlay', iouNew: 'historyOverlay', showHealthProblems: 'historyOverlay', showAppErrors: 'historyOverlay', openPhotoClear: 'historyOverlay', openExpense: 'expenseOverlay', openPast: 'pastOverlay', openInbox: 'inboxOverlay', startExpenseEdit: 'expenseOverlay', openPhoto: 'photoOverlay', openDebts: 'debtsOverlay', openAdmin: 'adminOverlay', openAbout: 'aboutOverlay', openInvite: 'inviteOverlay', openAccount: 'accountOverlay', openFlats: 'flatsOverlay', openCalendar: 'calendarOverlay', calFormOpen: 'calAddOverlay', calEvOpen: 'calEvOverlay', openAutoForm: 'autoFormOverlay', openExFilter: 'exFilterOverlay', openAuto: 'autoOverlay', openAway: 'historyOverlay', openRecap: 'historyOverlay', showCategoryExpenses: 'historyOverlay' };
     const NAV_DIALOGS = { newFlatOverlay: 'closeNewFlat', reactPicker: 'reactPickerClose', promptOverlay: 'closePrompt', confirmOverlay: 'closeConfirm', lightboxOverlay: 'closeLightbox', ctxOverlay: 'closeCtx' };
     let navStack = []; // [{ id: sheet id or 'menu', child: the screen opened from it, scrolls: [[element, scrollTop]] }]
     let navBusy = false, navUserBack = false, navClickAttr = '';
@@ -4503,15 +4540,25 @@
     const calMonday = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; };
     function calWeekStep(dir) { triggerHaptic(); calWeek = dir ? new Date(calWeek.getFullYear(), calWeek.getMonth(), calWeek.getDate() + 7 * dir) : calMonday(Date.now()); renderCalendar(); }
     function calSetView(v) { if (v !== 'list' && v !== 'month' && v !== 'week') return; triggerHaptic(); calView = v; try { localStorage.setItem('cal_view', v); } catch (e) {} renderCalendar(); }
-    const calItemHTML = (it) => `<div class="card cal-item interactive-btn"${it.mv ? ` data-mv="${escapeHTML(it.mv)}"` : ''} onclick="triggerHaptic(); ${it.act}"><span class="ci-ic ${it.kind}" aria-hidden="true">${ico(CAL_IC[it.kind])}</span><div class="ci-main"><button type="button" class="ci-t ci-btn" onclick="event.stopPropagation(); triggerHaptic(); ${it.act}">${escapeHTML(it.title)}</button><div class="ci-s">${escapeHTML(it.sub)}</div>${it.rsvp ? rsvpHTML(it.rsvp[0], it.rsvp[1]) : it.save ? `<div class="rsvp" onclick="event.stopPropagation()">${calSaveBtn('event', it.save)}</div>` : ''}</div></div>`;
-    function calFormOpen() {
-        const today = isoDay(Date.now()), d = calSel >= today ? calSel : today;
-        document.getElementById('calTitle').value = ''; document.getElementById('calTime').value = ''; document.getElementById('calToNotes').checked = true; document.getElementById('calRemindAll').checked = false; document.getElementById('calRepeat').value = ''; calRepeatSync();
-        const di = document.getElementById('calDate'); di.min = today; di.value = d;
-        document.getElementById('calAddOverlay').style.display = 'flex'; setTimeout(() => document.getElementById('calTitle').focus(), 80);
+    const calItemHTML = (it) => `<div class="card cal-item interactive-btn${it.off ? ' cal-off' : ''}"${it.mv ? ` data-mv="${escapeHTML(it.mv)}"` : ''} onclick="triggerHaptic(); ${it.act}"><span class="ci-ic ${it.kind}" aria-hidden="true">${ico(CAL_IC[it.kind])}</span><div class="ci-main"><button type="button" class="ci-t ci-btn" onclick="event.stopPropagation(); triggerHaptic(); ${it.act}">${escapeHTML(it.title)}</button>${it.now ? '<span class="tag on-now">On now</span>' : ''}${it.off ? '<span class="tag muted">Cancelled</span>' : ''}<div class="ci-s">${escapeHTML(it.sub)}</div>${it.rsvp ? rsvpHTML(it.rsvp[0], it.rsvp[1]) : it.save ? `<div class="rsvp" onclick="event.stopPropagation()">${calSaveBtn('event', it.save)}</div>` : ''}</div></div>`;
+    let calEdit = null; // (7.65) { kind, id } while the form changes an event or a dated note
+    /** The form: empty for a new event, or filled in to change one (kind 'event' | 'note') */
+    function calFormOpen(editKind, editId) {
+        const $ = (id) => document.getElementById(id), today = isoDay(Date.now()), d = calSel >= today ? calSel : today;
+        const r = editKind ? calRecOf(editKind, editId) : null; calEdit = r ? { kind: r.kind, id: r.id } : null;
+        $('calTitle').value = r ? String(r.title).slice(0, 200) : ''; $('calTime').value = r ? r.time : ''; $('calEnd').value = r ? r.end : ''; $('calEndDate').value = r && r.endDay > r.day ? r.endDay : '';
+        $('calToNotes').checked = true; $('calRemindAll').checked = !!(r && r.x.remindAll === true); $('calRepeat').value = r ? r.rep : ''; $('calRemind').value = r && CAL_REMIND[r.x.remind] ? r.x.remind : '';
+        const di = $('calDate'); di.min = r && r.day < today ? r.day : today; di.value = r ? r.day : d; $('calEndDate').min = di.value;
+        $('calAddTitle').textContent = r ? 'Edit event' : 'New event'; $('calSaveBtn').textContent = r ? 'Save' : 'Add event';
+        $('calRepeat').disabled = !!(r && r.kind === 'note'); // (a note doesn't repeat)
+        calRepeatSync();
+        $('calAddOverlay').style.display = 'flex'; setTimeout(() => $('calTitle').focus(), 80);
     }
-    function closeCalForm() { document.getElementById('calAddOverlay').style.display = 'none'; }
-    function calRepeatSync() { const on = !!document.getElementById('calRepeat').value; document.getElementById('calToNotesRow').style.display = on ? 'none' : ''; document.getElementById('calRepeatNote').style.display = on ? '' : 'none'; }
+    function closeCalForm() { document.getElementById('calAddOverlay').style.display = 'none'; calEdit = null; }
+    function calRepeatSync() {
+        const on = !!document.getElementById('calRepeat').value, show = (id, v) => { document.getElementById(id).style.display = v ? '' : 'none'; };
+        show('calToNotesRow', !on && !calEdit); show('calRepeatNote', on); show('calEndDateWrap', !on); show('calRemindWrap', !on); show('calRemindAllRow', !on);
+    }
     function calFormClose() { navBack(); }
     function openCalendar() {
         if (document.activeElement) document.activeElement.blur();
@@ -4526,8 +4573,12 @@
     /** Everything dated between two days (YYYY-MM-DD, inclusive): { day: [items] } */
     function calItems(from, to) {
         const out = {}; const add = (day, it) => { if (day >= from && day <= to) (out[day] = out[day] || []).push(it); };
-        calEvents().forEach(e => calOccur(e, from, to).forEach(day => add(day, { kind: 'event', title: e.title.slice(0, 120), sub: (e.time ? e.time + ' · ' : '') + (CAL_REPEAT[e.repeat] ? CAL_REPEAT[e.repeat] + ' · ' : '') + 'Calendar · ' + (e.by || '?'), time: e.time || '', act: `calEventDelete(${jsArg(e.id)})`, rsvp: CAL_REPEAT[e.repeat] ? null : ['event', e.id], rep: CAL_REPEAT[e.repeat] ? e.id : '', save: e.id, mv: 'event:' + e.id })));
-        liveNotices().forEach(n => { if (n.event) add(n.event, { kind: 'note', title: String(n.text || '').split('\n')[0].slice(0, 120) || 'Event', sub: (n.eventTime ? n.eventTime + ' · ' : '') + 'Note by ' + (n.by || '?'), time: n.eventTime || '', act: `navCloseAll(); openNotices(${jsArg(n.id)})`, rsvp: ['note', n.id], mv: 'note:' + n.id }); });
+        const evItem = (r, day) => { const w = calWhenText(r), multi = r.endDay > r.day; // (7.65) a tap opens the event's own page
+            return { kind: r.kind, title: r.title.slice(0, 120), sub: (w ? w + ' · ' : '') + (r.rep ? CAL_REPEAT[r.rep] + ' · ' : '') + (r.kind === 'event' ? 'Calendar · ' : 'Note by ') + (r.by || '?'),
+                time: r.time && (!multi || day === r.day) ? r.time : '', hm: multi ? '' : r.time, till: multi ? '' : r.end, act: `calEvOpen(${jsArg(r.kind)}, ${jsArg(r.id)})`,
+                rsvp: r.rep || r.cancelled ? null : [r.kind, r.id], rep: r.rep ? r.id : '', save: r.rep && !r.cancelled ? r.id : '', mv: r.kind + ':' + r.id, key: r.kind + ':' + r.id, now: calNow(r, day), off: r.cancelled }; };
+        calEvents().forEach(e => { const r = calRec('event', e); calDaysOf(r, from, to).forEach(day => add(day, evItem(r, day))); });
+        liveNotices().forEach(n => { if (!n.event) return; const r = calRec('note', n); if (r) calDaysOf(r, from, to).forEach(day => add(day, evItem(r, day))); });
         (Array.isArray(db.ious) ? db.ious : []).forEach(i => { if (i && i.due && !i.paid && (i.from === currentUser || i.to === currentUser)) add(String(i.due), { kind: 'iou', title: `${i.from} pays ${i.to} ${viewMoney().fmt(Number(i.amt) || 0)}`, sub: 'IOU due' + (i.note ? ' · ' + i.note : ''), act: 'navCloseAll(); openDebts()' }); });
         awayList().forEach(a => {
             if (!a || typeof a.from !== 'string' || typeof a.to !== 'string') return;
@@ -4537,7 +4588,7 @@
         autoRules().forEach(r => {
             if (r.paused) return;
             for (let k = r.k || 0, g = 0; g < 62; k++, g++) { const at = autoOcc(r, k); if (!isFinite(at) || at > end) break; if (at < Date.now() - 6e4) continue;
-                add(isoDay(at), { kind: 'auto', title: `${formatDescText(r.text, r.sym) || 'Expense'}`, sub: `${autoTime(at)} · automatic · ${r.by} pays ${viewMoney().fmt(r.amount)}`, time: autoTime(at), act: 'navCloseAll(); openAuto()' });
+                const da = new Date(at); add(isoDay(at), { kind: 'auto', title: `${formatDescText(r.text, r.sym) || 'Expense'}`, sub: `${autoTime(at)} · automatic · ${r.by} pays ${viewMoney().fmt(r.amount)}`, time: autoTime(at), hm: String(da.getHours()).padStart(2, '0') + ':' + String(da.getMinutes()).padStart(2, '0'), act: 'navCloseAll(); openAuto()' });
                 if (r.freq === 'once') break; }
         });
         Object.values(out).forEach(l => l.sort((a, b) => (a.time || '99') < (b.time || '99') ? -1 : 1));
@@ -4545,6 +4596,7 @@
     }
     const CAL_IC = { note: 'pin', event: 'calendar', iou: 'coins', away: 'calendar', auto: 'refresh' };
     function renderCalendar(focusForm) {
+        if (calEvCur) calEvRender(); // (7.65) the event's page, when open
         const body = document.getElementById('calBody'); if (!body || !calMonth) return;
         if (!localDbLoaded) { body.dataset.skel = '1'; body.innerHTML = skelCards(4); return; } delete body.dataset.skel;
         const y = calMonth.getFullYear(), m = calMonth.getMonth(), first = new Date(y, m, 1), lead = (first.getDay() + 6) % 7; // weeks start on Monday
@@ -4560,9 +4612,21 @@
             const days = [...Array(7)].map((_, i) => new Date(calWeek.getFullYear(), calWeek.getMonth(), calWeek.getDate() + i));
             const all = calItems(isoDay(days[0].getTime()), isoDay(days[6].getTime())), wd = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
             const thisWeek = isoDay(calWeek.getTime()) === isoDay(calMonday(Date.now()).getTime());
-            let wh = seg + `<div class="cal-head"><button class="cal-nav interactive-btn" aria-label="Previous week" onclick="calWeekStep(-1)">${ico('chevl')}</button><b>${escapeHTML(FMT_DM.format(days[0]))} – ${escapeHTML(FMT_DM.format(days[6]))}</b><button class="cal-nav interactive-btn" aria-label="Next week" onclick="calWeekStep(1)">${ico('chev')}</button>${thisWeek ? '' : `<button class="btn-pill interactive-btn" onclick="calWeekStep(0)">This week</button>`}</div><div class="cal-week">`;
-            wh += days.map(d => { const iso = isoDay(d.getTime()), its = all[iso] || [];
-                return `<div class="cw-day${iso === today ? ' today' : ''}" data-day="${iso}"><div class="cw-date"><span class="cw-wd">${escapeHTML(wd.format(d))}</span><span class="cw-n">${d.getDate()}</span></div><div class="cw-items">${its.length ? its.map(calItemHTML).join('') : '<span class="card-meta">Nothing</span>'}</div></div>`; }).join('');
+            let wh = seg + `<div class="cal-head"><button class="cal-nav interactive-btn" aria-label="Previous week" onclick="calWeekStep(-1)">${ico('chevl')}</button><b>${escapeHTML(FMT_DM.format(days[0]))} – ${escapeHTML(FMT_DM.format(days[6]))}</b><button class="cal-nav interactive-btn" aria-label="Next week" onclick="calWeekStep(1)">${ico('chev')}</button>${thisWeek ? '' : `<button class="btn-pill interactive-btn" onclick="calWeekStep(0)">This week</button>`}</div>`;
+            // (7.65) A time grid: a column per day, things with a time drawn as long as they last; the rest at the top (all day)
+            const HM = /^\d{2}:\d{2}$/, mins = (s) => { const [h, m] = s.split(':').map(Number); return h * 60 + m; }, H = 44;
+            const cols = days.map(d => { const iso = isoDay(d.getTime()), its = all[iso] || [];
+                const timed = its.filter(it => HM.test(it.hm || '')).map(it => { const s = mins(it.hm), e = HM.test(it.till || '') && mins(it.till) > s ? mins(it.till) : s + 60; return { it, s, e: Math.max(e, s + 30) }; }).sort((a, b) => a.s - b.s);
+                const lanes = []; timed.forEach(b => { let i = lanes.findIndex(x => x <= b.s); if (i < 0) { i = lanes.length; lanes.push(0); } lanes[i] = b.e; b.lane = i; }); timed.forEach(b => { b.of = lanes.length; }); // side by side when they overlap
+                return { d, iso, allDay: its.filter(it => !HM.test(it.hm || '')), timed }; });
+            let h0 = 8, h1 = 22; cols.forEach(c => c.timed.forEach(b => { h0 = Math.min(h0, Math.floor(b.s / 60)); h1 = Math.max(h1, Math.min(24, Math.ceil(b.e / 60))); }));
+            const adN = Math.min(4, Math.max(0, ...cols.map(c => c.allDay.length))), nowD = new Date(), nowM = nowD.getHours() * 60 + nowD.getMinutes();
+            const evBtn = (it, cls, style) => `<button type="button" class="cal-item ${cls} ${it.kind}${it.off ? ' cal-off' : ''}${it.now ? ' now' : ''}"${it.mv ? ` data-mv="${escapeHTML(it.mv)}"` : ''}${style ? ` style="${style}"` : ''} onclick="triggerHaptic(); ${it.act}">${it.hm && cls === 'cwg-ev' ? `<b>${escapeHTML(calSpan(it.hm, it.till))}</b>` : ''}<span>${escapeHTML(it.title)}</span></button>`;
+            wh += `<div class="cal-wgrid" style="--ad:${adN}; --hh:${H}px;"><div class="cwg-col cwg-hours"><div class="cwg-head"></div><div class="cwg-ad">${adN ? '<small>All day</small>' : ''}</div><div class="cwg-tm" style="height:${(h1 - h0) * H}px;">${[...Array(h1 - h0)].map((_, i) => i ? `<small style="top:${i * H}px;">${String(h0 + i).padStart(2, '0')}</small>` : '').join('')}</div></div>`;
+            wh += cols.map(c => `<div class="cw-day cwg-col${c.iso === today ? ' today' : ''}" data-day="${c.iso}"><div class="cwg-head"><span class="cw-wd">${escapeHTML(wd.format(c.d))}</span><span class="cw-n">${c.d.getDate()}</span></div>`
+                + `<div class="cwg-ad">${c.allDay.slice(0, c.allDay.length > adN ? adN - 1 : adN).map(it => evBtn(it, 'cwg-chip')).join('')}${c.allDay.length > adN ? `<button type="button" class="cwg-more interactive-btn" aria-label="${c.allDay.length - adN + 1} more" onclick="triggerHaptic(); calPick('${c.iso}'); calSetView('month')">+${c.allDay.length - adN + 1}</button>` : ''}</div>`
+                + `<div class="cwg-tm" style="height:${(h1 - h0) * H}px;">${c.timed.map(b => evBtn(b.it, 'cwg-ev', `top:${(b.s - h0 * 60) * H / 60}px; height:${Math.max(18, (Math.min(b.e, h1 * 60) - b.s) * H / 60 - 2)}px; left:${b.lane / b.of * 100}%; width:${100 / b.of}%;`)).join('')}`
+                + `${c.iso === today && nowM >= h0 * 60 && nowM < h1 * 60 ? `<i class="cwg-now" style="top:${(nowM - h0 * 60) * H / 60}px;" aria-hidden="true"></i>` : ''}</div></div>`).join('');
             body.innerHTML = wh + '</div>' + linkBox; return;
         }
         if (calView === 'list') { // everything in the next 3 months, day by day
@@ -4592,7 +4656,7 @@
         if (rows.length) {
             const wd = new Intl.DateTimeFormat(undefined, { weekday: 'short' }), mo = new Intl.DateTimeFormat(undefined, { month: 'short' });
             h += `<div class="group-label">Coming up</div><div class="stack">` + rows.slice(0, 12).map(([d, it]) => { const [a, b, c] = d.split('-').map(Number), dt = new Date(a, b - 1, c);
-                return `<div class="card cal-up interactive-btn" role="button" onclick="triggerHaptic(); ${it.act}"><span class="cu-date"><small>${escapeHTML(d === today ? 'Today' : wd.format(dt))}</small><b>${c}</b><small>${escapeHTML(mo.format(dt))}</small></span><span class="ci-ic ${it.kind}" aria-hidden="true">${ico(CAL_IC[it.kind])}</span><div class="ci-main"><div class="ci-t">${escapeHTML(it.title)}</div><div class="ci-s">${escapeHTML(it.sub)}</div></div></div>`; }).join('') + '</div>'
+                return `<div class="card cal-up interactive-btn${it.off ? ' cal-off' : ''}" role="button" onclick="triggerHaptic(); ${it.act}"><span class="cu-date"><small>${escapeHTML(d === today ? 'Today' : wd.format(dt))}</small><b>${c}</b><small>${escapeHTML(mo.format(dt))}</small></span><span class="ci-ic ${it.kind}" aria-hidden="true">${ico(CAL_IC[it.kind])}</span><div class="ci-main"><div class="ci-t">${escapeHTML(it.title)}</div>${it.now ? '<span class="tag on-now">On now</span>' : ''}${it.off ? '<span class="tag muted">Cancelled</span>' : ''}<div class="ci-s">${escapeHTML(it.sub)}</div></div></div>`; }).join('') + '</div>'
                 + (rows.length > 12 ? `<div class="card-meta" style="text-align:center; margin-top:6px;">and ${rows.length - 12} more</div>` : '');
         }
         h += linkBox;
@@ -4644,7 +4708,8 @@
         if (x.by !== currentUser && !isAdmin()) { showToast(`ONLY ${escapeHTML(x.by || 'WHO ADDED IT').toUpperCase()} OR AN ADMIN CAN MOVE IT`, 2500); return; }
         if (day < isoDay(Date.now())) { showToast("PICK TODAY OR A LATER DAY", 2200); return; }
         const [y, m, d] = day.split('-').map(Number), title = kind === 'event' ? x.title : String(x.text || '').split('\n')[0];
-        if (kind === 'event') x.date = day; else { x.event = day; if (x.exp) x.exp = new Date(y, m - 1, d + 2).getTime(); }
+        const r0 = calRec(kind, x), span = r0 && r0.endDay > r0.day ? Math.round((new Date(r0.endDay + 'T12:00') - new Date(r0.day + 'T12:00')) / 864e5) : 0; // (7.65) its last day moves with it
+        if (kind === 'event') { x.date = day; if (span) x.endDate = calDayAdd(day, span); } else { x.event = day; if (span) x.eventEndDate = calDayAdd(day, span); if (x.exp) x.exp = new Date(y, m - 1, d + 2 + span).getTime(); }
         if (x.rsvp) delete x.rsvp; // a new day: everyone answers again
         logAudit(`Moved ${String(title).slice(0, 40)} to ${FMT_DM.format(new Date(y, m - 1, d))}`, null, kind === 'event');
         calSel = day; renderNotices(); renderCalendar(); executeActionWithSave(); showToast('MOVED', 1400);
@@ -4673,7 +4738,7 @@
     async function calLinkCopy() { try { await navigator.clipboard.writeText(calLinkUrl); showToast("LINK COPIED", 1500); } catch (e) { const f = document.getElementById('calLinkField'); if (f) f.select(); } }
     /** The days (YYYY-MM-DD, from..to) a calendar event falls on: once, or every week / month / year from its date */
     function calOccur(e, from, to) {
-        const d0 = String(e.date); if (!CAL_REPEAT[e.repeat]) return d0 >= from && d0 <= to ? [d0] : [];
+        const d0 = String(e.date); if (!CAL_REPEAT[e.repeat]) { const r = calRec('event', e); return r ? calDaysOf(r, from, to) : []; } // (7.65) several days
         const [y, m, d] = d0.split('-').map(Number), [fy, fm, fd] = from.split('-').map(Number), out = [];
         const k0 = Math.max(0, e.repeat === 'weekly' ? Math.floor((new Date(fy, fm - 1, fd) - new Date(y, m - 1, d)) / (7 * 864e5)) - 1 : e.repeat === 'monthly' ? (fy - y) * 12 + (fm - m) - 1 : fy - y - 1);
         for (let k = k0; k < k0 + 800 && out.length < 120; k++) {
@@ -4686,7 +4751,7 @@
         return out;
     }
     // ---- Going / Can't go on a one-off calendar event (db.events) or a dated note: x.rsvp = { name: 1 going | 0 not } ----
-    function rsvpTarget(kind, id) { return kind === 'event' ? calEvents().find(x => x.id === id && !CAL_REPEAT[x.repeat]) : (db.notices || []).find(x => x && x.id === id && x.event); }
+    function rsvpTarget(kind, id) { const t = kind === 'event' ? calEvents().find(x => x.id === id && !CAL_REPEAT[x.repeat]) : (db.notices || []).find(x => x && x.id === id && x.event); return t && t.cancelled !== true ? t : null; } // (cancelled: no answers)
     function rsvpHTML(kind, id) {
         const t = rsvpTarget(kind, id); if (!t || !currentUser) return '';
         const r = t.rsvp && typeof t.rsvp === 'object' && !Array.isArray(t.rsvp) ? t.rsvp : {};
@@ -4703,15 +4768,47 @@
     const ICS_FREQ = Object.assign(Object.create(null), { weekly: 'WEEKLY', monthly: 'MONTHLY', yearly: 'YEARLY' });
     const icsText = (x) => String(x == null ? '' : x).replace(/[\x00-\x08\x0B-\x1F\x7F]/g, '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
     function icsFold(line) { const enc = new TextEncoder(), out = []; let cur = '', bytes = 0; for (const ch of line) { const b = enc.encode(ch).length; if (bytes + b > (out.length ? 74 : 75)) { out.push(cur); cur = ''; bytes = 0; } cur += ch; bytes += b; } out.push(cur); return out.join('\r\n '); }
+    /** (7.64) "18:00–20:00", or just the start when there's no (sensible) end */
+    function calSpan(t, e) { return /^\d{2}:\d{2}$/.test(String(e || '')) && String(e) > String(t) ? `${t}–${e}` : String(t || ''); }
+    // (7.65) One shape for a calendar event (db.events: date, time, end, endDate) and a dated note (event, eventTime, eventEnd,
+    // eventEndDate): { kind, id, x, day, time, end, endDay, title, by, rep, cancelled }. endDay = the last day (an event over
+    // several days, up to CAL_SPAN_MAX); the end time is on that day. Both may have remind ('hour' | 'day') and cancelled.
+    const CAL_SPAN_MAX = 60, CAL_REMIND = Object.assign(Object.create(null), { hour: 'An hour before', day: 'The day before' });
+    const calDayAdd = (day, n) => { const [y, m, d] = day.split('-').map(Number); return isoDay(new Date(y, m - 1, d + n).getTime()); };
+    function calEndDay(day, e, rep) { e = String(e || ''); return !rep && /^\d{4}-\d{2}-\d{2}$/.test(e) && e > day && e <= calDayAdd(day, CAL_SPAN_MAX) ? e : day; }
+    function calRec(kind, x) {
+        if (!x || typeof x !== 'object') return null; const ev = kind === 'event', HM = /^\d{2}:\d{2}$/;
+        const day = String(ev ? x.date : x.event); if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+        const rep = ev && CAL_REPEAT[x.repeat] ? x.repeat : '', t0 = String((ev ? x.time : x.eventTime) || ''), time = HM.test(t0) ? t0 : '';
+        const endDay = calEndDay(day, ev ? x.endDate : x.eventEndDate, rep), e0 = String((ev ? x.end : x.eventEnd) || ''), end = time && HM.test(e0) && (endDay > day || e0 > time) ? e0 : '';
+        return { kind: ev ? 'event' : 'note', id: x.id, x, day, time, end, endDay, title: ev ? String(x.title || '') : String(x.text || '').split('\n')[0] || 'Event', by: x.by || '', rep, cancelled: x.cancelled === true };
+    }
+    function calRecOf(kind, id) { return calRec(kind, kind === 'event' ? calEvents().find(e => e.id === id) : (db.notices || []).find(n => n && n.id === id && n.event)); }
+    /** The days (from..to) it's on: every day of one over several days, each time of a repeating one */
+    function calDaysOf(r, from, to) {
+        if (r.rep) return calOccur(r.x, from, to);
+        const out = []; for (let d = r.day < from ? from : r.day, g = 0; d <= r.endDay && d <= to && g < 62; d = calDayAdd(d, 1), g++) out.push(d);
+        return out;
+    }
+    /** "18:00–20:30", "6 Dec 18:00 – 8 Dec 11:00", or '' for a single day without a time */
+    function calWhenText(r) { return r.endDay > r.day ? `${FMT_DM.format(new Date(r.day + 'T12:00'))}${r.time ? ' ' + r.time : ''} – ${FMT_DM.format(new Date(r.endDay + 'T12:00'))}${r.end ? ' ' + r.end : ''}` : calSpan(r.time, r.end); }
+    /** Happening right now: between its start and its end (it needs an end time, or to last several days) */
+    function calNow(r, day) {
+        if (!r || r.cancelled || !(r.end || r.endDay > r.day)) return false;
+        const today = isoDay(Date.now()); if (day && day !== today) return false;
+        const at = (d, hm) => { const [y, m, dd] = d.split('-').map(Number), [h, mi] = (hm || '00:00').split(':').map(Number); return new Date(y, m - 1, dd, h, mi).getTime(); };
+        let first = r.day, last = r.endDay; if (r.rep) { if (!calOccur(r.x, today, today).length) return false; first = last = today; }
+        const now = Date.now(); return now >= at(first, r.time) && now < (r.end ? at(last, r.end) : at(last, '23:59') + 6e4);
+    }
     function calIcsOne(kind, id) {
         const ev = kind === 'event' ? calEvents().find(x => x.id === id) : null, n = kind === 'note' ? (db.notices || []).find(x => x && x.id === id && x.event) : null; if (!ev && !n) return null;
-        const day = String(ev ? ev.date : n.event), time = String((ev ? ev.time : n.eventTime) || ''), timed = /^\d{2}:\d{2}$/.test(time); if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+        const r = calRec(kind, ev || n); if (!r) return null; const day = r.day, time = r.time, timed = !!time;
         const text = ev ? String(ev.title || '') : String(n.text || ''), title = text.split('\n')[0].trim().slice(0, 120) || 'Event';
-        const [y, m, d] = day.split('-').map(Number), next = new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10).replace(/-/g, ''), ymd = day.replace(/-/g, '');
+        const [y, m, d] = r.endDay.split('-').map(Number), next = new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10).replace(/-/g, ''), ymd = day.replace(/-/g, ''), ymdEnd = r.endDay.replace(/-/g, '');
         const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//House Expenses//Event//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', ...(timed ? ICS_LONDON : []),
             'BEGIN:VEVENT', 'UID:' + icsText(id) + '@house-expenses', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')];
-        if (timed) L.push(`DTSTART;TZID=Europe/London:${ymd}T${time.replace(':', '')}00`, 'DURATION:PT1H'); else L.push('DTSTART;VALUE=DATE:' + ymd, 'DTEND;VALUE=DATE:' + next);
-        L.push('SUMMARY:' + icsText(title));
+        if (timed) L.push(`DTSTART;TZID=Europe/London:${ymd}T${time.replace(':', '')}00`, r.end ? `DTEND;TZID=Europe/London:${ymdEnd}T${r.end.replace(':', '')}00` : r.endDay > day ? `DTEND;TZID=Europe/London:${ymdEnd}T235900` : 'DURATION:PT1H'); else L.push('DTSTART;VALUE=DATE:' + ymd, 'DTEND;VALUE=DATE:' + next);
+        L.push('SUMMARY:' + icsText(title)); if (r.cancelled) L.push('STATUS:CANCELLED');
         const by = ev ? ev.by : n.by, desc = (text.length > title.length ? text.slice(0, 1000) + '\n\n' : '') + (by ? (ev ? 'Added by ' : 'Note by ') + by : '');
         if (desc) L.push('DESCRIPTION:' + icsText(desc));
         if (ev && ICS_FREQ[ev.repeat]) L.push('RRULE:FREQ=' + ICS_FREQ[ev.repeat]);
@@ -4740,12 +4837,16 @@
     function rsvpWhoFill(p, kind, id) {
         if (!p.isConnected) return false;
         const t = rsvpTarget(kind, id); if (!t) { reactPickerClose(); return false; } // deleted meanwhile
+        const h = rsvpListsHTML(t);
+        if (p.innerHTML !== h) p.innerHTML = h;
+        return true;
+    }
+    /** Going / Can't go / No answer yet (current housemates who haven't answered), as lists of faces and names */
+    function rsvpListsHTML(t) {
         const r = t.rsvp && typeof t.rsvp === 'object' && !Array.isArray(t.rsvp) ? t.rsvp : {};
         const yes = Object.keys(r).filter(u => r[u] === 1), no = Object.keys(r).filter(u => r[u] === 0), wait = houseUsers().filter(u => !(u in r));
         const part = (title, list) => list.length ? `<h4>${title} · ${list.length}</h4><ul>${list.map(u => `<li>${avatarHTML(u, 'xs')}<span>${escapeHTML(u)}${u === currentUser ? ' (you)' : ''}</span></li>`).join('')}</ul>` : '';
-        const h = part('Going', yes) + part("Can't go", no) + part('No answer yet', wait);
-        if (p.innerHTML !== h) p.innerHTML = h;
-        return true;
+        return part('Going', yes) + part("Can't go", no) + part('No answer yet', wait);
     }
     function rsvpSet(kind, id, v) {
         const t = rsvpTarget(kind, id); if (!t || !currentUser) return;
@@ -4760,28 +4861,92 @@
     function calEventDelete(id) {
         const e = calEvents().find(x => x.id === id); if (!e) return;
         if (e.by !== currentUser && !isAdmin()) { showToast(`ONLY ${escapeHTML(e.by || 'WHO ADDED IT').toUpperCase()} OR AN ADMIN CAN DELETE IT`, 2500); return; }
-        customConfirm(`Delete <b>${escapeHTML(e.title)}</b> from the calendar?${CAL_REPEAT[e.repeat] ? ` It repeats (${CAL_REPEAT[e.repeat].toLowerCase()}): all its dates go.` : ''}`, () => { db.events = calEvents().filter(x => x.id !== id); if (!db.events.length) delete db.events; logAudit(`Deleted a calendar event: ${e.title.slice(0, 40)}`, null, true); renderCalendar(); executeActionWithSave(); });
+        customConfirm(`Delete <b>${escapeHTML(e.title)}</b> from the calendar?${CAL_REPEAT[e.repeat] ? ` It repeats (${CAL_REPEAT[e.repeat].toLowerCase()}): all its dates go.` : ''}`, () => { db.events = calEvents().filter(x => x.id !== id); if (!db.events.length) delete db.events; logAudit(`Deleted a calendar event: ${e.title.slice(0, 40)}`, null, true); if (calEvCur && calEvCur.id === id) closeCalEv(); renderCalendar(); executeActionWithSave(); });
+    }
+    /** (7.65) Tell the people who said Going (not me) about a change to an event: a cancel, or a new day or time */
+    function calTellGoing(x, act) {
+        const r = x.rsvp && typeof x.rsvp === 'object' ? x.rsvp : {}, to = Object.keys(r).filter(u => r[u] === 1 && u !== currentUser && houseUsers().includes(u)).slice(0, 12);
+        logAudit(act, null, !to.length, to.length ? 'evgoing' : null); if (to.length) db.auditLog[0].to = to;
+    }
+    function calWhenLog(r) { return FMT_DM.format(new Date(r.day + 'T12:00')) + (r.time ? ' ' + r.time : ''); }
+    /** (7.65) Cancel: it stays on the calendar crossed out (no answers, no reminders) and the people going are told. Again: back on */
+    function calEvCancel(kind, id) {
+        const r = calRecOf(kind, id); if (!r) return;
+        if (r.by !== currentUser && !isAdmin()) { showToast(`ONLY ${escapeHTML(r.by || 'WHO ADDED IT').toUpperCase()} OR AN ADMIN CAN CANCEL IT`, 2500); return; }
+        if (r.cancelled) { delete r.x.cancelled; logAudit(`Back on: ${r.title.slice(0, 40)}`, null, true); renderNotices(); renderCalendar(); executeActionWithSave(); showToast('BACK ON', 1400); return; }
+        customConfirm(`Cancel <b>${escapeHTML(r.title)}</b>? It stays on the calendar, crossed out. Who said Going is told.`, () => {
+            const x = calRecOf(kind, id); if (!x) return; x.x.cancelled = true;
+            calTellGoing(x.x, `Cancelled ${x.title.slice(0, 40)} (${calWhenLog(x)})`); if (kind === 'note') db.auditLog[0].note = id;
+            renderNotices(); renderCalendar(); executeActionWithSave(); showToast('CANCELLED', 1400);
+        });
+    }
+    // ---- (7.65) An event's own page: when, who's going, the reminder, who added it; Edit, Cancel, Delete, Add to my calendar ----
+    let calEvCur = null;
+    function calEvOpen(kind, id) {
+        if (!calRecOf(kind, id)) { showToast("THAT EVENT IS GONE", 2000); return; }
+        reactPickerClose(); calEvCur = { kind, id }; calEvRender(); document.getElementById('calEvOverlay').style.display = 'flex';
+    }
+    function closeCalEv() { document.getElementById('calEvOverlay').style.display = 'none'; calEvCur = null; }
+    function calEvRender() {
+        const body = document.getElementById('calEvBody'); if (!body || !calEvCur) return;
+        const r = calRecOf(calEvCur.kind, calEvCur.id);
+        if (!r) { setHTML(body, emptyState('calendar', 'This event was deleted.')); return; }
+        const mine = r.by === currentUser || isAdmin(), [y, m, d] = r.day.split('-').map(Number), x = r.x;
+        const when = r.endDay > r.day ? calWhenText(r) : FMT_FULLDAY.format(new Date(y, m - 1, d)) + (r.time ? ' · ' + calSpan(r.time, r.end) : '');
+        const row = (k, v) => `<div class="cev-row"><span>${k}</span><b>${v}</b></div>`;
+        let h = `<div class="cev-top">${evBadgeHTML(r.day)}<div class="cev-main"><h3 class="cev-title${r.cancelled ? ' off' : ''}">${escapeHTML(r.title)}</h3><div class="cev-when">${escapeHTML(when)}</div>`
+            + `${r.cancelled || calNow(r) ? `<div class="cev-tags">${r.cancelled ? '<span class="tag danger">Cancelled</span>' : '<span class="tag on-now">On now</span>'}</div>` : ''}</div></div>`;
+        if (r.kind === 'note') { const rest = String(x.text || '').split('\n').slice(1).join('\n').trim(); if (rest) h += `<p class="cev-text">${escapeHTML(rest.slice(0, 1000))}</p>`; }
+        if (!r.rep && !r.cancelled) { const t = rsvpTarget(r.kind, r.id); h += `<div class="group-label">Going?</div><div class="card cev-going">${rsvpHTML(r.kind, r.id)}${t ? `<div class="cev-who">${rsvpListsHTML(t)}</div>` : ''}</div>`; }
+        h += `<div class="card cev-rows">${r.rep ? row('Repeats', escapeHTML(CAL_REPEAT[r.rep])) : ''}${r.rep ? '' : row('Reminder', escapeHTML(CAL_REMIND[x.remind] || "Each person's choice")) + row("Who's reminded", x.remindAll === true ? 'Everyone' : 'Who said Going')}`
+            + row(r.kind === 'event' ? 'Added by' : 'Note by', `<span translate="no">${escapeHTML(r.by || '?')}</span>${isFinite(x.t) && x.t > 0 ? ' · ' + escapeHTML(FMT_DM.format(new Date(x.t))) : ''}`) + '</div>';
+        const b = (label, fn, cls = '') => `<button class="btn-pill interactive-btn${cls}" onclick="triggerHaptic(); ${fn}">${label}</button>`, a = `${jsArg(r.kind)}, ${jsArg(r.id)}`;
+        h += `<div class="card-actions cev-acts">${r.cancelled ? '' : b(ico('calplus') + 'Add to my calendar', `calSaveOne(${a})`)}${r.kind === 'note' ? b('Open the note', `navCloseAll(); openNotices(${jsArg(r.id)})`) : ''}`
+            + `${mine ? b(ico('edit') + 'Edit', `calFormOpen(${a})`) + b(r.cancelled ? 'Back on' : 'Cancel event', `calEvCancel(${a})`) + (r.kind === 'event' ? b('Delete', `calEventDelete(${jsArg(r.id)})`, ' danger') : '') : ''}</div>`;
+        setHTML(body, h);
     }
     function calAdd() {
-        const t = document.getElementById('calTitle'), text = String(t && t.value || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+        const $ = (id) => document.getElementById(id), HM = /^\d{2}:\d{2}$/;
+        const t = $('calTitle'), text = String(t && t.value || '').replace(/\s+/g, ' ').trim().slice(0, 200);
         if (!text) { showToast("WRITE WHAT'S HAPPENING", 2000); if (t) t.focus(); return; }
-        const day = String(document.getElementById('calDate').value || '');
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < isoDay(Date.now())) { showToast("PICK TODAY OR A LATER DAY", 2200); return; }
-        const time = String(document.getElementById('calTime').value || ''); const [y, m, d] = day.split('-').map(Number);
-        const repeat = CAL_REPEAT[document.getElementById('calRepeat').value] ? document.getElementById('calRepeat').value : '';
-        const toNotes = !repeat && (document.getElementById('calToNotes') ? document.getElementById('calToNotes').checked : true); // repeating: calendar only
+        const ed = calEdit ? calRecOf(calEdit.kind, calEdit.id) : null; if (calEdit && !ed) { navBack(); showToast("THAT EVENT IS GONE", 2000); return; }
+        const day = String($('calDate').value || '');
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || (day < isoDay(Date.now()) && !(ed && day === ed.day))) { showToast("PICK TODAY OR A LATER DAY", 2200); return; }
+        const time = String($('calTime').value || ''), end = String($('calEnd').value || ''); const [y, m, d] = day.split('-').map(Number);
+        const repeat = CAL_REPEAT[$('calRepeat').value] && !(ed && ed.kind === 'note') ? $('calRepeat').value : '';
+        let endDay = repeat ? '' : String($('calEndDate').value || ''); if (!/^\d{4}-\d{2}-\d{2}$/.test(endDay) || endDay === day) endDay = ''; // (7.65) the last day, for one over several days
+        if (endDay && endDay < day) { showToast("THE LAST DAY CAN'T BE BEFORE THE FIRST", 2400); return; }
+        if (endDay && calEndDay(day, endDay) !== endDay) { showToast(`UP TO ${CAL_SPAN_MAX} DAYS LONG`, 2200); return; }
+        if (HM.test(end) && !HM.test(time)) { showToast("PICK A START TIME TOO", 2200); return; }
+        if (HM.test(end) && !endDay && end <= time) { showToast("THE END MUST BE AFTER THE START", 2200); return; }
+        const remind = !repeat && CAL_REMIND[$('calRemind').value] ? $('calRemind').value : '', remindAll = !repeat && $('calRemindAll').checked;
+        const last = endDay || day, [ly, lm, ld] = last.split('-').map(Number);
+        const setWhen = (x, kind) => { // the day, times, last day and reminder (field names differ: an event's date/time/end/endDate, a note's event/eventTime/...)
+            const k = kind === 'event' ? ['date', 'time', 'end', 'endDate'] : ['event', 'eventTime', 'eventEnd', 'eventEndDate'];
+            x[k[0]] = day; if (HM.test(time)) x[k[1]] = time; else delete x[k[1]]; if (HM.test(end)) x[k[2]] = end; else delete x[k[2]]; if (endDay) x[k[3]] = endDay; else delete x[k[3]];
+            if (remind) x.remind = remind; else delete x.remind; if (remindAll) x.remindAll = true; else delete x.remindAll;
+        };
+        if (ed) { // (7.65) changing one
+            const x = ed.x;
+            if (ed.kind === 'event') { x.title = text; if (repeat) { x.repeat = repeat; delete x.rsvp; } else delete x.repeat; }
+            else { const lines = String(x.text || '').split('\n'); lines[0] = text; x.text = lines.join('\n'); }
+            setWhen(x, ed.kind); const r = calRec(ed.kind, x), moved = r && (r.day !== ed.day || r.time !== ed.time || r.end !== ed.end || r.endDay !== ed.endDay);
+            if (ed.kind === 'note' && x.exp) x.exp = new Date(ly, lm - 1, ld + 2).getTime();
+            if (moved && x.rsvp && r) calTellGoing(x, `Changed ${text.slice(0, 40)}: now ${calWhenLog(r)}`); else logAudit(`Changed an event: ${text.slice(0, 40)}`, null, true);
+            if (moved && x.rsvp) x.rsvp = {}; // a new day or time: everyone answers again
+            if (ed.kind === 'note') db.auditLog[0].note = x.id;
+            navBack(); calSel = day; calMonth = new Date(y, m - 1, 1); renderNotices(); renderCalendar(); executeActionWithSave(); showToast("SAVED", 1400); return;
+        }
+        const toNotes = !repeat && ($('calToNotes') ? $('calToNotes').checked : true); // repeating: calendar only
         if (toNotes) {
             if (!Array.isArray(db.notices)) db.notices = [];
-            const note = { id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), by: currentUser, text, pinned: false, event: day, exp: new Date(y, m - 1, d + 2).getTime() }; // goes by itself after the day, like a dated note
-            if (/^\d{2}:\d{2}$/.test(time)) note.eventTime = time;
-            if (document.getElementById('calRemindAll').checked) note.remindAll = true;
-            db.notices.unshift(note); logAudit(`Added an event: ${text.slice(0, 40)} (${FMT_DM.format(new Date(y, m - 1, d))})`);
+            const note = { id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), by: currentUser, text, pinned: false, exp: new Date(ly, lm - 1, ld + 2).getTime() }; // goes by itself after the (last) day, like a dated note
+            setWhen(note, 'note');
+            db.notices.unshift(note); logAudit(`Added an event: ${text.slice(0, 40)} (${FMT_DM.format(new Date(y, m - 1, d))})`); db.auditLog[0].note = note.id; // (the notification gets Going / Can't go buttons)
         } else {
             if (calEvents().length >= CAL_EVENTS_MAX) { showToast("THE CALENDAR IS FULL - DELETE OLD EVENTS", 2600); return; }
-            const ev = { id: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), by: currentUser, title: text, date: day };
-            if (/^\d{2}:\d{2}$/.test(time)) ev.time = time;
-            if (repeat) ev.repeat = repeat;
-            if (!repeat && document.getElementById('calRemindAll').checked) ev.remindAll = true;
+            const ev = { id: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), by: currentUser, title: text };
+            setWhen(ev, 'event'); if (repeat) ev.repeat = repeat;
             db.events = calEvents().concat(ev); logAudit(`Added to the calendar: ${text.slice(0, 40)} (${FMT_DM.format(new Date(y, m - 1, d))})`, null, true); // calendar only: no notification
         }
         navBack(); calSel = day; calMonth = new Date(y, m - 1, 1); renderNotices(); renderCalendar(); executeActionWithSave(); showToast("EVENT ADDED", 1400);
@@ -4936,7 +5101,11 @@
     function autoValid(r) { return !!r && typeof r === 'object' && typeof r.id === 'string' && /^a[a-z0-9]{3,24}$/.test(r.id) && typeof r.by === 'string' && isFinite(Number(r.amount)) && Number(r.amount) > 0 && Number(r.amount) <= 1e10 && AUTO_FREQ.includes(r.freq) && /^\d{4}-\d{2}-\d{2}$/.test(String(r.start)) && /^\d{2}:\d{2}$/.test(String(r.time)); }
     function autoRules() { return (Array.isArray(db.autos) ? db.autos : []).filter(autoValid); }
     /** When occurrence number k is due (ms), or Infinity (a one-off already done) */
-    function autoOcc(r, k) {
+    function autoOcc(r, k) { // (7.65) none after its last day (r.until)
+        const at = autoOccRaw(r, k); if (!isFinite(at) || !/^\d{4}-\d{2}-\d{2}$/.test(String(r.until || ''))) return at;
+        const [y, m, d] = r.until.split('-').map(Number); return at < new Date(y, m - 1, d + 1).getTime() ? at : Infinity;
+    }
+    function autoOccRaw(r, k) {
         const [y, m, d] = String(r.start).split('-').map(Number), [hh, mm] = String(r.time).split(':').map(Number);
         if (r.freq === 'daily') return new Date(y, m - 1, d + k, hh, mm).getTime();
         if (r.freq === 'weekly') return new Date(y, m - 1, d + 7 * k, hh, mm).getTime();
@@ -4951,6 +5120,16 @@
         if (r.freq === 'weekly') return `Every ${new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(start)} at ${r.time}`;
         if (r.freq === 'monthly') return `Every month on the ${ord(d)} at ${r.time}`;
         return `Once, ${FMT_DM.format(start)} at ${r.time}`;
+    }
+    /** (7.65) ", until 30 Jun" for one with a last day */
+    function autoUntilText(r) { return r.freq !== 'once' && /^\d{4}-\d{2}-\d{2}$/.test(String(r.until || '')) ? ' · ' + l10nOrSame('until {0}').replace('{0}', FMT_DM.format(new Date(r.until + 'T12:00'))) : ''; }
+    function autoUntilSet(id, v) {
+        const r = autoRules().find(x => x.id === id); if (!r || !autoCanEdit(r) || r.freq === 'once') return; v = String(v || '');
+        if (v && (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v < isoDay(Date.now()))) { showToast("PICK TODAY OR A LATER DAY", 2200); renderAuto(); return; }
+        if (v) r.until = v; else delete r.until;
+        const now = Date.now(); let g = 0; while (g++ < 4000 && autoOccRaw(r, r.k || 0) <= now) r.k = (r.k || 0) + 1; // times it skipped while over aren't added now
+        logAudit(v ? `Automatic expense ends ${FMT_DM.format(new Date(v + 'T12:00'))}: ${viewMoney().fmt(r.amount)}` : `Automatic expense has no end now: ${viewMoney().fmt(r.amount)}`, null, true);
+        renderAuto(); autoMenuSync(); executeActionWithSave(); showToast('SAVED', 1200);
     }
     /** Add every automatic expense that's due. Runs after the data loads and every minute while the app is open. */
     function autoRun() {
@@ -4990,7 +5169,7 @@
     function openAutoForm() { autoFormReset(); document.getElementById('autoFormOverlay').style.display = 'flex'; catClamp('auto'); setTimeout(() => document.getElementById('autoText').focus(), 80); }
     function closeAutoForm() { document.getElementById('autoFormOverlay').style.display = 'none'; }
     function autoFormReset() {
-        document.getElementById('autoText').value = ''; catSetPicks('auto', []);
+        document.getElementById('autoText').value = ''; document.getElementById('autoUntil').value = ''; document.getElementById('autoUntil').min = isoDay(Date.now()); catSetPicks('auto', []);
         const by = document.getElementById('autoBy'); by.innerHTML = houseUsers().map(u => `<option value="${escapeHTML(u)}"${u === currentUser ? ' selected' : ''}>${escapeHTML(u)}</option>`).join('');
         const active = db.activeUsers && db.activeUsers.length ? db.activeUsers : (db.users || []);
         document.getElementById('autoSplit').innerHTML = houseUsers().map(u => { const on = active.includes(u); return `<button type="button" class="btn-pill interactive-btn${on ? ' primary' : ''}" data-u="${escapeHTML(u)}" aria-pressed="${on}" onclick="triggerHaptic(); this.classList.toggle('primary'); this.setAttribute('aria-pressed', this.classList.contains('primary'))">${escapeHTML(u)}</button>`; }).join('');
@@ -5006,6 +5185,7 @@
         document.getElementById('autoDateWrap').style.display = f === 'once' ? '' : 'none';
         document.getElementById('autoDayWrap').style.display = f === 'monthly' ? '' : 'none';
         document.getElementById('autoWdWrap').style.display = f === 'weekly' ? '' : 'none';
+        document.getElementById('autoUntilWrap').style.display = f === 'once' ? 'none' : '';
         autoHintSync();
     }
     /** The schedule picked in the form: { freq, start, time }, start being the first day it can happen */
@@ -5019,12 +5199,13 @@
     }
     /** Under the form: what was picked, in words, and when the first one will be added */
     function autoHintSync() {
-        const el = document.getElementById('autoHint'); if (!el) return; const r = autoDraft();
+        const el = document.getElementById('autoHint'); if (!el) return; const r = autoDraft(); r.until = document.getElementById('autoUntil').value;
         if (!/^\d{4}-\d{2}-\d{2}$/.test(r.start) || !/^\d{2}:\d{2}$/.test(r.time)) { el.textContent = ''; return; }
         let k = 0; const now = Date.now(); while (k < 400 && autoOcc(r, k) <= now) { if (r.freq === 'once') { el.textContent = 'That time has passed - pick a later one.'; return; } k++; }
         const first = autoOcc(r, k);
         const short = r.freq === 'monthly' && Number(r.start.slice(8)) >= 29 ? ' (the last day in shorter months)' : '';
-        el.textContent = `${autoWhenText(r)}${short} · first one ${new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(first))}, ${autoTime(first)}`;
+        if (!isFinite(autoOcc(r, k))) { el.textContent = 'It stops before the first one - pick a later last day.'; return; }
+        el.textContent = `${autoWhenText(r)}${short}${autoUntilText(r)} · first one ${new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(first))}, ${autoTime(first)}`;
     }
     function autoSave() {
         const raw = String(document.getElementById('autoText').value || '').substring(0, 500).trim();
@@ -5040,9 +5221,11 @@
         if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || !/^\d{2}:\d{2}$/.test(time)) { showToast("PICK A DATE AND TIME", 2500); return; }
         if (autoRules().length >= AUTO_MAX) { showToast(`UP TO ${AUTO_MAX} AUTOMATIC EXPENSES`, 2500); return; }
         const r = { id: 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: Date.now(), by, text: raw, amount, sym, involved, freq: autoFreq, start, time, k: 0 };
+        const until = autoFreq === 'once' ? '' : String(document.getElementById('autoUntil').value || ''); if (/^\d{4}-\d{2}-\d{2}$/.test(until)) r.until = until; // (7.65) the last day one can be added
         const ids = [...catSel.auto].filter(c => catById(c)); if (ids.length) r.cats = ids;
         // Times already gone don't count: it starts with the next one
         const now = Date.now(); while (r.k < 4000 && autoOcc(r, r.k) <= now) { if (r.freq === 'once') { showToast("THAT TIME HAS PASSED - PICK A LATER ONE", 2800); return; } r.k++; }
+        if (!isFinite(autoOcc(r, r.k))) { showToast("IT STOPS BEFORE THE FIRST ONE - PICK A LATER LAST DAY", 2800); return; }
         if (by !== currentUser) r.madeBy = currentUser;
         if (!Array.isArray(db.autos)) db.autos = [];
         db.autos.push(r); logAudit(`Set up an automatic expense: ${viewMoney().fmt(amount)} ${autoWhenText(r).toLowerCase()}`, null, true);
@@ -5066,8 +5249,8 @@
             const next = autoOcc(r, r.k || 0), done = !isFinite(next), cats = exCats({ desc: r.text, cats: r.cats });
             const state = r.paused ? 'Paused' : done ? 'Done' : `Next: ${new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(next))}, ${autoTime(next)}`;
             return `<div class="card auto-rule${r.paused || done ? ' paused' : ''}"><div class="ar-top">${avatarHTML(r.by, 'sm')}<div class="ar-main"><div class="card-title">${escapeHTML(r.by)} pays</div><div class="card-meta" style="margin:0;"><span aria-hidden="true">${escapeHTML(cats.map(c => c.emo).join(''))}</span> ${escapeHTML(formatDescText(r.text, r.sym) || '')}${r.involved && r.involved.length ? ' · split: ' + escapeHTML(r.involved.join(', ')) : ''}</div></div><div class="ar-amt">${escapeHTML(fmt(r.amount))}</div></div>
-                <div class="ar-when">${ico('refresh')}${escapeHTML(autoWhenText(r))} · ${escapeHTML(state)}</div>
-                ${autoCanEdit(r) ? `<div class="card-actions">${done ? '' : `<button class="btn-pill interactive-btn" onclick="triggerHaptic(); autoPause(${jsArg(r.id)})">${r.paused ? 'Resume' : 'Pause'}</button>`}<button class="btn-pill danger interactive-btn" onclick="triggerHaptic(); autoDelete(${jsArg(r.id)})">Delete</button></div>` : ''}</div>`;
+                <div class="ar-when">${ico('refresh')}${escapeHTML(autoWhenText(r) + autoUntilText(r))} · ${escapeHTML(state)}</div>
+                ${autoCanEdit(r) ? `<div class="card-actions">${r.freq === 'once' ? '' : `<label class="btn-pill interactive-btn auto-until" onclick="try { this.querySelector('input').showPicker(); } catch (e) {}">${r.until ? 'Change end date' : 'Set an end date'}<input type="date" min="${isoDay(Date.now())}" value="${escapeHTML(r.until || '')}" aria-label="Last day it's added" onchange="autoUntilSet(${jsArg(r.id)}, this.value)"></label>`}${done ? '' : `<button class="btn-pill interactive-btn" onclick="triggerHaptic(); autoPause(${jsArg(r.id)})">${r.paused ? 'Resume' : 'Pause'}</button>`}<button class="btn-pill danger interactive-btn" onclick="triggerHaptic(); autoDelete(${jsArg(r.id)})">Delete</button></div>` : ''}</div>`;
         }).join('') + '</div>' : `<div class="card-meta" style="margin:0 2px 6px;">None yet. Tap <b>New</b> to set one up.</div>`;
     }
     // ---- Invite a housemate: a QR code of the website (drawn once, it never changes) + the link to share. The PIN is never in it ----
@@ -6156,6 +6339,14 @@
             }, 350);
             return;
         }
+        const rv = /^rsvp:([A-Za-z0-9_-]{1,40})(?::([01]))?$/.exec(String(what || ''));
+        if (rv) { // (7.65) a new event's notification: tapping opens the note; Going / Can't go answer straight away
+            const id = rv[1]; navCloseAll(); openNotices(id); if (rv[2] == null) return;
+            const n = rsvpTarget('note', id); if (!n || !currentUser) { showToast("THAT EVENT IS GONE", 2200); return; }
+            const v = Number(rv[2]); if (!n.rsvp || typeof n.rsvp !== 'object' || Array.isArray(n.rsvp)) n.rsvp = {};
+            if (n.rsvp[currentUser] !== v) { n.rsvp[currentUser] = v; renderCalendar(); renderNotices(); executeActionWithSave(); }
+            showToast(v ? "YOU'RE GOING" : "SAID YOU CAN'T GO", 1800); return;
+        }
         const got = /^gotit:(.{1,40})$/.exec(String(what || ''));
         if (got) { // "Got it" on an "I've paid" notification: straight to confirming it (one more tap, so it's never by accident)
             const from = got[1]; navCloseAll();
@@ -6176,7 +6367,7 @@
     }
     window.openShortcut = openShortcut;
     // From a notification (the website: ?go=... or a message from the service worker): settle, shopping, notices, calendar, meters, pay:<name>
-    const GO_RE = /^(settle|unpaid|shopping|notices|calendar|meters|gotit:[^<>"'&\\/]{1,40}|pay:[^<>"'&\\/]{1,40})$/;
+    const GO_RE = /^(settle|unpaid|shopping|notices|calendar|meters|gotit:[^<>"'&\\/]{1,40}|pay:[^<>"'&\\/]{1,40}|rsvp:[A-Za-z0-9_-]{1,40}(:[01])?)$/; // rsvp: (7.65)
     function openGo(go) { go = String(go || ''); if (GO_RE.test(go)) openShortcut(go); }
     window.openGo = openGo;
     (() => { try { const u = new URL(location.href), g = u.searchParams.get('go'); if (!g) return; u.searchParams.delete('go'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); openGo(g); } catch (e) {} })();
@@ -6477,8 +6668,8 @@
         return { date: d.date, left: n === 'today' ? 'today' : n === 'tomorrow' ? 'tomorrow' : /late/.test(n) ? 'passed' : n, past: /late/.test(n) };
     }
     function eventTagHTML(n) { // (the day itself is on the badge beside the text)
-        if (!n.event) return ''; const e = eventLeft(n.event);
-        return `<span class="tag${e.past ? ' muted' : ''}">${ico('calendar').replace('<svg', '<svg width="12" height="12"')}${n.eventTime ? escapeHTML(n.eventTime) + ' · ' : ''}${escapeHTML(e.left)}</span>`;
+        if (!n.event) return ''; const e = eventLeft(n.event), r = calRec('note', n); if (!r) return ''; const now = calNow(r), w = calWhenText(r);
+        return `<span class="tag${r.cancelled ? ' danger' : now ? ' on-now' : e.past ? ' muted' : ''}">${ico('calendar').replace('<svg', '<svg width="12" height="12"')}${w ? escapeHTML(w) + ' · ' : ''}${escapeHTML(r.cancelled ? 'Cancelled' : now ? 'On now' : e.left)}</span>`;
     }
     const FMT_WD = new Intl.DateTimeFormat(undefined, { weekday: 'short' }), FMT_MO = new Intl.DateTimeFormat(undefined, { month: 'short' }), FMT_FULLDAY = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
     /** A little calendar page: weekday, day number, month */
@@ -6601,12 +6792,15 @@
         return `<button class="event-chip trip-chip interactive-btn" onclick="triggerHaptic(); openShopping(); footOpen('shopFoot', true)"><span class="ev-ic">${ico('cart')}</span><span class="ev-t"><span translate="no">${escapeHTML(s.by)}</span> ${escapeHTML(l10nOrSame('is at the shop'))}</span><span class="ev-left soon">${escapeHTML(l10nOrSame('Add'))} · ${escapeHTML(shopTripLeft(s))}</span></button>`;
     }
     setInterval(() => { if (db && db.shopTrip) shopTripSync(); }, 30000);
+    setInterval(() => { if (localDbLoaded && document.visibilityState === 'visible' && liveNotices().some(n => n && (n.eventEnd || n.eventEndDate))) eventStripSync(); }, 60000); // (7.65) "On now" comes and goes
     function eventStripSync() {
         const el = document.getElementById('eventStrip'); if (!el) return;
         const today = isoDay(Date.now()), until = isoDay(Date.now() + 60 * 864e5);
-        const list = liveNotices().filter(n => n && n.event && n.event >= today && n.event <= until).sort((a, b) => a.event < b.event ? -1 : 1).slice(0, 3);
+        const list = liveNotices().filter(n => n && n.event && n.event <= until && calEndDay(String(n.event), n.eventEndDate) >= today).sort((a, b) => a.event < b.event ? -1 : 1).slice(0, 3); // (7.65) one over several days: until its last day
         const since = shopTripChipHTML() + setupCardHTML() + sinceCardHTML();
-        setHTML(el, since + list.map(n => { const e = eventLeft(n.event); return `<button class="event-chip interactive-btn" onclick="triggerHaptic(); openNotices(${jsArg(n.id)})"><span class="ev-ic">${ico('calendar')}</span><span class="ev-t">${escapeHTML(n.text.split('\n')[0].slice(0, 60))}</span>${evWhoHTML(n)}<span class="ev-left${e.left === 'today' || e.left === 'tomorrow' ? ' soon' : ''}">${escapeHTML(e.left === 'today' ? 'Today' : e.left === 'tomorrow' ? 'Tomorrow' : e.left)}</span></button>`; }).join(''));
+        setHTML(el, since + list.map(n => { const e = eventLeft(n.event), r = calRec('note', n), now = calNow(r), off = r && r.cancelled;
+            const left = off ? 'Cancelled' : now ? 'On now' : e.left === 'today' ? 'Today' : e.left === 'tomorrow' ? 'Tomorrow' : e.past ? 'Today' : e.left; // (7.65) On now: between its start and end
+            return `<button class="event-chip interactive-btn${off ? ' cal-off' : ''}" onclick="triggerHaptic(); openNotices(${jsArg(n.id)})"><span class="ev-ic">${ico('calendar')}</span><span class="ev-t">${escapeHTML(n.text.split('\n')[0].slice(0, 60))}</span>${evWhoHTML(n)}<span class="ev-left${now ? ' now' : !off && (e.left === 'today' || e.left === 'tomorrow' || e.past) ? ' soon' : ''}">${escapeHTML(left)}</span></button>`; }).join(''));
         el.style.display = list.length || since ? '' : 'none';
     }
     function expiryChipSync() { const s = document.getElementById('noticeExpiry'), l = document.getElementById('noticeExpiryLabel'); if (s && l && s.selectedIndex >= 0) l.textContent = s.options[s.selectedIndex].text; }
@@ -6740,13 +6934,16 @@
     function feedEventWidget() {
         if (!isNativeApp() || typeof window.updateEventWidget !== 'function' || !localDbLoaded || !currentUser || !widgetsHere()) return;
         try {
-            const all = calItems(isoDay(Date.now()), isoDay(Date.now() + 45 * 864e5)), items = [];
+            const all = calItems(isoDay(Date.now()), isoDay(Date.now() + 45 * 864e5)), items = [], seen = new Set();
             Object.keys(all).sort().forEach(day => all[day].forEach(it => {
-                if (items.length >= 8 || (it.kind !== 'event' && it.kind !== 'note')) return;
+                if (items.length >= 8 || (it.kind !== 'event' && it.kind !== 'note') || it.off) return; // (7.65) not cancelled ones
+                const rec = it.key ? calRecOf(it.kind, it.key.slice(it.key.indexOf(':') + 1)) : null; if (rec && !rec.rep) { if (seen.has(it.key)) return; seen.add(it.key); } // one over several days: once
                 const [y, m, d] = day.split('-').map(Number), tm = /^\d{2}:\d{2}$/.test(it.time || '') ? it.time.split(':').map(Number) : null;
+                const lastDay = rec ? (rec.rep ? day : rec.endDay) : day, [ly, lm, ld] = lastDay.split('-').map(Number), te = rec && rec.end ? rec.end.split(':').map(Number) : null;
+                const end = !rec ? 0 : te ? new Date(ly, lm - 1, ld, te[0], te[1]).getTime() : lastDay > day ? new Date(ly, lm - 1, ld, 23, 59).getTime() : 0; // (7.65) the widget shows when it ends
                 const src = it.rsvp ? (it.rsvp[0] === 'event' ? db.events : db.notices) : null, x = Array.isArray(src) ? src.find(v => v && v.id === it.rsvp[1]) : null;
                 const r = x && x.rsvp && typeof x.rsvp === 'object' ? x.rsvp : {}, going = Object.keys(r).filter(u => r[u] === 1);
-                items.push({ t: new Date(y, m - 1, d, tm ? tm[0] : 12, tm ? tm[1] : 0).getTime(), allDay: !tm, title: it.title, sub: going.length ? l10nOrSame(`${going.length} going${going.includes(currentUser) ? " · you're going" : ''}`) : '' });
+                items.push({ t: new Date(y, m - 1, d, tm ? tm[0] : 12, tm ? tm[1] : 0).getTime(), allDay: !tm, ...(end ? { end } : {}), title: it.title, sub: going.length ? l10nOrSame(`${going.length} going${going.includes(currentUser) ? " · you're going" : ''}`) : '' });
             }));
             const sig = JSON.stringify(items); if (sig === lastEvWidgetSig && Date.now() - lastEvWidgetT < 60000) return;
             lastEvWidgetSig = sig; lastEvWidgetT = Date.now();
@@ -6892,7 +7089,9 @@
                 : locked ? `<span class="shop-lock-ic" title="${escapeHTML(s.claimBy)}'s getting it" aria-hidden="true">${avatarHTML(s.claimBy, 'xs')}</span>`
                 : `<input type="checkbox" class="tick-box" aria-label="Bought ${escapeHTML(s.text)}" ${s.done ? 'checked' : ''} onchange="tickThen(this, () => toggleShopItem(${jsArg(s.id)}))">`;
             const icons = locked ? '' : (s.done ? '' : `<button class="shop-ic interactive-btn${s.na ? ' on' : ''}" aria-label="${s.na ? 'Available again' : 'Not available'}: ${escapeHTML(s.text)}" title="${s.na ? 'Available again' : 'Not available'}" onclick="triggerHaptic(); shopNaToggle(${jsArg(s.id)})">${ico(s.na ? 'restore' : 'ban')}</button>`)
+                + (s.done ? '' : `<button class="shop-ic interactive-btn${s.note ? ' on' : ''}" aria-label="${s.note ? 'Change the note' : 'Add a note'}: ${escapeHTML(s.text)}" title="${s.note ? 'Change the note' : 'Add a note'}" onclick="triggerHaptic(); shopNoteEdit(${jsArg(s.id)})">${ico('edit')}</button>`)
                 + `<button class="shop-ic interactive-btn" aria-label="Remove ${escapeHTML(s.text)}" onclick="triggerHaptic(); removeShopItem(${jsArg(s.id)})">${ico('x')}</button>`;
+            const note = s.note ? `<span class="shop-note" translate="no">${escapeHTML(s.note)}</span>` : ''; // (7.65) size, brand...
             const meta = s.na && !s.done ? `<span class="tag danger shop-na-tag">Not available${s.naBy ? ' · ' + escapeHTML(s.naBy) : ''}</span>`
                 : `<span class="shop-meta">${avatarHTML(s.done && s.doneBy ? s.doneBy : (s.by || '?'), 'xs')}${escapeHTML(s.done && s.doneBy ? 'Bought by ' + s.doneBy : (s.by || ''))}${isNaN(new Date(s.t)) ? '' : ' · ' + FMT_DM.format(new Date(s.t))}</span>`;
             const qtyN = Number(s.qty) || 1;
@@ -6903,11 +7102,11 @@
                 : shopClaimHTML(s);
             const acts = qty + claim;
             if (sub) return `<div class="shop-item sub${s.claimBy && !s.done ? ' claimed' : ''}${s.na && !s.done ? ' na' : ''}${locked ? ' locked' : ''}" data-sid="${escapeHTML(s.id)}">
-                <div class="shop-row1">${tick}<div class="shop-text card-title">${qtyN > 1 ? `<span class="qty-b">${qtyN}×</span> ` : ''}${escapeHTML(s.text)}</div><span class="shop-icons">${icons}</span></div>
+                <div class="shop-row1">${tick}<div class="shop-text card-title">${qtyN > 1 ? `<span class="qty-b">${qtyN}×</span> ` : ''}${escapeHTML(s.text)}${note}</div><span class="shop-icons">${icons}</span></div>
                 ${s.na && !s.done ? `<div class="shop-row2">${meta}</div>` : ''}${acts ? `<div class="shop-row2">${acts}</div>` : ''}</div>`;
             return `<div class="shop-item card${seenShopIds && !seenShopIds.has(s.id) ? ' enter' : ''}${s.claimBy && !s.done ? ' claimed' : ''}${s.na && !s.done ? ' na' : ''}${locked ? ' locked' : ''}${s.done ? ' done' : ''}" data-sid="${escapeHTML(s.id)}">
                 <div class="shop-top">${meta}<span class="shop-icons">${icons}</span></div>
-                <div class="shop-row1">${tick}<div class="shop-text card-title">${qtyN > 1 ? `<span class="qty-b">${qtyN}×</span> ` : ''}${escapeHTML(s.text)}</div></div>
+                <div class="shop-row1">${tick}<div class="shop-text card-title">${qtyN > 1 ? `<span class="qty-b">${qtyN}×</span> ` : ''}${escapeHTML(s.text)}${note}</div></div>
                 ${acts ? `<div class="shop-row2">${acts}</div>` : ''}</div>`;
         };
         // Bought items fold away under one "Bought (n)" row so the list shows what's still to buy
@@ -7038,6 +7237,17 @@
         renderShopping(); executeActionWithSave(); // not logged: ticking back and forth would flood the activity log
         if (s.done) flashDone(Array.from(document.querySelectorAll('#shopList .shop-item')).find(el => el.dataset.sid === id) || document.querySelector('#shopList .shop-fold'));
     }
+    /** (7.65) A note on an item: size, brand, "the one in the green bottle". Not a notification */
+    function shopNoteEdit(id) {
+        const s = (db.shopping || []).find(x => x && x.id === id); if (!s) return;
+        customPrompt(`A note on <b>${escapeHTML(s.text)}</b><br><span style="font-size:0.8rem; font-weight:normal; color:var(--text-muted);">Size, brand, anything that helps. Leave it empty to remove it.</span>`, s.note || '', (v) => {
+            const x = (db.shopping || []).find(y => y && y.id === id); if (!x) return; const t = String(v || '').replace(/\s+/g, ' ').trim().slice(0, SHOP_NOTE_MAX);
+            if (t === (x.note || '')) return; if (t) x.note = t; else delete x.note;
+            renderShopping(); executeActionWithSave();
+        });
+        const inp = document.getElementById('promptInput'); if (inp) { inp.maxLength = SHOP_NOTE_MAX; inp.placeholder = l10nOrSame('e.g. semi-skimmed, 2 litres'); }
+    }
+    const SHOP_NOTE_MAX = 80;
     function removeShopItem(id) {
         const s = (db.shopping || []).find(x => x.id === id); if (!s) return;
         if (shopLocked(s)) { shopLockedToast(s); return; }
@@ -8583,8 +8793,9 @@
         if (db.events != null) {
             const seenEv = new Set();
             db.events = items(db.events).filter(e => typeof e.id === 'string' && /^v[a-z0-9]{3,24}$/.test(e.id) && !seenEv.has(e.id) && seenEv.add(e.id) && typeof e.title === 'string' && e.title.trim() && /^\d{4}-\d{2}-\d{2}$/.test(String(e.date))).slice(-CAL_EVENTS_MAX);
-            db.events.forEach(e => { e.title = e.title.slice(0, 200); if (e.time != null && !/^\d{2}:\d{2}$/.test(String(e.time))) delete e.time; if (e.by != null && typeof e.by !== 'string') delete e.by;
-                if (e.repeat != null && !CAL_REPEAT[e.repeat]) delete e.repeat; if (e.remindAll != null && (e.remindAll !== true || e.repeat)) delete e.remindAll; if (e.rsvp != null) { const r = rsvpClean(e.rsvp); if (r && !e.repeat) e.rsvp = r; else delete e.rsvp; } });
+            db.events.forEach(e => { e.title = e.title.slice(0, 200); if (e.time != null && !/^\d{2}:\d{2}$/.test(String(e.time))) delete e.time; if (e.end != null && (!/^\d{2}:\d{2}$/.test(String(e.end)) || !e.time || (String(e.end) <= e.time && !(typeof e.endDate === 'string' && calEndDay(String(e.date), e.endDate, CAL_REPEAT[e.repeat]) === e.endDate)))) delete e.end; if (e.by != null && typeof e.by !== 'string') delete e.by;
+                if (e.repeat != null && !CAL_REPEAT[e.repeat]) delete e.repeat; if (e.remindAll != null && (e.remindAll !== true || e.repeat)) delete e.remindAll; if (e.rsvp != null) { const r = rsvpClean(e.rsvp); if (r && !e.repeat) e.rsvp = r; else delete e.rsvp; }
+                if (e.endDate != null && calEndDay(String(e.date), e.endDate, e.repeat) !== e.endDate) delete e.endDate; if (e.remind != null && (!CAL_REMIND[e.remind] || e.repeat)) delete e.remind; if (e.cancelled != null && e.cancelled !== true) delete e.cancelled; }); // (7.65)
             if (!db.events.length) delete db.events;
         }
         if (db.meters != null) {
@@ -8605,7 +8816,8 @@
         if (db.autos != null) {
             db.autos = items(db.autos).filter(autoValid).slice(0, AUTO_MAX);
             db.autos.forEach(r => { r.amount = Number(r.amount); r.k = Math.max(0, Math.floor(Number(r.k) || 0)); r.text = String(r.text == null ? '' : r.text).slice(0, 500); if (typeof r.sym !== 'string' || r.sym.length > 4) r.sym = '';
-                r.involved = names(r.involved); if (r.cats != null) { r.cats = names(r.cats).slice(0, 6); if (!r.cats.length) delete r.cats; } if (r.paused != null && r.paused !== true) delete r.paused; if (r.madeBy != null && typeof r.madeBy !== 'string') delete r.madeBy; });
+                r.involved = names(r.involved); if (r.cats != null) { r.cats = names(r.cats).slice(0, 6); if (!r.cats.length) delete r.cats; } if (r.paused != null && r.paused !== true) delete r.paused; if (r.madeBy != null && typeof r.madeBy !== 'string') delete r.madeBy;
+                if (r.until != null && (r.freq === 'once' || !/^\d{4}-\d{2}-\d{2}$/.test(String(r.until)))) delete r.until; }); // (7.65)
         }
         if (db.cats != null) {
             const seenIds = new Set();
@@ -8613,10 +8825,13 @@
             db.cats.forEach(c => { c.name = c.name.trim().slice(0, CAT_NAME_MAX); if (typeof c.emo !== 'string' || !CAT_EMO_RE.test(c.emo)) c.emo = '🏷️'; if (c.by != null && typeof c.by !== 'string') delete c.by; });
         }
         db.notices.forEach(n => { if (typeof n.text !== 'string') n.text = n.text == null ? '' : String(n.text); });
-        db.shopping.forEach(s => { if (typeof s.text !== 'string') s.text = s.text == null ? '' : String(s.text); if (s.grp != null && typeof s.grp !== 'string') delete s.grp; if (s.claimBy != null && (typeof s.claimBy !== 'string' || !s.claimBy)) delete s.claimBy; if (s.doneAt != null && !(Number.isFinite(s.doneAt) && s.doneAt > 0 && s.done)) delete s.doneAt; if (s.na) { s.naSeen = names(s.naSeen); if (typeof s.naBy !== 'string') s.naBy = ''; } });
+        db.shopping.forEach(s => { if (typeof s.text !== 'string') s.text = s.text == null ? '' : String(s.text); if (s.note != null) { if (typeof s.note === 'string' && s.note.trim()) s.note = s.note.slice(0, SHOP_NOTE_MAX); else delete s.note; } /* (7.65) */ if (s.grp != null && typeof s.grp !== 'string') delete s.grp; if (s.claimBy != null && (typeof s.claimBy !== 'string' || !s.claimBy)) delete s.claimBy; if (s.doneAt != null && !(Number.isFinite(s.doneAt) && s.doneAt > 0 && s.done)) delete s.doneAt; if (s.na) { s.naSeen = names(s.naSeen); if (typeof s.naBy !== 'string') s.naBy = ''; } });
         db.notices.forEach(n => {
             if (n.event != null && !/^\d{4}-\d{2}-\d{2}$/.test(String(n.event))) delete n.event;
             if (n.eventTime != null && !/^\d{2}:\d{2}$/.test(String(n.eventTime))) delete n.eventTime;
+            if (n.eventEndDate != null && (!n.event || calEndDay(String(n.event), n.eventEndDate) !== n.eventEndDate)) delete n.eventEndDate; // (7.65) several days
+            if (n.eventEnd != null && (!/^\d{2}:\d{2}$/.test(String(n.eventEnd)) || !n.eventTime || (String(n.eventEnd) <= n.eventTime && !n.eventEndDate))) delete n.eventEnd; // (7.64)
+            if (n.remind != null && (!CAL_REMIND[n.remind] || !n.event)) delete n.remind; if (n.cancelled != null && (n.cancelled !== true || !n.event)) delete n.cancelled; // (7.65)
             if (n.poll != null) { const p = n.poll; if (!isObj(p) || !Array.isArray(p.opts) || p.opts.length < 2) delete n.poll; else { p.opts = p.opts.slice(0, 6).map(o => String(o == null ? '' : o).slice(0, 60)); p.votes = isObj(p.votes) ? p.votes : {}; Object.keys(p.votes).forEach(u => { if (!Number.isInteger(p.votes[u]) || p.votes[u] < 0 || p.votes[u] >= p.opts.length) delete p.votes[u]; }); } }
             if (n.reacts != null && !isObj(n.reacts)) delete n.reacts;
         });
@@ -9229,7 +9444,7 @@
     }, true);
     // Tap a picture in a list: that housemate's page
     document.addEventListener('click', (e) => {
-        if (selIds) return; const av = e.target.closest && e.target.closest('.avatar[data-who]'); if (!av || av.closest('.rsvp-who, .split-who')) return; // the Going faces open "Who's going"
+        if (selIds) return; const av = e.target.closest && e.target.closest('.avatar[data-who]'); if (!av || av.closest('.rsvp-who')) return; // the Going faces open "Who's going"
         if (!av.closest('.ex-row, .inbox-item, #auditList .card, #searchResults .card, .pay-card, .arc-who-row, .ex-hero, #debtsList .card, .sd-person, .seen-by, #noticeList .card')) return;
         e.stopPropagation(); e.preventDefault(); triggerHaptic(); showProfile(av.dataset.who);
     }, true);
@@ -9610,7 +9825,7 @@
     document.addEventListener('DOMContentLoaded', gsEdges);
     /** Bottom fades: off once a list (or the home page) is scrolled to its end */
     function fadeEndSync(el) {
-        if (!el) { const f = document.getElementById('bottomFade'); if (f) f.classList.toggle('at-end', window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4); return; }
+        if (!el) { const n = document.getElementById('topNav'); if (n) n.classList.toggle('scrolled', window.scrollY > 2); return; }
         const end = el.scrollTop + el.clientHeight >= el.scrollHeight - 4, top = el.scrollTop > 2;
         if (el.classList.contains('at-end') !== end) el.classList.toggle('at-end', end);
         if (el.classList.contains('scrolled') !== top) el.classList.toggle('scrolled', top);
@@ -9699,7 +9914,7 @@
             displayExpenses.slice(0, exLimit).forEach((ex, renderIndex) => {
                 const exSym = ex.originalSym || sym, descText = formatDescText(ex.desc, exSym);
                 let splitNote = ""; let involvedArr = (ex.involved && ex.involved.length > 0 && splitIsCustom(ex)) ? ex.involved : null;
-                if (involvedArr) { const sl = `${l10nOrSame('Split')}: ${involvedArr.join(', ')}`; splitNote = `<div class="split-who" role="img" aria-label="${escapeHTML(sl)}" title="${escapeHTML(sl)}">${involvedArr.slice(0, 6).map(n => avatarHTML(n, 'xs')).join('')}${involvedArr.length > 6 ? `<span class="sw-more">+${involvedArr.length - 6}</span>` : ''}</div>`; } // (7.63) their initials
+                if (involvedArr) { splitNote = `<div style="font-size:0.72rem; color:var(--accent-strong); margin-top:3px; font-weight:600;">Split: ${escapeHTML(involvedArr.join(', '))}</div>`; }
                 let exDate = ex.date || db.startDate || "Unknown Date";
                 const groupKey = exNoDays ? '_' : exDate;
                 if (groupKey !== currentGroupDate) { listHtml += `${currentGroupDate === null ? '' : '</div>'}<div class="gs-card ex-day"><div class="ex-day-date">${exNoDays ? (exF.sort === 'high' ? 'Highest first' : 'Lowest first') : formatNiceDate(exDate)}</div>`; currentGroupDate = groupKey; }
