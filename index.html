@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.77.0">
+    <meta name="app-version" content="7.78.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -84,8 +84,9 @@
                 if (typeof window.updateWidgetLook !== 'function') return;
                 const root = document.documentElement, c = document.createElement('canvas').getContext('2d');
                 c.fillStyle = '#2dd4bf'; c.fillStyle = getComputedStyle(root).getPropertyValue('--accent').trim();
-                const d = { dark: root.getAttribute('data-theme') === 'dark', accent: /^#[0-9a-f]{6}$/i.test(c.fillStyle) ? c.fillStyle : '#2dd4bf' };
-                const sig = d.dark + d.accent; if (sig !== widgetLookSig) { widgetLookSig = sig; window.updateWidgetLook(d); }
+                let bg = 0; try { bg = Number(localStorage.getItem('widget_bg')) || 0; } catch (e) {} // (7.78) Settings > Display > Widget background
+                const d = { dark: root.getAttribute('data-theme') === 'dark', accent: /^#[0-9a-f]{6}$/i.test(c.fillStyle) ? c.fillStyle : '#2dd4bf', bg };
+                const sig = d.dark + d.accent + bg; if (sig !== widgetLookSig) { widgetLookSig = sig; window.updateWidgetLook(d); }
             }, 0);
         }
         applyTheme();
@@ -2129,9 +2130,50 @@
         .ms-trend { float: right; margin: -2px -4px 6px 10px; padding: 3px 9px; border-radius: 999px; background: rgb(var(--hi) / 0.18); font-size: 0.76rem; font-weight: 800; white-space: nowrap; }
         .ms-trend:dir(rtl) { float: left; margin: -2px 10px 6px -4px; }
         @media (prefers-reduced-motion: reduce) { .ins-anim :is(.cr-draw, .cr-lab), .ins-anim .mc2 .mc-col > i, .shop-item.strike-in .shop-text::after { animation: none !important; } }
+        /* (7.78) a ✈ on the photo of someone away today */
+        .avatar.away { position: relative; overflow: visible !important; }
+        .avatar.away::after { content: '✈️'; position: absolute; right: -5px; bottom: -5px; width: 48%; height: 48%; min-width: 17px; min-height: 17px; border-radius: 50%; background: var(--surface); color: var(--accent-strong); font-size: max(10px, 0.55em); font-weight: 400; line-height: 1; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+        .avatar.away.xs::after { display: none; }
+        /* (7.78) press and hold a photo: their name in a bubble */
+        #avTip { position: fixed; z-index: 20001; transform: translate(-50%, -100%) scale(0.85); opacity: 0; pointer-events: none; padding: 5px 11px; border-radius: 999px; background: var(--text-main); color: var(--bg); font-size: 0.78rem; font-weight: 700; white-space: nowrap; max-width: 70vw; overflow: hidden; text-overflow: ellipsis; box-shadow: var(--shadow-lg); transition: opacity 0.15s, transform 0.15s; }
+        #avTip.on { opacity: 1; transform: translate(-50%, -100%); }
+        .avatar img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+        /* (7.78) a new category: emojis to pick from */
+        .emo-pick { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
+        .emo-pick button { height: 36px; padding: 0; border: 0; border-radius: 10px; background: var(--input-bg); font-size: 1.15rem; cursor: pointer; }
+        .emo-pick button.on { box-shadow: inset 0 0 0 2px var(--accent); }
+        .ev-ic .ev-emo, .ci-ic .ev-emo { font-size: 1.05rem; line-height: 1; }
+        /* (7.78) a message shows a thin bar running down until it goes */
+        #loading.tbar::after { content: ''; position: absolute; left: 16px; right: 16px; bottom: 3px; height: 2px; border-radius: 2px; background: currentColor; opacity: 0.35; transform-origin: left; animation: toast-bar var(--td, 3s) linear forwards; }
+        @keyframes toast-bar { to { transform: scaleX(0); } }
+        /* (7.78) the app opening: your accent colour with the app's picture */
+        #bootSplash { position: fixed; inset: 0; z-index: 30000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--hero-gradient); color: rgb(var(--hi)); pointer-events: none; transition: opacity 0.35s ease, visibility 0.35s; }
+        #bootSplash img { width: 96px; height: 96px; border-radius: 50%; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); animation: boot-pop 0.5s cubic-bezier(0.32, 0.72, 0, 1) both; }
+        #bootSplash b { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.2px; animation: cr-fade 0.4s 0.15s both; }
+        #bootSplash.off { opacity: 0; visibility: hidden; }
+        @keyframes boot-pop { from { transform: scale(0.6); opacity: 0; } }
+        /* (7.78) Balance card: swipe sideways for last cycle */
+        .hero-last { position: absolute; inset: 0; padding: inherit; background: var(--hero-gradient); display: flex; flex-direction: column; transform: translateX(104%); transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1); z-index: 2; }
+        #heroSection.show-last .hero-last { transform: none; }
+        .hero-last .hl-dates { font-size: 0.78rem; font-weight: 600; color: rgb(var(--hi) / 0.8); margin: -4px 0 12px; }
+        .hero-dots { display: none; position: absolute; z-index: 3; bottom: 4px; left: 50%; translate: -50% 0; gap: 5px; padding: 5px 8px; border: 0; background: none; cursor: pointer; }
+        #heroSection.has-last { padding-bottom: 24px; }
+        #heroSection.has-last .hero-dots { display: flex; }
+        .hero-dots i { width: 6px; height: 6px; border-radius: 3px; background: rgb(var(--hi) / 0.35); transition: background 0.2s, width 0.2s; }
+        #heroSection:not(.show-last) .hero-dots i:first-child, #heroSection.show-last .hero-dots i:last-child { width: 14px; background: rgb(var(--hi)); }
+        @media (prefers-reduced-motion: reduce) { #loading.tbar::after, #bootSplash img, #bootSplash b { animation: none; } .hero-last { transition: none; } }
     </style>
 </head>
 <body class="booting">
+<div id="bootSplash" aria-hidden="true"><img src="icon-512.png" alt=""><b translate="no">House Expenses</b></div>
+<script>(function () { // (7.78) the app opening (the app and the installed web app only): gone once the first screen is ready
+    var s = document.getElementById('bootSplash'), t0 = Date.now();
+    if (!(window.Capacitor || (window.matchMedia && matchMedia('(display-mode: standalone)').matches))) { s.remove(); return; }
+    var off = function () { if (!s.isConnected) return; s.classList.add('off'); setTimeout(function () { s.remove(); }, 400); };
+    var check = function () { if (!document.body.classList.contains('booting')) { mo.disconnect(); setTimeout(off, Math.max(0, 600 - (Date.now() - t0))); } };
+    var mo = new MutationObserver(check); mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    setTimeout(off, 2500);
+})();</script>
 <div id="bootLogo" aria-hidden="true"><img src="icon-512.png" alt="" width="88" height="88"></div>
 <div id="ptr" aria-hidden="true"></div>
 
@@ -2430,6 +2472,10 @@
             <div class="row-item u-cd u-wrap">
                 <span class="ri-icon" data-ic="palette"></span><span class="ri-label">Accent colour<span class="ri-sub">Only on this phone</span></span>
                 <span class="swatches" style="width:100%; margin-top:10px; gap:7px; justify-content:space-between;"><button class="swatch interactive-btn" data-accent="teal" aria-label="Teal" style="--sw:#0d9488;" onclick="setAccent('teal')"></button><button class="swatch interactive-btn" data-accent="blue" aria-label="Blue" style="--sw:#2563eb;" onclick="setAccent('blue')"></button><button class="swatch interactive-btn" data-accent="purple" aria-label="Purple" style="--sw:#7c3aed;" onclick="setAccent('purple')"></button><button class="swatch interactive-btn" data-accent="orange" aria-label="Orange" style="--sw:#ea580c;" onclick="setAccent('orange')"></button><button class="swatch interactive-btn" data-accent="green" aria-label="Green" style="--sw:#16a34a;" onclick="setAccent('green')"></button><button class="swatch interactive-btn" data-accent="pink" aria-label="Pink" style="--sw:#db2777;" onclick="setAccent('pink')"></button><button class="swatch interactive-btn" data-accent="red" aria-label="Red" style="--sw:#dc2626;" onclick="setAccent('red')"></button><button class="swatch interactive-btn" data-accent="indigo" aria-label="Indigo" style="--sw:#4f46e5;" onclick="setAccent('indigo')"></button><button class="swatch interactive-btn" data-accent="amber" aria-label="Amber" style="--sw:#d97706;" onclick="setAccent('amber')"></button><label class="swatch swatch-pick interactive-btn" data-accent="pick" title="Any colour" style="--sw:var(--accent);"><input type="color" id="accentPick" aria-label="Pick any colour" value="#0d9488" oninput="setAccent(this.value, true)" onchange="setAccent(this.value)"></label></span>
+            </div>
+            <div id="widgetBgRow" class="row-item u-cd u-wrap" style="display:none;">
+                <span class="ri-icon" data-ic="image"></span><span class="ri-label">Widget background<span class="ri-sub">The widgets on your home screen</span></span>
+                <div class="seg" role="tablist" aria-label="Widget background" style="width:100%; margin:8px 0 0;"><button data-wbg="0" class="interactive-btn" onclick="setWidgetBg(0)">Solid</button><button data-wbg="1" class="interactive-btn" onclick="setWidgetBg(1)">Half</button><button data-wbg="2" class="interactive-btn" onclick="setWidgetBg(2)">See-through</button></div>
             </div>
             <div class="row-item u-cd">
                 <span class="ri-icon" data-ic="coins"></span><span class="ri-label">Show amounts in<span class="ri-sub">Only on this phone</span></span>
@@ -2928,6 +2974,8 @@
         </div>
         <div id="hashtagContainer" class="swipe-track" style="margin-top:12px; gap:8px;"></div>
         <button class="hero-end-btn interactive-btn" onclick="triggerHaptic(); endMonth()"><span class="ic" data-ic="calendar"></span>End month &amp; start new</button>
+        <div id="heroLast" class="hero-last" aria-hidden="true"></div>
+        <button type="button" class="hero-dots" aria-label="Last cycle" onclick="heroFlip(!document.getElementById('heroSection').classList.contains('show-last'))"><i></i><i></i></button>
     </header>
     <div id="eventStrip" class="event-strip" style="display:none;" aria-label="Coming up"></div>
     <div id="calmHome" class="calm-home" style="display:none;"><span class="calm-ic" data-ic="check"></span><div><b>All square</b><span>Nothing added this month yet. Tap + to add the first expense.</span></div></div>
@@ -3070,7 +3118,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text, kind) { return `<div class="empty"><span class="empty-art${kind ? ' ea-' + kind : ''}" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.77.0";
+    const APP_VERSION = "7.78.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -4833,6 +4881,61 @@
         const pc = Math.round((r2 - r1) / r1 * 100); if (!pc || !isFinite(pc)) return '';
         return `<span class="ms-trend" role="img" aria-label="${pc > 0 ? 'Using more than the time before' : 'Using less than the time before'}">${pc > 0 ? '↑' : '↓'} ${Math.min(999, Math.abs(pc))}%</span>`;
     }
+    // ---- (7.78) Balance card: swipe it sideways (or tap its dots) for last cycle's numbers ----
+    function heroLastSync() {
+        const box = document.getElementById('heroLast'), hero = document.getElementById('heroSection'); if (!box || !hero) return;
+        const a = (Array.isArray(db.archives) ? db.archives : []).find(x => x && !x.tag && Array.isArray(x.details));
+        hero.classList.toggle('has-last', !!a); if (!a) { hero.classList.remove('show-last'); box.innerHTML = ''; return; }
+        const { fmt } = viewMoney(), n = (Array.isArray(a.activeUsers) && a.activeUsers.length) || (db.users || []).length || 1;
+        const total = Number(a.total) > 0 ? Number(a.total) : a.details.reduce((t, e) => t + (Number(e && e.amount) || 0), 0);
+        box.innerHTML = `<span class="hero-label">Last cycle</span><div class="hero-value">${penceHTML(fmt(total))}</div><div class="hl-dates" translate="no">${escapeHTML(formatNiceDate(a.start || ''))} → ${escapeHTML(formatNiceDate(a.end || ''))}</div>`
+            + `<div class="hero-stats-grid"><div class="stat-block"><span class="label">Per head</span><span class="val">${penceHTML(fmt(total / n))}</span></div><div class="stat-block"><span class="label">Expenses</span><span class="val">${a.details.length}</span></div></div>`;
+    }
+    function heroFlip(last) {
+        const h = document.getElementById('heroSection'); if (!h || !h.classList.contains('has-last') || h.classList.contains('show-last') === last) return;
+        triggerHaptic(); h.classList.toggle('show-last', last); document.getElementById('heroLast').setAttribute('aria-hidden', String(!last));
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+        const h = document.getElementById('heroSection'); if (!h) return; let x0 = 0, y0 = 0, on = false;
+        h.addEventListener('touchstart', (e) => { on = e.touches.length === 1; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+        h.addEventListener('touchend', (e) => {
+            if (!on) return; on = false; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+            if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+            const rtl = getComputedStyle(h).direction === 'rtl'; heroFlip(rtl ? dx > 0 : dx < 0);
+        }, { passive: true });
+    });
+    // ---- (7.78) Press and hold a photo: the person's name in a bubble (where holding does nothing else) ----
+    (function () {
+        let tm = 0, tipAt = 0, hideT = 0;
+        const hide = () => { const t = document.getElementById('avTip'); if (t) t.classList.remove('on'); };
+        document.addEventListener('pointerdown', (e) => {
+            clearTimeout(tm); const av = e.target.closest && e.target.closest('.avatar[data-who]');
+            if (!av || av.closest('.ex-row, .shop-item, [oncontextmenu], .menu-avatar')) return;
+            const x0 = e.clientX, y0 = e.clientY;
+            const stop = (ev) => { if (ev.type === 'pointermove' && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 8) return; clearTimeout(tm); ['pointermove', 'pointerup', 'pointercancel'].forEach(t => document.removeEventListener(t, stop, true)); };
+            ['pointermove', 'pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, stop, true));
+            tm = setTimeout(() => {
+                let t = document.getElementById('avTip'); if (!t) { t = document.createElement('div'); t.id = 'avTip'; t.setAttribute('translate', 'no'); t.setAttribute('role', 'status'); document.body.appendChild(t); }
+                const r = av.getBoundingClientRect(); t.textContent = av.dataset.who; t.style.left = (r.left + r.width / 2) + 'px'; t.style.top = (r.top - 8) + 'px';
+                t.classList.add('on'); tipAt = Date.now(); triggerHaptic(); clearTimeout(hideT); hideT = setTimeout(hide, 1600);
+            }, 450);
+        }, true);
+        document.addEventListener('click', (e) => { if (Date.now() - tipAt < 800 && e.target.closest && e.target.closest('.avatar')) { e.stopPropagation(); e.preventDefault(); } }, true); // (not opening their page as well)
+        document.addEventListener('contextmenu', (e) => { const av = e.target.closest && e.target.closest('.avatar[data-who]'); if (av && !av.closest('.ex-row, .shop-item, [oncontextmenu], .menu-avatar')) e.preventDefault(); }, true);
+        window.addEventListener('scroll', () => { if (Date.now() - tipAt > 300) hide(); }, { capture: true, passive: true }); // (not a page settling just as it shows)
+    })();
+    /** (7.78) An event's emoji from its words ('' when none fits, or its title starts with one already) */
+    const EV_EMO = [['🎂', 'birthday bday salgirah'], ['🌙', 'eid iftar ramadan ramzan sehri'], ['🕌', 'mosque masjid jummah jumma namaz prayer'], ['🍕', 'pizza'], ['🍖', 'bbq barbecue'],
+        ['🍽️', 'dinner lunch breakfast brunch khana dawat restaurant takeaway meal food'], ['🎉', 'party celebration'], ['🧹', 'clean cleaning safai hoover tidy'], ['🗑️', 'bin bins rubbish recycling kachra'],
+        ['🔧', 'repair plumber fix engineer mechanic boiler electrician'], ['🏠', 'landlord inspection viewing rent agent'], ['🧺', 'laundry washing'], ['🛒', 'shopping groceries sauda tesco asda aldi lidl'],
+        ['⚽', 'football match cricket gym game'], ['🎬', 'movie film cinema'], ['✈️', 'flight airport holiday travel trip safar'], ['🚗', 'car mot driving lesson'], ['🏥', 'doctor dentist hospital gp appointment'],
+        ['📦', 'delivery parcel amazon'], ['📞', 'call meeting zoom'], ['🎓', 'exam class university uni college school'], ['💈', 'haircut barber'], ['🎮', 'gaming fifa ps5 xbox']].map(([e, w]) => [e, new Set(w.split(' '))]);
+    function evPre(it) { const e = it && (it.kind === 'event' || it.kind === 'note') ? evEmo(it.title) : ''; return e ? e + ' ' : ''; }
+    function evEmo(title) {
+        const t = String(title || '').trim(); if (!t || /^\p{Extended_Pictographic}/u.test(t)) return '';
+        const words = t.toLowerCase().split(/[^\p{L}\p{N}]+/u); const hit = EV_EMO.find(([, set]) => words.some(w => set.has(w)));
+        return hit ? hit[0] : '';
+    }
     function toastHaptic(msg) {
         const t = String(msg || '').replace(/<[^>]*>/g, '').toUpperCase(); if (!t || t === 'SYNCING...') return;
         if (/FAIL|COULDN'T|COULD NOT|ERROR|REFUSED|WRONG|INVALID|TOO LARGE|NOT SAVED/.test(t)) { haptic('error'); return 'err'; }
@@ -4915,6 +5018,7 @@
     function executeConfirm() { if (confirmAction) confirmAction(); closeConfirm(); }
 
     function customPrompt(msg, defaultValue, action, inputMode = "text") {
+        document.querySelectorAll('#promptOverlay .emo-pick').forEach(x => x.remove()); // (7.78) only the new-category prompt has them
         if(document.activeElement) document.activeElement.blur(); 
         document.getElementById('promptMessage').innerHTML = msg; fieldErrsClear('promptOverlay'); const input = document.getElementById('promptInput'); input.oninput = null; input.value = defaultValue || ""; input.inputMode = inputMode; input.removeAttribute('maxlength'); input.placeholder = ''; promptAction = action; document.getElementById('promptOverlay').style.display = 'flex'; setTimeout(() => input.focus(), 100);
     }
@@ -5164,7 +5268,7 @@
     function calKeyHTML() { return `<details class="cal-keyd"${window.matchMedia('(min-width: 600px)').matches ? ' open' : ''}><summary>Key</summary>${CAL_KEY}</details>`; }
     /** ISO week number */
     function calWeekNo(d) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), n = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - n); return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7); }
-    const calItemHTML = (it) => `<div class="card cal-item interactive-btn${it.off ? ' cal-off' : ''}"${it.mv ? ` data-mv="${escapeHTML(it.mv)}"` : ''} onclick="triggerHaptic(); ${it.act}"><span class="ci-ic ${it.kind}" aria-hidden="true">${ico(CAL_IC[it.kind])}</span><div class="ci-main"><button type="button" class="ci-t ci-btn" onclick="event.stopPropagation(); triggerHaptic(); ${it.act}">${escapeHTML(it.title)}</button>${it.now ? '<span class="tag on-now">On now</span>' : ''}${it.off ? '<span class="tag muted">Cancelled</span>' : ''}<div class="ci-s">${escapeHTML(it.sub)}</div>${it.rsvp ? rsvpHTML(it.rsvp[0], it.rsvp[1]) : it.save ? `<div class="rsvp" onclick="event.stopPropagation()">${calSaveBtn('event', it.save)}</div>` : ''}</div></div>`;
+    const calItemHTML = (it) => `<div class="card cal-item interactive-btn${it.off ? ' cal-off' : ''}"${it.mv ? ` data-mv="${escapeHTML(it.mv)}"` : ''} onclick="triggerHaptic(); ${it.act}"><span class="ci-ic ${it.kind}" aria-hidden="true">${evPre(it) ? `<span class="ev-emo">${evPre(it).trim()}</span>` : ico(CAL_IC[it.kind])}</span><div class="ci-main"><button type="button" class="ci-t ci-btn" onclick="event.stopPropagation(); triggerHaptic(); ${it.act}">${escapeHTML(it.title)}</button>${it.now ? '<span class="tag on-now">On now</span>' : ''}${it.off ? '<span class="tag muted">Cancelled</span>' : ''}<div class="ci-s">${escapeHTML(it.sub)}</div>${it.rsvp ? rsvpHTML(it.rsvp[0], it.rsvp[1]) : it.save ? `<div class="rsvp" onclick="event.stopPropagation()">${calSaveBtn('event', it.save)}</div>` : ''}</div></div>`;
     let calEdit = null; // (7.65) { kind, id } while the form changes an event or a dated note
     /** The form: empty for a new event, or filled in to change one (kind 'event' | 'note') */
     function calFormOpen(editKind, editId) {
@@ -5275,7 +5379,7 @@
             let h0 = 8, h1 = 22; cols.forEach(c => c.timed.forEach(b => { h0 = Math.min(h0, Math.floor(b.s / 60)); h1 = Math.max(h1, Math.min(24, Math.ceil(b.e / 60))); }));
             const adN = Math.min(4, Math.max(0, ...cols.map(c => c.allDay.length))), nowD = new Date(), nowM = nowD.getHours() * 60 + nowD.getMinutes();
             const evBtn = (it, cls, style, hgt, blk, quiet) => { const tm = it.hm && cls === 'cwg-ev' && !(hgt < 30), ln = hgt ? Math.max(1, Math.floor((hgt - 4 - (tm ? 12 : 0)) / 11.5)) : 1; // (the name wraps onto as many lines as the block has room for)
-                return `<button type="button" class="cal-item ${cls} ${it.kind}${it.off ? ' cal-off' : ''}${it.now ? ' now' : ''}${cls === 'cwg-chip' && it.bar != null ? ' bar' + it.bar + (quiet ? ' bq' : '') : ''}"${it.mv ? ` data-mv="${escapeHTML(it.mv)}"` : ''}${blk ? ` data-s="${blk.s}" data-e="${blk.e}"` : ''} style="${style || ''}${hgt ? ` --ln:${ln};` : ''}" onclick="triggerHaptic(); ${it.act}">${tm ? `<b>${escapeHTML(calSpan(it.hm, it.till))}</b>` : ''}<span>${escapeHTML(it.title)}</span>${blk && it.mv && it.edit ? '<i class="cwg-rs" aria-hidden="true"></i>' : ''}</button>`; };
+                return `<button type="button" class="cal-item ${cls} ${it.kind}${it.off ? ' cal-off' : ''}${it.now ? ' now' : ''}${cls === 'cwg-chip' && it.bar != null ? ' bar' + it.bar + (quiet ? ' bq' : '') : ''}"${it.mv ? ` data-mv="${escapeHTML(it.mv)}"` : ''}${blk ? ` data-s="${blk.s}" data-e="${blk.e}"` : ''} style="${style || ''}${hgt ? ` --ln:${ln};` : ''}" onclick="triggerHaptic(); ${it.act}">${tm ? `<b>${escapeHTML(calSpan(it.hm, it.till))}</b>` : ''}<span>${evPre(it)}${escapeHTML(it.title)}</span>${blk && it.mv && it.edit ? '<i class="cwg-rs" aria-hidden="true"></i>' : ''}</button>`; };
             const nowIn = days.some(d => isoDay(d.getTime()) === today) && nowM >= h0 * 60 && nowM < h1 * 60, nowTop = (nowM - h0 * 60) * H / 60;
             wh += `<div class="cal-wgrid" style="--ad:${adN}; --hh:${H}px;${n3 ? ` --wn: ${N};` : ''}"><div class="cwg-col cwg-hours"><div class="cwg-head"></div><div class="cwg-ad">${adN ? '<small>All day</small>' : ''}</div><div class="cwg-tm" style="height:${(h1 - h0) * H}px;">${[...Array(h1 - h0)].map((_, i) => i ? `<small style="top:${i * H}px;">${String(h0 + i).padStart(2, '0')}</small>` : '').join('')}${nowIn ? `<small class="cwg-nowt" style="top:${nowTop}px;">${calHm(nowM)}</small>` : ''}</div></div>`;
             wh += cols.map((c, ci) => `<div class="cw-day cwg-col${c.iso === today ? ' today' : ''}${c.d.getDay() % 6 ? '' : ' wkend'}" data-day="${c.iso}"><div class="cwg-head"${n1 ? '' : ` role="button" tabindex="0" aria-label="Just this day" title="Just this day" onclick="calOpenDay('${c.iso}')"`}><span class="cw-wd">${escapeHTML(wd.format(c.d))}</span><span class="cw-n">${c.d.getDate()}</span></div>`
@@ -5310,7 +5414,7 @@
         h += `<div class="cal-grid" role="group" aria-label="${escapeHTML(title)}">${wds.map(w => `<div class="cal-wd">${w}</div>`).join('')}` + cells.map((d, ci) => {
             const iso = isoDay(d.getTime()), its = items[iso] || [], kinds = [...new Set(its.map(x => x.kind))], nm = its.slice().sort((a, b) => (b.bar != null) - (a.bar != null));
             const inday = !split && selRow >= 0 && ci === Math.floor(selRow / 7) * 7 + 6 ? `<div class="cal-inday">${dayLabel}${dayBody}</div>` : '';
-            return `<button class="cal-day interactive-btn${d.getMonth() !== m ? ' out' : ''}${iso === today ? ' today' : ''}${iso === calSel ? ' sel' : ''}${d.getDay() % 6 ? '' : ' wkend'}" aria-label="${escapeHTML(FMT_DM.format(d))}${its.length ? `, ${its.length} event${its.length === 1 ? '' : 's'}` : ''}" aria-pressed="${iso === calSel}" data-day="${iso}" onclick="calPick('${iso}')">${d.getDate()}${d.getDay() === 1 ? `<small class="cal-wk" aria-hidden="true">W${calWeekNo(d)}</small>` : ''}<span class="cal-dots">${kinds.slice(0, 4).map(k => `<i class="${k}"></i>`).join('')}</span>${its.length ? `<span class="cal-names" aria-hidden="true" translate="no">${nm.slice(0, nm.length > 3 ? 2 : 3).map(x => `<i class="${x.kind}${x.off ? ' cal-off' : ''}${x.bar != null ? ' bar' + x.bar + (!x.bar.includes('bs') && d.getDay() !== 1 ? ' bq' : '') : ''}">${escapeHTML(x.title)}</i>`).join('')}${nm.length > 3 ? `<i class="more">+${nm.length - 2}</i>` : ''}</span>` : ''}</button>${inday}`;
+            return `<button class="cal-day interactive-btn${d.getMonth() !== m ? ' out' : ''}${iso === today ? ' today' : ''}${iso === calSel ? ' sel' : ''}${d.getDay() % 6 ? '' : ' wkend'}" aria-label="${escapeHTML(FMT_DM.format(d))}${its.length ? `, ${its.length} event${its.length === 1 ? '' : 's'}` : ''}" aria-pressed="${iso === calSel}" data-day="${iso}" onclick="calPick('${iso}')">${d.getDate()}${d.getDay() === 1 ? `<small class="cal-wk" aria-hidden="true">W${calWeekNo(d)}</small>` : ''}<span class="cal-dots">${kinds.slice(0, 4).map(k => `<i class="${k}"></i>`).join('')}</span>${its.length ? `<span class="cal-names" aria-hidden="true" translate="no">${nm.slice(0, nm.length > 3 ? 2 : 3).map(x => `<i class="${x.kind}${x.off ? ' cal-off' : ''}${x.bar != null ? ' bar' + x.bar + (!x.bar.includes('bs') && d.getDay() !== 1 ? ' bq' : '') : ''}">${evPre(x)}${escapeHTML(x.title)}</i>`).join('')}${nm.length > 3 ? `<i class="more">+${nm.length - 2}</i>` : ''}</span>` : ''}</button>${inday}`;
         }).join('') + '</div>';
         h += calKeyHTML() + `<p class="cal-hint">Tap the chosen day again to add an event on it.</p></div><div class="cs-r">`; // (7.66) sideways: the month on the left, the day's list on the right
         if (split) h += dayLabel;
@@ -5323,7 +5427,7 @@
         if (rows.length) {
             const wd = new Intl.DateTimeFormat(undefined, { weekday: 'short' }), mo = new Intl.DateTimeFormat(undefined, { month: 'short' });
             h += `<div class="group-label">Coming up<span class="gl-n">${rows.length}</span></div><div class="stack">` + rows.slice(0, 12).map(([d, it]) => { const [a, b, c] = d.split('-').map(Number), dt = new Date(a, b - 1, c);
-                return `<div class="card cal-up interactive-btn${it.off ? ' cal-off' : ''}" role="button" onclick="triggerHaptic(); ${it.act}"><span class="cu-date"><small>${escapeHTML(d === today ? 'Today' : wd.format(dt))}</small><b>${c}</b><small>${escapeHTML(mo.format(dt))}</small></span><span class="ci-ic ${it.kind}" aria-hidden="true">${ico(CAL_IC[it.kind])}</span><div class="ci-main"><div class="ci-t">${escapeHTML(it.title)}</div>${it.now ? '<span class="tag on-now">On now</span>' : ''}${it.off ? '<span class="tag muted">Cancelled</span>' : ''}<div class="ci-s">${escapeHTML(it.sub)}</div></div></div>`; }).join('') + '</div>'
+                return `<div class="card cal-up interactive-btn${it.off ? ' cal-off' : ''}" role="button" onclick="triggerHaptic(); ${it.act}"><span class="cu-date"><small>${escapeHTML(d === today ? 'Today' : wd.format(dt))}</small><b>${c}</b><small>${escapeHTML(mo.format(dt))}</small></span><span class="ci-ic ${it.kind}" aria-hidden="true">${evPre(it) ? `<span class="ev-emo">${evPre(it).trim()}</span>` : ico(CAL_IC[it.kind])}</span><div class="ci-main"><div class="ci-t">${escapeHTML(it.title)}</div>${it.now ? '<span class="tag on-now">On now</span>' : ''}${it.off ? '<span class="tag muted">Cancelled</span>' : ''}<div class="ci-s">${escapeHTML(it.sub)}</div></div></div>`; }).join('') + '</div>'
                 + (rows.length > 12 ? `<div class="card-meta u-tc u-mt6">and ${rows.length - 12} more</div>` : '');
         }
         h += '</div></div>' + linkBox;
@@ -5666,7 +5770,7 @@
         const mine = r.by === currentUser || isAdmin(), one = r.rep ? calEvCur.day : '', [y, m, d] = (one || r.day).split('-').map(Number), x = r.x, skipped = !!one && r.skip.includes(one);
         const when = r.endDay > r.day ? calWhenText(r) : FMT_FULLDAY.format(new Date(y, m - 1, d)) + (r.time ? ' · ' + calSpan(r.time, r.end) : '');
         const row = (k, v) => `<div class="cev-row"><span>${k}</span><b>${v}</b></div>`;
-        let h = `<div class="cev-top">${evBadgeHTML(r.day)}<div class="cev-main"><h3 class="cev-title${r.cancelled ? ' off' : ''}">${escapeHTML(r.title)}</h3><div class="cev-when">${escapeHTML(when)}</div>`
+        let h = `<div class="cev-top">${evBadgeHTML(r.day)}<div class="cev-main"><h3 class="cev-title${r.cancelled ? ' off' : ''}">${evPre(r)}${escapeHTML(r.title)}</h3><div class="cev-when">${escapeHTML(when)}</div>`
             + `${r.cancelled || skipped || calNow(r) ? `<div class="cev-tags">${r.cancelled ? '<span class="tag danger">Cancelled</span>' : skipped ? '<span class="tag danger">Not on this time</span>' : '<span class="tag on-now">On now</span>'}</div>` : ''}</div></div>`;
         if (r.details) h += `<p class="cev-text">${escapeHTML(r.details.slice(0, 1000))}</p>`; // (7.67) an event's details too
         if (!r.rep && !r.cancelled) { const t = rsvpTarget(r.kind, r.id); h += `<div class="group-label">Going?</div><div class="card cev-going">${rsvpHTML(r.kind, r.id)}${t ? `<div class="cev-who">${rsvpListsHTML(t)}</div>` : ''}</div>`; }
@@ -6358,7 +6462,22 @@
     }
     SET_SPLIT.addEventListener('change', setSplitSync);
     function openSetFlat() { flatUiSync(); setPageOpen('setFlatOverlay'); }
-    function openSetDisplay() { setPageOpen('setDisplayOverlay'); }
+    function openSetDisplay() { widgetBgSync(); setPageOpen('setDisplayOverlay'); }
+    /** (7.78) The Android widgets: solid, half or see-through background (this phone only) */
+    function widgetBgSync() {
+        const row = document.getElementById('widgetBgRow'); if (!row) return; row.style.display = isNativeApp() ? '' : 'none';
+        let v = '0'; try { v = localStorage.getItem('widget_bg') || '0'; } catch (e) {}
+        row.querySelectorAll('[data-wbg]').forEach(b => { const on = b.dataset.wbg === v; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
+    }
+    function setWidgetBg(n) { triggerHaptic(); safeSetStorage('widget_bg', String(n)); widgetBgSync(); feedWidgetLook(); }
+    /** (7.78) Housemates' photos to the app, so its notifications show who made a change (sent again only when they change) */
+    let peopleSig = '';
+    function feedPeoplePhotos() {
+        if (typeof window.updatePeoplePhotos !== 'function' || !db || !db.avatars) return; const photos = {};
+        (db.users || []).forEach(u => { const p = avatarPhoto(u); if (p && /^data:image\//.test(p)) photos[u] = p; });
+        const sig = Object.keys(photos).map(u => u + ':' + photos[u].length + photos[u].slice(-24)).join('|'); if (sig === peopleSig) return;
+        peopleSig = sig; window.updatePeoplePhotos({ photos });
+    }
     function openSetYou() { setPageOpen('setYouOverlay'); }
     function closeSetFlat() { setPageClose('setFlatOverlay'); }
     function closeSetDisplay() { setPageClose('setDisplayOverlay'); }
@@ -6996,6 +7115,14 @@
             logAudit(`Added a category: ${name}`, null, true);
             catSel[ctx].add(id); catPillsRender(ctx); executeActionWithSave();
         });
+        const inp = document.getElementById('promptInput'); // (7.78) emojis to pick from
+        if (inp) inp.insertAdjacentHTML('afterend', `<div class="emo-pick" role="group" aria-label="Pick an emoji">${CAT_EMO_PICKS.map(e => `<button type="button" class="interactive-btn" onmousedown="event.preventDefault()" onclick="catEmoPick(this)">${e}</button>`).join('')}</div>`);
+    }
+    const CAT_EMO_PICKS = ['🧻', '🧼', '🧹', '🧺', '💡', '🔧', '🍕', '🍺', '☕', '🥩', '🍞', '🥛', '🚗', '⛽', '🚌', '💊', '🐶', '🎮', '📺', '📱', '🎁', '🎉', '🏠', '📦'];
+    function catEmoPick(b) {
+        const inp = document.getElementById('promptInput'); if (!inp) return; triggerHaptic();
+        inp.value = b.textContent + ' ' + inp.value.replace(/^([\p{Extended_Pictographic}\p{Emoji_Component}\u200d\ufe0f\u20e3]+)\s*/u, '');
+        b.parentElement.querySelectorAll('.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
     }
     /** Hold a category you made (or any, for admins) to delete it. Expenses that used it go back to being guessed from their words. */
     function catDelete(id, ctx) {
@@ -7699,7 +7826,7 @@
         const since = shopTripChipHTML() + setupCardHTML() + sinceCardHTML();
         setHTML(el, since + (list.length ? '<div class="ev-cards">' : '') + list.map(n => { const e = eventLeft(n.event), r = calRec('note', n), now = calNow(r), off = r && r.cancelled;
             const left = off ? 'Cancelled' : now ? 'On now' : e.left === 'today' ? 'Today' : e.left === 'tomorrow' ? 'Tomorrow' : e.past ? 'Today' : e.left; // (7.65) On now: between its start and end
-            return `<button class="event-chip interactive-btn${off ? ' cal-off' : ''}" onclick="triggerHaptic(); openNotices(${jsArg(n.id)})"><span class="ev-ic">${ico('calendar')}</span><span class="ev-t">${escapeHTML(n.text.split('\n')[0].slice(0, 60))}</span>${evWhoHTML(n)}<span class="ev-left${now ? ' now' : !off && (e.left === 'today' || e.left === 'tomorrow' || e.past) ? ' soon' : ''}">${escapeHTML(left)}</span></button>`; }).join('') + (list.length ? '</div>' : ''));
+            return `<button class="event-chip interactive-btn${off ? ' cal-off' : ''}" onclick="triggerHaptic(); openNotices(${jsArg(n.id)})"><span class="ev-ic">${evEmo(n.text.split('\n')[0]) ? `<span class="ev-emo">${evEmo(n.text.split('\n')[0])}</span>` : ico('calendar')}</span><span class="ev-t">${escapeHTML(n.text.split('\n')[0].slice(0, 60))}</span>${evWhoHTML(n)}<span class="ev-left${now ? ' now' : !off && (e.left === 'today' || e.left === 'tomorrow' || e.past) ? ' soon' : ''}">${escapeHTML(left)}</span></button>`; }).join('') + (list.length ? '</div>' : ''));
         el.style.display = list.length || since ? '' : 'none';
     }
     function expiryChipSync() { const s = document.getElementById('noticeExpiry'), l = document.getElementById('noticeExpiryLabel'); if (s && l && s.selectedIndex >= 0) l.textContent = s.options[s.selectedIndex].text; }
@@ -8285,6 +8412,7 @@
     // ---- Home-screen widget (Android app): your overall balance, refreshed whenever the app redraws ----
     let lastWidgetSig = '', lastWidgetT = 0;
     function updateHomeWidget() {
+        if (isNativeApp() && localDbLoaded) try { feedPeoplePhotos(); } catch (e) {}
         if (!isNativeApp() || typeof window.updateWidget !== 'function' || !currentUser || !localDbLoaded || !widgetsHere()) return;
         try {
             const { fmt } = viewMoney(); const o = outstandingFor(currentUser);
@@ -8564,6 +8692,7 @@
     function showToast(msg, duration = 0) {
         if(document.activeElement && document.activeElement.tagName === 'TEXTAREA') document.activeElement.blur(); 
         const loader = document.getElementById('loading'); msg = toastCase(msg); loader.innerHTML = msg; loader.style.display = 'block'; clearTimeout(toastTimeout); const kind = toastHaptic(msg); loader._kmsg = loader.innerHTML; if (kind) loader.dataset.kind = kind; else delete loader.dataset.kind; // (7.75) ✓ / ! icon
+        loader.classList.remove('tbar'); if (duration > 0) { loader.style.setProperty('--td', duration + 'ms'); requestAnimationFrame(() => requestAnimationFrame(() => loader.classList.add('tbar'))); } // (7.78) time left
         if (duration > 0) toastTimeout = setTimeout(() => { loader.style.display = 'none'; loader.innerHTML = "Syncing..."; delete loader.dataset.kind; }, duration);
     }
 
@@ -9968,8 +10097,16 @@
     // A housemate's own photo (db.avatars[name], a small square JPEG kept in the house data) replaces the initial
     const AVATAR_RE = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
     function avatarPhoto(name) { const a = db && db.avatars && db.avatars[name]; return typeof a === 'string' && a.length < 60000 && AVATAR_RE.test(a) ? a : null; }
+    /** (7.78) Away today (Settings → You → Away dates) */
+    let awayMemo = { a: null, d: '', s: new Set() };
+    function awayNow(name) {
+        const a = db && db.away, d = isoDay(Date.now());
+        if (awayMemo.a !== a || awayMemo.d !== d) awayMemo = { a, d, s: new Set(awayList().filter(x => x.from <= d && x.to >= d).map(x => x.who)) };
+        return awayMemo.s.has(name);
+    }
     function avatarHTML(name, size = "") {
         const s = String(name || "?"); const photo = avatarPhoto(s);
+        if (awayNow(s)) size += ' away'; // (7.78)
         if (photo) return `<span class="avatar ${size} photo" aria-hidden="true" data-who="${escapeHTML(s)}"><img src="${photo}" alt="" draggable="false"></span>`;
         return `<span class="avatar ${size}" aria-hidden="true" data-who="${escapeHTML(s)}" style="background:${avatarColour(s)}">${escapeHTML(Array.from(s.trim())[0] || "?").toUpperCase()}</span>`;
     }
@@ -10458,7 +10595,7 @@
         document.addEventListener('touchstart', (e) => {
             ok = e.touches.length === 1 && !window.matchMedia('(min-width: 960px)').matches && !!current(); if (!ok) return;
             for (let n = e.target; n && n !== document.body; n = n.parentElement) {
-                if (n.matches && n.matches('input, textarea, select, .seg, .sd-box, .shop-suggest, .help-cats, .swipe-track, .composer-chips, .poll-fields')) { ok = false; return; } // sideways-scrolling rows scroll, not switch tabs
+                if (n.matches && n.matches('input, textarea, select, .seg, .sd-box, .shop-suggest, .help-cats, .swipe-track, .composer-chips, .poll-fields, #heroSection.has-last')) { ok = false; return; } // sideways-scrolling rows scroll, not switch tabs
                 if (swipeActionsEnabled && n.classList && n.classList.contains('ex-row')) { ok = false; return; }
                 if (hScrolls(n)) { ok = false; return; }
             }
@@ -10848,6 +10985,7 @@
         document.getElementById('heroTotalLabel').innerText = activeHashtag ? `${escapeHTML(activeHashtag)} Total` : "Total House Bill";
         let totalBase = 0; contextExpenses.forEach(ex => { totalBase += ex.amount; });
         
+        heroLastSync();
         const trendEl = document.getElementById('monthlyTrendText');
         if (activeHashtag) { trendEl.innerText = `Viewing isolated ledger for ${escapeHTML(activeHashtag)}`; } 
         else {
