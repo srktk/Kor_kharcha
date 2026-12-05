@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.78.0">
+    <meta name="app-version" content="7.79.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -84,9 +84,8 @@
                 if (typeof window.updateWidgetLook !== 'function') return;
                 const root = document.documentElement, c = document.createElement('canvas').getContext('2d');
                 c.fillStyle = '#2dd4bf'; c.fillStyle = getComputedStyle(root).getPropertyValue('--accent').trim();
-                let bg = 0; try { bg = Number(localStorage.getItem('widget_bg')) || 0; } catch (e) {} // (7.78) Settings > Display > Widget background
-                const d = { dark: root.getAttribute('data-theme') === 'dark', accent: /^#[0-9a-f]{6}$/i.test(c.fillStyle) ? c.fillStyle : '#2dd4bf', bg };
-                const sig = d.dark + d.accent + bg; if (sig !== widgetLookSig) { widgetLookSig = sig; window.updateWidgetLook(d); }
+                const d = { dark: root.getAttribute('data-theme') === 'dark', accent: /^#[0-9a-f]{6}$/i.test(c.fillStyle) ? c.fillStyle : '#2dd4bf', bg: 0 }; // (7.79: the widget background setting was taken off: solid again)
+                const sig = d.dark + d.accent; if (sig !== widgetLookSig) { widgetLookSig = sig; window.updateWidgetLook(d); }
             }, 0);
         }
         applyTheme();
@@ -2473,10 +2472,6 @@
                 <span class="ri-icon" data-ic="palette"></span><span class="ri-label">Accent colour<span class="ri-sub">Only on this phone</span></span>
                 <span class="swatches" style="width:100%; margin-top:10px; gap:7px; justify-content:space-between;"><button class="swatch interactive-btn" data-accent="teal" aria-label="Teal" style="--sw:#0d9488;" onclick="setAccent('teal')"></button><button class="swatch interactive-btn" data-accent="blue" aria-label="Blue" style="--sw:#2563eb;" onclick="setAccent('blue')"></button><button class="swatch interactive-btn" data-accent="purple" aria-label="Purple" style="--sw:#7c3aed;" onclick="setAccent('purple')"></button><button class="swatch interactive-btn" data-accent="orange" aria-label="Orange" style="--sw:#ea580c;" onclick="setAccent('orange')"></button><button class="swatch interactive-btn" data-accent="green" aria-label="Green" style="--sw:#16a34a;" onclick="setAccent('green')"></button><button class="swatch interactive-btn" data-accent="pink" aria-label="Pink" style="--sw:#db2777;" onclick="setAccent('pink')"></button><button class="swatch interactive-btn" data-accent="red" aria-label="Red" style="--sw:#dc2626;" onclick="setAccent('red')"></button><button class="swatch interactive-btn" data-accent="indigo" aria-label="Indigo" style="--sw:#4f46e5;" onclick="setAccent('indigo')"></button><button class="swatch interactive-btn" data-accent="amber" aria-label="Amber" style="--sw:#d97706;" onclick="setAccent('amber')"></button><label class="swatch swatch-pick interactive-btn" data-accent="pick" title="Any colour" style="--sw:var(--accent);"><input type="color" id="accentPick" aria-label="Pick any colour" value="#0d9488" oninput="setAccent(this.value, true)" onchange="setAccent(this.value)"></label></span>
             </div>
-            <div id="widgetBgRow" class="row-item u-cd u-wrap" style="display:none;">
-                <span class="ri-icon" data-ic="image"></span><span class="ri-label">Widget background<span class="ri-sub">The widgets on your home screen</span></span>
-                <div class="seg" role="tablist" aria-label="Widget background" style="width:100%; margin:8px 0 0;"><button data-wbg="0" class="interactive-btn" onclick="setWidgetBg(0)">Solid</button><button data-wbg="1" class="interactive-btn" onclick="setWidgetBg(1)">Half</button><button data-wbg="2" class="interactive-btn" onclick="setWidgetBg(2)">See-through</button></div>
-            </div>
             <div class="row-item u-cd">
                 <span class="ri-icon" data-ic="coins"></span><span class="ri-label">Show amounts in<span class="ri-sub">Only on this phone</span></span>
                 <select id="currency" aria-label="Currency" class="interactive-btn" onchange="triggerHaptic(); safeSetStorage('house_currency', this.value); render()">
@@ -3118,7 +3113,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text, kind) { return `<div class="empty"><span class="empty-art${kind ? ' ea-' + kind : ''}" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.78.0";
+    const APP_VERSION = "7.79.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -4852,7 +4847,7 @@
             c.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: 40 + n++ * 40, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'backwards' });
         });
     }
-    const sheetMo = new MutationObserver(ms => ms.forEach(m => { const o = m.target, on = o.style.display === 'flex'; if (on && !o._wasOn) cardsIn(o); o._wasOn = on; }));
+    const sheetMo = new MutationObserver(ms => ms.forEach(m => { const o = m.target, on = o.style.display === 'flex'; if (on && !o._wasOn) { cardsIn(o); heroReset(); } o._wasOn = on; }));
     document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('.sheet-overlay').forEach(o => { o._wasOn = o.style.display === 'flex'; sheetMo.observe(o, { attributes: true, attributeFilter: ['style'] }); }));
     // ---- (7.76) Swipe a message (toast) sideways to put it away ----
     document.addEventListener('DOMContentLoaded', () => {
@@ -4891,6 +4886,9 @@
         box.innerHTML = `<span class="hero-label">Last cycle</span><div class="hero-value">${penceHTML(fmt(total))}</div><div class="hl-dates" translate="no">${escapeHTML(formatNiceDate(a.start || ''))} → ${escapeHTML(formatNiceDate(a.end || ''))}</div>`
             + `<div class="hero-stats-grid"><div class="stat-block"><span class="label">Per head</span><span class="val">${penceHTML(fmt(total / n))}</span></div><div class="stat-block"><span class="label">Expenses</span><span class="val">${a.details.length}</span></div></div>`;
     }
+    /** (7.79) Back to this cycle (a tab, a page or the menu opened) */
+    function heroReset() { const h = document.getElementById('heroSection'); if (h && h.classList.contains('show-last')) { h.classList.remove('show-last'); document.getElementById('heroLast').setAttribute('aria-hidden', 'true'); } }
+    document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('#tabBar, #sideMenu, .glass-nav')) heroReset(); }, true);
     function heroFlip(last) {
         const h = document.getElementById('heroSection'); if (!h || !h.classList.contains('has-last') || h.classList.contains('show-last') === last) return;
         triggerHaptic(); h.classList.toggle('show-last', last); document.getElementById('heroLast').setAttribute('aria-hidden', String(!last));
@@ -6462,14 +6460,7 @@
     }
     SET_SPLIT.addEventListener('change', setSplitSync);
     function openSetFlat() { flatUiSync(); setPageOpen('setFlatOverlay'); }
-    function openSetDisplay() { widgetBgSync(); setPageOpen('setDisplayOverlay'); }
-    /** (7.78) The Android widgets: solid, half or see-through background (this phone only) */
-    function widgetBgSync() {
-        const row = document.getElementById('widgetBgRow'); if (!row) return; row.style.display = isNativeApp() ? '' : 'none';
-        let v = '0'; try { v = localStorage.getItem('widget_bg') || '0'; } catch (e) {}
-        row.querySelectorAll('[data-wbg]').forEach(b => { const on = b.dataset.wbg === v; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
-    }
-    function setWidgetBg(n) { triggerHaptic(); safeSetStorage('widget_bg', String(n)); widgetBgSync(); feedWidgetLook(); }
+    function openSetDisplay() { setPageOpen('setDisplayOverlay'); }
     /** (7.78) Housemates' photos to the app, so its notifications show who made a change (sent again only when they change) */
     let peopleSig = '';
     function feedPeoplePhotos() {
@@ -7058,6 +7049,7 @@
     const catAllOpen = { add: false, ed: false, auto: false };
     function catClamp(ctx) {
         const box = document.getElementById(CAT_BOX[ctx]); if (!box) return;
+        if (ctx === 'add') { box.classList.remove('clamp'); const m = box.nextElementSibling; if (m && m.classList.contains('pill-more')) m.remove(); return; } // (7.79) Add expense: every category, no "Show all"
         let more = box.nextElementSibling; if (!more || !more.classList.contains('pill-more')) { box.insertAdjacentHTML('afterend', `<button type="button" class="pill-more interactive-btn" onmousedown="event.preventDefault()" onclick="triggerHaptic(); catAllToggle('${ctx}')"></button>`); more = box.nextElementSibling; }
         box.classList.remove('clamp');
         const kids = [...box.children]; if (!kids.length || !box.offsetParent) { more.classList.remove('show'); return; }
@@ -9200,7 +9192,7 @@
 
     function toggleMenu() {
         if(document.activeElement) document.activeElement.blur();
-        const menu = document.getElementById('sideMenu'); const overlay = document.getElementById('menuOverlay'); const isOpen = menu.classList.contains('open'); if (!isOpen) waitDots();
+        const menu = document.getElementById('sideMenu'); const overlay = document.getElementById('menuOverlay'); const isOpen = menu.classList.contains('open'); if (!isOpen) { waitDots(); heroReset(); }
         // Open first, then add its history entry: counted before it was open, Back from a screen opened from the menu saw
         // nothing open, stepped back once more and re-added the entry during Back (Chrome may skip such entries)
         clearTimeout(menu._closeT); menu.classList.remove('closing');
