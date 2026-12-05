@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.75.0">
+    <meta name="app-version" content="7.76.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -1606,9 +1606,6 @@
         .bar-av .avatar { width: 26px !important; height: 26px !important; font-size: 0.7rem !important; box-shadow: 0 0 0 2px var(--gs-bg, var(--surface)), 0 1px 4px rgba(0, 0, 0, 0.2); }
         /* (7.75) Insights: the category ring with its pills */
         .cat-ring { display: flex; align-items: center; gap: var(--sp-6, 18px); padding: 14px 16px; }
-        .cr-ring { flex-shrink: 0; width: 104px; height: 104px; border-radius: 50%; position: relative; display: flex; align-items: center; justify-content: center; }
-        .cr-ring::before { content: ''; position: absolute; inset: 15px; border-radius: 50%; background: var(--gs-bg, var(--surface)); }
-        .cr-ring span { position: relative; font-size: 0.74rem; font-weight: 800; font-variant-numeric: tabular-nums; }
         .cr-pills { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; flex: 1; }
         .cr-pill { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 5px 8px 5px 10px; border: 0; border-radius: 999px; background: var(--input-bg); color: var(--text-main); font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
         .cr-pill i { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
@@ -2080,6 +2077,64 @@
         html[data-upd] .tab-more::before { content: ''; z-index: 2; position: absolute; top: 7px; left: calc(50% + 7px); width: 9px; height: 9px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 2px var(--surface); }
         html[data-upd] :is(.about-row, #aboutApkRow) .ri-icon { position: relative; }
         html[data-upd] :is(.about-row, #aboutApkRow) .ri-icon::after { content: ''; position: absolute; top: -2px; right: -2px; width: 9px; height: 9px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 2px var(--surface); }
+        /* (7.76) B: a page's title in the middle of its icon (.login-card.sheet h2 gave it a 14px bottom margin) */
+        .login-card.sheet .sheet-head h2 { margin: 0 !important; }
+        /* (7.76) Insights ring: an SVG drawn round on opening, each slice's amount beside it (a short line out to small or moved labels);
+           pressing a pill lights its slice */
+        .cat-ring { flex-direction: column; align-items: stretch; gap: 10px; }
+        .cr-svg { display: block; width: 100%; max-width: 330px; height: auto; margin: 0 auto; overflow: visible; }
+        .cr-svg .crs { cursor: pointer; transition: opacity 0.2s, stroke-width 0.2s; }
+        .cr-svg .cr-lab { font-size: 11px; font-weight: 700; fill: var(--text-main); font-variant-numeric: tabular-nums; transition: opacity 0.2s; }
+        .cr-svg .cr-line { fill: none; stroke: var(--text-muted); stroke-width: 1; transition: opacity 0.2s; }
+        .cr-svg .cr-total { font-size: 14px; font-weight: 800; fill: var(--text-main); font-variant-numeric: tabular-nums; }
+        .cr-pills { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+        .cr-pill { transition: opacity 0.2s; }
+        .cat-ring[data-hl] :is(.crs, .cr-lab, .cr-line):not(.hl) { opacity: 0.2; }
+        .cat-ring[data-hl] .crs.hl { stroke-width: 24px; }
+        .cat-ring[data-hl] .cr-pill:not(.hl) { opacity: 0.5; }
+        .ins-anim .cr-draw { stroke-dasharray: 100 100; animation: cr-draw 0.9s cubic-bezier(0.32, 0.72, 0, 1) both; }
+        .ins-anim :is(.cr-lab, .cr-line) { animation: cr-fade 0.3s 0.6s both; }
+        @keyframes cr-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+        @keyframes cr-fade { from { opacity: 0; } }
+        /* (7.76) Year chart: the bars rise one after another */
+        .ins-anim .mc2 .mc-col > i { animation: mc-rise 0.5s cubic-bezier(0.32, 0.72, 0, 1) both; animation-delay: calc(var(--d) * 45ms); transform-origin: bottom; }
+        @keyframes mc-rise { from { transform: scaleY(0); } }
+        /* (7.76) rows that scroll sideways fade at the edge with more to see */
+        .hf-l, .hf-r { -webkit-mask-image: var(--hfm); mask-image: var(--hfm); }
+        .hf-r { --hfm: linear-gradient(90deg, #000 calc(100% - 26px), transparent); }
+        .hf-l { --hfm: linear-gradient(90deg, transparent, #000 26px); }
+        .hf-l.hf-r { --hfm: linear-gradient(90deg, transparent, #000 26px, #000 calc(100% - 26px), transparent); }
+        /* (7.76) long names in chips and pills fade out instead of "..." */
+        .nm-fade { text-overflow: clip !important; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent); }
+        .nm-fade:dir(rtl) { -webkit-mask-image: linear-gradient(270deg, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(270deg, #000 calc(100% - 18px), transparent); }
+        /* (7.76) a shopping tick draws its line from left to right */
+        .shop-item.strike-in .shop-text { text-decoration-color: transparent; position: relative; }
+        .shop-item.strike-in .shop-text::after { content: ''; position: absolute; inset-inline-start: 0; top: 52%; width: 100%; height: 1.5px; background: currentColor; transform-origin: left; animation: shop-strike 0.35s ease-out both; }
+        .shop-item.strike-in .shop-text:dir(rtl)::after { transform-origin: right; }
+        @keyframes shop-strike { from { transform: scaleX(0); } }
+        /* (7.76) the field you're typing in: its label and icon in the accent colour */
+        .field-label:has(+ :focus), .field-label:has(+ * :focus), label:focus-within > .field-label, .ex-search:focus-within > .ic { color: var(--accent-strong); }
+        /* (7.76) How to use: each card numbered in an accent circle */
+        #helpBody .stack { counter-reset: hstep; }
+        .help-card { counter-increment: hstep; }
+        .help-card > .ri-icon { position: relative; }
+        .help-card > .ri-icon::before { content: counter(hstep); position: absolute; top: -7px; left: -7px; min-width: 17px; height: 17px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 0.62rem; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px var(--surface); }
+        /* (7.76) empty-screen pictures in the accent colour; "Nothing found" and "offline" pictures */
+        .empty-art svg.ea-bg rect { fill: color-mix(in srgb, var(--accent) 10%, var(--surface)) !important; stroke: color-mix(in srgb, var(--accent) 34%, transparent) !important; }
+        .empty-art svg.ea-bg rect:nth-of-type(3) { fill: color-mix(in srgb, var(--accent) 4%, var(--surface)) !important; }
+        .empty-art svg.ea-bg rect:nth-of-type(4) { fill: color-mix(in srgb, var(--accent) 40%, transparent) !important; stroke: none !important; }
+        .empty-art.ea-none svg.ea-bg rect { stroke-dasharray: 5 4; }
+        .empty-art.ea-none .ea-ico { background: var(--surface); color: var(--accent-strong); box-shadow: inset 0 0 0 2px var(--accent), 0 8px 20px color-mix(in srgb, var(--accent) 25%, transparent); }
+        .empty-art.ea-off .ea-ico { background: var(--text-muted); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18); }
+        .empty-art.ea-off .ea-spark { animation: none; opacity: 0.25; }
+        /* (7.76) an accent dot on a Settings row with something waiting (and on Settings in More) */
+        html[data-wait-admin] #adminBtn .ri-icon, html[data-wait-notif] [data-setpage="notif"] .ri-icon, html:is([data-wait-admin], [data-wait-notif]) .set-row .ri-icon { position: relative; }
+        html[data-wait-admin] #adminBtn .ri-icon::after, html[data-wait-notif] [data-setpage="notif"] .ri-icon::after, html:is([data-wait-admin], [data-wait-notif]) .set-row .ri-icon::after { content: ''; position: absolute; top: -2px; right: -2px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--surface); }
+        #loading { touch-action: pan-y; }
+        /* (7.76) the meter summary: up / down against the time before */
+        .ms-trend { float: right; margin: -2px -4px 6px 10px; padding: 3px 9px; border-radius: 999px; background: rgb(var(--hi) / 0.18); font-size: 0.76rem; font-weight: 800; white-space: nowrap; }
+        .ms-trend:dir(rtl) { float: left; margin: -2px 10px 6px -4px; }
+        @media (prefers-reduced-motion: reduce) { .ins-anim :is(.cr-draw, .cr-lab, .cr-line), .ins-anim .mc2 .mc-col > i, .shop-item.strike-in .shop-text::after { animation: none !important; } }
     </style>
 </head>
 <body class="booting">
@@ -2826,7 +2881,7 @@
     <div class="group">
         <a href="#" id="notifMenuLink" class="row-item interactive-btn" onclick="triggerHaptic(); toggleNotifications(); event.preventDefault();"><span class="ri-icon" data-ic="bell"></span><span class="ri-label">Notifications</span><span id="notifState" class="ri-end">Off</span></a>
         <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); toggleTheme(); event.preventDefault();"><span class="ri-icon" data-ic="moon"></span><span class="ri-label">Theme</span><span id="themeState" class="ri-end">System</span></a>
-        <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openSettings(); event.preventDefault();"><span class="ri-icon" data-ic="gear"></span><span class="ri-label">Settings</span></a>
+        <a href="#" class="row-item interactive-btn set-row" onclick="triggerHaptic(); openSettings(); event.preventDefault();"><span class="ri-icon" data-ic="gear"></span><span class="ri-label">Settings</span></a>
     </div>
 
     <div style="flex-grow:1; min-height:16px;"></div>
@@ -3012,15 +3067,16 @@
         info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8h.01"/>',
         smile: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>',
         ban: '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',
+        searchX: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="m13.5 8.5-5 5"/><path d="m8.5 8.5 5 5"/>', cloudOff: '<path d="m2 2 20 20"/><path d="M5.8 5.8A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.3-.2"/><path d="M21.5 16.5A4.5 4.5 0 0 0 17.5 10h-1.8A7 7 0 0 0 10 5.1"/>',
         check: '<path d="m5 12 5 5 9-10"/>', filter: '<path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/>', inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/>',
     };
     function ico(name) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || "") + '</svg>'; }
     function fillIcons(root) { (root || document).querySelectorAll("[data-ic]").forEach(el => { if (!el.firstElementChild) el.innerHTML = ico(el.dataset.ic); }); }
     /** Friendly empty state used by lists */
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
-    function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
+    function emptyState(icon, text, kind) { return `<div class="empty"><span class="empty-art${kind ? ' ea-' + kind : ''}" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.75.0";
+    const APP_VERSION = "7.76.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -3347,7 +3403,7 @@
     let acctSeq = 0;
     async function renderAccount() {
         const b = document.getElementById('acctBody'); let user = null; const seq = ++acctSeq;
-        try { user = (await fb()).auth.currentUser; } catch (e) { if (seq !== acctSeq) return; b.innerHTML = `<p class="acct-lead">Couldn't load sign-in. Check your internet connection and try again.</p>`; return; }
+        try { user = (await fb()).auth.currentUser; } catch (e) { if (seq !== acctSeq) return; b.innerHTML = emptyState('cloudOff', "Couldn't load sign-in. Check your internet connection and try again.", 'off'); return; }
         if (seq !== acctSeq) return; // a newer draw (after signing in or out) has started
         if (!user) {
             b.innerHTML = `<p class="acct-lead">Sign in to start a flat for your housemates. Housemates don't need an account: they join with the flat code and password.</p>
@@ -3671,7 +3727,7 @@
     function setNotifLabel(on) {
         pushOn = !!on; if (typeof eventStripSync === 'function' && currentUser) eventStripSync(); // the "since you last opened" card only shows with them off
         ['notifState', 'inboxPushState'].forEach(id => { const el = document.getElementById(id); if (el) { el.innerText = on ? 'On' : 'Off'; el.style.color = on ? 'var(--success)' : 'var(--text-muted)'; } });
-        if (on) hideNotifCard(); // turned on from the bell or the menu: the "turn on notifications" banner has done its job
+        waitDots(); if (on) hideNotifCard(); // turned on from the bell or the menu: the "turn on notifications" banner has done its job
     }
 
     // Tell the Worker "this browser belongs to <user>" (skipped if nothing changed since the last time)
@@ -4726,6 +4782,60 @@
             const done = () => { g.remove(); s2.classList.remove('seg-sliding'); }; anim.onfinish = done; anim.oncancel = done;
         });
     }, true); // (before the button's own onclick draws the switch again)
+    // ---- (7.76) Rows that scroll sideways fade at an edge with more to see; long names in chips and pills fade out ----
+    const HF_SEL = '.cat-pills, .ex-filter-row, #searchFilters, .help-cats, .note-photo-strip, #noticeFoot .composer-chips, .shop-suggest, #mentionSuggest, .cyc-chart, .ev-cards, .cat-who';
+    const NM_SEL = '.cr-pill .cr-name, .tag.shop-claim, .sd-person small, .search-recent-list .btn-pill, .cwg-chip, .cal-names i, .user-tile .ut-name, .react-who';
+    function hfRead(el) { const max = el.scrollWidth - el.clientWidth; if (max < 4) return [false, false]; const pos = Math.abs(el.scrollLeft), s = pos > 4, e = pos < max - 4; return getComputedStyle(el).direction === 'rtl' ? [e, s] : [s, e]; }
+    function hfSync(el, lr = hfRead(el)) { el.classList.toggle('hf-l', lr[0]); el.classList.toggle('hf-r', lr[1]); }
+    let edgeQ = false;
+    function edgeFadesSoon() {
+        if (edgeQ) return; edgeQ = true;
+        setTimeout(() => requestAnimationFrame(() => { edgeQ = false; // (at most a few times a second: count-ups change text every frame)
+            const hf = [...document.querySelectorAll(HF_SEL)], nm = [...document.querySelectorAll(NM_SEL)]; // all the measuring first, then the class changes
+            const hfv = hf.map(hfRead), nmv = nm.map(el => el.scrollWidth > el.clientWidth + 1);
+            hf.forEach((el, i) => hfSync(el, hfv[i])); nm.forEach((el, i) => el.classList.toggle('nm-fade', nmv[i]));
+        }), 120);
+    }
+    document.addEventListener('DOMContentLoaded', () => { new MutationObserver(edgeFadesSoon).observe(document.body, { childList: true, subtree: true }); edgeFadesSoon(); });
+    document.addEventListener('scroll', (e) => { const t = e.target; if (t && t.matches && t.matches(HF_SEL)) hfSync(t); }, { capture: true, passive: true });
+    window.addEventListener('resize', edgeFadesSoon, { passive: true });
+    // ---- (7.76) A page opening: its cards come in one after another ----
+    function cardsIn(o) {
+        edgeFadesSoon(); if (revealMotionOff()) return; const vh = window.innerHeight; let n = 0;
+        o.querySelectorAll('.card, .group > .row-item, .gs-card').forEach(c => {
+            if (n >= 10) return; const r = c.getBoundingClientRect(); if (!r.height || r.top > vh) return;
+            c.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: 40 + n++ * 40, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'backwards' });
+        });
+    }
+    const sheetMo = new MutationObserver(ms => ms.forEach(m => { const o = m.target, on = o.style.display === 'flex'; if (on && !o._wasOn) cardsIn(o); o._wasOn = on; }));
+    document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('.sheet-overlay').forEach(o => { o._wasOn = o.style.display === 'flex'; sheetMo.observe(o, { attributes: true, attributeFilter: ['style'] }); }));
+    // ---- (7.76) Swipe a message (toast) sideways to put it away ----
+    document.addEventListener('DOMContentLoaded', () => {
+        const t = document.getElementById('loading'); if (!t) return; let x0 = null, dx = 0;
+        const reset = () => { t.style.translate = t.style.opacity = t.style.transition = ''; };
+        t.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; dx = 0; t.style.transition = 'none'; }, { passive: true });
+        t.addEventListener('touchmove', (e) => { if (x0 == null) return; dx = e.touches[0].clientX - x0; t.style.translate = `${dx}px 0`; t.style.opacity = String(Math.max(0.2, 1 - Math.abs(dx) / 220)); }, { passive: true });
+        t.addEventListener('touchend', () => {
+            if (x0 == null) return; x0 = null; t.style.transition = 'translate 0.2s, opacity 0.2s';
+            if (Math.abs(dx) < 70) { t.style.translate = t.style.opacity = ''; return; }
+            t.style.translate = `${dx > 0 ? 420 : -420}px 0`; t.style.opacity = '0';
+            setTimeout(() => { clearTimeout(toastTimeout); t.style.display = 'none'; t.innerHTML = 'Syncing...'; delete t.dataset.kind; reset(); }, 200);
+        });
+    });
+    /** (7.76) A dot on Settings rows with something waiting: Admin Panel while someone who left still owes or is owed,
+        What Notifies Me while notifications are off on this phone (and on Settings in More) */
+    function waitDots() {
+        const h = document.documentElement, me = !!currentUser && localDbLoaded;
+        h.toggleAttribute('data-wait-admin', me && isOwner() && leavingList().length > 0);
+        h.toggleAttribute('data-wait-notif', me && !pushOn && (isNativeApp() || (webPushSupported() && Notification.permission !== 'denied')));
+    }
+    /** (7.76) The meter summary: up or down against the time before (the use per day of the last two gaps) */
+    function meterTrendHTML(list) {
+        if (list.length < 3) return ''; const [a, b, c] = list.slice(-3), d1 = meterDays(a.day, b.day), d2 = meterDays(b.day, c.day); if (!(d1 > 0 && d2 > 0)) return '';
+        const r1 = (b.v - a.v) / d1, r2 = (c.v - b.v) / d2; if (!(r1 > 0 && r2 >= 0)) return '';
+        const pc = Math.round((r2 - r1) / r1 * 100); if (!pc || !isFinite(pc)) return '';
+        return `<span class="ms-trend" role="img" aria-label="${pc > 0 ? 'Using more than the time before' : 'Using less than the time before'}">${pc > 0 ? '↑' : '↓'} ${Math.min(999, Math.abs(pc))}%</span>`;
+    }
     function toastHaptic(msg) {
         const t = String(msg || '').replace(/<[^>]*>/g, '').toUpperCase(); if (!t || t === 'SYNCING...') return;
         if (/FAIL|COULDN'T|COULD NOT|ERROR|REFUSED|WRONG|INVALID|TOO LARGE|NOT SAVED/.test(t)) { haptic('error'); return 'err'; }
@@ -4818,7 +4928,7 @@
         if(document.activeElement) document.activeElement.blur();
         const menu = document.getElementById('sideMenu'); if (menu.classList.contains('open')) toggleMenu();
         
-        flatUiSync();
+        flatUiSync(); waitDots();
         document.getElementById('adminBtn').style.display = isOwner() ? 'flex' : 'none'; document.getElementById('adminGroup').style.display = isOwner() ? '' : 'none';
         document.getElementById('settingsOverlay').style.display = 'flex';
     }
@@ -5631,7 +5741,7 @@
     // ---- Meter readings (More → Meter readings): db.meters = [{id, kind, v, day, by}] (the number on the meter that day),
     //      db.meterRates = { kind: { unit: price per unit, day: standing charge per day } } in the house's currency ----
     const METER_KINDS = Object.assign(Object.create(null), { electric: { name: 'Electricity', unit: 'kWh' }, gas: { name: 'Gas', unit: 'units' }, water: { name: 'Water', unit: 'm³' } }), METERS_MAX = 600;
-    const FMT_N1 = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }), FMT_N3 = new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 });
+    const FMT_N0 = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }), FMT_N1 = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }), FMT_N3 = new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 });
     let meterKind = 'electric';
     function meterList(kind) { return (Array.isArray(db.meters) ? db.meters : []).filter(m => m && m.kind === kind && isFinite(Number(m.v)) && /^\d{4}-\d{2}-\d{2}$/.test(String(m.day))).sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : a.v - b.v); }
     function meterRateOf(kind) { const r = db.meterRates && db.meterRates[kind]; return { unit: r && isFinite(Number(r.unit)) ? Number(r.unit) : 0, day: r && isFinite(Number(r.day)) ? Number(r.day) : 0 }; }
@@ -5700,7 +5810,7 @@
                     if (gd > 0) t += `<div>Since the reading before (${escapeHTML(dueLabel(pv.day).date)}): about <b>${escapeHTML(money.fmt((last.v - pv.v) * price.unit + gd * price.day))}</b>.</div>`; }
                 else t += `<div class="card-meta">Add your prices below to see what it costs.</div>`;
             } else t += `<div class="card-meta">Add another reading on a later day to see how much you use.</div>`;
-            h += `<div class="card meter-sum">${t}</div>`;
+            h += `<div class="card meter-sum">${meterTrendHTML(list)}${t}</div>`;
             h += meterChartHTML(list, k, price, money);
         }
 
@@ -6128,7 +6238,7 @@
         let r = null;
         try { const res = await secureFetch(`${API_URL}/storage/old?months=${m}`, { headers: apiHeaders() }, 15000); if (res.ok) r = await res.json(); } catch (e) {}
         if (seq !== photoClearSeq || !navShown('historyOverlay')) return;
-        if (!r) { box.innerHTML = lead + seg + photoAutoHTML() + emptyState('image', "Couldn't check. Try again when you're online."); return; }
+        if (!r) { box.innerHTML = lead + seg + photoAutoHTML() + emptyState('cloudOff', "Couldn't check. Try again when you're online.", 'off'); return; }
         if (!r.photos) { box.innerHTML = lead + seg + photoAutoHTML() + emptyState('image', 'Nothing that old to clear.'); return; }
         const mb = (r.bytes / 1e6).toFixed(r.bytes < 1e7 ? 1 : 0);
         box.innerHTML = lead + seg + photoAutoHTML() + `<div class="card u-mt10"><div class="card-title">${r.photos} photo${r.photos === 1 ? '' : 's'} · ${mb} MB</div><div class="card-meta" style="margin:4px 0 0;">${m === 6 ? 'From cycles that ended over 6 months ago' : 'From cycles that ended over a year ago'}, and the Vault</div></div>`
@@ -6528,7 +6638,7 @@
         const hits = allExpenseEntries().filter(e => searchFiltered(e) && (!words.length || searchMatches(e, words, rate)));
         searchLastHit = hits.length && q ? (document.getElementById('searchInput').value || '').trim().slice(0, 60) : '';
         countEl.innerText = hits.length === 0 ? 'No matches' : hits.length > 100 ? `${hits.length} matches · showing the newest 100` : `${hits.length} match${hits.length === 1 ? '' : 'es'}`;
-        if (!hits.length && words.length) { const all = allExpenseEntries(); out.innerHTML = emptyState('search', 'Nothing matches.') + didYouMeanHTML(didYouMean(q, all.map(e => `${e.ex.desc || ''} ${e.ex.name || ''} ${e.ex.note || ''}`)), 'searchTry'); return; }
+        if (!hits.length && words.length) { const all = allExpenseEntries(); out.innerHTML = emptyState('searchX', 'Nothing matches.', 'none') + didYouMeanHTML(didYouMean(q, all.map(e => `${e.ex.desc || ''} ${e.ex.name || ''} ${e.ex.note || ''}`)), 'searchTry'); return; }
         out.innerHTML = sectionsHTML(hits.slice(0, 100), h => h.cycle, ({ ex, cycle, fallbackDate }) => {
             const exSym = ex.originalSym || viewMoney().sym;
             const custom = ex.involved && ex.involved.length > 0 && splitIsCustom(ex);
@@ -6563,14 +6673,14 @@
     function openInsights() {
         if (document.activeElement) document.activeElement.blur();
         const menu = document.getElementById('sideMenu'); if (menu.classList.contains('open')) toggleMenu();
-        insightsCycle = 0; renderInsights();
+        insightsCycle = 0; insAnim = true; renderInsights();
         document.getElementById('insightsOverlay').style.display = 'flex';
     }
     function closeInsights() { document.getElementById('insightsOverlay').style.display = 'none'; }
-    function pickInsightsCycle(i) { insightsCycle = i; renderInsights(); }
+    function pickInsightsCycle(i) { insightsCycle = i; insAnim = true; renderInsights(); }
     let insightsMode = 'month', insightsYear = null;
-    function setInsightsMode(m) { triggerHaptic(); const from = insightsMode; insightsMode = m; renderInsights(); const body = document.getElementById('insightsBody'); body.scrollTop = 0; if (from !== m) slideIn(body, m === 'year' ? 1 : -1); }
-    function pickInsightsYear(y) { triggerHaptic(); insightsYear = y; insightsMonth = null; renderInsights(); }
+    function setInsightsMode(m) { triggerHaptic(); const from = insightsMode; insightsMode = m; insAnim = from !== m; renderInsights(); const body = document.getElementById('insightsBody'); body.scrollTop = 0; if (from !== m) slideIn(body, m === 'year' ? 1 : -1); }
+    function pickInsightsYear(y) { triggerHaptic(); insightsYear = y; insightsMonth = null; insAnim = true; renderInsights(); }
     /** Calendar-year view: every expense (cycles + hashtag bills) dated in that year */
     let insightsMonth = null; // (7.75) the month picked in the Year chart
     function yearInsightsHtml() {
@@ -6588,12 +6698,12 @@
         });
         const used = months.filter(m => m > 0).length || 1; const mmax = Math.max(...months, 0.01); const now = new Date();
         let html = years.length > 1 ? `<div class="seg" role="tablist" aria-label="Year">${years.map(y => `<button class="interactive-btn${y === insightsYear ? ' active' : ''}" onclick="pickInsightsYear(${y})">${y}</button>`).join('')}</div>` : '';
-        html += `<div class="tiles"><div class="tile"><div class="k">House total ${insightsYear}</div><div class="v">${fmt(total)}</div></div><div class="tile"><div class="k">Average month</div><div class="v">${fmt(total / used)}</div></div></div>`;
-        if (currentUser) { const mp = paid[currentUser] || 0, ms = share[currentUser] || 0; html += `<div class="tiles u-mt8"><div class="tile"><div class="k">You paid</div><div class="v">${fmt(mp)}</div></div><div class="tile"><div class="k">Your fair share</div><div class="v">${fmt(ms)}</div></div></div><div class="card-meta" style="margin:8px 4px 0;">${Math.abs(mp - ms) < 1 ? 'You paid almost exactly your share.' : mp > ms ? `You paid ${fmt(mp - ms)} more than your share.` : `You paid ${fmt(ms - mp)} less than your share.`} Includes hashtag bills.</div>`; }
+        html += `<div class="tiles"><div class="tile"><div class="k">House total ${insightsYear}</div><div class="v" data-n="${total}">${fmt(total)}</div></div><div class="tile"><div class="k">Average month</div><div class="v" data-n="${total / used}">${fmt(total / used)}</div></div></div>`;
+        if (currentUser) { const mp = paid[currentUser] || 0, ms = share[currentUser] || 0; html += `<div class="tiles u-mt8"><div class="tile"><div class="k">You paid</div><div class="v" data-n="${mp}">${fmt(mp)}</div></div><div class="tile"><div class="k">Your fair share</div><div class="v" data-n="${ms}">${fmt(ms)}</div></div></div><div class="card-meta" style="margin:8px 4px 0;">${Math.abs(mp - ms) < 1 ? 'You paid almost exactly your share.' : mp > ms ? `You paid ${fmt(mp - ms)} more than your share.` : `You paid ${fmt(ms - mp)} less than your share.`} Includes hashtag bills.</div>`; }
         // (7.75) the amount over each bar; tap a bar for its month
         if (insightsMonth == null || !(months[insightsMonth] > 0)) { const cur = insightsYear === now.getFullYear() ? now.getMonth() : 11; insightsMonth = months.slice(0, cur + 1).reduce((b, m, i) => (m > 0 ? i : b), cur); }
         const { sym } = viewMoney(), short = (m) => m >= 10000 ? sym + Math.round(m / 1000) + 'k' : m >= 1000 ? sym + (m / 1000).toFixed(1) + 'k' : sym + Math.round(m);
-        html += h('Spending per month') + `<div class="mc-pick" translate="no">${escapeHTML(new Date(insightsYear, insightsMonth, 1).toLocaleString('default', { month: 'long' }))} · <b>${fmt(months[insightsMonth])}</b></div><div class="month-chart mc2">${months.map((m, i) => `<button type="button" translate="no" class="mc-col interactive-btn${i === insightsMonth ? ' sel' : ''}" aria-label="${escapeHTML(new Date(2000, i, 1).toLocaleString('default', { month: 'long' }))}: ${fmt(m)}" onclick="triggerHaptic(); insightsMonth = ${i}; renderInsights()"><span class="mc-amt">${m > 0 ? escapeHTML(short(m)) : ''}</span><i style="height:calc((100% - 15px) * ${Math.max(m > 0 ? 0.04 : 0.01, m / mmax).toFixed(3)});"></i></button>`).join('')}</div><div class="month-labels">${months.map((m, i) => `<span>${new Date(2000, i, 1).toLocaleString('default', { month: 'narrow' })}</span>`).join('')}</div>`;
+        html += h('Spending per month') + `<div class="mc-pick" translate="no">${escapeHTML(new Date(insightsYear, insightsMonth, 1).toLocaleString('default', { month: 'long' }))} · <b>${fmt(months[insightsMonth])}</b></div><div class="month-chart mc2">${months.map((m, i) => `<button type="button" translate="no" class="mc-col interactive-btn${i === insightsMonth ? ' sel' : ''}" style="--d:${i}" aria-label="${escapeHTML(new Date(2000, i, 1).toLocaleString('default', { month: 'long' }))}: ${fmt(m)}" onclick="triggerHaptic(); insightsMonth = ${i}; renderInsights()"><span class="mc-amt">${m > 0 ? escapeHTML(short(m)) : ''}</span><i style="height:calc((100% - 15px) * ${Math.max(m > 0 ? 0.04 : 0.01, m / mmax).toFixed(3)});"></i></button>`).join('')}</div><div class="month-labels">${months.map((m, i) => `<span>${new Date(2000, i, 1).toLocaleString('default', { month: 'narrow' })}</span>`).join('')}</div>`;
         const people = Object.keys({ ...paid, ...share }).filter(u => (paid[u] || 0) > 0 || (share[u] || 0) > 0).sort((a, b) => (paid[b] || 0) - (paid[a] || 0));
         const pmax = Math.max(...people.map(u => Math.max(paid[u] || 0, share[u] || 0)), 0.01);
         if (people.length) html += h('Who paid what') + `<div class="stack"><div class="card stack" style="gap:12px;"><div class="legend"><span><i style="background:var(--accent);"></i>Paid</span><span><i style="background:var(--text-muted); opacity:0.45;"></i>Their share</span></div>` + people.map(u => `<div><div class="card-row" style="font-size:0.82rem; margin-bottom:5px;"><span style="font-weight:600;">${escapeHTML(u)}</span><span class="u-muted">paid <b style="color:var(--text-main);">${fmt(paid[u] || 0)}</b> · share ${fmt(share[u] || 0)}</span></div><div class="bar has-av"><i style="width:${((paid[u] || 0) / pmax * 100).toFixed(1)}%;"></i><span class="bar-av" style="left:${((paid[u] || 0) / pmax * 100).toFixed(1)}%;">${avatarHTML(u, 'sm')}</span></div><div class="bar thin"><i style="width:${((share[u] || 0) / pmax * 100).toFixed(1)}%;"></i></div></div>`).join('') + '</div>' + categoryBarsHtml(yr.map(r => r.ex), { ring: true }) + '</div>'; // (7.72) the title, the people card joined to it, then a card per category
@@ -6903,6 +7013,15 @@
         const { fmt } = viewMoney(), c = catById(best), name = c ? c.name : 'Other';
         return `<div class="card cat-change"><span class="cat-badge" aria-hidden="true">${escapeHTML(c ? c.emo : '•')}</span><div><b><span>${escapeHTML(name)}</span> <span>${escapeHTML(fmt(Math.abs(bestD)))} ${bestD > 0 ? 'more' : 'less'}</span></b><div class="card-meta u-m0">${insightsMode === 'month' ? (bestD > 0 ? 'Biggest rise from the month before' : 'Biggest drop from the month before') : (bestD > 0 ? 'Biggest rise from the cycle before' : 'Biggest drop from the cycle before')}</div></div></div>`;
     }
+    let crSeq = 0;
+    // (7.76) pressing (or pointing at) a category pill lights its slice and dims the others
+    (function () {
+        const set = (e, on) => { const p = e.target.closest && e.target.closest('.cr-pill, .crs'); if (!p) return; const card = p.closest('.cat-ring'); if (!card) return;
+            card.querySelectorAll('.hl').forEach(x => x.classList.remove('hl'));
+            if (on) { card.dataset.hl = p.dataset.i; card.querySelectorAll(`[data-i="${p.dataset.i}"]`).forEach(x => x.classList.add('hl')); } else delete card.dataset.hl; };
+        ['pointerover', 'pointerdown', 'focusin'].forEach(t => document.addEventListener(t, (e) => set(e, true), true));
+        ['pointerout', 'pointercancel', 'focusout'].forEach(t => document.addEventListener(t, (e) => set(e, false), true));
+    })();
     const CAT_RING = ['var(--accent)', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4', '#ec4899', '#84cc16', '#f97316'];
     function categoryBarsHtml(exps, opts = {}) {
         const { fmt } = viewMoney(); const sums = {}; let total = 0;
@@ -6913,11 +7032,25 @@
         // One card: a row per category - icon, name with a slim bar under it, amount and share on the right
         const click = opts.click !== false; if (catLists.length > 40) catLists = []; const listId = catLists.push(exps) - 1;
         if (opts.ring) { // (7.75) Insights: a ring of the shares, the categories beside it as pills (tap one for its expenses)
-            let at = 0; const col = (i, k) => k === 'other' ? 'var(--text-muted)' : CAT_RING[i % CAT_RING.length];
-            const seg = rows.map((k, i) => { const p = sums[k] / total * 100, s = `${col(i, k)} ${at.toFixed(2)}% ${(at + p).toFixed(2)}%`; at += p; return s; }).join(', ');
-            return `<div class="card cat-ring"><div class="cr-ring" style="background:conic-gradient(${seg});" role="img" aria-label="Share by category"><span>${escapeHTML(fmt(total))}</span></div><div class="cr-pills">` + rows.map((k, i) => {
+            const col = (i, k) => k === 'other' ? 'var(--text-muted)' : CAT_RING[i % CAT_RING.length], { sym, rate } = viewMoney();
+            const R = 50, SW = 18, cx = 150, cy = 86, H = 172, n = ++crSeq; let at = 0;
+            const segs = rows.map((k, i) => { const p = sums[k] / total, mid = (at + p / 2) * 2 * Math.PI - Math.PI / 2, s = { k, i, p, a0: at, x: Math.cos(mid), y: Math.sin(mid) }; at += p; return s; });
+            [true, false].forEach(right => { // labels down each side, at least 14px apart, kept inside the picture
+                const L = segs.filter(s => (s.x >= 0) === right).sort((a, b) => a.y - b.y); let prev = -1e9;
+                L.forEach(s => { s.ny = cy + s.y * (R + SW / 2 + 12); s.ly = Math.max(s.ny, prev + 14, 10); prev = s.ly; });
+                const over = prev - (H - 6); if (over > 0) L.forEach(s => { s.ly -= over; });
+            });
+            const gap = segs.length > 1 ? 0.5 : 0, r0 = R + SW / 2;
+            const slices = segs.map(s => `<circle class="crs" data-i="${s.i}" cx="${cx}" cy="${cy}" r="${R}" pathLength="100" stroke="${col(s.i, s.k)}" stroke-width="${SW}" fill="none" stroke-dasharray="${Math.max(0.01, s.p * 100 - gap).toFixed(2)} 100" stroke-dashoffset="${(-s.a0 * 100).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})" onclick="triggerHaptic(); showCategoryExpenses(${listId}, ${jsArg(s.k)})"/>`).join('');
+            const labels = segs.map(s => {
+                const side = s.x >= 0 ? 1 : -1, tx = cx + side * (r0 + 22), moved = Math.abs(s.ly - s.ny) > 3, line = s.p < 0.08 || moved;
+                const ex = cx + s.x * (r0 + 2), ey = cy + s.y * (r0 + 2), elx = cx + s.x * (r0 + 9), ely = cy + s.y * (r0 + 9);
+                return (line ? `<polyline class="cr-line" data-i="${s.i}" points="${ex.toFixed(1)},${ey.toFixed(1)} ${elx.toFixed(1)},${ely.toFixed(1)} ${(tx - side * 3).toFixed(1)},${s.ly.toFixed(1)}"/>` : '')
+                    + `<text class="cr-lab" data-i="${s.i}" x="${(tx + side * (line ? 0 : -6)).toFixed(1)}" y="${s.ly.toFixed(1)}" dy="0.35em" text-anchor="${side > 0 ? 'start' : 'end'}" translate="no">${escapeHTML(sym + FMT_N0.format(Math.round(sums[s.k] * rate)))}</text>`;
+            }).join('');
+            return `<div class="card cat-ring"><svg class="cr-svg" viewBox="0 0 300 ${H}" role="img" aria-label="Share by category"><mask id="crm${n}"><circle class="cr-draw" cx="${cx}" cy="${cy}" r="${R}" pathLength="100" stroke="#fff" stroke-width="${SW + 8}" fill="none" transform="rotate(-90 ${cx} ${cy})"/></mask><g mask="url(#crm${n})">${slices}</g>${labels}<text class="cr-total" x="${cx}" y="${cy}" dy="0.35em" text-anchor="middle" translate="no" data-n="${total}">${escapeHTML(fmt(total))}</text></svg><div class="cr-pills">` + rows.map((k, i) => {
                 const c = catById(k), name = c ? c.name : 'Other';
-                return `<button type="button" class="cr-pill interactive-btn" aria-label="${escapeHTML(name)} expenses" onclick="triggerHaptic(); showCategoryExpenses(${listId}, ${jsArg(k)})"><i style="background:${col(i, k)}"></i><span aria-hidden="true">${escapeHTML(c ? c.emo : '•')}</span><span class="cr-name">${escapeHTML(name)}</span><b>${Math.round(sums[k] / total * 100)}%</b>${ico('chev')}</button>`;
+                return `<button type="button" class="cr-pill interactive-btn" data-i="${i}" aria-label="${escapeHTML(name)} expenses" onclick="triggerHaptic(); showCategoryExpenses(${listId}, ${jsArg(k)})"><i style="background:${col(i, k)}"></i><span aria-hidden="true">${escapeHTML(c ? c.emo : '•')}</span><span class="cr-name">${escapeHTML(name)}</span><b>${Math.round(sums[k] / total * 100)}%</b>${ico('chev')}</button>`;
             }).join('') + '</div></div>';
         }
         return (opts.rows ? '' : `${opts.title ? `<div class="group-label">${opts.title}</div>` : ''}<div class="cat-card">`) + rows.map(k => {
@@ -6947,11 +7080,22 @@
         document.getElementById('historyOverlay').style.display = 'flex';
     }
     /** (7.68) Each heading and what follows it in its own section (a wide screen shows them in two columns) */
+    let insAnim = false;
+    /** (7.76) Amounts marked data-n="<base amount>" count up from 0 */
+    function countFrom0(root) {
+        const { fmt } = viewMoney();
+        root.querySelectorAll('[data-n]').forEach(el => {
+            const v = Number(el.dataset.n); if (!(v > 0)) return; let t0 = 0;
+            const step = (t) => { if (!t0) t0 = t; const k = Math.min(1, (t - t0) / 800); el.textContent = fmt(v * (1 - Math.pow(1 - k, 4))); if (k < 1 && el.isConnected) requestAnimationFrame(step); };
+            el.textContent = fmt(0); requestAnimationFrame(step);
+        });
+    }
     function insSet(html) {
         const el = document.getElementById('insightsBody'), parts = html.split('<div class="group-label">');
         const ok = parts.slice(1).every(p => (p.match(/<div\b/g) || []).length + 1 === (p.match(/<\/div>/g) || []).length);
         el.classList.toggle('ins-grid', ok);
         el.innerHTML = ok ? `<div class="ins-pre">${parts[0]}</div>` + parts.slice(1).map(p => `<section class="ins-sec"><div class="group-label">${p}</section>`).join('') : html;
+        const anim = insAnim && !revealMotionOff(); insAnim = false; el.classList.toggle('ins-anim', anim); if (anim) countFrom0(el); // (7.76) on opening: the ring draws round, the bars rise, totals count up
     }
     function renderInsights() {
         const { fmt } = viewMoney(); const { cycles, tags } = insightCycles();
@@ -7981,7 +8125,8 @@
         if (!s.done) shopTellClaimer(s, 'bought');
         s.done = !s.done; if (s.done) { s.doneBy = currentUser; s.doneAt = Date.now(); } else { delete s.doneBy; delete s.doneAt; }
         renderShopping(); executeActionWithSave(); // not logged: ticking back and forth would flood the activity log
-        if (s.done) flashDone(Array.from(document.querySelectorAll('#shopList .shop-item')).find(el => el.dataset.sid === id) || document.querySelector('#shopList .shop-fold'));
+        if (s.done) { const el = Array.from(document.querySelectorAll('#shopList .shop-item')).find(x => x.dataset.sid === id); flashDone(el || document.querySelector('#shopList .shop-fold'));
+            if (el && !revealMotionOff()) { el.classList.add('strike-in'); setTimeout(() => el.classList.remove('strike-in'), 450); } } // (7.76) the line drawn left to right
     }
     /** (7.65) A note on an item: size, brand, "the one in the green bottle". Not a notification */
     function shopNoteEdit(id) {
@@ -8917,7 +9062,7 @@
 
     function toggleMenu() {
         if(document.activeElement) document.activeElement.blur();
-        const menu = document.getElementById('sideMenu'); const overlay = document.getElementById('menuOverlay'); const isOpen = menu.classList.contains('open');
+        const menu = document.getElementById('sideMenu'); const overlay = document.getElementById('menuOverlay'); const isOpen = menu.classList.contains('open'); if (!isOpen) waitDots();
         // Open first, then add its history entry: counted before it was open, Back from a screen opened from the menu saw
         // nothing open, stepped back once more and re-added the entry during Back (Chrome may skip such entries)
         clearTimeout(menu._closeT); menu.classList.remove('closing');
@@ -10723,8 +10868,8 @@
         const fBtn = document.getElementById('exFilterBtn'); if (fBtn) fBtn.style.display = allShown || fOn ? '' : 'none';
         const list = document.getElementById('expenseList');
         const gsEmpty = (h) => `<div class="gs-card">${h}</div>`;
-        if (q && !displayExpenses.length) { document.getElementById('currentExpensesWrapper').classList.add('expanded'); setHTML(list, gsEmpty(emptyState('search', `Nothing in this cycle matches “${escapeHTML(exQuery.trim())}”.`) + didYouMeanHTML(didYouMean(exQuery.trim(), (db.expenses || []).map(e => `${e.desc || ''} ${e.name || ''} ${e.note || ''}`)), 'exSearchTry'))); }
-        else if (fOn && !displayExpenses.length) { document.getElementById('currentExpensesWrapper').classList.add('expanded'); setHTML(list, gsEmpty(emptyState('search', 'Nothing in this cycle matches these filters.'))); }
+        if (q && !displayExpenses.length) { document.getElementById('currentExpensesWrapper').classList.add('expanded'); setHTML(list, gsEmpty(emptyState('searchX', `Nothing in this cycle matches “${escapeHTML(exQuery.trim())}”.`) + didYouMeanHTML(didYouMean(exQuery.trim(), (db.expenses || []).map(e => `${e.desc || ''} ${e.name || ''} ${e.note || ''}`)), 'exSearchTry'))); }
+        else if (fOn && !displayExpenses.length) { document.getElementById('currentExpensesWrapper').classList.add('expanded'); setHTML(list, gsEmpty(emptyState('searchX', 'Nothing in this cycle matches these filters.', 'none'))); }
         else if (!displayExpenses || displayExpenses.length === 0) { document.getElementById('currentExpensesWrapper').classList.remove('expanded'); setHTML(list, gsEmpty(emptyState('receipt', `No expenses yet${activeHashtag ? ` for ${escapeHTML(activeHashtag)}` : ''}. Tap + to add the first one.`))); }
         else {
             document.getElementById('currentExpensesWrapper').classList.add('expanded');
