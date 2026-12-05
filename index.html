@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.71.0">
+    <meta name="app-version" content="7.72.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -1562,9 +1562,8 @@
         /* (7.70) Insights: lists as one card, a gap above Biggest expenses */
         .ins-list { padding: 4px 0; } .ins-list .health-row { border-bottom: 0; }
         /* (7.71) Insights: each category its own card, under the cycle's card */
-        #insightsBody .cat-card { background: none; border: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
-        #insightsBody .cat-row { background: var(--gs-bg, var(--surface)); border: 1px solid var(--gs-border, var(--border)); border-radius: var(--r-l); padding: 10px 14px; }
-        #insightsBody .cat-row + .cat-row { border-top: 1px solid var(--gs-border, var(--border)); }
+        #insightsBody .stack > .cat-row { padding: 10px 14px; }
+        #insightsBody .stack > .card > .legend { margin: 0 0 2px; }
         #insightsBody .cat-card + .cat-change, #insightsBody .card + .cat-card { margin-top: var(--sp-3); }
         #insightsBody .ins-sec:has(> .ins-list) { margin-top: 14px; }
         .cat-card { background: var(--gs-bg, var(--surface)); border: 1px solid var(--gs-border, var(--border)); border-radius: var(--r-l); padding: 6px 14px; }
@@ -2968,7 +2967,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.71.0";
+    const APP_VERSION = "7.72.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -6503,8 +6502,7 @@
         html += h('Spending per month') + `<div class="month-chart">${months.map((m, i) => `<i title="${fmt(m)}" class="${insightsYear === now.getFullYear() && i === now.getMonth() ? 'now' : ''}" style="height:${Math.max(m > 0 ? 4 : 1, m / mmax * 100).toFixed(1)}%;"></i>`).join('')}</div><div class="month-labels">${months.map((m, i) => `<span>${new Date(2000, i, 1).toLocaleString('default', { month: 'narrow' })}</span>`).join('')}</div>`;
         const people = Object.keys({ ...paid, ...share }).filter(u => (paid[u] || 0) > 0 || (share[u] || 0) > 0).sort((a, b) => (paid[b] || 0) - (paid[a] || 0));
         const pmax = Math.max(...people.map(u => Math.max(paid[u] || 0, share[u] || 0)), 0.01);
-        if (people.length) html += h('Who paid what') + `<div class="legend"><span><i style="background:var(--accent);"></i>Paid</span><span><i style="background:var(--text-muted); opacity:0.45;"></i>Their share</span></div><div class="card stack" style="gap:12px;">` + people.map(u => `<div><div class="card-row" style="font-size:0.82rem; margin-bottom:5px;"><span style="display:flex; align-items:center; gap:8px; font-weight:600;">${avatarHTML(u, 'sm')}${escapeHTML(u)}</span><span class="u-muted">paid <b style="color:var(--text-main);">${fmt(paid[u] || 0)}</b> · share ${fmt(share[u] || 0)}</span></div><div class="bar"><i style="width:${((paid[u] || 0) / pmax * 100).toFixed(1)}%;"></i></div><div class="bar thin"><i style="width:${((share[u] || 0) / pmax * 100).toFixed(1)}%;"></i></div></div>`).join('') + '</div>';
-        html += categoryBarsHtml(yr.map(r => r.ex));
+        if (people.length) html += h('Who paid what') + `<div class="stack"><div class="card stack" style="gap:12px;"><div class="legend"><span><i style="background:var(--accent);"></i>Paid</span><span><i style="background:var(--text-muted); opacity:0.45;"></i>Their share</span></div>` + people.map(u => `<div><div class="card-row" style="font-size:0.82rem; margin-bottom:5px;"><span style="display:flex; align-items:center; gap:8px; font-weight:600;">${avatarHTML(u, 'sm')}${escapeHTML(u)}</span><span class="u-muted">paid <b style="color:var(--text-main);">${fmt(paid[u] || 0)}</b> · share ${fmt(share[u] || 0)}</span></div><div class="bar"><i style="width:${((paid[u] || 0) / pmax * 100).toFixed(1)}%;"></i></div><div class="bar thin"><i style="width:${((share[u] || 0) / pmax * 100).toFixed(1)}%;"></i></div></div>`).join('') + '</div>' + categoryBarsHtml(yr.map(r => r.ex), { rows: true }) + '</div>'; // (7.72) the title, the people card joined to it, then a card per category
         const top = yr.map(r => r.ex).sort((a, b) => b.amount - a.amount).slice(0, 5);
         if (top.length) html += h('Biggest expenses') + '<div class="card ins-list">' + top.map(ex => `<div class="health-row"><span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><b>${escapeHTML(ex.name)}</b> · ${formatDescDisplay(ex.desc, ex.originalSym || viewMoney().sym)}</span><span class="hv">${fmt(ex.amount)}</span></div>`).join('') + '</div>';
         return html;
@@ -6819,10 +6817,10 @@
         const max = Math.max(...rows.map(k => sums[k]), 0.01);
         // One card: a row per category - icon, name with a slim bar under it, amount and share on the right
         const click = opts.click !== false; if (catLists.length > 40) catLists = []; const listId = catLists.push(exps) - 1;
-        return `${opts.title ? `<div class="group-label">${opts.title}</div>` : ''}<div class="cat-card">` + rows.map(k => {
+        return (opts.rows ? '' : `${opts.title ? `<div class="group-label">${opts.title}</div>` : ''}<div class="cat-card">`) + rows.map(k => {
             const c = catById(k); const name = c ? c.name : 'Other', emo = escapeHTML(c ? c.emo : '•');
             return `<div class="cat-row${click ? ' interactive-btn' : ''}"${click ? ` role="button" aria-label="${escapeHTML(name)} expenses" onclick="triggerHaptic(); showCategoryExpenses(${listId}, ${jsArg(k)})"` : ''}><span class="cat-badge" aria-hidden="true">${emo}</span><div class="cat-mid"><div class="cat-name">${escapeHTML(name)}</div><div class="cat-bar"><i style="width:${Math.max(3, sums[k] / max * 100).toFixed(1)}%;"></i></div></div><div class="cat-amt"><b>${escapeHTML(fmt(sums[k]))}</b><span>${Math.round(sums[k] / total * 100)}%</span></div></div>`;
-        }).join('') + '</div>';
+        }).join('') + (opts.rows ? '' : '</div>');
     }
     /** Tap a category: its expenses (newest first) with the total */
     function showCategoryExpenses(listId, k) {
@@ -6877,11 +6875,11 @@
         const pmax = Math.max(...people.map(u => Math.max(paid[u], share[u])), 0.01);
         if (!people.length) html += emptyState('chart', 'No expenses in this cycle yet.');
         else {
-            html += `<div class="legend"><span><i style="background:var(--accent);"></i>Paid</span><span><i style="background:var(--text-muted); opacity:0.45;"></i>Their share</span></div><div class="card stack" style="gap:12px;">`;
+            html += `<div class="stack"><div class="card stack" style="gap:12px;"><div class="legend"><span><i style="background:var(--accent);"></i>Paid</span><span><i style="background:var(--text-muted); opacity:0.45;"></i>Their share</span></div>`; // (7.72) the cycle's title, the people card joined to it, then a card per category
             html += people.map(u => `<div><div class="card-row" style="font-size:0.82rem; margin-bottom:5px;"><span style="display:flex; align-items:center; gap:8px; font-weight:600;">${avatarHTML(u, 'sm')}${escapeHTML(u)}</span><span class="u-muted">paid <b style="color:var(--text-main);">${fmt(paid[u])}</b> · share ${fmt(share[u])}</span></div>
                 <div class="bar"><i style="width:${(paid[u] / pmax * 100).toFixed(1)}%;"></i></div><div class="bar thin"><i style="width:${(share[u] / pmax * 100).toFixed(1)}%;"></i></div></div>`).join('') + '</div>';
-            html += categoryBarsHtml(c.expenses);
-            html += catChangeHTML(c.expenses, (cycles[insightsCycle + 1] || {}).expenses); // (7.63)
+            html += categoryBarsHtml(c.expenses, { rows: true });
+            html += catChangeHTML(c.expenses, (cycles[insightsCycle + 1] || {}).expenses) + '</div>'; // (7.63)
             const top = c.expenses.slice().sort((a, b) => b.amount - a.amount).slice(0, 5);
             html += h('Biggest expenses') + '<div class="card ins-list">' + top.map(ex => `<div class="health-row"><span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><b>${escapeHTML(ex.name)}</b> · ${formatDescDisplay(ex.desc, ex.originalSym || viewMoney().sym)}</span><span class="hv">${fmt(ex.amount)}</span></div>`).join('') + '</div>';
         }
