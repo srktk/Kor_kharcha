@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.73.0">
+    <meta name="app-version" content="7.74.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -1577,6 +1577,8 @@
         .cat-who { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin-top: 5px; }
         .cat-who-pill { display: inline-flex; align-items: center; gap: var(--sp-1); padding: 2px 8px 2px 2px; border-radius: 999px; background: var(--input-bg); font-size: 0.7rem; font-weight: 700; color: var(--text-main); white-space: nowrap; }
         .recap-hero .cat-who { margin-top: 10px; gap: var(--sp-2); } .recap-hero .cat-who-pill { background: rgb(var(--hi) / 0.18); color: inherit; font-size: 0.78rem; padding: 3px 10px 3px 3px; }
+        .cat-total-v { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; margin: 2px 0; font-variant-numeric: tabular-nums; }
+        .cat-total .cat-who { margin-top: 10px; }
         .cat-who-pill .avatar { width: 18px !important; height: 18px !important; min-width: 18px; font-size: 0.58rem !important; line-height: 18px; border-width: 0 !important; box-shadow: none !important; }
         .cat-name { font-size: 0.86rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .cat-bar { height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--text-muted) 16%, transparent); margin-top: 6px; overflow: hidden; max-width: 160px; }
@@ -2967,7 +2969,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.73.0";
+    const APP_VERSION = "7.74.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -6836,8 +6838,9 @@
         const byWho = {}; list.forEach(ex => { if (ex.name) byWho[ex.name] = (byWho[ex.name] || 0) + share(ex); });
         const ppl = Object.keys(byWho).filter(u => byWho[u] > 0.004).sort((a, b) => byWho[b] - byWho[a]);
         const whoPills = ppl.length ? `<div class="cat-who" aria-label="Who paid">${ppl.map(u => `<span class="cat-who-pill">${avatarHTML(u, 'xs')}<span class="sr-only">${escapeHTML(u)}</span>${escapeHTML(fmt(byWho[u]))}</span>`).join('')}</div>` : '';
-        let h = `<div class="recap-hero" style="padding:14px 18px;"><div class="rh-k">Total</div><div class="rh-v" style="font-size:1.7rem;">${escapeHTML(fmt(total))}</div><div class="rh-s">${list.length} expense${list.length === 1 ? '' : 's'}</div>${whoPills}</div>`;
-        h += `<div class="group-label u-mt12">${escapeHTML(c ? c.emo : '•')} <span>${escapeHTML(c ? c.name : 'Other')}</span></div><div class="stack">` + sorted.map(ex => { // (7.73) the category's name as the cards' title
+        // (7.74) one stack: the total first, then each expense
+        let h = `<div class="group"><div class="card cat-total"><div class="card-meta u-m0">Total</div><div class="cat-total-v">${escapeHTML(fmt(total))}</div><div class="card-meta u-m0">${list.length} expense${list.length === 1 ? '' : 's'}</div>${whoPills}</div>`;
+        h += sorted.map(ex => {
             const inCur = (db.expenses || []).some(x => x.id === ex.id), mixed = exCats(ex).length > 1;
             return `<div class="card${inCur ? ' tappable interactive-btn' : ''}"${inCur ? ` role="button" onclick="triggerHaptic(); closeHistory(); openExpense(${jsArg(ex.id)})"` : ''}><div class="card-row" style="align-items:flex-start;"><div class="u-mw0"><div class="card-title">${escapeHTML(ex.name || '')}</div><div class="card-meta u-m0">${formatDescDisplay(ex.desc, ex.originalSym || sym) || ''} · ${escapeHTML(formatNiceDate(ex.date || ''))}</div></div><div class="card-amt" style="text-align:right;">${escapeHTML(fmt(Number(ex.amount) || 0))}${mixed ? `<div class="card-meta" style="margin:0; font-size:0.68rem;">${escapeHTML(fmt(share(ex)))} counted here</div>` : ''}</div></div></div>`;
         }).join('') + '</div>';
