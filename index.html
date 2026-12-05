@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.79.0">
+    <meta name="app-version" content="7.80.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -303,6 +303,9 @@
         #inputSection > #catPills { padding-top: 10px; }
         .rc-badge { display: inline-flex !important; align-items: center; gap: var(--sp-1); flex-shrink: 0; padding: 1px 7px 1px 5px; border-radius: var(--r-s); background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-strong) !important; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.2px; line-height: 1.5; }
         .rc-badge svg { width: 12px !important; height: 12px !important; stroke-width: 2.4; }
+        /* (7.80) A photo still going up: a turning ring (on its row, and on the Camera / Gallery chip while adding) */
+        .rc-up::before, .add-chip.uploading::before { content: ''; width: 10px; height: 10px; flex-shrink: 0; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin 0.8s linear infinite; }
+        .add-chip.uploading::before { width: 12px; height: 12px; margin-right: 2px; }
         /* Sideways pill rows get < > buttons while there's more to see that way */
         /* Calendar */
         .cal-head { display: flex; align-items: center; gap: var(--sp-3); margin: 0 0 10px; }
@@ -1072,7 +1075,8 @@
         body.tabs-away:not(.adding):not(.add-closing):not(.dock-open) #tabBar, body.tabs-away:not(.adding):not(.add-closing):not(.dock-open) #tabGlass { transform: translateY(calc(100% + 34px + env(safe-area-inset-bottom))); }
         @media (prefers-reduced-motion: reduce) { #tabBar, #tabGlass { transition: none; } }
         .sheet-overlay.dock > .login-card.sheet { max-width: 452px !important; height: calc(100dvh - 24px - max(14px, env(safe-area-inset-top)) - env(safe-area-inset-bottom) - var(--kb, 0px)) !important; max-height: 760px !important; border-radius: 32px !important; border: 1px solid var(--glass-rim); box-shadow: var(--glass-shadow); padding: 22px 16px calc(var(--tabbar-h) + 14px) !important; animation: dock-grow 0.46s cubic-bezier(0.32, 0.72, 0, 1); }
-        .sheet-overlay.dock > .login-card.sheet::before { display: none; }
+        .sheet-overlay.dock > .login-card.sheet::before { top: 8px; z-index: 4; } /* (7.80) the grab bar on full pages too: drag down to close */
+        @media (min-width: 960px) { .sheet-overlay.dock > .login-card.sheet::before { display: none; } }
         .sheet-overlay.dock > .login-card.sheet > * { animation: dock-fade 0.34s 0.1s cubic-bezier(0.32, 0.72, 0, 1) backwards; }
         html.kb-cover .sheet-overlay.dock > .login-card.sheet { padding-bottom: 16px !important; } /* the keyboard covers the bar */
         @keyframes dock-grow { from { clip-path: inset(calc(100% - var(--tabbar-h)) 0 0 0 round 32px); } to { clip-path: inset(0 0 0 0 round 32px); } }
@@ -1211,6 +1215,10 @@
         /* ---- Added! a tick draws itself over the + button after an expense is saved ---- */
         #addedTick { position: fixed; z-index: 160; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom) + var(--tabbar-h) + 18px); width: 64px; height: 64px; margin-left: -32px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: flex; align-items: center; justify-content: center; pointer-events: none; box-shadow: 0 10px 28px color-mix(in srgb, var(--accent) 45%, transparent); animation: tick-pop 1.15s cubic-bezier(0.32, 0.72, 0, 1) forwards; }
         #addedTick svg { width: 30px; height: 30px; }
+        /* (7.80) No internet: what needs it goes faded, with a crossed-out cloud */
+        html.is-offline :is([onclick*="openAccount("], [onclick*="openRestore("], [onclick*="openPhotoClear("], [onclick*="checkAppUpdate("], [onclick*="openNewFlat("]) { opacity: 0.5; filter: grayscale(1); }
+        html.is-offline :is([onclick*="openAccount("], [onclick*="openRestore("], [onclick*="openPhotoClear("], [onclick*="checkAppUpdate("], [onclick*="openNewFlat("])::after { content: ''; display: inline-block; vertical-align: middle; width: 16px; height: 16px; flex-shrink: 0; margin-left: 6px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 2 20 20'/%3E%3Cpath d='M5.8 5.8A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.3-.2'/%3E%3Cpath d='M21.5 16.5A4.5 4.5 0 0 0 17.5 10h-1.8A7 7 0 0 0 10 5.1'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 2 20 20'/%3E%3Cpath d='M5.8 5.8A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.3-.2'/%3E%3Cpath d='M21.5 16.5A4.5 4.5 0 0 0 17.5 10h-1.8A7 7 0 0 0 10 5.1'/%3E%3C/svg%3E") center / contain no-repeat; }
+        #addedTick.mid { bottom: auto; top: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px; z-index: 16000; } #addedTick.mid svg { width: 44px; height: 44px; } /* (7.80) a payment marked paid */
         #addedTick path { stroke-dasharray: 30; stroke-dashoffset: 30; animation: tick-draw 0.36s 0.16s ease-out forwards; }
         @keyframes tick-pop { 0% { opacity: 0; transform: translateY(20px) scale(0.5); } 18% { opacity: 1; transform: translateY(0) scale(1.08); } 30% { transform: scale(1); } 78% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-14px) scale(0.9); } }
         @keyframes tick-draw { to { stroke-dashoffset: 0; } }
@@ -2828,7 +2836,7 @@
     <form class="login-card" style="width:calc(100% - 40px); max-width:360px; text-align:center; padding:32px 22px;" onsubmit="event.preventDefault(); unlockApp();">
         <label class="lock-lang"><span data-ic="globe" aria-hidden="true"></span><select id="lockLang" translate="no" aria-label="Language / زبان" onchange="triggerHaptic(); setLang(this.value)"></select></label>
         <img src="icon-512.png" alt="" class="lock-logo">
-        <h2 style="margin:0 0 6px; font-size:1.4rem;" translate="no">House Expenses</h2>
+        <h2 id="lockTitle" style="margin:0 0 6px; font-size:1.4rem;" translate="no">House Expenses</h2>
         <p id="lockMessage" style="margin:0 0 20px; font-size:0.92rem; color:var(--text-muted); line-height:1.45;">Enter your flat code and password</p>
         <input id="lockCode" aria-label="Flat code" placeholder="Flat code" class="chat-note" maxlength="8" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="next" style="margin-bottom:10px; text-align:center; font-size:1.15rem; font-weight:700; letter-spacing:4px; text-transform:uppercase;">
         <input type="password" id="lockInput" placeholder="Password" aria-label="Flat password" class="chat-note" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" style="margin-bottom:14px; text-align:center; font-size:1.3rem; font-weight:700; letter-spacing:6px;" autocomplete="off">
@@ -3048,7 +3056,7 @@
     <div id="amtPreview" aria-live="polite" style="display:none;"></div>
     <div id="catPills" class="cat-pills" role="group" aria-label="Categories (pick one or more)"></div>
     <div id="optionsMenu" style="display:none;">
-        <input type="text" id="groupNote" aria-label="Note for this expense" class="chat-note wipe-trigger" placeholder="Note for this expense" autocomplete="off" data-1p-ignore="true" data-lpignore="true" oninput="handleTagInput(event)">
+        <input type="text" id="groupNote" aria-label="Note for this expense" class="chat-note wipe-trigger" placeholder="Note for this expense" autocomplete="off" data-1p-ignore="true" data-lpignore="true" enterkeyhint="next" onkeydown="noteEnter(event)" oninput="handleTagInput(event)">
     </div>
     <div class="add-chips">
         <button id="noteChip" class="add-chip interactive-btn" aria-pressed="false" onmousedown="event.preventDefault()" onclick="triggerHaptic(); toggleOptionsMenu()"><span class="ic" data-ic="edit"></span>Note</button>
@@ -3111,9 +3119,24 @@
     function fillIcons(root) { (root || document).querySelectorAll("[data-ic]").forEach(el => { if (!el.firstElementChild) el.innerHTML = ico(el.dataset.ic); }); }
     /** Friendly empty state used by lists */
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
+    /** (7.80) A page that couldn't load: the offline picture, what went wrong, and a Try again button */
+    function failState(text, retry) { return emptyState('cloudOff', `${escapeHTML(text)}<div class="u-mt8"><button type="button" class="btn-pill primary interactive-btn fail-retry" onclick="triggerHaptic(); ${retry}">Try again</button></div>`, 'off'); }
+    /** (7.80) Enter in the note box: on to the amount box, or save when the amount is already typed */
+    function noteEnter(e) {
+        if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault();
+        const a = document.getElementById('amtInput'); if (a && !a.value.trim()) a.focus(); else { const b = document.getElementById('mainAddBtn'); if (b) b.click(); }
+    }
+    /** (7.80) Faded while offline (see html.is-offline in the style); a tap says why */
+    const NET_SEL = '[onclick*="openAccount("], [onclick*="openRestore("], [onclick*="openPhotoClear("], [onclick*="checkAppUpdate("], [onclick*="openNewFlat("]';
+    function netClassSync() { document.documentElement.classList.toggle('is-offline', !navigator.onLine); }
+    netClassSync(); window.addEventListener('online', netClassSync); window.addEventListener('offline', netClassSync);
+    document.addEventListener('click', (e) => {
+        if (navigator.onLine || !e.target.closest || !e.target.closest(NET_SEL)) return;
+        e.preventDefault(); e.stopPropagation(); showToast("Needs the internet", 2000);
+    }, true);
     function emptyState(icon, text, kind) { return `<div class="empty"><span class="empty-art${kind ? ' ea-' + kind : ''}" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.79.0";
+    const APP_VERSION = "7.80.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -3154,6 +3177,10 @@
         const o = document.getElementById('lockOverlay'); const wasOpen = o.style.display === 'flex';
         document.getElementById('lockMessage').innerText = msg || "Enter your flat code and password";
         const lc = document.getElementById('lockCode'); if (!lc.value) lc.value = linkFlat || (flatCode() !== 'HOUSE' ? flatCode() : '');
+        // (7.80) a flat this phone has been in: its name instead of the app's
+        const code = cleanCode(lc.value) || flatCode() || 'HOUSE', known = savedFlats().find(f => f.code === code);
+        const nm = known && known.name && !/^House Expenses$/.test(known.name) ? known.name : (code === (flatCode() || 'HOUSE') && typeof db.flatName === 'string' && db.flatName) || '';
+        document.getElementById('lockTitle').textContent = String(nm || 'House Expenses').slice(0, 40);
         document.getElementById('lockFlatsBtn').style.display = savedFlats().some(f => f.code !== (flatCode() || 'HOUSE')) ? '' : 'none';
         ['promptOverlay', 'confirmOverlay', 'loginOverlay'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
         o.style.display = 'flex';
@@ -3440,7 +3467,7 @@
     let acctSeq = 0;
     async function renderAccount() {
         const b = document.getElementById('acctBody'); let user = null; const seq = ++acctSeq;
-        try { user = (await fb()).auth.currentUser; } catch (e) { if (seq !== acctSeq) return; b.innerHTML = emptyState('cloudOff', "Couldn't load sign-in. Check your internet connection and try again.", 'off'); return; }
+        try { user = (await fb()).auth.currentUser; } catch (e) { if (seq !== acctSeq) return; b.innerHTML = failState("Couldn't load sign-in. Check your internet connection.", 'renderAccount()'); return; }
         if (seq !== acctSeq) return; // a newer draw (after signing in or out) has started
         if (!user) {
             b.innerHTML = `<p class="acct-lead">Sign in to start a flat for your housemates. Housemates don't need an account: they join with the flat code and password.</p>
@@ -3499,7 +3526,7 @@
     // (7.61) Security on Your account: two-step sign-in and the phones signed in to it
     async function acctSecLoad() {
         const box = document.getElementById('acctSec'); if (!box) return;
-        let r; try { r = await acctApi('/account/security'); } catch (e) { box.innerHTML = `<p class="acct-lead">${escapeHTML(acctErr(e) || "Couldn't load")}</p>`; return; }
+        let r; try { r = await acctApi('/account/security'); } catch (e) { box.innerHTML = failState(acctErr(e) || "Couldn't load", 'acctSecLoad()'); return; }
         if (!document.body.contains(box)) return;
         const phones = (Array.isArray(r.phones) ? r.phones : []).filter(p => p && typeof p.id === 'string');
         box.innerHTML = `<div class="row-item u-cd"><span class="ri-icon" data-ic="shield"></span><span class="ri-label">Two-step sign-in<span class="ri-sub">${r.twoStep ? 'On: a new phone also needs a code from your code app' : 'Off: your password is enough'}</span></span>`
@@ -3669,7 +3696,7 @@
                     const who = String(p.user || '').slice(0, 30), it = p.id === me;
                     return `<div class="acct-phone"><span class="ri-icon" data-ic="phone"></span><span class="ri-label">${escapeHTML(who || 'Someone')}${it ? ' (this phone)' : ''}<span class="ri-sub">${escapeHTML(String(p.device || 'Phone').slice(0, 40))} · used ${escapeHTML(agoLabel(p.last))}</span></span>${it ? '' : `<button class="btn-pill danger interactive-btn" onclick="triggerHaptic(); acctPhoneRemove('${code}', '${p.id}', ${jsArg(who || 'this phone')})">Take off</button>`}</div>`; }).join('');
             fillIcons(box);
-        } catch (e) { box.innerHTML = `<p class="acct-lead">${escapeHTML(acctErr(e) || "Couldn't load the phones")}</p>`; }
+        } catch (e) { box.innerHTML = failState(acctErr(e) || "Couldn't load the phones", `acctPhones(${jsArg(code)})`); }
     }
     function acctPhoneRemove(code, id, who) {
         acctConfirm(`Take <b>${escapeHTML(who)}</b>'s phone off? It will need the flat password again.`, () => acctBusy(async () => {
@@ -4728,7 +4755,7 @@
         try {
             localStorage.setItem('v7_write_test', '1');
             localStorage.removeItem('v7_write_test');
-            localStorage.setItem(key, val);
+            localStorage.setItem(key, val); if (key === 'img_queue') photoQIds = null;
             if (window.ephemeralStorage) delete window.ephemeralStorage[key]; // the stored copy is current again
             return true;
         } catch (e) {
@@ -4749,10 +4776,13 @@
 
     /** (7.53) The number of unsaved changes on the app icon: the installed website (Badging API), the Android app (a quiet
         notification once you leave the app, which puts the dot on its icon) */
-    let appBadgeN = -1;
-    function appIconBadge(n) {
-        if (n === appBadgeN) return; appBadgeN = n;
-        try { if (navigator.setAppBadge) { if (n > 0) navigator.setAppBadge(n).catch(() => {}); else navigator.clearAppBadge().catch(() => {}); } } catch (e) {}
+    // (7.80) The installed website: with nothing waiting, the number of unread bell items instead
+    let appBadgeN = -1, inboxIconN = 0, webBadgeN = -1;
+    function appIconBadge(n, again) {
+        if (n === appBadgeN && !again) return; appBadgeN = n;
+        const w = n > 0 ? n : inboxIconN;
+        try { if (navigator.setAppBadge && w !== webBadgeN) { webBadgeN = w; if (w > 0) navigator.setAppBadge(w).catch(() => {}); else navigator.clearAppBadge().catch(() => {}); } } catch (e) {}
+        if (again) return;
         try { if (typeof window.setPendingBadge === 'function') window.setPendingBadge(n); } catch (e) {}
     }
     function updateOfflineBadge() {
@@ -6347,7 +6377,7 @@
         let r = null;
         try { const res = await secureFetch(`${API_URL}/storage/old?months=${m}`, { headers: apiHeaders() }, 15000); if (res.ok) r = await res.json(); } catch (e) {}
         if (seq !== photoClearSeq || !navShown('historyOverlay')) return;
-        if (!r) { box.innerHTML = lead + seg + photoAutoHTML() + emptyState('cloudOff', "Couldn't check. Try again when you're online.", 'off'); return; }
+        if (!r) { box.innerHTML = lead + seg + photoAutoHTML() + failState("Couldn't check. Are you online?", 'renderPhotoClear()'); return; }
         if (!r.photos) { box.innerHTML = lead + seg + photoAutoHTML() + emptyState('image', 'Nothing that old to clear.'); return; }
         const mb = (r.bytes / 1e6).toFixed(r.bytes < 1e7 ? 1 : 0);
         box.innerHTML = lead + seg + photoAutoHTML() + `<div class="card u-mt10"><div class="card-title">${r.photos} photo${r.photos === 1 ? '' : 's'} · ${mb} MB</div><div class="card-meta" style="margin:4px 0 0;">${m === 6 ? 'From cycles that ended over 6 months ago' : 'From cycles that ended over a year ago'}, and the Vault</div></div>`
@@ -7417,7 +7447,7 @@
         const holder = arcIdx >= 0 ? db.archives[arcIdx] : db; if (!holder.paidStatus) holder.paidStatus = {};
         holder.paidStatus[key] = Math.round(((holder.paidStatus[key] || 0) + claim.amt) * 100) / 100;
         delete holder.payClaims[key];
-        logAudit(`Confirmed ${claim.by}'s payment of ${viewMoney().fmt(claim.amt)}`, key, false, 'pastpay'); db.auditLog[0].who = [claim.by, currentUser]; render(); executeActionWithSave(); showToast("PAYMENT CONFIRMED", 2000);
+        logAudit(`Confirmed ${claim.by}'s payment of ${viewMoney().fmt(claim.amt)}`, key, false, 'pastpay'); db.auditLog[0].who = [claim.by, currentUser]; render(); executeActionWithSave(); showToast("PAYMENT CONFIRMED", 2000); showAddedTick(true);
     }
     function rejectClaim(key, arcIdx) {
         const claim = getClaim(key, arcIdx); if (!claim) return;
@@ -8538,7 +8568,7 @@
                 const res = await secureFetch(`${API_URL}/${kind === 'backup' ? 'backups' : 'versions'}`, { headers: apiHeaders() }, 10000);
                 if (!res.ok) throw new Error(String(res.status));
                 restoreCache[kind] = await res.json();
-            } catch (e) { if (restoreTab === kind) list.innerHTML = msg('Could not load the list. Are you online?'); return; }
+            } catch (e) { if (restoreTab === kind) list.innerHTML = failState('Could not load the list. Are you online?', `renderRestoreList(${jsArg(kind)})`); return; }
         }
         if (restoreTab !== kind) return;
         const rows = (restoreCache[kind] || []).slice(0, 60);
@@ -8917,7 +8947,7 @@
         const when = ex.timestamp ? new Date(ex.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
         const receipts = ex.receipt ? (Array.isArray(ex.receipt) ? ex.receipt.length : 1) : 0;
         const receiptArg = typeof ex.receipt === 'string' ? jsArg(ex.receipt) : jsArg(JSON.stringify(ex.receipt));
-        let html = `<div class="ex-hero">${avatarHTML(ex.name, 'lg')}<div class="ex-amt">${penceHTML(amt)}</div><div class="ex-desc">${formatDescDisplay(ex.desc, exSym) || escapeHTML(ex.name)}</div><div class="card-meta u-m0">Paid by <b>${escapeHTML(ex.name)}</b> · ${formatNiceDate(ex.date || db.startDate)}${when ? ' · ' + when : ''}</div></div>`;
+        let html = `<div class="ex-hero">${avatarHTML(ex.name, 'lg')}<div class="ex-amt">${penceHTML(amt)}</div><div class="ex-desc">${formatDescDisplay(ex.desc, exSym) || escapeHTML(ex.name)}</div><div class="card-meta u-m0">Paid by <b>${escapeHTML(ex.name)}</b> · ${ex.timestamp > Date.now() - 6 * 864e5 && ex.timestamp <= Date.now() + 6e4 ? `<span title="${escapeHTML(formatNiceDate(ex.date || db.startDate) + (when ? ' · ' + when : ''))}">${timeAgo(ex.timestamp)}</span>` : formatNiceDate(ex.date || db.startDate) + (when ? ' · ' + when : '')}</div></div>`; // (7.80) recent ones: "2 h ago"
         html += `<div class="group">`;
         html += `<div class="row-item u-cd"><span class="ri-icon" data-ic="users">${ico('users')}</span><span class="ri-label">Split<span class="ri-subs">${splitIsCustom(ex) && (ex.involved || []).length ? '' : '<span class="ri-sub">Everyone active</span>'}${splitChips(ex)}</span></span></div>`; // (7.75) photo + name chips
         if (receipts) html += `<div class="row-item interactive-btn" role="button" aria-label="View Receipt" onclick="triggerHaptic(); viewImg(${receiptArg})"><span class="ri-icon">${ico('image')}</span><span class="ri-label">Receipt${receipts > 1 ? 's' : ''}<span class="ri-sub">${receipts} photo${receipts > 1 ? 's' : ''}</span></span><span class="ic">${ico('chev')}</span></div>`;
@@ -9123,7 +9153,7 @@
             if (db.settleClaims) { delete db.settleClaims[settleKey(n, currentUser)]; delete db.settleClaims[settleKey(currentUser, n)]; }
             const [from, to] = owes ? [n, currentUser] : [currentUser, n];
             logAudit(`Settled up with ${n}: ${from} paid ${to} ${fmt(amt)}`, null, false, 'pastpay'); db.auditLog[0].who = [from, to];
-            render(); executeActionWithSave(); showToast(`ALL SETTLED WITH ${escapeHTML(n).toUpperCase()}`, 2200);
+            render(); executeActionWithSave(); showToast(`ALL SETTLED WITH ${escapeHTML(n).toUpperCase()}`, 2200); showAddedTick(true);
             if (!marked) console.warn('settleWith: nothing to mark');
         });
     }
@@ -9630,7 +9660,7 @@
     function updateInboxBadge() {
         const b = document.getElementById('bellBadge'); if (!b || !currentUser) return;
         const seen = inboxSeen(); const n = inboxEntries().filter(a => a.t > seen).length;
-        b.innerText = n > 99 ? '99+' : n; b.style.display = n ? 'flex' : 'none';
+        b.innerText = n > 99 ? '99+' : n; b.style.display = n ? 'flex' : 'none'; inboxIconN = n; appIconBadge(appBadgeN, true);
         document.getElementById('bellBtn').setAttribute('aria-label', n ? `Notifications, ${n} new` : 'Notifications');
     }
     function timeAgo(t) {
@@ -9683,7 +9713,7 @@
                 <div class="card-meta">${timeAgo(a.t)}</div>${acts}</div></div></div>`;
         }) : emptyState('bell', 'Nothing new. New expenses, payments, reminders and month-end from your housemates show up here.');
         if (list[0]) safeSetStorage(inboxSeenKey(), String(Math.max(seen, list[0].t)));
-        updateInboxBadge();
+        updateInboxBadge(); try { if (window.clearPushNotes) window.clearPushNotes(); } catch (e) {} // (7.80) app: read here, gone from the phone's list
     }
     function closeInbox() { document.getElementById('inboxOverlay').style.display = 'none'; }
 
@@ -10291,10 +10321,10 @@
     }
 
     // ---- Added! a tick over the + button after an expense is saved ----
-    function showAddedTick() {
+    function showAddedTick(mid) {
         haptic('success');
         const old = document.getElementById('addedTick'); if (old) old.remove();
-        const t = document.createElement('div'); t.id = 'addedTick'; t.setAttribute('aria-hidden', 'true');
+        const t = document.createElement('div'); t.id = 'addedTick'; if (mid === true) t.className = 'mid'; t.setAttribute('aria-hidden', 'true');
         t.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
         document.body.appendChild(t); setTimeout(() => t.remove(), 1300);
     }
@@ -10550,6 +10580,12 @@
     }, true);
 
     // ---- Expenses added on this phone that the server hasn't got yet (cleared by the next good save) ----
+    /** (7.80) Expenses whose photos are still waiting to go up (img_queue): their row shows a turning ring */
+    let photoQIds = null;
+    function photoQueued(id) {
+        if (!photoQIds) { let s = ''; try { s = localStorage.getItem('img_queue') || ''; } catch (e) {} photoQIds = new Set(Array.from(s.matchAll(/"id":"([^"]{1,80})"/g), m => m[1])); }
+        return photoQIds.has(id);
+    }
     function unsynced() {
         if (!unsynced.s) { let a = []; try { a = JSON.parse(localStorage.getItem('house_unsynced') || '[]'); } catch (e) {} unsynced.s = new Set(Array.isArray(a) ? a.filter(x => typeof x === 'string') : []); }
         return unsynced.s;
@@ -11022,7 +11058,7 @@
                 const groupKey = exNoDays ? '_' : exDate;
                 if (groupKey !== currentGroupDate) { listHtml += `${currentGroupDate === null ? '' : '</div>'}<div class="gs-card ex-day"><div class="ex-day-date">${exNoDays ? (exF.sort === 'high' ? 'Highest first' : 'Lowest first') : formatNiceDate(exDate)}</div>`; currentGroupDate = groupKey; }
                 const amtStr = `${sym}${money2(ex.amount * rate)}`;
-                const flags = (ex.receipt ? `<span class="rc-badge" title="Has a receipt photo" aria-label="Has a receipt photo">${ico('receipt')}Receipt</span>` : '') + (ex.auto ? '<span>· Automatic</span>' : '') + (ex.edited ? '<span>· Edited</span>' : '') + (unsynced().has(ex.id) ? '<span class="unsync-flag">· Waiting to sync</span>' : '');
+                const flags = (ex.receipt ? `<span class="rc-badge" title="Has a receipt photo" aria-label="Has a receipt photo">${ico('receipt')}Receipt</span>` : '') + (photoQueued(ex.id) ? '<span class="rc-badge rc-up" title="Photo uploading">Uploading</span>' : '') + (ex.auto ? '<span>· Automatic</span>' : '') + (ex.edited ? '<span>· Edited</span>' : '') + (unsynced().has(ex.id) ? '<span class="unsync-flag">· Waiting to sync</span>' : '');
                 // Who paid is the title; what it was (amounts and note) sits underneath
                 const cats = exCats(ex), catNames = escapeHTML(cats.map(c => c.name).join(', '));
                 const rowInfo = `<div class="item-top"><div class="item-title">${hlText(ex.name, q)}</div><div class="item-amt">${amtStr}</div></div><div class="item-sub">${descText ? `<span class="item-desc-t">${hlText(descText, q)}</span>` : ''}${flags}</div>${splitNote}`;
@@ -11118,7 +11154,7 @@
         if(!db.paidStatus) db.paidStatus = {};
         const current = db.paidStatus[key] || 0;
         if (totalBaseAmt - current <= 0.01) { db.paidStatus[key] = 0; if (db.paidHow) delete db.paidHow[key]; } else { db.paidStatus[key] = totalBaseAmt; }
-        logAudit(db.paidStatus[key] ? `Marked a payment of ${viewMoney().fmt(totalBaseAmt)} as paid` : "Marked a payment as not paid", key); render(); executeActionWithSave(); flashPayCard(key);
+        logAudit(db.paidStatus[key] ? `Marked a payment of ${viewMoney().fmt(totalBaseAmt)} as paid` : "Marked a payment as not paid", key); render(); executeActionWithSave(); flashPayCard(key); if (db.paidStatus[key]) showAddedTick(true);
     }
     /** Payment keys look like "From_To" or "From_To_#tag" -> [From, To] (null if it names nobody we know) */
     function paymentPair(key) {
@@ -11160,7 +11196,7 @@
         const current = db.archives[arcIdx].paidStatus[key] || 0;
         if (db.archives[arcIdx].locked && totalBaseAmt - current <= 0.01) { showToast("THIS CYCLE IS LOCKED - PAYMENTS CAN'T BE UN-MARKED", 2600); return; }
         if (totalBaseAmt - current <= 0.01) { db.archives[arcIdx].paidStatus[key] = 0; } else { db.archives[arcIdx].paidStatus[key] = totalBaseAmt; }
-        logPastPayment(db.archives[arcIdx].paidStatus[key] ? `Marked a payment of ${viewMoney().fmt(totalBaseAmt)} from ${archiveLabel(db.archives[arcIdx])} as paid` : `Marked a payment from ${archiveLabel(db.archives[arcIdx])} as not paid`, key); render(); executeActionWithSave(); flashPayCard(key);
+        logPastPayment(db.archives[arcIdx].paidStatus[key] ? `Marked a payment of ${viewMoney().fmt(totalBaseAmt)} from ${archiveLabel(db.archives[arcIdx])} as paid` : `Marked a payment from ${archiveLabel(db.archives[arcIdx])} as not paid`, key); render(); executeActionWithSave(); flashPayCard(key); if (db.archives[arcIdx] && db.archives[arcIdx].paidStatus[key]) showAddedTick(true);
     }
 
     function logArchivePayment(arcIdx, key, remainingLocal, rate) {
@@ -11479,6 +11515,7 @@
             let receiptDataArr = []; let receiptDeleteArr = []; let failedUploadsArr = [];
             
             if (files && files.length > 0) {
+                document.querySelectorAll('#cameraChip.on, #galleryChip.on').forEach(c => c.classList.add('uploading')); // (7.80) a ring while the photos go up
                 for (let i = 0; i < files.length; i++) {
                     const uploadRes = await uploadToImgBB(files[i]);
                     if (uploadRes && uploadRes.url) { receiptDataArr.push(uploadRes.url); receiptDeleteArr.push(uploadRes.delete_url); } 
@@ -11537,7 +11574,7 @@
             showAddedTick();
             
         } catch (error) { db = rollbackDb; render(); showToast("Failed to process expense.", 3000); } 
-        finally { addBtn.disabled = false; addBtn.style.opacity = '1'; isSubmitting = false; }
+        finally { addBtn.disabled = false; addBtn.style.opacity = '1'; isSubmitting = false; document.querySelectorAll('.add-chip.uploading').forEach(c => c.classList.remove('uploading')); }
     }
 
 
