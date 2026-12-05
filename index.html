@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.74.0">
+    <meta name="app-version" content="7.75.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -868,6 +868,13 @@
         .month-chart { display: flex; align-items: flex-end; gap: var(--sp-1); height: 64px; margin-top: 12px; }
         .month-chart > i { flex: 1; border-radius: 4px 4px 0 0; background: var(--text-muted); opacity: 0.35; }
         .month-chart > i.now { background: var(--accent); opacity: 1; }
+        .month-chart.mc2 { height: 104px; gap: 3px; }
+        .mc-col { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 3px; padding: 0; border: 0; background: none; color: var(--text-muted); cursor: pointer; }
+        .mc-col > i { display: block; border-radius: 4px 4px 0 0; background: var(--text-muted); opacity: 0.35; transition: opacity 0.15s, background 0.15s; }
+        .mc-col.sel > i { background: var(--accent); opacity: 1; }
+        .mc-amt { height: 12px; font-size: 0.5rem; font-weight: 700; text-align: center; white-space: nowrap; overflow: visible; letter-spacing: -0.02em; }
+        .mc-col.sel .mc-amt { color: var(--text-main); }
+        .mc-pick { font-size: 0.85rem; color: var(--text-muted); margin: 2px 4px 2px; } .mc-pick b { color: var(--text-main); }
         .month-labels { display: flex; gap: var(--sp-1); font-size: 0.62rem; color: var(--text-muted); text-align: center; margin-top: 4px; }
         .month-labels > span { flex: 1; }
         .status-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
@@ -1579,6 +1586,50 @@
         .recap-hero .cat-who { margin-top: 10px; gap: var(--sp-2); } .recap-hero .cat-who-pill { background: rgb(var(--hi) / 0.18); color: inherit; font-size: 0.78rem; padding: 3px 10px 3px 3px; }
         .cat-total-v { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; margin: 2px 0; font-variant-numeric: tabular-nums; }
         .cat-total .cat-who { margin-top: 10px; }
+        /* (7.75) the category's Total card in the accent colour, like the Balance card */
+        .group > .cat-total { background: var(--hero-gradient); border-color: transparent !important; color: rgb(var(--hi)); padding: 14px 18px; }
+        .cat-total .card-meta { color: rgb(var(--hi) / 0.82); }
+        .cat-total .cat-who-pill { background: rgb(var(--hi) / 0.18); color: inherit; font-size: 0.78rem; padding: 3px 10px 3px 3px; }
+        html[data-pale]:not([data-theme="dark"]) .group > .cat-total { box-shadow: inset 0 0 0 1px var(--border); }
+        .ri-subs { display: block; } .split-chips { margin-top: 6px; } .split-chips .cat-who-pill { font-size: 0.76rem; font-weight: 600; padding: 3px 10px 3px 3px; }
+        .hp-note { margin: 0 0 6px; }
+        .mk-emo { margin-inline-end: 5px; }
+        .seg.seg-sliding { position: relative; }
+        .seg.seg-sliding > button { position: relative; z-index: 1; }
+        .seg.seg-sliding > button.active { background: transparent !important; box-shadow: none !important; transition: none; }
+        .seg-ghost { position: absolute; z-index: 0; pointer-events: none; transform-origin: left center; }
+        /* (7.75) Insights: each person's photo at the end of their Paid bar */
+        .bar.has-av { position: relative; overflow: visible; margin: 12px 14px 12px 12px; }
+        .bar.has-av > i { border-radius: inherit; }
+        .bar.has-av + .bar.thin { margin-left: 12px; margin-right: 14px; }
+        .bar-av { position: absolute; top: 50%; transform: translate(-50%, -50%); line-height: 0; }
+        .bar-av .avatar { width: 26px !important; height: 26px !important; font-size: 0.7rem !important; box-shadow: 0 0 0 2px var(--gs-bg, var(--surface)), 0 1px 4px rgba(0, 0, 0, 0.2); }
+        /* (7.75) Insights: the category ring with its pills */
+        .cat-ring { display: flex; align-items: center; gap: var(--sp-6, 18px); padding: 14px 16px; }
+        .cr-ring { flex-shrink: 0; width: 104px; height: 104px; border-radius: 50%; position: relative; display: flex; align-items: center; justify-content: center; }
+        .cr-ring::before { content: ''; position: absolute; inset: 15px; border-radius: 50%; background: var(--gs-bg, var(--surface)); }
+        .cr-ring span { position: relative; font-size: 0.74rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+        .cr-pills { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; flex: 1; }
+        .cr-pill { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 5px 8px 5px 10px; border: 0; border-radius: 999px; background: var(--input-bg); color: var(--text-main); font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+        .cr-pill i { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+        .cr-pill .cr-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .cr-pill b { font-size: 0.74rem; color: var(--text-muted); }
+        .cr-pill svg { width: 14px; height: 14px; flex-shrink: 0; transform: rotate(90deg); color: var(--text-muted); }
+        /* (7.75) the meter summary in the accent colour */
+        .meter-sum { background: var(--hero-gradient) !important; color: rgb(var(--hi)) !important; border-color: transparent !important; padding: 16px 18px !important; }
+        .meter-sum b { color: inherit; } .meter-sum .card-meta { color: rgb(var(--hi) / 0.8); }
+        html[data-pale]:not([data-theme="dark"]) .meter-sum { box-shadow: inset 0 0 0 1px var(--border); }
+        /* (7.75) a soft two-tone shine on letter avatars */
+        .avatar:not(.photo) { background-image: linear-gradient(140deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0) 52%, rgba(0, 0, 0, 0.18)) !important; }
+        .sh-ic { flex-shrink: 0; width: 34px; height: 34px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; background: var(--accent-soft); color: var(--accent-strong); margin-inline-end: -6px; }
+        .sh-ic svg { width: 19px; height: 19px; }
+        .sheet-head:has(> .sh-ic) > h2 { flex: 1; min-width: 0; }
+        .sheet-overlay.dock .sh-ic { width: 30px; height: 30px; border-radius: 10px; }
+        /* (7.75) messages: a ✓ or ! at the start */
+        #loading[data-kind]::before { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-inline-end: 8px; border-radius: 50%; font-size: 0.72rem; font-weight: 900; vertical-align: -3px; color: #fff; }
+        #loading[data-kind="ok"]::before { content: '✓'; background: #16a34a; }
+        #loading[data-kind="warn"]::before { content: '!'; background: #d97706; }
+        #loading[data-kind="err"]::before { content: '!'; background: #dc2626; }
         .cat-who-pill .avatar { width: 18px !important; height: 18px !important; min-width: 18px; font-size: 0.58rem !important; line-height: 18px; border-width: 0 !important; box-shadow: none !important; }
         .cat-name { font-size: 0.86rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .cat-bar { height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--text-muted) 16%, transparent); margin-top: 6px; overflow: hidden; max-width: 160px; }
@@ -2969,7 +3020,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.74.0";
+    const APP_VERSION = "7.75.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -4648,11 +4699,39 @@
     /** Different buzzes: success = two quick taps, warning = one long, error = two long (a tap is one short buzz) */
     const HAPTICS = { success: [25, 70, 25], warn: [90], error: [110, 70, 110] };
     function haptic(kind) { try { if (navigator.vibrate) navigator.vibrate(HAPTICS[kind] || 40); } catch (e) {} }
+    // (7.75) text put in the message box some other way ("Uploading photo...") drops the ✓ / ! of an earlier message
+    document.addEventListener('DOMContentLoaded', () => { const l = document.getElementById('loading'); if (l) new MutationObserver(() => { if (l.innerHTML !== l._kmsg) delete l.dataset.kind; }).observe(l, { childList: true, characterData: true, subtree: true }); });
+    // (7.75) each page's icon beside its title
+    const SHEET_ICONS = { auditOverlay: 'clipboard', searchOverlay: 'search', insightsOverlay: 'chart', noticeOverlay: 'pin', shoppingOverlay: 'cart', helpOverlay: 'help', inboxOverlay: 'bell', debtsOverlay: 'coins', pastOverlay: 'archive', settingsOverlay: 'gear', calendarOverlay: 'calendar', meterOverlay: 'gauge', autoOverlay: 'refresh', inviteOverlay: 'users', aboutOverlay: 'info', adminOverlay: 'shield', manageUsersOverlay: 'users', trashOverlay: 'trash', restoreOverlay: 'restore' };
+    document.addEventListener('DOMContentLoaded', () => Object.keys(SHEET_ICONS).forEach(id => {
+        const h = document.querySelector(`#${id} .sheet-head`); if (!h || h.querySelector('.sh-ic') || !(h.firstElementChild && h.firstElementChild.tagName === 'H2')) return;
+        h.insertAdjacentHTML('afterbegin', `<span class="sh-ic" aria-hidden="true">${ico(SHEET_ICONS[id])}</span>`);
+    }));
+    // (7.75) Segmented switches (Month / Year, meter tabs...): the white highlight slides to the option tapped. The switch is
+    // often drawn again by the tap, so the slide is a stand-in pill from where the old option was to the new one.
+    document.addEventListener('click', (e) => {
+        const b = e.target.closest && e.target.closest('.seg > button'); if (!b || b.classList.contains('active') || revealMotionOff()) return;
+        const seg = b.parentElement, old = seg.querySelector(':scope > button.active'); if (!old) return;
+        const host = seg.closest('[id]'), idx = host ? [...host.querySelectorAll('.seg')].indexOf(seg) : -1, sr = seg.getBoundingClientRect(), or = old.getBoundingClientRect();
+        const from = { x: or.left - sr.left, w: or.width };
+        requestAnimationFrame(() => {
+            const h2 = host && host.id ? document.getElementById(host.id) : null, s2 = h2 ? h2.querySelectorAll('.seg')[idx] : null, a = s2 && s2.querySelector(':scope > button.active');
+            if (!a || !s2.isConnected) return; const r2 = s2.getBoundingClientRect(), ar = a.getBoundingClientRect(), cs = getComputedStyle(a);
+            if (Math.abs(ar.left - r2.left - from.x) < 2) return;
+            const g = document.createElement('i'); g.className = 'seg-ghost';
+            g.style.cssText = `left:${ar.left - r2.left}px; top:${ar.top - r2.top}px; width:${ar.width}px; height:${ar.height}px; border-radius:${cs.borderRadius}; background:${cs.backgroundColor}; box-shadow:${cs.boxShadow};`;
+            s2.classList.add('seg-sliding'); s2.appendChild(g);
+            const dx = from.x - (ar.left - r2.left), sc = from.w / ar.width;
+            const anim = g.animate([{ transform: `translateX(${dx}px) scaleX(${sc})` }, { transform: 'none' }], { duration: 340, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
+            const done = () => { g.remove(); s2.classList.remove('seg-sliding'); }; anim.onfinish = done; anim.oncancel = done;
+        });
+    }, true); // (before the button's own onclick draws the switch again)
     function toastHaptic(msg) {
         const t = String(msg || '').replace(/<[^>]*>/g, '').toUpperCase(); if (!t || t === 'SYNCING...') return;
-        if (/FAIL|COULDN'T|COULD NOT|ERROR|REFUSED|WRONG|INVALID|TOO LARGE|NOT SAVED/.test(t)) haptic('error');
-        else if (/OFFLINE|FULL|ALREADY|PICK |ENTER |TYPE |WRITE |ONLY |NOT IN|HASN'T|LIMIT|TRY AGAIN|NO VALID/.test(t)) haptic('warn');
-        else if (/SAVED|SENT|SETTLED|RESTORED|DOWNLOADED|EXPORTED|MARKED|ADDED|REMINDED|DONE|LOADED| ON$|COPIED/.test(t)) haptic('success');
+        if (/FAIL|COULDN'T|COULD NOT|ERROR|REFUSED|WRONG|INVALID|TOO LARGE|NOT SAVED/.test(t)) { haptic('error'); return 'err'; }
+        else if (/OFFLINE|FULL|ALREADY|PICK |ENTER |TYPE |WRITE |ONLY |NOT IN|HASN'T|LIMIT|TRY AGAIN|NO VALID/.test(t)) { haptic('warn'); return 'warn'; }
+        else if (/SAVED|SENT|SETTLED|RESTORED|DOWNLOADED|EXPORTED|MARKED|ADDED|REMINDED|DONE|LOADED| ON$|COPIED/.test(t)) { haptic('success'); return 'ok'; }
+        return '';
     }
     
     /** (7.66) A big amount with its pence smaller: "£124" + small ".50" (the text stays "£124.50") */
@@ -5607,7 +5686,7 @@
         const body = document.getElementById('meterBody'); if (!body) return;
         if (!localDbLoaded) { body.dataset.skel = '1'; body.innerHTML = skelCards(3); return; } delete body.dataset.skel;
         const k = METER_KINDS[meterKind], list = meterList(meterKind), use = meterUse(list), price = meterRateOf(meterKind), money = viewMoney();
-        let h = `<div class="seg" role="tablist">${Object.keys(METER_KINDS).map(id => `<button class="interactive-btn${id === meterKind ? ' active' : ''}" role="tab" aria-selected="${id === meterKind}" onclick="meterTab('${id}')">${METER_KINDS[id].name}</button>`).join('')}</div>`;
+        let h = `<div class="seg" role="tablist">${Object.keys(METER_KINDS).map(id => `<button class="interactive-btn${id === meterKind ? ' active' : ''}" role="tab" aria-selected="${id === meterKind}" onclick="meterTab('${id}')"><span class="mk-emo" aria-hidden="true">${({ electric: '⚡', gas: '🔥', water: '💧' })[id] || ''}</span>${METER_KINDS[id].name}</button>`).join('')}</div>`;
         const last = list[list.length - 1];
         if (!last) h += emptyState('gauge', `No ${k.name.toLowerCase()} readings yet. Add the number on the meter today, then again in a week or a month to see how much the flat uses.`);
         else {
@@ -5856,13 +5935,17 @@
     function renderAuto() {
         const box = document.getElementById('autoList'); if (!box) return; const { fmt } = viewMoney();
         const list = autoRules().slice().sort((a, b) => (autoOcc(a, a.k || 0) || 0) - (autoOcc(b, b.k || 0) || 0));
-        box.innerHTML = list.length ? '<div class="stack">' + list.map(r => {
+        // (7.75) grouped by how often, each group a title over its cards
+        const GROUPS = [['Every day', ['daily']], ['Weekly', ['weekly', 'fortnightly']], ['Monthly', ['monthly']], ['Yearly', ['yearly']], ['Once', ['once']]];
+        const card = (r) => {
             const next = autoOcc(r, r.k || 0), done = !isFinite(next), cats = exCats({ desc: r.text, cats: r.cats });
             const state = r.paused ? 'Paused' : done ? 'Done' : `Next: ${new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(next))}, ${autoTime(next)}`;
             return `<div class="card auto-rule${r.paused || done ? ' paused' : ''}"><div class="ar-top">${avatarHTML(r.by, 'sm')}<div class="ar-main"><div class="card-title">${escapeHTML(r.by)} pays</div><div class="card-meta u-m0"><span aria-hidden="true">${escapeHTML(cats.map(c => c.emo).join(''))}</span> ${escapeHTML(formatDescText(r.text, r.sym) || '')}${r.involved && r.involved.length ? ' · split: ' + escapeHTML(r.involved.join(', ')) : ''}</div></div><div class="ar-amt">${escapeHTML(fmt(r.amount))}</div></div>
                 <div class="ar-when">${ico('refresh')}${escapeHTML(autoWhenText(r) + autoUntilText(r))} · ${escapeHTML(state)}</div>
                 ${autoCanEdit(r) ? `<div class="card-actions">${r.freq === 'once' ? '' : `<label class="btn-pill interactive-btn auto-until" onclick="try { this.querySelector('input').showPicker(); } catch (e) {}">${r.until ? 'Change end date' : 'Set an end date'}<input type="date" min="${isoDay(Date.now())}" value="${escapeHTML(r.until || '')}" aria-label="Last day it's added" onchange="autoUntilSet(${jsArg(r.id)}, this.value)"></label>`}${done ? '' : `<button class="btn-pill interactive-btn" onclick="triggerHaptic(); autoPause(${jsArg(r.id)})">${r.paused ? 'Resume' : 'Pause'}</button>`}<button class="btn-pill danger interactive-btn" onclick="triggerHaptic(); autoDelete(${jsArg(r.id)})">Delete</button></div>` : ''}</div>`;
-        }).join('') + '</div>' : `<div class="card-meta" style="margin:0 2px 6px;">None yet. Tap <b>New</b> to set one up.</div>`;
+        };
+        const known = GROUPS.flatMap(g => g[1]), groups = GROUPS.map(([t, fs]) => [t, list.filter(r => fs.includes(r.freq))]); groups[2][1].push(...list.filter(r => !known.includes(r.freq)));
+        box.innerHTML = list.length ? groups.filter(g => g[1].length).map(([t, rs]) => `<div class="group-label">${t}</div><div class="stack">${rs.map(card).join('')}</div>`).join('') : emptyState('refresh', 'None yet. Tap <b>New</b> to set one up.');
     }
     // ---- Invite a housemate: a QR code of the website (drawn once, it never changes) + the link to share. The PIN is never in it ----
     const SITE_URL = 'https://srktk.github.io/Kor_kharcha/';
@@ -6336,6 +6419,8 @@
         const desc = (ex.desc || '').replace(/\s+/g, ' ').trim();
         return `${viewMoney().fmt(ex.amount)}${desc ? ' · ' + escapeHTML(desc.length > 40 ? desc.slice(0, 40) + '…' : desc) : ''}`;
     }
+    /** (7.75) The people an expense is split between, as photo + name chips */
+    function splitChips(ex) { const ppl = splitIsCustom(ex) && (ex.involved || []).length ? ex.involved : houseUsers(); return ppl.length ? `<span class="cat-who split-chips">${ppl.map(u => `<span class="cat-who-pill" translate="no">${avatarHTML(u, 'xs')}${escapeHTML(u)}</span>`).join('')}</span>` : ''; }
     function splitLabel(involved, ex) { return (involved && involved.length > 0 && splitIsCustom(ex || { involved })) ? involved.join(', ') : 'Everyone active'; }
     /** A split someone picked (not "everyone"): it leaves out at least one housemate, or it was fixed when someone left the house.
         (It used to compare counts: removing a housemate could then turn an old 3-of-4 split into "everyone".) */
@@ -6485,8 +6570,9 @@
     function pickInsightsCycle(i) { insightsCycle = i; renderInsights(); }
     let insightsMode = 'month', insightsYear = null;
     function setInsightsMode(m) { triggerHaptic(); const from = insightsMode; insightsMode = m; renderInsights(); const body = document.getElementById('insightsBody'); body.scrollTop = 0; if (from !== m) slideIn(body, m === 'year' ? 1 : -1); }
-    function pickInsightsYear(y) { triggerHaptic(); insightsYear = y; renderInsights(); }
+    function pickInsightsYear(y) { triggerHaptic(); insightsYear = y; insightsMonth = null; renderInsights(); }
     /** Calendar-year view: every expense (cycles + hashtag bills) dated in that year */
+    let insightsMonth = null; // (7.75) the month picked in the Year chart
     function yearInsightsHtml() {
         const { fmt } = viewMoney(); const h = (t) => `<div class="group-label">${t}</div>`;
         const when = (ex) => { const p = (ex.date || '').split('/'); if (p.length === 3) { const d = new Date(+p[2], +p[1] - 1, +p[0]); if (!isNaN(d)) return d.getTime(); } return ex.timestamp || 0; };
@@ -6504,10 +6590,13 @@
         let html = years.length > 1 ? `<div class="seg" role="tablist" aria-label="Year">${years.map(y => `<button class="interactive-btn${y === insightsYear ? ' active' : ''}" onclick="pickInsightsYear(${y})">${y}</button>`).join('')}</div>` : '';
         html += `<div class="tiles"><div class="tile"><div class="k">House total ${insightsYear}</div><div class="v">${fmt(total)}</div></div><div class="tile"><div class="k">Average month</div><div class="v">${fmt(total / used)}</div></div></div>`;
         if (currentUser) { const mp = paid[currentUser] || 0, ms = share[currentUser] || 0; html += `<div class="tiles u-mt8"><div class="tile"><div class="k">You paid</div><div class="v">${fmt(mp)}</div></div><div class="tile"><div class="k">Your fair share</div><div class="v">${fmt(ms)}</div></div></div><div class="card-meta" style="margin:8px 4px 0;">${Math.abs(mp - ms) < 1 ? 'You paid almost exactly your share.' : mp > ms ? `You paid ${fmt(mp - ms)} more than your share.` : `You paid ${fmt(ms - mp)} less than your share.`} Includes hashtag bills.</div>`; }
-        html += h('Spending per month') + `<div class="month-chart">${months.map((m, i) => `<i title="${fmt(m)}" class="${insightsYear === now.getFullYear() && i === now.getMonth() ? 'now' : ''}" style="height:${Math.max(m > 0 ? 4 : 1, m / mmax * 100).toFixed(1)}%;"></i>`).join('')}</div><div class="month-labels">${months.map((m, i) => `<span>${new Date(2000, i, 1).toLocaleString('default', { month: 'narrow' })}</span>`).join('')}</div>`;
+        // (7.75) the amount over each bar; tap a bar for its month
+        if (insightsMonth == null || !(months[insightsMonth] > 0)) { const cur = insightsYear === now.getFullYear() ? now.getMonth() : 11; insightsMonth = months.slice(0, cur + 1).reduce((b, m, i) => (m > 0 ? i : b), cur); }
+        const { sym } = viewMoney(), short = (m) => m >= 10000 ? sym + Math.round(m / 1000) + 'k' : m >= 1000 ? sym + (m / 1000).toFixed(1) + 'k' : sym + Math.round(m);
+        html += h('Spending per month') + `<div class="mc-pick" translate="no">${escapeHTML(new Date(insightsYear, insightsMonth, 1).toLocaleString('default', { month: 'long' }))} · <b>${fmt(months[insightsMonth])}</b></div><div class="month-chart mc2">${months.map((m, i) => `<button type="button" translate="no" class="mc-col interactive-btn${i === insightsMonth ? ' sel' : ''}" aria-label="${escapeHTML(new Date(2000, i, 1).toLocaleString('default', { month: 'long' }))}: ${fmt(m)}" onclick="triggerHaptic(); insightsMonth = ${i}; renderInsights()"><span class="mc-amt">${m > 0 ? escapeHTML(short(m)) : ''}</span><i style="height:calc((100% - 15px) * ${Math.max(m > 0 ? 0.04 : 0.01, m / mmax).toFixed(3)});"></i></button>`).join('')}</div><div class="month-labels">${months.map((m, i) => `<span>${new Date(2000, i, 1).toLocaleString('default', { month: 'narrow' })}</span>`).join('')}</div>`;
         const people = Object.keys({ ...paid, ...share }).filter(u => (paid[u] || 0) > 0 || (share[u] || 0) > 0).sort((a, b) => (paid[b] || 0) - (paid[a] || 0));
         const pmax = Math.max(...people.map(u => Math.max(paid[u] || 0, share[u] || 0)), 0.01);
-        if (people.length) html += h('Who paid what') + `<div class="stack"><div class="card stack" style="gap:12px;"><div class="legend"><span><i style="background:var(--accent);"></i>Paid</span><span><i style="background:var(--text-muted); opacity:0.45;"></i>Their share</span></div>` + people.map(u => `<div><div class="card-row" style="font-size:0.82rem; margin-bottom:5px;"><span style="display:flex; align-items:center; gap:8px; font-weight:600;">${avatarHTML(u, 'sm')}${escapeHTML(u)}</span><span class="u-muted">paid <b style="color:var(--text-main);">${fmt(paid[u] || 0)}</b> · share ${fmt(share[u] || 0)}</span></div><div class="bar"><i style="width:${((paid[u] || 0) / pmax * 100).toFixed(1)}%;"></i></div><div class="bar thin"><i style="width:${((share[u] || 0) / pmax * 100).toFixed(1)}%;"></i></div></div>`).join('') + '</div>' + categoryBarsHtml(yr.map(r => r.ex), { rows: true }) + '</div>'; // (7.72) the title, the people card joined to it, then a card per category
+        if (people.length) html += h('Who paid what') + `<div class="stack"><div class="card stack" style="gap:12px;"><div class="legend"><span><i style="background:var(--accent);"></i>Paid</span><span><i style="background:var(--text-muted); opacity:0.45;"></i>Their share</span></div>` + people.map(u => `<div><div class="card-row" style="font-size:0.82rem; margin-bottom:5px;"><span style="font-weight:600;">${escapeHTML(u)}</span><span class="u-muted">paid <b style="color:var(--text-main);">${fmt(paid[u] || 0)}</b> · share ${fmt(share[u] || 0)}</span></div><div class="bar has-av"><i style="width:${((paid[u] || 0) / pmax * 100).toFixed(1)}%;"></i><span class="bar-av" style="left:${((paid[u] || 0) / pmax * 100).toFixed(1)}%;">${avatarHTML(u, 'sm')}</span></div><div class="bar thin"><i style="width:${((share[u] || 0) / pmax * 100).toFixed(1)}%;"></i></div></div>`).join('') + '</div>' + categoryBarsHtml(yr.map(r => r.ex), { ring: true }) + '</div>'; // (7.72) the title, the people card joined to it, then a card per category
         const top = yr.map(r => r.ex).sort((a, b) => b.amount - a.amount).slice(0, 5);
         if (top.length) html += h('Biggest expenses') + '<div class="card ins-list">' + top.map(ex => `<div class="health-row"><span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><b>${escapeHTML(ex.name)}</b> · ${formatDescDisplay(ex.desc, ex.originalSym || viewMoney().sym)}</span><span class="hv">${fmt(ex.amount)}</span></div>`).join('') + '</div>';
         return html;
@@ -6814,6 +6903,7 @@
         const { fmt } = viewMoney(), c = catById(best), name = c ? c.name : 'Other';
         return `<div class="card cat-change"><span class="cat-badge" aria-hidden="true">${escapeHTML(c ? c.emo : '•')}</span><div><b><span>${escapeHTML(name)}</span> <span>${escapeHTML(fmt(Math.abs(bestD)))} ${bestD > 0 ? 'more' : 'less'}</span></b><div class="card-meta u-m0">${insightsMode === 'month' ? (bestD > 0 ? 'Biggest rise from the month before' : 'Biggest drop from the month before') : (bestD > 0 ? 'Biggest rise from the cycle before' : 'Biggest drop from the cycle before')}</div></div></div>`;
     }
+    const CAT_RING = ['var(--accent)', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4', '#ec4899', '#84cc16', '#f97316'];
     function categoryBarsHtml(exps, opts = {}) {
         const { fmt } = viewMoney(); const sums = {}; let total = 0;
         exps.forEach(ex => { const cs = exCats(ex), a = Number(ex.amount) || 0; cs.forEach(c => { const k = c.group || c.id; sums[k] = (sums[k] || 0) + a / cs.length; }); total += a; }); // a mixed expense is shared between its categories
@@ -6822,6 +6912,14 @@
         const max = Math.max(...rows.map(k => sums[k]), 0.01);
         // One card: a row per category - icon, name with a slim bar under it, amount and share on the right
         const click = opts.click !== false; if (catLists.length > 40) catLists = []; const listId = catLists.push(exps) - 1;
+        if (opts.ring) { // (7.75) Insights: a ring of the shares, the categories beside it as pills (tap one for its expenses)
+            let at = 0; const col = (i, k) => k === 'other' ? 'var(--text-muted)' : CAT_RING[i % CAT_RING.length];
+            const seg = rows.map((k, i) => { const p = sums[k] / total * 100, s = `${col(i, k)} ${at.toFixed(2)}% ${(at + p).toFixed(2)}%`; at += p; return s; }).join(', ');
+            return `<div class="card cat-ring"><div class="cr-ring" style="background:conic-gradient(${seg});" role="img" aria-label="Share by category"><span>${escapeHTML(fmt(total))}</span></div><div class="cr-pills">` + rows.map((k, i) => {
+                const c = catById(k), name = c ? c.name : 'Other';
+                return `<button type="button" class="cr-pill interactive-btn" aria-label="${escapeHTML(name)} expenses" onclick="triggerHaptic(); showCategoryExpenses(${listId}, ${jsArg(k)})"><i style="background:${col(i, k)}"></i><span aria-hidden="true">${escapeHTML(c ? c.emo : '•')}</span><span class="cr-name">${escapeHTML(name)}</span><b>${Math.round(sums[k] / total * 100)}%</b>${ico('chev')}</button>`;
+            }).join('') + '</div></div>';
+        }
         return (opts.rows ? '' : `${opts.title ? `<div class="group-label">${opts.title}</div>` : ''}<div class="cat-card">`) + rows.map(k => {
             const c = catById(k); const name = c ? c.name : 'Other', emo = escapeHTML(c ? c.emo : '•');
             return `<div class="cat-row${click ? ' interactive-btn' : ''}"${click ? ` role="button" aria-label="${escapeHTML(name)} expenses" onclick="triggerHaptic(); showCategoryExpenses(${listId}, ${jsArg(k)})"` : ''}><span class="cat-badge" aria-hidden="true">${emo}</span><div class="cat-mid"><div class="cat-name">${escapeHTML(name)}</div><div class="cat-bar"><i style="width:${Math.max(3, sums[k] / max * 100).toFixed(1)}%;"></i></div></div><div class="cat-amt"><b>${escapeHTML(fmt(sums[k]))}</b><span>${Math.round(sums[k] / total * 100)}%</span></div></div>`;
@@ -6882,9 +6980,9 @@
         if (!people.length) html += emptyState('chart', 'No expenses in this cycle yet.');
         else {
             html += `<div class="stack"><div class="card stack" style="gap:12px;"><div class="legend"><span><i style="background:var(--accent);"></i>Paid</span><span><i style="background:var(--text-muted); opacity:0.45;"></i>Their share</span></div>`; // (7.72) the cycle's title, the people card joined to it, then a card per category
-            html += people.map(u => `<div><div class="card-row" style="font-size:0.82rem; margin-bottom:5px;"><span style="display:flex; align-items:center; gap:8px; font-weight:600;">${avatarHTML(u, 'sm')}${escapeHTML(u)}</span><span class="u-muted">paid <b style="color:var(--text-main);">${fmt(paid[u])}</b> · share ${fmt(share[u])}</span></div>
-                <div class="bar"><i style="width:${(paid[u] / pmax * 100).toFixed(1)}%;"></i></div><div class="bar thin"><i style="width:${(share[u] / pmax * 100).toFixed(1)}%;"></i></div></div>`).join('') + '</div>';
-            html += categoryBarsHtml(c.expenses, { rows: true });
+            html += people.map(u => `<div><div class="card-row" style="font-size:0.82rem; margin-bottom:5px;"><span style="font-weight:600;">${escapeHTML(u)}</span><span class="u-muted">paid <b style="color:var(--text-main);">${fmt(paid[u])}</b> · share ${fmt(share[u])}</span></div>
+                <div class="bar has-av"><i style="width:${(paid[u] / pmax * 100).toFixed(1)}%;"></i><span class="bar-av" style="left:${(paid[u] / pmax * 100).toFixed(1)}%;">${avatarHTML(u, 'sm')}</span></div><div class="bar thin"><i style="width:${(share[u] / pmax * 100).toFixed(1)}%;"></i></div></div>`).join('') + '</div>';
+            html += categoryBarsHtml(c.expenses, { ring: true });
             html += catChangeHTML(c.expenses, (cycles[insightsCycle + 1] || {}).expenses) + '</div>'; // (7.63)
             const top = c.expenses.slice().sort((a, b) => b.amount - a.amount).slice(0, 5);
             html += h('Biggest expenses') + '<div class="card ins-list">' + top.map(ex => `<div class="health-row"><span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><b>${escapeHTML(ex.name)}</b> · ${formatDescDisplay(ex.desc, ex.originalSym || viewMoney().sym)}</span><span class="hv">${fmt(ex.amount)}</span></div>`).join('') + '</div>';
@@ -8311,8 +8409,8 @@
     })();
     function showToast(msg, duration = 0) {
         if(document.activeElement && document.activeElement.tagName === 'TEXTAREA') document.activeElement.blur(); 
-        const loader = document.getElementById('loading'); msg = toastCase(msg); loader.innerHTML = msg; loader.style.display = 'block'; clearTimeout(toastTimeout); toastHaptic(msg);
-        if (duration > 0) toastTimeout = setTimeout(() => { loader.style.display = 'none'; loader.innerHTML = "Syncing..."; }, duration);
+        const loader = document.getElementById('loading'); msg = toastCase(msg); loader.innerHTML = msg; loader.style.display = 'block'; clearTimeout(toastTimeout); const kind = toastHaptic(msg); loader._kmsg = loader.innerHTML; if (kind) loader.dataset.kind = kind; else delete loader.dataset.kind; // (7.75) ✓ / ! icon
+        if (duration > 0) toastTimeout = setTimeout(() => { loader.style.display = 'none'; loader.innerHTML = "Syncing..."; delete loader.dataset.kind; }, duration);
     }
 
     function setNeedsSync(val) {
@@ -8546,7 +8644,7 @@
         const receiptArg = typeof ex.receipt === 'string' ? jsArg(ex.receipt) : jsArg(JSON.stringify(ex.receipt));
         let html = `<div class="ex-hero">${avatarHTML(ex.name, 'lg')}<div class="ex-amt">${penceHTML(amt)}</div><div class="ex-desc">${formatDescDisplay(ex.desc, exSym) || escapeHTML(ex.name)}</div><div class="card-meta u-m0">Paid by <b>${escapeHTML(ex.name)}</b> · ${formatNiceDate(ex.date || db.startDate)}${when ? ' · ' + when : ''}</div></div>`;
         html += `<div class="group">`;
-        html += `<div class="row-item u-cd"><span class="ri-icon" data-ic="users">${ico('users')}</span><span class="ri-label">Split<span class="ri-sub">${escapeHTML(splitLabel(ex.involved, ex))}</span></span></div>`;
+        html += `<div class="row-item u-cd"><span class="ri-icon" data-ic="users">${ico('users')}</span><span class="ri-label">Split<span class="ri-subs">${splitIsCustom(ex) && (ex.involved || []).length ? '' : '<span class="ri-sub">Everyone active</span>'}${splitChips(ex)}</span></span></div>`; // (7.75) photo + name chips
         if (receipts) html += `<div class="row-item interactive-btn" role="button" aria-label="View Receipt" onclick="triggerHaptic(); viewImg(${receiptArg})"><span class="ri-icon">${ico('image')}</span><span class="ri-label">Receipt${receipts > 1 ? 's' : ''}<span class="ri-sub">${receipts} photo${receipts > 1 ? 's' : ''}</span></span><span class="ic">${ico('chev')}</span></div>`;
         if (ex.edited) html += `<div class="row-item interactive-btn" role="button" onclick="triggerHaptic(); showEditHistory(${jsArg(ex.id)})"><span class="ri-icon">${ico('clock')}</span><span class="ri-label">Edited<span class="ri-sub">${Array.isArray(ex.history) && ex.history.length ? 'See earlier versions' : 'No earlier versions saved'}</span></span><span class="ic">${ico('chev')}</span></div>`;
         html += `</div><div class="ex-actions"><button class="btn-pill interactive-btn" aria-label="Share Expense" onclick="triggerHaptic(); copyExpense(${jsArg(ex.id)})">${ico('share')}Share</button>`;
@@ -8707,7 +8805,7 @@
             html += `<div class="group-label" style="margin-top:12px; display:flex; align-items:center; justify-content:space-between;">Owed to you${owed.length > 1 ? `<button class="btn-pill interactive-btn" style="text-transform:none; letter-spacing:0;" onclick="triggerHaptic(); remindEveryone()">Remind everyone</button>` : ''}</div><div class="stack">${owed.map(card).join('')}</div>`;
         }
         // The whole house: the fewest payments that would clear every debt, in every cycle
-        if (plan.length) html += `<div class="group-label" style="margin-top:16px;">Whole house · ${plan.length} payment${plan.length === 1 ? '' : 's'} clear everything</div><div class="card house-plan">${plan.map(t => `<div class="hp-row${t.from === currentUser || t.to === currentUser ? ' me' : ''}">${avatarHTML(t.from, 'xs')}<b>${escapeHTML(t.from)}</b><span class="pay-arrow${t.from === currentUser ? ' owe' : t.to === currentUser ? ' owed' : ''}">${ico('arrow')}</span>${avatarHTML(t.to, 'xs')}<b>${escapeHTML(t.to)}</b><span class="hp-amt">${fmt(t.amt)}</span></div>`).join('')}</div>`;
+        if (plan.length) html += `<div class="group-label" style="margin-top:16px;">Whole house</div><div class="card house-plan"><div class="card-meta hp-note">${plan.length} payment${plan.length === 1 ? '' : 's'} clear everything</div>${plan.map(t => `<div class="hp-row${t.from === currentUser || t.to === currentUser ? ' me' : ''}">${avatarHTML(t.from, 'xs')}<b>${escapeHTML(t.from)}</b><span class="pay-arrow${t.from === currentUser ? ' owe' : t.to === currentUser ? ' owed' : ''}">${ico('arrow')}</span>${avatarHTML(t.to, 'xs')}<b>${escapeHTML(t.to)}</b><span class="hp-amt">${fmt(t.amt)}</span></div>`).join('')}</div>`;
         if (names.length) html += `<div class="card-meta u-tc u-mt12">"Settled" marks every payment between the two of you as paid, in every cycle. To mark just one, use Settlements or Past cycles.</div>`;
         html += iouSectionHTML();
         el.innerHTML = html; countUps(el);
@@ -10818,8 +10916,10 @@
     /** (7.70) Something that scrolls sideways itself (a row of cycles, cards, pills). overflow-x: auto makes overflow-y auto too,
         so "scrolls up and down" is judged by its height, not by its style */
     function hScrolls(n) {
-        if (!(n.scrollWidth > n.clientWidth + 2)) return false; const cs = getComputedStyle(n);
-        return /auto|scroll/.test(cs.overflowX) && (!/auto|scroll/.test(cs.overflowY) || n.scrollHeight <= n.clientHeight + 2);
+        if (!(n.scrollWidth > n.clientWidth + 2)) return false; const cs = getComputedStyle(n); if (!/auto|scroll/.test(cs.overflowX)) return false;
+        if (!/auto|scroll/.test(cs.overflowY)) return true;
+        if (n.matches('.sheet-body, .login-card, .sheet-overlay')) return false; // (7.75) a page (wider for a moment while its content slides in) is not a sideways row
+        return n.scrollHeight <= n.clientHeight + 2 && n.scrollWidth > n.clientWidth + 16; // (7.75) a page sticking out a few px is not a sideways row
     }
     function swipeViews(el, go) {
         if (!el) return; let x0 = 0, y0 = 0, t0 = 0, ok = false;
