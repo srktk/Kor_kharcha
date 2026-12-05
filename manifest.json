@@ -91,5 +91,32 @@
         }
       ]
     }
-  }
+  },
+  "display_override": [
+    "window-controls-overlay",
+    "standalone"
+  ],
+  "launch_handler": {
+    "client_mode": [
+      "navigate-existing",
+      "auto"
+    ]
+  },
+  "description": "Split house bills, shopping and notes with your housemates.",
+  "screenshots": [
+    {
+      "src": "screens/narrow.png",
+      "sizes": "824x1784",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Home: this cycle's bills"
+    },
+    {
+      "src": "screens/wide.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Home on a computer"
+    }
+  ]
 }

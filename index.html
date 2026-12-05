@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.82.0">
+    <meta name="app-version" content="7.83.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -1196,6 +1196,13 @@
         .fade-end.scrolled, .login-card.sheet.tall .sheet-body.scrolled { border-top-color: var(--border); }
         .fade-end:not(.at-end), .login-card.sheet.tall .sheet-body:not(.at-end) { border-bottom-color: var(--border); }
         #topNav { box-shadow: 0 1px 0 transparent; transition: box-shadow 0.2s; }
+        /* (7.83) Installed on a computer with the title bar hidden: the top bar sits in the title bar's place, clear of the
+           window buttons, and drags the window (its buttons still click) */
+        @media (display-mode: window-controls-overlay) {
+            #topNav { padding-left: calc(env(titlebar-area-x, 0px) + 16px); padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 16px); min-height: env(titlebar-area-height, 0px); -webkit-app-region: drag; app-region: drag; }
+            #topNav button, #topNav a, #topNav input, #topNav [onclick] { -webkit-app-region: no-drag; app-region: no-drag; }
+        }
+        .mo-owed { display: block; margin-top: 8px; }
         #topNav.scrolled { box-shadow: 0 1px 0 var(--border); }
         /* ---- Press-down: tappable cards and rows sink a little under the finger ---- */
         .row-item.interactive-btn, .card.tappable, .past-link, .choice, .ex-row { transition: transform 0.25s cubic-bezier(0.32, 0.72, 0, 1), background-color 0.15s; }
@@ -2775,6 +2782,7 @@
         <div class="seg" role="tablist">
             <button id="restoreTabBackups" class="interactive-btn" onclick="triggerHaptic(); renderRestoreList('backup')">Daily</button>
             <button id="restoreTabVersions" class="interactive-btn" onclick="triggerHaptic(); renderRestoreList('version')">Recent saves</button>
+            <button id="restoreTabTime" class="interactive-btn" onclick="triggerHaptic(); renderRestoreList('time')">Any time</button>
         </div>
         <div id="restoreList" class="stack" style="max-height:55dvh; overflow-y:auto;"></div>
     </div>
@@ -3118,6 +3126,7 @@
         receipt: '<path d="M5 3v18l2.5-1.5L10 21l2-1.5 2 1.5 2.5-1.5L19 21V3l-2.5 1.5L14 3l-2 1.5L10 3 7.5 4.5z"/><path d="M9 9h6M9 13h6"/>',
         lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', unlock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>',
         shield: '<path d="M12 3 4 6v6c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+        key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>',
         flask: '<path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7.5 15h9"/>',
         info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8h.01"/>',
         smile: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>',
@@ -3146,7 +3155,7 @@
     }, true);
     function emptyState(icon, text, kind) { return `<div class="empty"><span class="empty-art${kind ? ' ea-' + kind : ''}" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.82.0";
+    const APP_VERSION = "7.83.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -3426,7 +3435,7 @@
     }
     const ACCT_ERR = { 'bad_code': "That code isn't right. Check the time on your phone is set to automatic", 'wait': "Too many wrong codes. Wait 15 minutes", 'no_setup': "Start again: tap Turn on", 'not_on': "Two-step sign-in is off", 'auth/invalid-credential': "Wrong email or password", 'auth/wrong-password': "Wrong email or password", 'auth/user-not-found': "Wrong email or password", 'auth/invalid-login-credentials': "Wrong email or password",
         'auth/email-already-in-use': "That email already has an account. Tap Sign in", 'auth/weak-password': "Use at least 6 characters for the password", 'auth/invalid-email': "Check the email address",
-        'auth/missing-password': "Type a password", 'auth/too-many-requests': "Too many tries. Wait a few minutes", 'auth/network-request-failed': "No internet connection", 'auth/popup-blocked': "Allow pop-ups for this site, then try again",
+        'auth/missing-password': "Type a password", unknown_passkey: "That passkey isn't linked to an account here. Sign in with your password, then add it in Security", bad_passkey: "The passkey didn't work. Try again", too_many_passkeys: "5 passkeys at most. Remove one first", bad_origin: "Passkeys work on the website only", 'auth/too-many-requests': "Too many tries. Wait a few minutes", 'auth/network-request-failed': "No internet connection", 'auth/popup-blocked': "Allow pop-ups for this site, then try again",
         'auth/popup-closed-by-user': '', 'auth/cancelled-popup-request': '', cancelled: '', not_approved: "Your email isn't approved yet. Ask the person who gave you the app", too_many_flats: "You already have 3 flats",
         busy: "Too many new flats today. Try again tomorrow", bad_name: "Give the flat a name", bad_admin: "Type your name", bad_password: "Flat password: 6 to 40 characters", too_many_people: "15 people at most",
         signed_out: "Sign in again", not_owner: "Only the flat's owner can do that", too_many_approvals: "You can approve 5 friends at most", not_flat_owner: "Start a flat first", bad_email: "Check the email address", not_yours: "Someone else approved that email",
@@ -3506,7 +3515,7 @@
                     <button type="button" class="link-btn interactive-btn" style="align-self:center; margin-top:4px;" onclick="triggerHaptic(); acctForgot()">Forgot password?</button>
                 </form>
                 <div class="acct-or">or</div>
-                <button class="btn-glowing interactive-btn u-w100" onclick="triggerHaptic(); acctGoogle()">Continue with Google</button>`;
+                <button class="btn-glowing interactive-btn u-w100" onclick="triggerHaptic(); acctGoogle()">Continue with Google</button>${pkOk() ? `<button class="btn-glowing interactive-btn u-w100 u-mt8" onclick="triggerHaptic(); acctPasskeySignIn()">Sign in with a passkey</button>` : ''}`;
             pwEyes(b); return;
         }
         const email = escapeHTML(user.email || '');
@@ -3519,7 +3528,7 @@
         let info; try { info = await acctApi('/account/me'); } catch (e) {
             if (seq !== acctSeq) return;
             if (e && e.message === 'need_code') { // (7.61) two-step sign-in: this phone types a code once
-                b.innerHTML = out + `<p class="acct-lead">Two-step sign-in is on. Type the 6-digit code from your code app.</p><form class="acct-form" onsubmit="event.preventDefault(); acctCode();"><input id="acCode" class="chat-note" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="6-digit code"><button type="submit" class="btn-glowing primary interactive-btn">Continue</button></form>${spareLinkHTML('acCode')}`;
+                b.innerHTML = out + `<p class="acct-lead">Two-step sign-in is on. Type the 6-digit code from your code app.</p><form class="acct-form" onsubmit="event.preventDefault(); acctCode();"><input id="acCode" class="chat-note" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="6-digit code"><button type="submit" class="btn-glowing primary interactive-btn">Continue</button></form>${spareLinkHTML('acCode')}${pkOk() ? `<button type="button" class="link-btn interactive-btn" style="align-self:center; margin-top:6px;" onclick="triggerHaptic(); acctPasskeySignIn()">Use a passkey instead</button>` : ''}`;
                 fillIcons(b); const i = document.getElementById('acCode'); if (i) i.focus(); return;
             }
             b.innerHTML = out; fillIcons(b); acctSay(acctErr(e), true); return;
@@ -3555,16 +3564,58 @@
     // (7.61) Security on Your account: two-step sign-in and the phones signed in to it
     async function acctSecLoad() {
         const box = document.getElementById('acctSec'); if (!box) return;
-        let r; try { r = await acctApi('/account/security'); } catch (e) { box.innerHTML = failState(acctErr(e) || "Couldn't load", 'acctSecLoad()'); return; }
+        let r, pks = null; try { [r, pks] = await Promise.all([acctApi('/account/security'), pkOk() ? acctApi('/account/passkeys').catch(() => null) : null]); } catch (e) { box.innerHTML = failState(acctErr(e) || "Couldn't load", 'acctSecLoad()'); return; }
         if (!document.body.contains(box)) return;
         const phones = (Array.isArray(r.phones) ? r.phones : []).filter(p => p && typeof p.id === 'string');
         box.innerHTML = `<div class="row-item u-cd"><span class="ri-icon" data-ic="shield"></span><span class="ri-label">Two-step sign-in<span class="ri-sub">${r.twoStep ? 'On: a new phone also needs a code from your code app' : 'Off: your password is enough'}</span></span>`
                 + `<button class="btn-pill interactive-btn" onclick="triggerHaptic(); ${r.twoStep ? 'acct2faOffAsk()' : 'acct2faSetup()'}">${r.twoStep ? 'Turn off' : 'Turn on'}</button></div>`
             + (r.twoStep ? `<div class="row-item u-cd"><span class="ri-icon" data-ic="lock"></span><span class="ri-label">Spare codes<span class="ri-sub">${escapeHTML(l10nOrSame('{0} left').replace('{0}', Number(r.spareLeft) || 0))} · ${escapeHTML(l10nOrSame('Each works once if you lose the code app'))}</span></span><button class="btn-pill interactive-btn" onclick="triggerHaptic(); acctSpareNew()">New codes</button></div>` : '')
             + `<div id="acct2fa" class="acct-panel" style="display:none;"></div>`
+            + (pks ? passkeyRowsHTML(Array.isArray(pks.keys) ? pks.keys : []) : '')
             + phones.map(p => `<div class="acct-phone"><span class="ri-icon" data-ic="phone"></span><span class="ri-label">${escapeHTML(String(p.device || 'Phone').slice(0, 40))}${p.current ? ` (${escapeHTML(l10nOrSame('this phone'))})` : ''}<span class="ri-sub">Used ${escapeHTML(agoLabel(p.last))}</span></span></div>`).join('')
             + (phones.some(p => !p.current) ? `<button class="btn-glowing danger interactive-btn u-w100 u-mt8" onclick="triggerHaptic(); acctSignOutOthers()">Sign out the other phones</button>` : '');
         fillIcons(box);
+    }
+    // (7.83) Passkeys for the owner account (the website only: the app's screen can't make them): sign in with the
+    // phone's or computer's screen lock instead of the password and the code. The server checks the signature.
+    function pkOk() { return !isNativeApp() && !!window.PublicKeyCredential && !!navigator.credentials && window.isSecureContext; }
+    const pkEnc = (buf) => { const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+    const pkDec = (s) => { s = String(s || ''); return Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0)); };
+    const pkCancel = (e) => { throw e && e.name === 'NotAllowedError' ? new Error('cancelled') : e && e.name === 'InvalidStateError' ? humanErr('This device already has a passkey for you') : e; };
+    function passkeyRowsHTML(keys) {
+        const ok = keys.filter(k => k && typeof k.id === 'string');
+        return `<div class="row-item u-cd"><span class="ri-icon" data-ic="key"></span><span class="ri-label">Passkeys<span class="ri-sub">${ok.length ? escapeHTML(l10nOrSame('{0} saved').replace('{0}', ok.length)) + ' · ' : ''}${escapeHTML(l10nOrSame('Sign in with your screen lock, no password or code'))}</span></span><button class="btn-pill interactive-btn" onclick="triggerHaptic(); acctPasskeyAdd()">Add</button></div>`
+            + ok.map(k => `<div class="acct-phone"><span class="ri-icon" data-ic="key"></span><span class="ri-label" translate="no">${escapeHTML(String(k.name || 'Passkey').slice(0, 40))}<span class="ri-sub">${Number(k.last) > 0 ? escapeHTML(l10nOrSame('Used {0}').replace('{0}', agoLabel(Number(k.last)))) : escapeHTML(l10nOrSame('Not used yet'))}</span></span><button class="btn-pill interactive-btn" onclick="triggerHaptic(); acctPasskeyRemove(${jsArg(k.id)})">Remove</button></div>`).join('');
+    }
+    async function acctPasskeyAdd() {
+        await acctBusy(async () => {
+            const o = await acctApi('/account/passkey/options', {});
+            const cred = await navigator.credentials.create({ publicKey: { challenge: pkDec(o.challenge), rp: { id: o.rpId, name: 'House Expenses' }, user: { id: new TextEncoder().encode(String(o.uid)), name: String(o.email), displayName: String(o.email) },
+                pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { residentKey: 'required', userVerification: 'required' }, attestation: 'none', timeout: 120000 } }).catch(pkCancel);
+            if (!cred) throw new Error('cancelled');
+            const r = cred.response, pub = r.getPublicKey ? r.getPublicKey() : null;
+            if (!pub) throw humanErr("This browser can't make passkeys. Try Chrome, Edge or Safari");
+            const ua = navigator.userAgent, dev = /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iPhone' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : 'Computer';
+            await acctApi('/account/passkey/add', { id: cred.id, clientDataJSON: pkEnc(r.clientDataJSON), pub: pkEnc(pub), alg: r.getPublicKeyAlgorithm ? r.getPublicKeyAlgorithm() : -7, name: phoneName() ? `${phoneName()} · ${dev}` : dev });
+            acctSay('Passkey added. Next time tap Sign in with a passkey'); await acctSecLoad();
+        });
+    }
+    function acctPasskeyRemove(id) {
+        acctConfirm('Remove this passkey? You can still sign in with your password.', () => acctBusy(async () => { await acctApi('/account/passkey/remove', { id: String(id) }); acctSay('Passkey removed'); await acctSecLoad(); }));
+    }
+    async function acctPasskeySignIn() {
+        await acctBusy(async () => {
+            const c = await secureFetch(`${API_URL}/passkey/challenge`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }, 10000).then(x => x.json()).catch(() => ({}));
+            if (!c || !c.challenge) throw new Error((c && c.error) || 'auth/network-request-failed');
+            const cred = await navigator.credentials.get({ publicKey: { challenge: pkDec(c.challenge), rpId: c.rpId, userVerification: 'required', timeout: 120000 } }).catch(pkCancel);
+            if (!cred) throw new Error('cancelled');
+            const r = cred.response;
+            const res = await secureFetch(`${API_URL}/passkey/login`, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, acctHeaders()), body: JSON.stringify({ id: cred.id, clientDataJSON: pkEnc(r.clientDataJSON), authenticatorData: pkEnc(r.authenticatorData), signature: pkEnc(r.signature) }) }, 15000);
+            const out = await res.json().catch(() => ({}));
+            if (!res.ok || !out.token) throw new Error(out.error || 'http_' + res.status);
+            const { au, auth } = await fb(); acctKeep(out.session); await au.signInWithCustomToken(auth, out.token);
+            acctSay(''); await renderAccount();
+        });
     }
     /** (7.62) A 6-digit code, or a spare code (8 letters and digits, a dash optional) */
     function acctCodeVal(id) {
@@ -5246,13 +5297,21 @@
         const d = moveOutMap()[currentUser]; row.style.display = currentUser && !isLeaving(currentUser) ? '' : 'none';
         sub.textContent = d ? l10nOrSame('Moving out {0}').replace('{0}', moveOutLabel(d)) : l10nOrSame('Leave this flat, today or on a date');
     }
+    /** (7.83) What they'd owe / be owed if they left today (bills until their last day still count) */
+    function moveOutOwedHTML(u) {
+        let t = 0; try { t = Number(outstandingFor(u).total) || 0; } catch (e) { return ''; }
+        const me = u === currentUser, { fmt } = viewMoney(), amt = `<b>${escapeHTML(fmt(Math.abs(t)))}</b>`;
+        const line = Math.abs(t) < 0.01 ? (me ? "Right now you're all settled." : "Right now they're all settled.")
+            : t < 0 ? (me ? `Right now you owe ${amt} in all.` : `Right now they owe ${amt} in all.`) : (me ? `Right now you're owed ${amt} in all.` : `Right now they're owed ${amt} in all.`);
+        return `<span class="u-subn mo-owed">${line}</span>`;
+    }
     function setMoveOut(u) {
         if (!u || !(db.users || []).includes(u) || isLeaving(u)) return;
         if (u !== currentUser && !isAdmin()) return;
         if (isSuper(u)) { showToast(u === currentUser ? 'HAND THE SUPER ADMIN ROLE TO SOMEONE ELSE FIRST (ADMIN PANEL > MANAGE HOUSEMATES)' : "THE SUPER ADMIN CAN'T BE MOVED OUT", 3500); return; }
         if (houseUsers().length <= 1) { showToast("YOU'RE THE ONLY ONE HERE", 2200); return; }
         const today = isoDay(Date.now()), cur = moveOutMap()[u] || today, me = u === currentUser;
-        customPrompt(`${me ? 'Your' : `<b>${escapeHTML(u)}</b>'s`} last day here?<br><span class="u-subn">Bills after that day aren't split with ${me ? 'you' : 'them'}. Pick today to leave now. ${me ? "You'll" : "They'll"} still see what's owed until it's settled. Clear it to stay.</span>`, cur, (val) => {
+        customPrompt(`${me ? 'Your' : `<b>${escapeHTML(u)}</b>'s`} last day here?<br><span class="u-subn">Bills after that day aren't split with ${me ? 'you' : 'them'}. Pick today to leave now. ${me ? "You'll" : "They'll"} still see what's owed until it's settled. Clear it to stay.</span>${moveOutOwedHTML(u)}`, cur, (val) => {
             if (val === null) return; const v = String(val).trim();
             if (v && (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v < today)) { fieldErr('promptInput', 'Pick today or a later day'); return false; }
             if (!(db.users || []).includes(u) || isLeaving(u)) return;
@@ -6101,7 +6160,17 @@
         return `<button type="button" class="meter-thumb interactive-btn" aria-label="Open the photo of the meter" onclick="viewImg(${jsArg(JSON.stringify([m.photo]))}, 0)"><img src="${escapeHTML(m.photo)}" alt="" loading="lazy" decoding="async"></button>`;
     }
     function meterNum(v) { const s = String(v == null ? '' : v).trim().replace(/\s+/g, '').replace(/,(?=\d{3}(\D|$))/g, '').replace(',', '.'); if (!/^\d+(\.\d+)?$/.test(s)) return NaN; return Number(s); }
-    async function meterAdd() {
+    /** (7.83) Use a day from `before` to this reading, against the usual (the middle of the earlier gaps): a big jump is likely a typo */
+    function meterOdd(list, before, v, day) {
+        if (!before || day <= before.day) return null;
+        const rates = []; const prior = list.filter(m => m.day <= before.day);
+        for (let i = 1; i < prior.length; i++) { const d = meterDays(prior[i - 1].day, prior[i].day); if (d > 0) rates.push((prior[i].v - prior[i - 1].v) / d); }
+        if (rates.length < 2) return null;
+        rates.sort((a, b) => a - b); const usual = rates[Math.floor(rates.length / 2)], now = (v - before.v) / meterDays(before.day, day);
+        if (!(usual > 0) || now < usual * 3) return null;
+        return { x: Math.round(now / usual), now, usual };
+    }
+    async function meterAdd(sure) {
         if (meterAdding) return;
         const k = METER_KINDS[meterKind], v = meterNum(document.getElementById('meterValue').value), day = String(document.getElementById('meterDay').value || '');
         if (!isFinite(v) || v < 0 || v >= 1e9) { fieldErr('meterValue', 'Type the number on the meter', '.xf-row'); return; }
@@ -6110,6 +6179,8 @@
         if (list.some(m => m.day === day)) { fieldErr('meterDay', "There's already a reading for that day - delete it first", '.xf-row'); return; }
         if (before && v < before.v) { fieldErr('meterValue', `Lower than the reading on ${dueLabel(before.day).date} - check the number`, '.xf-row'); return; }
         if (after && v > after.v) { fieldErr('meterValue', `Higher than the reading on ${dueLabel(after.day).date} - check the number`, '.xf-row'); return; }
+        const odd = sure === true ? null : meterOdd(list, before, v, day);
+        if (odd) { customConfirm(`That's about <b>${odd.x}×</b> the usual use: ${escapeHTML(FMT_N3.format(odd.now))} ${escapeHTML(k.unit)} a day, usually ${escapeHTML(FMT_N3.format(odd.usual))}.<br><br>Is <b>${escapeHTML(FMT_N3.format(v))}</b> the right number?`, () => meterAdd(true)); return; }
         if (!Array.isArray(db.meters)) db.meters = [];
         if (db.meters.length >= METERS_MAX) { showToast("TOO MANY READINGS - DELETE OLD ONES", 2600); return; }
         const reading = { id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind: meterKind, v: Math.round(v * 1000) / 1000, day, by: currentUser };
@@ -6492,6 +6563,10 @@
                 const years = Math.max(0, (s.dbCap * 0.9 - s.dbBytes) / perCycle / 12);
                 html += healthRow(frac > 0.7 ? 'bad' : frac > 0.5 ? 'warn' : 'ok', 'House data', `${(s.dbBytes / 1000).toFixed(0)} KB · ~${years >= 1 ? Math.floor(years) + ' yr' : Math.round(years * 12) + ' mo'} of room`);
             }
+            if (Number(s.serverBytes) > 0) { // (7.83) everything the server keeps for this flat (saved versions, daily backups, phones): its limit is 10 GB
+                const mb = Number(s.serverBytes) / 1e6;
+                html += healthRow(mb > 5000 ? 'bad' : mb > 1000 ? 'warn' : 'ok', 'Kept on the server', mb >= 1000 ? `${(mb / 1000).toFixed(1)} GB of 10 GB` : `${mb.toFixed(mb < 10 ? 1 : 0)} MB of 10 GB`);
+            }
             const withPush = new Set((s.devices || []).map(d => d.user));
             const missing = (db.users || []).filter(u => !withPush.has(u));
             html += healthRow(missing.length ? 'warn' : 'ok', 'Notifications on', `${(db.users || []).length - missing.length} / ${(db.users || []).length}`);
@@ -6501,9 +6576,9 @@
                 html += healthRow(fail > 2 && fail > ok / 10 ? 'warn' : 'ok', 'Notifications delivered (7 days)', fail ? `${ok} · ${fail} failed` : `${ok}`);
             }
             html += `<button class="btn-pill interactive-btn health-test" onclick="triggerHaptic(); pushTestMe()">${ico('bell')}Send me a test notification</button>`;
-            if (s.slow7 && typeof s.slow7 === 'object') { // (7.62) requests the server took over 2 seconds to answer this week
+            if (s.slow7 && typeof s.slow7 === 'object') { // (7.62) requests the server took over 0.5 s (7.83; was 2 s) to answer this week
                 const n = Number(s.slow7.n) || 0, w = (Array.isArray(s.slow7.worst) ? s.slow7.worst : []).filter(x => x && typeof x.p === 'string' && Number(x.ms) > 0);
-                html += healthRow(n > 20 ? 'bad' : n > 3 ? 'warn' : 'ok', 'Slow answers (over 2 s, 7 days)', String(n));
+                html += healthRow(n > 100 ? 'bad' : n > 20 ? 'warn' : 'ok', 'Slow answers (over 0.5 s, 7 days)', String(n));
                 if (n && w.length) html += `<div class="health-row card-meta u-m0" translate="no">${w.slice(0, 3).map(x => `${escapeHTML(x.p)} ${(Number(x.ms) / 1000).toFixed(1)} s`).join(' · ')}</div>`;
             }
             if (s.seen && typeof s.seen === 'object') { // when each housemate last opened the app (their newest trusted phone)
@@ -7996,6 +8071,39 @@
             + `</div><button class="sc-x interactive-btn" aria-label="Hide the setup list" onclick="triggerHaptic(); setupHide()">${ico('x')}</button></div>`;
     }
     function setupHide() { safeSetStorage(setupKey(), '1'); eventStripSync(); }
+    // (7.83) A new housemate's first look: their share of the regular bills, when the next ones come, who the admins are and
+    // the pinned note. "New": moved in during the last 30 days, or in no past cycle and no bill paid yet. Hidden for good with ×.
+    function welcomeKey() { return `welcome_hide:${flatCode() || 'HOUSE'}:${currentUser}`; }
+    function welcomeIsNew(u) {
+        const mi = movedInMap()[u]; if (mi && Date.now() - new Date(mi + 'T12:00:00').getTime() < 30 * 864e5) return true;
+        if ((db.expenses || []).some(e => e && e.name === u)) return false;
+        return !(db.archives || []).some(a => a && ((Array.isArray(a.activeUsers) && a.activeUsers.includes(u)) || (Array.isArray(a.details) && a.details.some(e => e && e.name === u))));
+    }
+    function welcomeCardHTML() {
+        const u = currentUser; if (!localDbLoaded || !u || isSuper(u) || testMode() && !window.__welcomeTest) return '';
+        try { if (localStorage.getItem(welcomeKey())) return ''; } catch (e) { return ''; }
+        if (!welcomeIsNew(u)) return '';
+        const { fmt } = viewMoney(), now = Date.now(), house = houseUsers(), PER_MONTH = { daily: 30.4, weekly: 52 / 12, fortnightly: 26 / 12, monthly: 1, yearly: 1 / 12 };
+        const mine = autoRules().filter(r => !r.paused && isFinite(autoOcc(r, Math.max(0, Number(r.k) || 0)))).map(r => {
+            const inv = (Array.isArray(r.involved) && r.involved.length ? r.involved : house).filter(x => house.includes(x));
+            return inv.includes(u) ? { r, share: autoAmount(r, now) / inv.length, at: autoOcc(r, Math.max(0, Number(r.k) || 0)) } : null;
+        }).filter(Boolean);
+        const month = mine.reduce((a, m) => a + m.share * (PER_MONTH[m.r.freq] || 0), 0);
+        const next = mine.slice().sort((a, b) => a.at - b.at).slice(0, 3);
+        const admins = [db.superAdmin].concat(Array.isArray(db.admins) ? db.admins : []).filter((x, i, l) => typeof x === 'string' && house.includes(x) && l.indexOf(x) === i);
+        const pin = liveNotices().find(n => n && n.pinned);
+        const row = (ic, html) => `<div class="setup-row done wc-row"><span class="ic">${ico(ic)}</span><span>${html}</span></div>`;
+        let h = '';
+        if (month > 0.005) h += row('coins', `${escapeHTML(l10nOrSame('Your share of the regular bills'))}: <b>${escapeHTML(l10nOrSame('about {0} a month').replace('{0}', fmt(month)))}</b>`);
+        next.forEach(m => { h += row('calendar', `<span translate="no">${escapeHTML(String(m.r.text || '').split('\n')[0].slice(0, 40))}</span> · ${escapeHTML(FMT_DM.format(new Date(m.at)))} · ${escapeHTML(l10nOrSame('your share {0}').replace('{0}', fmt(m.share)))}`); });
+        if (admins.length) h += row('shield', `${escapeHTML(l10nOrSame(admins.length === 1 ? 'Admin' : 'Admins'))}: <span translate="no">${escapeHTML(admins.join(', '))}</span>`);
+        h += pin ? `<button class="setup-row interactive-btn" onclick="triggerHaptic(); openNotices(${jsArg(pin.id)})"><span class="ic">${ico('pin')}</span>${escapeHTML(l10nOrSame('Read the pinned note'))}<span class="ic ri-end">${ico('chev')}</span></button>` : '';
+        h += `<button class="setup-row interactive-btn" onclick="triggerHaptic(); openShortcut('settle')"><span class="ic">${ico('coins')}</span>${escapeHTML(l10nOrSame('How paying back works'))}<span class="ic ri-end">${ico('chev')}</span></button>`;
+        const flat = typeof db.flatName === 'string' && db.flatName.trim() ? db.flatName.trim().slice(0, 40) : '';
+        return `<div class="since-card setup-card welcome-card"><span class="ev-ic">${ico('home')}</span><div class="sc-main"><div class="sc-t">${flat ? escapeHTML(l10nOrSame('Welcome to {0}')).replace('{0}', `<span translate="no">${escapeHTML(flat)}</span>`) : escapeHTML(l10nOrSame('Welcome to the house'))}</div>${h}</div>`
+            + `<button class="sc-x interactive-btn" aria-label="Hide the welcome card" onclick="triggerHaptic(); welcomeHide()">${ico('x')}</button></div>`;
+    }
+    function welcomeHide() { safeSetStorage(welcomeKey(), '1'); eventStripSync(); }
     /** Home: upcoming dated notes as a countdown strip under the balance card (next 60 days, soonest first) */
     // (7.62) "I'm going to the shop": db.shopTrip = { by, t, until } (15 minutes). Housemates get a notification (kind 'shop',
     // so it follows their shopping setting) and a chip on Home to add things while there's time.
@@ -8030,7 +8138,7 @@
         const el = document.getElementById('eventStrip'); if (!el) return;
         const today = isoDay(Date.now()), until = isoDay(Date.now() + 60 * 864e5);
         const list = liveNotices().filter(n => n && n.event && n.event <= until && calEndDay(String(n.event), n.eventEndDate) >= today).sort((a, b) => a.event < b.event ? -1 : 1).slice(0, 3); // (7.65) one over several days: until its last day
-        const since = shopTripChipHTML() + setupCardHTML() + sinceCardHTML();
+        const since = shopTripChipHTML() + setupCardHTML() + welcomeCardHTML() + sinceCardHTML();
         setHTML(el, since + (list.length ? '<div class="ev-cards">' : '') + list.map(n => { const e = eventLeft(n.event), r = calRec('note', n), now = calNow(r), off = r && r.cancelled;
             const left = off ? 'Cancelled' : now ? 'On now' : e.left === 'today' ? 'Today' : e.left === 'tomorrow' ? 'Tomorrow' : e.past ? 'Today' : e.left; // (7.65) On now: between its start and end
             return `<button class="event-chip interactive-btn${off ? ' cal-off' : ''}" onclick="triggerHaptic(); openNotices(${jsArg(n.id)})"><span class="ev-ic">${evEmo(n.text.split('\n')[0]) ? `<span class="ev-emo">${evEmo(n.text.split('\n')[0])}</span>` : ico('calendar')}</span><span class="ev-t">${escapeHTML(n.text.split('\n')[0].slice(0, 60))}</span>${evWhoHTML(n)}<span class="ev-left${now ? ' now' : !off && (e.left === 'today' || e.left === 'tomorrow' || e.past) ? ' soon' : ''}">${escapeHTML(left)}</span></button>`; }).join('') + (list.length ? '</div>' : ''));
@@ -8320,6 +8428,16 @@
         db.shopping = db.shopping.filter(s => !(s && s.done && now - s.doneAt > 864e5 && !pendingShopIds.includes(s.id)));
         return changed || db.shopping.length !== before;
     }
+    // (7.83) The screen stays on while the shopping list is open (in the shop, ticking things off); the phone drops the
+    // lock when the app is hidden, so it's asked for again on coming back
+    let shopWake = null;
+    function shopWakeSync() {
+        const o = document.getElementById('shoppingOverlay'), want = !!o && o.style.display !== 'none' && document.visibilityState === 'visible';
+        if (want && !shopWake && navigator.wakeLock) { shopWake = 'asking'; navigator.wakeLock.request('screen').then(l => { if (shopWakeSync.want()) { shopWake = l; l.addEventListener('release', () => { if (shopWake === l) shopWake = null; }); } else { l.release().catch(() => {}); shopWake = null; } }).catch(() => { shopWake = null; }); }
+        else if (!want && shopWake && shopWake !== 'asking') { const l = shopWake; shopWake = null; l.release().catch(() => {}); }
+    }
+    shopWakeSync.want = () => { const o = document.getElementById('shoppingOverlay'); return !!o && o.style.display !== 'none' && document.visibilityState === 'visible'; };
+    { const o = document.getElementById('shoppingOverlay'); if (o && 'wakeLock' in navigator) { new MutationObserver(shopWakeSync).observe(o, { attributes: true, attributeFilter: ['style'] }); document.addEventListener('visibilitychange', shopWakeSync); } }
     function closeShopping() { const i = document.getElementById('shopInput'); if (i) i.value = ''; document.getElementById('shoppingOverlay').style.display = 'none'; }
     function renderShopping() {
         { const a = document.getElementById('shopTrip'); if (a) setHTML(a, shopTripHTML()); }
@@ -8798,7 +8916,9 @@
         restoreTab = kind; const list = document.getElementById('restoreList');
         document.getElementById('restoreTabBackups').classList.toggle('active', kind === 'backup');
         document.getElementById('restoreTabVersions').classList.toggle('active', kind === 'version');
+        document.getElementById('restoreTabTime').classList.toggle('active', kind === 'time');
         const msg = (t) => `<div class="empty">${t}</div>`;
+        if (kind === 'time') { list.innerHTML = restoreTimeHTML(); return; }
         if (!restoreCache[kind]) {
             list.innerHTML = skelCards(4);
             try {
@@ -8818,6 +8938,21 @@
             const btn = (kind === 'version' && i === 0) ? '<span class="tag">Now</span>' : `<button class="btn-pill primary interactive-btn" onclick="triggerHaptic(); confirmRestore(${jsArg(kind)}, ${jsArg(String(id))}, ${jsArg(when)})">Restore</button>`;
             return `<div class="card"><div class="card-row"><div><div class="card-title">${escapeHTML(when)}</div><div class="card-meta">${sub}</div></div>${btn}</div></div>`;
         }).join('');
+    }
+    /** (7.83) The whole flat back to any minute in the last 30 days (the server's point-in-time copy) */
+    function restoreTimeHTML() {
+        const pad = (n) => String(n).padStart(2, '0'), loc = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        const now = new Date(Date.now() - 5 * 60e3), min = new Date(Date.now() - 30 * 864e5 + 10 * 60e3);
+        return `<div class="card"><p class="card-meta u-m0">Turns everything back to how it was at that minute: expenses, lists, notes, settings and which phones are signed in. Pick any time in the last 30 days.</p>
+            <div class="acct-pw u-mt8"><input id="restoreAt" class="chat-note" type="datetime-local" aria-label="Date and time" min="${loc(min)}" max="${loc(now)}" value="${loc(new Date(Date.now() - 3600e3))}"><button class="btn-pill primary interactive-btn" onclick="triggerHaptic(); restoreTimeGo()">Restore</button></div></div>`;
+    }
+    function restoreTimeGo() {
+        const el = document.getElementById('restoreAt'), t = el && el.value ? new Date(el.value).getTime() : NaN;
+        if (!(t > Date.now() - 30 * 864e5 + 60e3 && t < Date.now() - 60e3)) { showToast('Pick a time in the last 30 days', 2500); return; }
+        if (restoreBlock) { restoreSignIn(RESTORE_MSG[restoreBlock]); return; }
+        const when = new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+        const pending = needsSync ? `<br><br><b style="color:var(--danger)">Changes on this phone that haven't synced yet will be lost.</b>` : '';
+        customConfirm(`Turn the whole flat back to <b>${escapeHTML(when)}</b>?<br><br>Anything added or changed after that disappears for everyone. Phones that joined after it need the password again.${pending}`, () => doRestore('time', String(t)));
     }
     let restoreChecking = false;
     async function confirmRestore(kind, id, when) {
@@ -8842,7 +8977,7 @@
             // Only the flat's owner may restore: the server checks their sign-in (a flat not linked to an account yet skips it)
             // (at most 8 s: syncing waits meanwhile, and a stalled download of the sign-in code has no time limit of its own)
             const auth = await ownerAuth(); // none: the server says what's missing
-            const res = await secureFetch(`${API_URL}/restore`, { method: 'POST', headers: apiHeaders(Object.assign({ 'Content-Type': 'application/json' }, auth)), body: JSON.stringify({ kind, id: kind === 'version' ? Number(id) : id, user: currentUser }) }, 20000);
+            const res = await secureFetch(`${API_URL}/restore`, { method: 'POST', headers: apiHeaders(Object.assign({ 'Content-Type': 'application/json' }, auth)), body: JSON.stringify({ kind, id: kind === 'version' || kind === 'time' ? Number(id) : id, user: currentUser }) }, 20000);
             if (res.status === 403) { const b = await res.json().catch(() => ({})); ownerMsg = b.error === 'owner_only' ? RESTORE_MSG.other : b.error === 'signed_out' || b.error === 'need_code' ? RESTORE_MSG.signin : ''; }
             if (!res.ok) throw new Error(String(res.status));
             const out = await res.json(); if (!out || !out.db) throw new Error('bad_response');
@@ -8979,7 +9114,16 @@
         }
     }
 
-    function setDbVersion(v) { v = Number(v) || 0; if (v) { dbVersion = v; safeSetStorage('house_db_ver', String(v)); } }
+    function setDbVersion(v) { v = Number(v) || 0; if (v) { const was = dbVersion; dbVersion = v; safeSetStorage('house_db_ver', String(v)); if (v > was) tabsTell(v); } }
+    // (7.83) Two tabs of the app open on one computer: a save in one makes the other load at once (not save over it later)
+    const TABS = typeof BroadcastChannel === 'function' ? new BroadcastChannel('house_tabs') : null;
+    function tabsTell(v) { if (TABS && !testMode()) try { TABS.postMessage({ code: flatCode() || 'HOUSE', v }); } catch (e) {} }
+    if (TABS) TABS.onmessage = (e) => {
+        const m = e && e.data; if (!m || m.code !== (flatCode() || 'HOUSE') || !(Number(m.v) > dbVersion) || testMode() || !localDbLoaded) return;
+        if (needsSync) saveData(); else loadData(true);
+    };
+    // (7.83) The installed website asks the browser to keep its saved data (the copy used offline) when space runs low
+    setTimeout(() => { try { if (navigator.storage && navigator.storage.persist && !isNativeApp() && matchMedia('(display-mode: standalone), (display-mode: window-controls-overlay)').matches) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {}); } catch (e) {} }, 4000);
     function readLocalBackup() {
         try { const b = localBackupRaw(); const d = typeof b === 'string' ? JSON.parse(b) : b; return d && !d.encrypted ? d : null; } catch (e) { return null; }
     }
