@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.80.0">
+    <meta name="app-version" content="7.81.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -1216,8 +1216,8 @@
         #addedTick { position: fixed; z-index: 160; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom) + var(--tabbar-h) + 18px); width: 64px; height: 64px; margin-left: -32px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: flex; align-items: center; justify-content: center; pointer-events: none; box-shadow: 0 10px 28px color-mix(in srgb, var(--accent) 45%, transparent); animation: tick-pop 1.15s cubic-bezier(0.32, 0.72, 0, 1) forwards; }
         #addedTick svg { width: 30px; height: 30px; }
         /* (7.80) No internet: what needs it goes faded, with a crossed-out cloud */
-        html.is-offline :is([onclick*="openAccount("], [onclick*="openRestore("], [onclick*="openPhotoClear("], [onclick*="checkAppUpdate("], [onclick*="openNewFlat("]) { opacity: 0.5; filter: grayscale(1); }
-        html.is-offline :is([onclick*="openAccount("], [onclick*="openRestore("], [onclick*="openPhotoClear("], [onclick*="checkAppUpdate("], [onclick*="openNewFlat("])::after { content: ''; display: inline-block; vertical-align: middle; width: 16px; height: 16px; flex-shrink: 0; margin-left: 6px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 2 20 20'/%3E%3Cpath d='M5.8 5.8A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.3-.2'/%3E%3Cpath d='M21.5 16.5A4.5 4.5 0 0 0 17.5 10h-1.8A7 7 0 0 0 10 5.1'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 2 20 20'/%3E%3Cpath d='M5.8 5.8A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.3-.2'/%3E%3Cpath d='M21.5 16.5A4.5 4.5 0 0 0 17.5 10h-1.8A7 7 0 0 0 10 5.1'/%3E%3C/svg%3E") center / contain no-repeat; }
+        html.is-offline :is([onclick*="openAccount("], [onclick*="openRestore("], [onclick*="openPhotoClear("], [onclick*="checkAppUpdate("], [onclick*="openNewFlat("], [onclick*="inviteMake("]) { opacity: 0.5; filter: grayscale(1); }
+        html.is-offline :is([onclick*="openAccount("], [onclick*="openRestore("], [onclick*="openPhotoClear("], [onclick*="checkAppUpdate("], [onclick*="openNewFlat("], [onclick*="inviteMake("])::after { content: ''; display: inline-block; vertical-align: middle; width: 16px; height: 16px; flex-shrink: 0; margin-left: 6px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 2 20 20'/%3E%3Cpath d='M5.8 5.8A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.3-.2'/%3E%3Cpath d='M21.5 16.5A4.5 4.5 0 0 0 17.5 10h-1.8A7 7 0 0 0 10 5.1'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 2 20 20'/%3E%3Cpath d='M5.8 5.8A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.3-.2'/%3E%3Cpath d='M21.5 16.5A4.5 4.5 0 0 0 17.5 10h-1.8A7 7 0 0 0 10 5.1'/%3E%3C/svg%3E") center / contain no-repeat; }
         #addedTick.mid { bottom: auto; top: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px; z-index: 16000; } #addedTick.mid svg { width: 44px; height: 44px; } /* (7.80) a payment marked paid */
         #addedTick path { stroke-dasharray: 30; stroke-dashoffset: 30; animation: tick-draw 0.36s 0.16s ease-out forwards; }
         @keyframes tick-pop { 0% { opacity: 0; transform: translateY(20px) scale(0.5); } 18% { opacity: 1; transform: translateY(0) scale(1.08); } 30% { transform: scale(1); } 78% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-14px) scale(0.9); } }
@@ -2502,6 +2502,7 @@
             <button class="row-item interactive-btn" onclick="triggerHaptic(); openPhoto();"><span class="ri-icon" data-ic="user"></span><span class="ri-label">My Photo<span class="ri-sub">Shown next to your name</span></span><span id="myPhotoState" class="ri-end"></span><span class="ri-end" data-ic="chev"></span></button>
             <button class="row-item interactive-btn" onclick="triggerHaptic(); openAway();"><span class="ri-icon" data-ic="calendar"></span><span class="ri-label">Away dates<span class="ri-sub">Left out of splits while you're away</span></span><span class="ri-end" data-ic="chev"></span></button>
             <button class="row-item interactive-btn" onclick="triggerHaptic(); setPayLink();"><span class="ri-icon" data-ic="card"></span><span class="ri-label">My Payment Link<span class="ri-sub">Monzo or PayPal link for the Pay button</span></span><span class="ri-end" data-ic="chev"></span></button>
+            <button id="moveOutRow" class="row-item interactive-btn" onclick="triggerHaptic(); setMoveOut(currentUser);"><span class="ri-icon" data-ic="logout"></span><span class="ri-label">Moving out<span id="moveOutSub" class="ri-sub">Leave this flat, today or on a date</span></span><span class="ri-end" data-ic="chev"></span></button>
         </div>
         <div class="sheet-foot"><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); closeSetYou()">Done</button></div>
     </div>
@@ -2631,6 +2632,10 @@
         <div class="group">
             <div class="row-item u-cd"><span class="ri-icon" data-ic="share"></span><span class="ri-label">Website<span class="ri-sub">srktk.github.io/Kor_kharcha</span></span><button class="btn-pill interactive-btn" onclick="triggerHaptic(); inviteCopy()">Copy</button></div>
             <div class="row-item u-cd"><span class="ri-icon" data-ic="download"></span><span class="ri-label">Android app<span class="ri-sub">Send the APK file in WhatsApp</span></span></div>
+        </div>
+        <div id="inviteLinkBox" class="group u-mt12" style="display:none;">
+            <div class="row-item u-cd"><span class="ri-icon" data-ic="lock"></span><span class="ri-label">No password needed<span class="ri-sub">A link that lets them straight in. Change the flat password to stop every link.</span></span></div>
+            <div class="row-item u-cd" style="gap:8px; flex-wrap:wrap;"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); inviteMake(true)">Link for one person</button><button class="btn-pill interactive-btn" onclick="triggerHaptic(); inviteMake(false)">Link for 24 hours</button></div>
         </div>
         <div class="invite-code">Flat code<b id="inviteCode"></b></div>
         <p class="invite-note">The password is never in the code: a stranger who scans it still can't get in.</p>
@@ -3127,7 +3132,7 @@
         const a = document.getElementById('amtInput'); if (a && !a.value.trim()) a.focus(); else { const b = document.getElementById('mainAddBtn'); if (b) b.click(); }
     }
     /** (7.80) Faded while offline (see html.is-offline in the style); a tap says why */
-    const NET_SEL = '[onclick*="openAccount("], [onclick*="openRestore("], [onclick*="openPhotoClear("], [onclick*="checkAppUpdate("], [onclick*="openNewFlat("]';
+    const NET_SEL = '[onclick*="openAccount("], [onclick*="openRestore("], [onclick*="openPhotoClear("], [onclick*="checkAppUpdate("], [onclick*="openNewFlat("], [onclick*="inviteMake("]';
     function netClassSync() { document.documentElement.classList.toggle('is-offline', !navigator.onLine); }
     netClassSync(); window.addEventListener('online', netClassSync); window.addEventListener('offline', netClassSync);
     document.addEventListener('click', (e) => {
@@ -3136,7 +3141,7 @@
     }, true);
     function emptyState(icon, text, kind) { return `<div class="empty"><span class="empty-art${kind ? ' ea-' + kind : ''}" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.80.0";
+    const APP_VERSION = "7.81.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -3185,6 +3190,10 @@
         ['promptOverlay', 'confirmOverlay', 'loginOverlay'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
         o.style.display = 'flex';
         const input = document.getElementById('lockInput'); input.value = ''; if (!wasOpen || msg) setTimeout(() => input.focus(), 100);
+        if (linkInvite && !linkInvite.tried && linkFlat) { // (7.80) opened from an invite link: no password to type
+            linkInvite.tried = true; lc.value = linkFlat; document.getElementById('lockMessage').innerText = 'Opening your invite...';
+            inviteUse(linkFlat, (key) => { input.value = key; unlockApp(); }).then(ok => { if (!ok) document.getElementById('lockMessage').innerText = "This invite link has run out. Ask for the flat password."; });
+        }
     }
     function hideLock() { appLocked = false; document.getElementById('lockOverlay').style.display = 'none'; }
 
@@ -5188,6 +5197,52 @@
     function exIsoDate(ex) { const p = String(ex.date || '').split('/'); return p.length === 3 ? `${p[2]}-${p[1].padStart(2, '0')}-${p[0].padStart(2, '0')}` : ''; }
     /** (7.54) db.movedIn = { name: 'YYYY-MM-DD' }: the day someone moved in, when that was during this cycle */
     function movedInMap() { const o = db && db.movedIn && typeof db.movedIn === 'object' && !Array.isArray(db.movedIn) ? db.movedIn : {}; const out = {}; Object.keys(o).forEach(u => { if (/^\d{4}-\d{2}-\d{2}$/.test(String(o[u])) && (db.users || []).includes(u)) out[u] = o[u]; }); return out; }
+    /** (7.80) db.moveOut = { name: 'YYYY-MM-DD' }: their last day here. Bills dated after it aren't split with them, and
+        the day after, they leave by themselves (shown as "left · settling up" until they've settled, like Remove → Keep). */
+    function moveOutMap() { const o = db && db.moveOut && typeof db.moveOut === 'object' && !Array.isArray(db.moveOut) ? db.moveOut : {}; const out = {}; Object.keys(o).forEach(u => { if (/^\d{4}-\d{2}-\d{2}$/.test(String(o[u])) && (db.users || []).includes(u) && !isLeaving(u)) out[u] = o[u]; }); return out; }
+    function moveOutLabel(d) { const [y, m, dd] = d.split('-').map(Number); return FMT_DM.format(new Date(y, m - 1, dd)); }
+    function moveOutRowSync() {
+        const sub = document.getElementById('moveOutSub'), row = document.getElementById('moveOutRow'); if (!sub || !row) return;
+        const d = moveOutMap()[currentUser]; row.style.display = currentUser && !isLeaving(currentUser) ? '' : 'none';
+        sub.textContent = d ? l10nOrSame('Moving out {0}').replace('{0}', moveOutLabel(d)) : l10nOrSame('Leave this flat, today or on a date');
+    }
+    function setMoveOut(u) {
+        if (!u || !(db.users || []).includes(u) || isLeaving(u)) return;
+        if (u !== currentUser && !isAdmin()) return;
+        if (isSuper(u)) { showToast(u === currentUser ? 'HAND THE SUPER ADMIN ROLE TO SOMEONE ELSE FIRST (ADMIN PANEL > MANAGE HOUSEMATES)' : "THE SUPER ADMIN CAN'T BE MOVED OUT", 3500); return; }
+        if (houseUsers().length <= 1) { showToast("YOU'RE THE ONLY ONE HERE", 2200); return; }
+        const today = isoDay(Date.now()), cur = moveOutMap()[u] || today, me = u === currentUser;
+        customPrompt(`${me ? 'Your' : `<b>${escapeHTML(u)}</b>'s`} last day here?<br><span class="u-subn">Bills after that day aren't split with ${me ? 'you' : 'them'}. Pick today to leave now. ${me ? "You'll" : "They'll"} still see what's owed until it's settled. Clear it to stay.</span>`, cur, (val) => {
+            if (val === null) return; const v = String(val).trim();
+            if (v && (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v < today)) { fieldErr('promptInput', 'Pick today or a later day'); return false; }
+            if (!(db.users || []).includes(u) || isLeaving(u)) return;
+            if (!db.moveOut || typeof db.moveOut !== 'object' || Array.isArray(db.moveOut)) db.moveOut = {};
+            if (v && (!db.minVer || verCmp(db.minVer.v, '7.80.0') < 0)) db.minVer = { v: '7.80.0', t: Date.now() }; // (older apps don't know it)
+            if (!v) { if (!db.moveOut[u]) return; delete db.moveOut[u]; logAudit(`${u} is staying (no moving-out day)`, u); }
+            else if (v === today) { moveOutNow(u); }
+            else { db.moveOut[u] = v; logAudit(`${u} is moving out on ${moveOutLabel(v)}`, u); }
+            render(); executeActionWithSave(); moveOutRowSync();
+            if (document.getElementById('manageUsersOverlay').style.display === 'flex') openManageUsersList();
+            showToast(!v ? 'STAYING' : v === today ? (me ? 'YOU LEFT · SETTLE UP WHAT YOU OWE' : `${escapeHTML(u).toUpperCase()} LEFT`) : `MOVING OUT ${moveOutLabel(v).toUpperCase()}`, 2600);
+        });
+        const inp = document.getElementById('promptInput'); if (inp) { inp.type = 'date'; inp.min = today; inp.value = cur; }
+    }
+    /** Leave now (their own choice, or the day after their moving-out day): they keep their share of this cycle so far */
+    function moveOutNow(name) {
+        if (!(db.users || []).includes(name) || isLeaving(name) || isSuper(name) || houseUsers().length <= 1) return false;
+        keepSplits(name);
+        db.activeUsers = (db.activeUsers || []).filter(u => u !== name); if (!db.activeUsers.length) db.activeUsers = houseUsers().filter(u => u !== name);
+        if (!Array.isArray(db.leaving)) db.leaving = []; if (!db.leaving.includes(name)) db.leaving.push(name);
+        if (Array.isArray(db.admins)) db.admins = db.admins.filter(a => a !== name);
+        if (db.moveOut) delete db.moveOut[name];
+        logAudit(`${name} moved out - removed once they've settled up`, name);
+        return true;
+    }
+    function moveOutSweep() {
+        if (!localDbLoaded || !currentUser) return; const today = isoDay(Date.now()); let n = 0;
+        Object.entries(moveOutMap()).forEach(([u, d]) => { if (d < today && moveOutNow(u)) n++; });
+        if (n) { leavingSweep(true); render(); executeActionWithSave(); }
+    }
     function setMovedIn(u) {
         if (!isAdmin()) return; const cur = movedInMap()[u] || isoDay(Date.now());
         customPrompt(`When did <b>${escapeHTML(u)}</b> move in?<br><span class="u-subn">Bills from before that day aren't split with them. Clear it if they were here all cycle.</span>`, cur, (val) => {
@@ -5205,13 +5260,13 @@
     function applyAway() {
         if (!db || !Array.isArray(db.expenses)) return;
         const aw = awayList(); const active = db.activeUsers && db.activeUsers.length ? db.activeUsers : (db.users || []);
-        const mi = movedInMap(); // (7.54) someone who moved in mid-cycle: not in what was bought before that day
+        const mi = movedInMap(), mo = moveOutMap(); // (7.54) someone who moved in mid-cycle: not in what was bought before that day; (7.80) nor after their moving-out day
         db.expenses.forEach(ex => {
             if (!ex || typeof ex !== 'object' || ex.awayOff) return;
             const isDefault = !splitIsCustom(ex);
             if (!isDefault && !ex.awayAdj) return; // a split someone picked
             const day = exIsoDate(ex);
-            const away = day ? active.filter(u => aw.some(a => a.who === u && a.from <= day && day <= a.to) || (mi[u] && day < mi[u])) : [];
+            const away = day ? active.filter(u => aw.some(a => a.who === u && a.from <= day && day <= a.to) || (mi[u] && day < mi[u]) || (mo[u] && day > mo[u])) : [];
             if (away.length && away.length < active.length) {
                 const inv = active.filter(u => !away.includes(u));
                 if (JSON.stringify(ex.involved) !== JSON.stringify(inv)) ex.involved = inv;
@@ -6068,6 +6123,34 @@
         logAudit(v ? `Automatic expense ends ${FMT_DM.format(new Date(v + 'T12:00'))}: ${viewMoney().fmt(r.amount)}` : `Automatic expense has no end now: ${viewMoney().fmt(r.amount)}`, null, true);
         renderAuto(); autoMenuSync(); executeActionWithSave(); showToast('SAVED', 1200);
     }
+    /** (7.80) r.next = { amount, from }: a new amount from a day on (rent going up). Same rule as the server (autos.js). */
+    function autoNextOk(r) { const n = r && r.next; return !!n && typeof n === 'object' && !Array.isArray(n) && /^\d{4}-\d{2}-\d{2}$/.test(String(n.from)) && Number(n.amount) > 0 && Number(n.amount) <= 1e10; }
+    function autoAmount(r, at) { return autoNextOk(r) && isoDay(at) >= r.next.from ? Number(r.next.amount) : Number(r.amount); }
+    function autoNextText(r) { return autoNextOk(r) ? ' · ' + l10nOrSame('{0} from {1}').replace('{0}', viewMoney().fmt(r.next.amount)).replace('{1}', FMT_DM.format(new Date(r.next.from + 'T12:00'))) : ''; }
+    function autoNextSet(id) {
+        const r = autoRules().find(x => x.id === id); if (!r || !autoCanEdit(r) || r.freq === 'once') return;
+        const { rate, sym } = viewMoney(); const cur = autoNextOk(r) ? money2(r.next.amount * rate) : '';
+        customPrompt(`New amount from a date<br><span class="u-subn">Now ${escapeHTML(viewMoney().fmt(r.amount))}. Leave it empty to keep it as it is.</span>`, cur, (val) => {
+            if (val === null) return; const t = String(val).trim().replace(',', '.');
+            if (!t) { if (autoNextOk(r)) { delete r.next; logAudit(`Automatic expense keeps its amount: ${viewMoney().fmt(r.amount)}`, null, true); renderAuto(); executeActionWithSave(); } return; }
+            const v = parseFloat(t); if (!(v > 0) || v > 1e9) { fieldErr('promptInput', 'Type an amount'); return false; }
+            const base = Math.round(v / rate * 100) / 100;
+            setTimeout(() => {
+                const tmr = isoDay(Date.now() + 864e5);
+                customPrompt(`From which day is it ${escapeHTML(sym + money2(v))}?`, autoNextOk(r) ? r.next.from : tmr, (d) => {
+                    if (d === null) return; const dv = String(d).trim();
+                    if (!/^\d{4}-\d{2}-\d{2}$/.test(dv) || dv <= isoDay(Date.now())) { fieldErr('promptInput', 'Pick a later day'); return false; }
+                    const rr = autoRules().find(x => x.id === id); if (!rr) return;
+                    rr.next = { amount: base, from: dv };
+                    if (!db.minVer || verCmp(db.minVer.v, '7.80.0') < 0) db.minVer = { v: '7.80.0', t: Date.now() }; // (older apps would add the old amount)
+                    logAudit(`Automatic expense changes to ${viewMoney().fmt(base)} from ${FMT_DM.format(new Date(dv + 'T12:00'))}`, null, true);
+                    renderAuto(); executeActionWithSave(); showToast('SAVED', 1200);
+                });
+                const inp = document.getElementById('promptInput'); if (inp) { inp.type = 'date'; inp.min = tmr; inp.value = autoNextOk(r) ? r.next.from : tmr; }
+            }, 350);
+        });
+        const inp = document.getElementById('promptInput'); if (inp) inp.inputMode = 'decimal';
+    }
     /** Add every automatic expense that's due. Runs after the data loads and every minute while the app is open. */
     function autoRun() {
         if (!localDbLoaded || !currentUser || !Array.isArray(db.autos) || !db.autos.length || !Array.isArray(db.expenses)) return;
@@ -6082,13 +6165,14 @@
                 if (house.includes(r.by) && at > now - 40 * 864e5 && !have.has(id)) {
                     const d = new Date(at), date = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
                     const inv = (Array.isArray(r.involved) ? r.involved : []).filter(u => house.includes(u));
-                    const ex = { id, timestamp: at, name: r.by, amount: Math.round(Number(r.amount) * 100) / 100, desc: String(r.text || ''), involved: inv, originalSym: r.sym || viewMoney().sym, receipt: null, receiptDelete: null, date, auto: r.id };
+                    const ex = { id, timestamp: at, name: r.by, amount: Math.round(autoAmount(r, at) * 100) / 100, desc: String(r.text || ''), involved: inv, originalSym: r.sym || viewMoney().sym, receipt: null, receiptDelete: null, date, auto: r.id };
                     const cats = (Array.isArray(r.cats) ? r.cats : []).filter(c => catById(c)); if (cats.length) ex.cats = cats;
                     db.expenses.push(ex); have.add(id); added++;
                 }
                 r.k = k + 1; moved = true;
                 if (r.freq === 'once') break;
             }
+            if (autoNextOk(r) && isoDay(now) >= r.next.from) { r.amount = Number(r.next.amount); delete r.next; moved = true; } // (7.80) its day has come
         });
         if (!moved) return;
         if (added) { db.expenses.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)); render(); }
@@ -6190,8 +6274,8 @@
             const next = autoOcc(r, r.k || 0), done = !isFinite(next), cats = exCats({ desc: r.text, cats: r.cats });
             const state = r.paused ? 'Paused' : done ? 'Done' : `Next: ${new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(next))}, ${autoTime(next)}`;
             return `<div class="card auto-rule${r.paused || done ? ' paused' : ''}"><div class="ar-top">${avatarHTML(r.by, 'sm')}<div class="ar-main"><div class="card-title">${escapeHTML(r.by)} pays</div><div class="card-meta u-m0"><span aria-hidden="true">${escapeHTML(cats.map(c => c.emo).join(''))}</span> ${escapeHTML(formatDescText(r.text, r.sym) || '')}${r.involved && r.involved.length ? ' · split: ' + escapeHTML(r.involved.join(', ')) : ''}</div></div><div class="ar-amt">${escapeHTML(fmt(r.amount))}</div></div>
-                <div class="ar-when">${ico('refresh')}${escapeHTML(autoWhenText(r) + autoUntilText(r))} · ${escapeHTML(state)}</div>
-                ${autoCanEdit(r) ? `<div class="card-actions">${r.freq === 'once' ? '' : `<label class="btn-pill interactive-btn auto-until" onclick="try { this.querySelector('input').showPicker(); } catch (e) {}">${r.until ? 'Change end date' : 'Set an end date'}<input type="date" min="${isoDay(Date.now())}" value="${escapeHTML(r.until || '')}" aria-label="Last day it's added" onchange="autoUntilSet(${jsArg(r.id)}, this.value)"></label>`}${done ? '' : `<button class="btn-pill interactive-btn" onclick="triggerHaptic(); autoPause(${jsArg(r.id)})">${r.paused ? 'Resume' : 'Pause'}</button>`}<button class="btn-pill danger interactive-btn" onclick="triggerHaptic(); autoDelete(${jsArg(r.id)})">Delete</button></div>` : ''}</div>`;
+                <div class="ar-when">${ico('refresh')}${escapeHTML(autoWhenText(r) + autoUntilText(r) + autoNextText(r))} · ${escapeHTML(state)}</div>
+                ${autoCanEdit(r) ? `<div class="card-actions">${r.freq === 'once' ? '' : `<label class="btn-pill interactive-btn auto-until" onclick="try { this.querySelector('input').showPicker(); } catch (e) {}">${r.until ? 'Change end date' : 'Set an end date'}<input type="date" min="${isoDay(Date.now())}" value="${escapeHTML(r.until || '')}" aria-label="Last day it's added" onchange="autoUntilSet(${jsArg(r.id)}, this.value)"></label><button class="btn-pill interactive-btn" onclick="triggerHaptic(); autoNextSet(${jsArg(r.id)})">${autoNextOk(r) ? 'Change new amount' : 'New amount from a date'}</button>`}${done ? '' : `<button class="btn-pill interactive-btn" onclick="triggerHaptic(); autoPause(${jsArg(r.id)})">${r.paused ? 'Resume' : 'Pause'}</button>`}<button class="btn-pill danger interactive-btn" onclick="triggerHaptic(); autoDelete(${jsArg(r.id)})">Delete</button></div>` : ''}</div>`;
         };
         const known = GROUPS.flatMap(g => g[1]), groups = GROUPS.map(([t, fs]) => [t, list.filter(r => fs.includes(r.freq))]); groups[2][1].push(...list.filter(r => !known.includes(r.freq)));
         box.innerHTML = list.length ? groups.filter(g => g[1].length).map(([t, rs]) => `<div class="group-label">${t}</div><div class="stack">${rs.map(card).join('')}</div>`).join('') : emptyState('refresh', 'None yet. Tap <b>New</b> to set one up.');
@@ -6203,6 +6287,7 @@
         if (document.activeElement) document.activeElement.blur();
         const menu = document.getElementById('sideMenu'); if (menu.classList.contains('open')) toggleMenu();
         document.getElementById('inviteCode').textContent = flatCode() || 'HOUSE';
+        document.getElementById('inviteLinkBox').style.display = isAdmin() && !testMode() ? '' : 'none';
         drawInviteQr();
         document.getElementById('inviteOverlay').style.display = 'flex';
     }
@@ -6229,6 +6314,29 @@
         } catch (e) { /* offline: keep the built-in picture */ }
     }
     function closeInvite() { document.getElementById('inviteOverlay').style.display = 'none'; }
+    /** (7.80) An admin's invite link that skips the password: once, or for anyone for 24 hours (the server holds only a locked copy) */
+    async function inviteMake(once) {
+        if (!isAdmin() || testMode()) return;
+        let r = null; try { const res = await secureFetch(`${API_URL}/invite`, { method: 'POST', headers: apiHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ once: !!once }) }, 10000); if (res.ok) r = await res.json(); else if (res.status === 429) { showToast('TOO MANY LINKS OUT. TRY AGAIN TOMORROW', 3000); return; } } catch (e) {}
+        if (!r || !/^[0-9a-f]{16}$/.test(r.id) || !/^[0-9a-f]{64}$/.test(r.secret)) { showToast("COULDN'T MAKE THE LINK. ARE YOU ONLINE?", 2600); return; }
+        const url = inviteURL() + '#inv=' + r.id + '.' + r.secret;
+        const text = `Join ${flatLabel() === 'House Expenses' ? 'our house' : flatLabel()} on House Expenses: ${url}\n${once ? 'Works once, no password needed.' : 'Works for 24 hours, no password needed.'}`;
+        logAudit(once ? 'Made an invite link for one person' : 'Made an invite link for 24 hours', null, true); executeActionWithSave();
+        if (navigator.share) navigator.share({ title: 'House Expenses', text }).catch(async (e) => { if (!e || e.name !== 'AbortError') { await copyToClipboard(url); showToast('LINK COPIED', 1600); } });
+        else { await copyToClipboard(url); showToast('LINK COPIED', 1600); }
+    }
+    /** The new phone: "#inv=<id>.<secret>" in the link opens the flat password once, then it's taken out of the address */
+    const linkInvite = (() => { try { const m = /^#inv=([0-9a-f]{16})\.([0-9a-f]{64})$/.exec(location.hash || ''); if (m) history.replaceState(null, '', location.pathname + location.search); return m ? { id: m[1], secret: m[2] } : null; } catch (e) { return null; } })();
+    let inviteBusy = false;
+    async function inviteUse(code, then) {
+        if (!linkInvite || inviteBusy) return false; inviteBusy = true;
+        try {
+            const res = await secureFetch(`${API_URL}/invite/use`, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, code && code !== 'HOUSE' ? { 'X-Flat': code } : {}), body: JSON.stringify({ id: linkInvite.id, secret: linkInvite.secret }) }, 10000);
+            const r = res.ok ? await res.json() : null;
+            if (!r || typeof r.key !== 'string' || !r.key) return false;
+            then(r.key); return true;
+        } catch (e) { return false; } finally { inviteBusy = false; }
+    }
     async function inviteCopy() { await copyToClipboard(inviteURL()); showToast("LINK COPIED", 1600); }
     function inviteShare() {
         const text = `Join ${flatLabel() === 'House Expenses' ? 'our house' : flatLabel()} on House Expenses: ${inviteURL()}\nFlat code: ${flatCode() || 'HOUSE'}\nAsk me for the password.`;
@@ -6499,7 +6607,7 @@
         const sig = Object.keys(photos).map(u => u + ':' + photos[u].length + photos[u].slice(-24)).join('|'); if (sig === peopleSig) return;
         peopleSig = sig; window.updatePeoplePhotos({ photos });
     }
-    function openSetYou() { setPageOpen('setYouOverlay'); }
+    function openSetYou() { moveOutRowSync(); setPageOpen('setYouOverlay'); }
     function closeSetFlat() { setPageClose('setFlatOverlay'); }
     function closeSetDisplay() { setPageClose('setDisplayOverlay'); }
     function closeSetYou() { setPageClose('setYouOverlay'); }
@@ -8410,7 +8518,12 @@
         const ev = p.ev === 'hour' || p.ev === 'off' ? p.ev : 'morning';
         const evOpt = (v, title, sub) => `<label class="choice interactive-btn"><input type="radio" name="notifEv" value="${v}" ${ev === v ? 'checked' : ''}><span class="ch-text"><b>${title}</b><small>${sub}</small></span></label>`;
         document.getElementById('historyOverlay').querySelector('h2').innerText = 'What Notifies Me';
-        document.getElementById('historyList').innerHTML = `<div class="group-label">Tell me about</div><div class="group">` + opt('all', 'Everything', 'Every expense, payment and change in the house.')
+        // (7.80) Pause this flat's notifications for a day or a week (the server skips you until then)
+        const sz = Number(p.snooze) > Date.now() ? Number(p.snooze) : 0;
+        const szOpt = (v, title, sub, on) => `<label class="choice interactive-btn"><input type="radio" name="notifSnooze" value="${v}" ${on ? 'checked' : ''}><span class="ch-text"><b>${title}</b><small>${sub}</small></span></label>`;
+        const szHTML = `<div class="group-label">Pause</div><div class="group">` + (sz ? szOpt('keep', l10nOrSame('Paused until {0}').replace('{0}', FMT_DAY.format(new Date(sz)) + ' ' + FMT_TIME.format(new Date(sz))), 'Nothing from this flat until then.', true) : '')
+            + szOpt('off', 'Not paused', 'Notifications come as set below.', !sz) + szOpt('day', 'For a day', 'Nothing from this flat for 24 hours.', false) + szOpt('week', 'For a week', 'Nothing from this flat for 7 days.', false) + `</div>`;
+        document.getElementById('historyList').innerHTML = szHTML + `<div class="group-label u-mt12">Tell me about</div><div class="group">` + opt('all', 'Everything', 'Every expense, payment and change in the house.')
             + opt('mine', 'Only things involving me', "Expenses you paid or are part of, payments to or from you, plus house-wide things (new cycle, housemates, notes, restores).") + `</div>`
             + `<div class="group-label u-mt12">Filters</div><div class="group"><label class="choice u-ac"><span class="ch-text"><b>Skip small expenses</b><small>Under this amount (0 = never skip). Payments always notify.</small></span><span style="display:flex; align-items:center; gap:4px; font-weight:700;">${escapeHTML(sym)}<input id="notifMinAmt" class="mini-input" type="number" inputmode="decimal" min="0" step="1" value="${p.minAmount ? Math.round(p.minAmount * rate * 100) / 100 : 0}"></span></label>`
             + `<label class="choice interactive-btn u-ac"><span class="ch-text"><b>Shopping list additions</b><small>When someone adds items to the shopping list.</small></span><input id="notifShopping" type="checkbox" ${p.shopping === false ? '' : 'checked'}></label></div>`
@@ -8426,8 +8539,10 @@
         if (!db.notifPrefs) db.notifPrefs = {};
         const shopping = document.getElementById('notifShopping').checked;
         const ev = (document.querySelector('input[name="notifEv"]:checked') || {}).value; const evSet = ev === 'hour' || ev === 'off' ? ev : '';
-        if (scope === 'all' && !minAmount && shopping && !evSet) delete db.notifPrefs[currentUser];
-        else { db.notifPrefs[currentUser] = { scope, minAmount }; if (!shopping) db.notifPrefs[currentUser].shopping = false; if (evSet) db.notifPrefs[currentUser].ev = evSet; }
+        const old = db.notifPrefs[currentUser], szPick = (document.querySelector('input[name="notifSnooze"]:checked') || {}).value;
+        const snooze = szPick === 'day' ? Date.now() + 864e5 : szPick === 'week' ? Date.now() + 7 * 864e5 : szPick === 'keep' && old && Number(old.snooze) > Date.now() ? Number(old.snooze) : 0;
+        if (scope === 'all' && !minAmount && shopping && !evSet && !snooze) delete db.notifPrefs[currentUser];
+        else { db.notifPrefs[currentUser] = { scope, minAmount }; if (!shopping) db.notifPrefs[currentUser].shopping = false; if (evSet) db.notifPrefs[currentUser].ev = evSet; if (snooze) db.notifPrefs[currentUser].snooze = snooze; }
         logAudit("Changed notification settings", null, true); executeActionWithSave(); navBack(); showToast("NOTIFICATION SETTINGS SAVED", 2000);
     }
 
@@ -8810,7 +8925,11 @@
             updDots(); setTimeout(() => { noteMyVersion(); checkMinVersion(); checkAppUpdate(); ownerPhoneMark(); }, 1500);
             sinceInit(); eventStripSync(); flatUiSync(); rememberFlat(); defaultFlatStart();
             try { const st = sessionStorage.getItem('start_toast'); if (st) { sessionStorage.removeItem('start_toast'); setTimeout(() => showToast(`That flat was closed. Now in <span translate="no">${escapeHTML(st)}</span>`, 3500), 300); } } catch (e) {} // (7.53: why this flat opened)
-            if (linkFlat && linkFlat !== (flatCode() || 'HOUSE') && !flatLinkShown) { flatLinkShown = true; setTimeout(openFlats, 600); } // an invite to another flat
+            if (linkFlat && linkFlat !== (flatCode() || 'HOUSE') && !flatLinkShown) { // an invite to another flat
+                flatLinkShown = true;
+                if (linkInvite && !linkInvite.tried) { linkInvite.tried = true; inviteUse(linkFlat, (key) => customConfirm(`Join flat <b>${escapeHTML(linkFlat)}</b> from your invite?`, () => enterFlat(linkFlat, key, '', '', false))).then(ok => { if (!ok) setTimeout(openFlats, 300); }); } // (7.80) no password needed
+                else setTimeout(openFlats, 600);
+            }
         } catch (e) {
             if (e.message === "AUTH") { forgetHouseKey(); showLock(phoneRemoved ? phoneGoneMsg() : "Wrong password. Try again"); phoneRemoved = false; }
             else if (e.message === "REMOVED") { const m = phoneGoneMsg(); phoneRemoved = false; forgetHouseKey(); showLock(m); }
@@ -9312,11 +9431,12 @@
             const btn = (label, fn, cls = '') => `<button class="btn-pill interactive-btn${cls}" onclick="triggerHaptic(); ${fn}(${jsArg(u)})">${label}</button>`;
             const left = isLeaving(u);
             const mi = movedInMap()[u], miTag = mi ? (() => { const [y, m, d] = mi.split('-').map(Number); return `<span class="tag">${escapeHTML(l10nOrSame('Moved in {0}').replace('{0}', FMT_DM.format(new Date(y, m - 1, d))))}</span>`; })() : '';
-            const acts = btn('Move-out', 'showMoveOut') + (isAdmin() && !left ? btn('Moved in', 'setMovedIn') : '')
+            const mo = moveOutMap()[u], moTag = mo ? `<span class="tag">${escapeHTML(l10nOrSame('Moving out {0}').replace('{0}', moveOutLabel(mo)))}</span>` : '';
+            const acts = btn('Move-out', 'showMoveOut') + (isAdmin() && !left ? btn('Moved in', 'setMovedIn') : '') + (isAdmin() && !left && !isSuper(u) ? btn('Moving out', 'setMoveOut') : '')
                 + (!left && canManage(u, 'rename') ? btn('Rename', 'editUser') : '')
                 + (canManage(u, 'remove') ? (left ? btn('Remove now', 'removeNowForce', ' danger') : btn('Remove', 'deleteUser', ' danger')) : '')
                 + (isSuper() && !isSuper(u) ? (isAdmin(u) ? btn('Remove admin', 'unAdmin') : btn('Make admin', 'mkAdmin')) + btn('Make super admin', 'makeSuper') : '');
-            return `<div class="card"><div style="display:flex; align-items:center; gap:12px;">${avatarHTML(u)}<div class="card-title" style="flex:1; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">${escapeHTML(u)}${role}${miTag}${isLeaving(u) ? ' <span class="tag danger">left · settling up</span>' : (db.activeUsers || []).includes(u) ? '' : ' <span class="tag muted">away</span>'}</div></div><div class="card-actions">${acts}</div></div>`;
+            return `<div class="card"><div style="display:flex; align-items:center; gap:12px;">${avatarHTML(u)}<div class="card-title" style="flex:1; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">${escapeHTML(u)}${role}${miTag}${moTag}${isLeaving(u) ? ' <span class="tag danger">left · settling up</span>' : (db.activeUsers || []).includes(u) ? '' : ' <span class="tag muted">away</span>'}</div></div><div class="card-actions">${acts}</div></div>`;
         }).join('') + `<div class="card-meta" style="text-align:center; margin-top:4px;">${isSuper() ? "You're the super admin: you can manage admins." : 'Admins can only be renamed or removed by the super admin (' + escapeHTML(superAdmin()) + ').'}</div>`;
         document.getElementById('addHousemateBtn').style.display = isAdmin() ? 'flex' : 'none';
     }
@@ -9354,6 +9474,7 @@
             if (db.appVer && db.appVer[oldName]) { db.appVer[n] = db.appVer[oldName]; delete db.appVer[oldName]; }
             (db.away || []).forEach(a => { if (a && a.who === oldName) a.who = n; });
             if (db.movedIn && db.movedIn[oldName]) { db.movedIn[n] = db.movedIn[oldName]; delete db.movedIn[oldName]; } // (7.54)
+            if (db.moveOut && db.moveOut[oldName]) { db.moveOut[n] = db.moveOut[oldName]; delete db.moveOut[oldName]; } // (7.80)
             { const rk = (o) => { if (!o || typeof o !== 'object') return o; const out = {}; Object.keys(o).forEach(k => { const p = k.split('_'); if (p[0] === oldName) p[0] = n; if (p[1] === oldName) p[1] = n; out[p.join('_')] = o[k]; }); return out; };
               if (db.paidHow) db.paidHow = rk(db.paidHow); db.archives.forEach(a => { if (a && a.paidHow) a.paidHow = rk(a.paidHow); }); } // (7.54)
             if (db.superAdmin === oldName || (!db.superAdmin && superAdmin() === n)) db.superAdmin = n; else if (oldName === 'Shahzeb' && !db.superAdmin) db.superAdmin = n; // keep the role with the person
@@ -9454,6 +9575,11 @@
     /** "Keep their share": this cycle's bills that include them are fixed as they are now */
     function removeKeep(name) {
         if (!removeStart(name)) return;
+        keepSplits(name);
+        removeLeave(name, 'this cycle stays split as it was');
+    }
+    /** This cycle's bills that include them are fixed as they are now (they keep their share) */
+    function keepSplits(name) {
         const active = db.activeUsers && db.activeUsers.length ? db.activeUsers : db.users;
         (db.expenses || []).forEach(e => {
             if (!e) return;
@@ -9461,7 +9587,6 @@
             if (splitIsCustom(e) || !active.includes(name)) return;
             e.involved = active.slice(); e.fixedSplit = true; e.awayOff = true; delete e.awayAdj;
         });
-        removeLeave(name, 'this cycle stays split as it was');
     }
     function removeLeave(name, how) {
         db.activeUsers = (db.activeUsers || []).filter(u => u !== name); if (!db.activeUsers.length) db.activeUsers = houseUsers().filter(u => u !== name);
@@ -9998,6 +10123,7 @@
         if (db.needReceipt != null && db.needReceipt !== true) delete db.needReceipt; // (7.53)
         { // (7.54) move-in days, the settle-by day, how payments were made
             if (db.movedIn != null) { if (!isObj(db.movedIn)) delete db.movedIn; else { const s = exIsoDate({ date: db.startDate }); Object.keys(db.movedIn).forEach(k => { const v = db.movedIn[k]; if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v) || (s && v <= s)) delete db.movedIn[k]; }); } }
+            if (db.moveOut != null) { if (!isObj(db.moveOut)) delete db.moveOut; else Object.keys(db.moveOut).forEach(k => { const v = db.moveOut[k]; if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) delete db.moveOut[k]; }); } // (7.80)
             if (db.settleBy != null && !(Number.isInteger(db.settleBy) && db.settleBy >= 1 && db.settleBy <= 28)) delete db.settleBy;
             const how = (h) => { if (h.paidHow == null) return; if (!isObj(h.paidHow)) { delete h.paidHow; return; } Object.keys(h.paidHow).forEach(k => { if (h.paidHow[k] !== 'cash' && h.paidHow[k] !== 'bank') delete h.paidHow[k]; }); };
             how(db); (Array.isArray(db.archives) ? db.archives : []).forEach(a => { if (isObj(a)) how(a); });
@@ -10893,10 +11019,12 @@
 
     // ---- Notices: @mentions (only they get the notification) and "seen by" ----
     const reEsc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    function mentionsIn(text) { return (db.users || []).filter(u => u !== currentUser && new RegExp('@' + reEsc(u) + '(?![\\w])', 'i').test(text)); }
+    // (7.80) "@everyone" tags the whole house
+    const EVERYONE_RE = /(^|[^\w@])@everyone(?![\w])/i;
+    function mentionsIn(text) { const all = EVERYONE_RE.test(String(text || '')); return (all ? houseUsers() : db.users || []).filter(u => u !== currentUser && (all || new RegExp('@' + reEsc(u) + '(?![\\w])', 'i').test(text))); }
     function mentionify(html) {
         // Only in the text between tags: a link like https://x.com/@Sohail had the bold tag put inside its href (broken link)
-        const names = (db.users || []).slice().sort((a, b) => b.length - a.length).map(u => reEsc(escapeHTML(u))).filter(Boolean);
+        const names = (db.users || []).concat(['everyone']).sort((a, b) => b.length - a.length).map(u => reEsc(escapeHTML(u))).filter(Boolean);
         if (!names.length) return html;
         const re = new RegExp('@(?:' + names.join('|') + ')(?![\\w])', 'gi');
         let inLink = false;
@@ -10909,6 +11037,7 @@
         const i = document.getElementById('noticeInput'), box = document.getElementById('mentionSuggest'); if (!i || !box) return;
         const m = /(?:^|\s)@([^\s@]*)$/.exec(i.value.slice(0, i.selectionStart || 0));
         const list = m ? (db.users || []).filter(u => u !== currentUser && u.toLowerCase().startsWith(m[1].toLowerCase())) : [];
+        if (m && houseUsers().filter(u => u !== currentUser).length > 1 && 'everyone'.startsWith(m[1].toLowerCase()) && !list.some(u => u.toLowerCase() === 'everyone')) list.unshift('everyone');
         if (!list.length) { box.style.display = 'none'; return; }
         box.innerHTML = list.map(u => `<button type="button" class="add-chip interactive-btn" onmousedown="event.preventDefault()" onclick="triggerHaptic(); mentionPick(${jsArg(u)})">@${escapeHTML(u)}</button>`).join('');
         box.style.display = 'flex';
@@ -10988,6 +11117,7 @@
         document.getElementById('startDateDisplay').innerText = formatNiceDate(db.startDate);
         if (!db.activeUsers || db.activeUsers.length === 0) db.activeUsers = [...houseUsers()];
         if (db.leaving) setTimeout(() => leavingSweep(), 0);
+        if (db.moveOut) setTimeout(moveOutSweep, 0); // (7.80)
         
         const chkContainer = document.getElementById('cycleSplitCheckboxes');
         setHTML(chkContainer, houseUsers().map(u => {
