@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.70.0">
+    <meta name="app-version" content="7.71.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -1560,9 +1560,11 @@
         .poll-who .avatar { width: 18px; height: 18px; font-size: 0.55rem; margin-left: -5px; box-shadow: 0 0 0 2px var(--surface); }
         .poll-n { position: relative; font-weight: 800; font-size: 0.78rem; color: var(--text-muted); min-width: 14px; text-align: right; }
         /* (7.70) Insights: lists as one card, a gap above Biggest expenses */
-        .ins-mon > .month-chart { margin-top: 0; }
-        .ins-list { padding: 2px 0; } .ins-list .health-row:last-child { border-bottom: 0; }
-        .ins-cyc { padding: 12px 10px 6px; } .ins-cyc > .card-meta { padding: 0 6px 6px; }
+        .ins-list { padding: 4px 0; } .ins-list .health-row { border-bottom: 0; }
+        /* (7.71) Insights: each category its own card, under the cycle's card */
+        #insightsBody .cat-card { background: none; border: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
+        #insightsBody .cat-row { background: var(--gs-bg, var(--surface)); border: 1px solid var(--gs-border, var(--border)); border-radius: var(--r-l); padding: 10px 14px; }
+        #insightsBody .cat-row + .cat-row { border-top: 1px solid var(--gs-border, var(--border)); }
         #insightsBody .cat-card + .cat-change, #insightsBody .card + .cat-card { margin-top: var(--sp-3); }
         #insightsBody .ins-sec:has(> .ins-list) { margin-top: 14px; }
         .cat-card { background: var(--gs-bg, var(--surface)); border: 1px solid var(--gs-border, var(--border)); border-radius: var(--r-l); padding: 6px 14px; }
@@ -1924,8 +1926,10 @@
         :root { --hi: 255 255 255; --hi-on: 13 19 33; }
         html[data-pale] { --hi: 17 24 39; --hi-on: 255 255 255; }
         /* (7.70) dark theme: a pale colour stays a pale card (a little dimmed), not a grey one */
-        html[data-pale][data-accent="custom"][data-theme="dark"] { --hero-gradient: linear-gradient(140deg, color-mix(in srgb, var(--cu) 78%, #475569) 0%, color-mix(in srgb, var(--cu) 90%, #0b0d11) 55%, color-mix(in srgb, var(--cu) 78%, #8b5cf6) 130%); }
-        html[data-pale][data-theme="dark"] :is(.hero-section, .recap-hero) { box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5); }
+        /* (7.71) dark theme: a white or pale colour makes a near-black card with white text */
+        html[data-pale][data-theme="dark"] { --hi: 255 255 255; --hi-on: 13 19 33; }
+        html[data-pale][data-accent="custom"][data-theme="dark"] { --hero-gradient: linear-gradient(140deg, #24272e 0%, #0e1014 55%, #050608 130%); }
+        html[data-pale][data-theme="dark"] :is(.hero-section, .recap-hero) { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 10px 28px rgba(0, 0, 0, 0.5); }
         html[data-pale][data-accent="custom"]:not([data-theme="dark"]) { --hero-gradient: linear-gradient(140deg, color-mix(in srgb, var(--cu) 86%, #64748b) 0%, var(--cu) 55%, color-mix(in srgb, var(--cu) 86%, #a78bfa) 130%); }
         html[data-pale]:not([data-theme="dark"]) :is(.hero-section, .recap-hero) { box-shadow: inset 0 0 0 1px var(--border), 0 10px 28px rgba(16, 24, 40, 0.10); }
         html[data-pale]:not([data-theme="dark"]) :is(.ci-ic.note, .cl-row.today .cl-badge) { box-shadow: inset 0 0 0 1px var(--border); }
@@ -2019,6 +2023,11 @@
         /* (7.69) the expense page's buttons stay in reach at the bottom when its page is long enough to scroll */
         #expenseOverlay .ex-actions { position: sticky; bottom: calc(-18px - env(safe-area-inset-bottom)); z-index: 3; margin: 14px -18px calc(-18px - env(safe-area-inset-bottom)); padding: 12px 18px calc(18px + env(safe-area-inset-bottom)); background: var(--surface); }
         @media (max-width: 340px) { #expenseOverlay .ex-actions { margin-left: -12px; margin-right: -12px; padding-left: 12px; padding-right: 12px; } }
+        /* (7.71) a newer app is out */
+        .tab-more { position: relative; }
+        html[data-upd] .tab-more::before { content: ''; z-index: 2; position: absolute; top: 7px; left: calc(50% + 7px); width: 9px; height: 9px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 2px var(--surface); }
+        html[data-upd] :is(.about-row, #aboutApkRow) .ri-icon { position: relative; }
+        html[data-upd] :is(.about-row, #aboutApkRow) .ri-icon::after { content: ''; position: absolute; top: -2px; right: -2px; width: 9px; height: 9px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 2px var(--surface); }
     </style>
 </head>
 <body class="booting">
@@ -2772,7 +2781,7 @@
     <div class="group">
         <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openFlats(); event.preventDefault();"><span class="ri-icon" data-ic="home"></span><span class="ri-label">Switch flat</span></a>
         <a href="#" class="row-item danger interactive-btn" onclick="triggerHaptic(); logout(); event.preventDefault();"><span class="ri-icon" data-ic="logout"></span><span class="ri-label">Switch User</span></a>
-        <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openAbout(); event.preventDefault();"><span class="ri-icon" data-ic="info"></span><span class="ri-label">About app</span><span id="aboutVer" class="ri-end"></span></a>
+        <a href="#" class="row-item about-row interactive-btn" onclick="triggerHaptic(); openAbout(); event.preventDefault();"><span class="ri-icon" data-ic="info"></span><span class="ri-label">About app</span><span id="aboutVer" class="ri-end"></span></a>
     </div>
 </div>
 </nav>
@@ -2909,7 +2918,7 @@
     <button class="tab interactive-btn" data-tab="shop" onclick="triggerHaptic(); tabDock('shoppingOverlay', openShopping)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"></circle><circle cx="18" cy="20" r="1.4"></circle><path d="M2 3h3l2.6 12.2a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 7H6"></path></svg>Shopping<span id="tabShopBadge" class="tab-badge"></span></button>
     <button id="tabAddBtn" class="tab-add interactive-btn" aria-label="Add expense" onclick="triggerHaptic(); toggleAddBox()"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></span></button>
     <button class="tab interactive-btn" data-tab="notes" onclick="triggerHaptic(); tabDock('noticeOverlay', openNotices)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"></path><path d="M9 10.8V5h6v5.8l2.4 3.2a.6.6 0 0 1-.5 1H7.1a.6.6 0 0 1-.5-1z"></path><path d="M8 5h8"></path></svg>Notices<span id="tabNoticeBadge" class="tab-badge"></span></button>
-    <button class="tab interactive-btn" onclick="triggerHaptic(); tabMore()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="19" cy="12" r="1.6"></circle></svg>More</button>
+    <button class="tab tab-more interactive-btn" onclick="triggerHaptic(); tabMore()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="19" cy="12" r="1.6"></circle></svg>More</button>
 </nav>
 <script>
 
@@ -2959,7 +2968,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.70.0";
+    const APP_VERSION = "7.71.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -4822,6 +4831,7 @@
             if (!v) throw new Error('no version');
             safeSetStorage('apk_check', String(Date.now()));
             let skipped = ''; try { skipped = localStorage.getItem('apk_offered') || ''; } catch (e) {}
+            safeSetStorage('apk_newest', v); updDots(); // (7.71) dots on More, About app and Check for an app update
             if (verCmp(v, APP_VERSION) <= 0) { if (asked) showToast("YOU HAVE THE NEWEST APP", 2500); return; }
             if (!asked && skipped === v) return;
             safeSetStorage('apk_offered', v);
@@ -4829,6 +4839,8 @@
         } catch (e) { if (asked) showToast("COULDN'T CHECK - ARE YOU ONLINE?", 3000); }
         finally { apkChecking = false; }
     }
+    /** (7.71) A newer app is out: a dot on More, About app and Check for an app update (until it's installed) */
+    function updDots() { let v = ''; try { v = localStorage.getItem('apk_newest') || ''; } catch (e) {} document.documentElement.toggleAttribute('data-upd', isNativeApp() && /^\d+\.\d+\.\d+$/.test(v) && verCmp(v, APP_VERSION) > 0); }
     function openApkDownload() { const a = document.createElement('a'); a.href = APK_URL; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
     function checkMinVersion() {
         if (updateAsked || !db.minVer || !db.minVer.v || verCmp(APP_VERSION, db.minVer.v) >= 0 || !currentUser) return;
@@ -6488,7 +6500,7 @@
         let html = years.length > 1 ? `<div class="seg" role="tablist" aria-label="Year">${years.map(y => `<button class="interactive-btn${y === insightsYear ? ' active' : ''}" onclick="pickInsightsYear(${y})">${y}</button>`).join('')}</div>` : '';
         html += `<div class="tiles"><div class="tile"><div class="k">House total ${insightsYear}</div><div class="v">${fmt(total)}</div></div><div class="tile"><div class="k">Average month</div><div class="v">${fmt(total / used)}</div></div></div>`;
         if (currentUser) { const mp = paid[currentUser] || 0, ms = share[currentUser] || 0; html += `<div class="tiles u-mt8"><div class="tile"><div class="k">You paid</div><div class="v">${fmt(mp)}</div></div><div class="tile"><div class="k">Your fair share</div><div class="v">${fmt(ms)}</div></div></div><div class="card-meta" style="margin:8px 4px 0;">${Math.abs(mp - ms) < 1 ? 'You paid almost exactly your share.' : mp > ms ? `You paid ${fmt(mp - ms)} more than your share.` : `You paid ${fmt(ms - mp)} less than your share.`} Includes hashtag bills.</div>`; }
-        html += h('Spending per month') + `<div class="card ins-mon"><div class="month-chart">${months.map((m, i) => `<i title="${fmt(m)}" class="${insightsYear === now.getFullYear() && i === now.getMonth() ? 'now' : ''}" style="height:${Math.max(m > 0 ? 4 : 1, m / mmax * 100).toFixed(1)}%;"></i>`).join('')}</div><div class="month-labels">${months.map((m, i) => `<span>${new Date(2000, i, 1).toLocaleString('default', { month: 'narrow' })}</span>`).join('')}</div></div>`;
+        html += h('Spending per month') + `<div class="month-chart">${months.map((m, i) => `<i title="${fmt(m)}" class="${insightsYear === now.getFullYear() && i === now.getMonth() ? 'now' : ''}" style="height:${Math.max(m > 0 ? 4 : 1, m / mmax * 100).toFixed(1)}%;"></i>`).join('')}</div><div class="month-labels">${months.map((m, i) => `<span>${new Date(2000, i, 1).toLocaleString('default', { month: 'narrow' })}</span>`).join('')}</div>`;
         const people = Object.keys({ ...paid, ...share }).filter(u => (paid[u] || 0) > 0 || (share[u] || 0) > 0).sort((a, b) => (paid[b] || 0) - (paid[a] || 0));
         const pmax = Math.max(...people.map(u => Math.max(paid[u] || 0, share[u] || 0)), 0.01);
         if (people.length) html += h('Who paid what') + `<div class="legend"><span><i style="background:var(--accent);"></i>Paid</span><span><i style="background:var(--text-muted); opacity:0.45;"></i>Their share</span></div><div class="card stack" style="gap:12px;">` + people.map(u => `<div><div class="card-row" style="font-size:0.82rem; margin-bottom:5px;"><span style="display:flex; align-items:center; gap:8px; font-weight:600;">${avatarHTML(u, 'sm')}${escapeHTML(u)}</span><span class="u-muted">paid <b style="color:var(--text-main);">${fmt(paid[u] || 0)}</b> · share ${fmt(share[u] || 0)}</span></div><div class="bar"><i style="width:${((paid[u] || 0) / pmax * 100).toFixed(1)}%;"></i></div><div class="bar thin"><i style="width:${((share[u] || 0) / pmax * 100).toFixed(1)}%;"></i></div></div>`).join('') + '</div>';
@@ -6848,10 +6860,9 @@
         const max = Math.max(...shown.map(c => c.total), 0.01);
         const pastTotals = cycles.slice(1).map(c => c.total).filter(t => t > 0);
         const avg = pastTotals.length ? pastTotals.reduce((a, b) => a + b, 0) / pastTotals.length : 0;
-        let html = segHtml + h('Total per cycle') + `<div class="card ins-cyc"><div class="card-meta u-m0">Tap a cycle to see its details${avg ? ` · past average ${fmt(avg)}` : ''}</div>`;
+        let html = segHtml + h('Total per cycle') + `<div class="card-meta" style="margin:-4px 4px 8px;">Tap a cycle to see its details${avg ? ` · past average ${fmt(avg)}` : ''}</div>`;
         html += '<div class="cyc-chart">' + shown.map((c, i) => [c, i]).reverse().map(([c, i]) => `<div class="cycle-bar interactive-btn${i === insightsCycle ? ' selected' : ''}" role="button" onclick="triggerHaptic(); pickInsightsCycle(${i})"><span class="amt">${fmt(c.total)}</span><div class="bar"><i style="height:${Math.max(2, c.total / max * 100).toFixed(1)}%;"></i></div><span class="lbl">${escapeHTML(c.label)}</span></div>`).join('') + '</div>'; // (7.69) oldest left, newest right
-        if (cycles.length > shown.length) html += `<div class="card-meta u-tc u-m0">Showing the latest ${shown.length} of ${cycles.length} cycles</div>`;
-        html += '</div>';
+        if (cycles.length > shown.length) html += `<div class="card-meta u-tc">Showing the latest ${shown.length} of ${cycles.length} cycles</div>`;
 
         const c = shown[insightsCycle];
         html += h(escapeHTML(c.long));
@@ -8389,7 +8400,7 @@
             if (!currentUser) document.getElementById('loginOverlay').style.display = 'flex'; else { document.getElementById('loginOverlay').style.display = 'none'; document.getElementById('topUserName').innerText = currentUser; const menuUser = document.getElementById('menuUserName'); if(menuUser) menuUser.innerText = currentUser; render(); }
             if (pushLocalChanges) { setNeedsSync(true); setTimeout(() => saveData(), 50); } else { offlineActionsCount = 0; updateOfflineBadge(); }
             processUploadQueue(); refreshWebPush(); setTimeout(maybeShowNotifCard, 2500);
-            setTimeout(() => { noteMyVersion(); checkMinVersion(); checkAppUpdate(); ownerPhoneMark(); }, 1500);
+            updDots(); setTimeout(() => { noteMyVersion(); checkMinVersion(); checkAppUpdate(); ownerPhoneMark(); }, 1500);
             sinceInit(); eventStripSync(); flatUiSync(); rememberFlat(); defaultFlatStart();
             try { const st = sessionStorage.getItem('start_toast'); if (st) { sessionStorage.removeItem('start_toast'); setTimeout(() => showToast(`That flat was closed. Now in <span translate="no">${escapeHTML(st)}</span>`, 3500), 300); } } catch (e) {} // (7.53: why this flat opened)
             if (linkFlat && linkFlat !== (flatCode() || 'HOUSE') && !flatLinkShown) { flatLinkShown = true; setTimeout(openFlats, 600); } // an invite to another flat
