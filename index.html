@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.81.0">
+    <meta name="app-version" content="7.82.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -795,7 +795,11 @@
         .ic { display: inline-flex; align-items: center; justify-content: center; }
         .ic svg { width: var(--ic-m); height: var(--ic-m); }
         .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-5); margin-bottom: 14px; }
-        .sheet-head h2 { margin: 0 !important; font-size: clamp(1.2rem, 1.08rem + 0.5vw, 1.42rem) !important; text-align: left !important; }
+        .acct-closing { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; width: 100%; color: var(--danger, #e5484d); font-size: 0.85rem; font-weight: 600; margin-top: 6px; }
+.prof-phone { display: flex; gap: 8px; justify-content: center; margin-top: 10px; } .prof-phone .btn-pill svg { width: 15px; height: 15px; margin-right: 5px; vertical-align: -2px; }
+.cal-find-btn { margin-left: auto; margin-right: calc(8px - var(--sp-5)); } .cal-find-btn.on { background: var(--accent); color: var(--on-accent, #fff); }
+.cal-find-in { width: 100%; margin-bottom: 12px; } .cal-find-row { display: block; width: 100%; text-align: left; } .cal-find-row.past { opacity: 0.6; }
+.sheet-head h2 { margin: 0 !important; font-size: clamp(1.2rem, 1.08rem + 0.5vw, 1.42rem) !important; text-align: left !important; }
         .sheet-close { width: 38px; height: 38px; border-radius: 50%; border: none; background: color-mix(in srgb, var(--text-main) 10%, var(--surface)); color: var(--text-main); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-main) 14%, transparent); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
         .sheet-close:active { transform: scale(0.94); }
         .sheet-close svg { width: var(--ic-l); height: var(--ic-l); } .sheet-close svg, .sheet-close svg *, .sheet-back svg, .sheet-back svg * { stroke-width: 2.6; } /* (7.67) easy to see */
@@ -2502,6 +2506,7 @@
             <button class="row-item interactive-btn" onclick="triggerHaptic(); openPhoto();"><span class="ri-icon" data-ic="user"></span><span class="ri-label">My Photo<span class="ri-sub">Shown next to your name</span></span><span id="myPhotoState" class="ri-end"></span><span class="ri-end" data-ic="chev"></span></button>
             <button class="row-item interactive-btn" onclick="triggerHaptic(); openAway();"><span class="ri-icon" data-ic="calendar"></span><span class="ri-label">Away dates<span class="ri-sub">Left out of splits while you're away</span></span><span class="ri-end" data-ic="chev"></span></button>
             <button class="row-item interactive-btn" onclick="triggerHaptic(); setPayLink();"><span class="ri-icon" data-ic="card"></span><span class="ri-label">My Payment Link<span class="ri-sub">Monzo or PayPal link for the Pay button</span></span><span class="ri-end" data-ic="chev"></span></button>
+            <button class="row-item interactive-btn" onclick="triggerHaptic(); setPhone();"><span class="ri-icon" data-ic="phone"></span><span class="ri-label">My Phone Number<span id="myPhoneSub" class="ri-sub">For WhatsApp and Call on your card (optional)</span></span><span class="ri-end" data-ic="chev"></span></button>
             <button id="moveOutRow" class="row-item interactive-btn" onclick="triggerHaptic(); setMoveOut(currentUser);"><span class="ri-icon" data-ic="logout"></span><span class="ri-label">Moving out<span id="moveOutSub" class="ri-sub">Leave this flat, today or on a date</span></span><span class="ri-end" data-ic="chev"></span></button>
         </div>
         <div class="sheet-foot"><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); closeSetYou()">Done</button></div>
@@ -2517,7 +2522,7 @@
 </div>
 <div id="calendarOverlay" class="sheet-overlay" style="display:none;">
     <div class="login-card sheet tall">
-        <div class="sheet-head"><h2>Calendar</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeCalendar()" data-ic="x"></button></div>
+        <div class="sheet-head"><h2>Calendar</h2><button id="calFindBtn" class="sheet-close cal-find-btn interactive-btn" aria-label="Search the calendar" title="Search" onclick="calFindToggle()" data-ic="search"></button><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeCalendar()" data-ic="x"></button></div>
         <div id="calBody" class="sheet-body"></div>
         <button type="button" id="calFab" class="sheet-fab interactive-btn" aria-label="Add an event" onclick="triggerHaptic(); calFormOpen()"><span>Add event</span></button>
     </div>
@@ -3081,7 +3086,7 @@
 
     // ---- Line icons (24x24, stroke) used across the app: <span data-ic="name"> is filled on load, ico(name) in templates ----
     const ICONS = {
-        x: '<path d="M18 6 6 18M6 6l12 12"/>', gauge: '<path d="M5 18a8 8 0 1 1 14 0"/><path d="m12 14 4-5"/><circle cx="12" cy="14" r="1.4"/>',
+        x: '<path d="M18 6 6 18M6 6l12 12"/>', chat: '<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.4-5.3A8.5 8.5 0 1 1 21 11.5z"/>', gauge: '<path d="M5 18a8 8 0 1 1 14 0"/><path d="m12 14 4-5"/><circle cx="12" cy="14" r="1.4"/>',
         eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', eyeoff: '<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
         crop: '<path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>', phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>', text: '<path d="M4 7V5h16v2M9 19h6M12 5v14"/>', chevl: '<path d="m15 6-6 6 6 6"/>', rotate: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
         user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', refresh: '<path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/>', arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', share: '<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/>', edit: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
@@ -3141,7 +3146,7 @@
     }, true);
     function emptyState(icon, text, kind) { return `<div class="empty"><span class="empty-art${kind ? ' ea-' + kind : ''}" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.81.0";
+    const APP_VERSION = "7.82.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -3244,6 +3249,20 @@
         return d && (savedFlats().some(f => f.code === d) || (houseKey() && d === (flatCode() || 'HOUSE'))) ? d : '';
     }
     function widgetsHere() { const d = defaultFlat(); return !d || d === (flatCode() || 'HOUSE'); }
+    // (7.82) App: a flat as its own icon on the home screen (it opens straight into that flat)
+    function flatPinBtn(f) { return isNativeApp() && typeof window.pinFlatShortcut === 'function' ? `<button type="button" class="fl-def interactive-btn" onclick="triggerHaptic(); flatPin(${jsArg(f.code)}, ${jsArg(f.name || f.code)})">${escapeHTML(l10nOrSame('Add to home screen'))}</button>` : ''; }
+    function flatPin(code, name) {
+        if (!/^([A-Z0-9]{4,6})$/.test(code)) return;
+        Promise.resolve(window.pinFlatShortcut({ code, name: String(name || code).slice(0, 24) })).then(r => { if (r && r.ok === false) showToast("YOUR HOME SCREEN DOESN'T ALLOW THIS", 2600); }).catch(() => showToast("YOUR HOME SCREEN DOESN'T ALLOW THIS", 2600));
+    }
+    /** A flat's home-screen icon was tapped: open that flat (one this phone still has) */
+    function flatFromShortcut(code) {
+        if (code === (flatCode() || 'HOUSE')) return;
+        const f = savedFlats().find(x => x.code === code);
+        if (!f) { showToast("THIS PHONE ISN'T IN THAT FLAT ANY MORE", 2600); return; }
+        if (flatBusy()) { showToast('SAVING FIRST - TAP THE ICON AGAIN IN A MOMENT', 2600); return; }
+        enterFlat(f.code, f.key, f.user, f.device);
+    }
     function setDefaultFlat(code) {
         if (defaultFlat() === code) { try { localStorage.removeItem('house_default'); } catch (e) {} } else safeSetStorage('house_default', code);
         openFlats();
@@ -3263,7 +3282,7 @@
         const cur = houseKey() ? (flatCode() || 'HOUSE') : '';
         const l = savedFlats().filter(f => f.code !== cur);
         const c = (f) => escapeHTML(f.code), def = defaultFlat(), multi = (cur ? 1 : 0) + l.length > 1;
-        const defBtn = (f) => !multi ? '' : `<span class="ri-sub"><button type="button" class="fl-def interactive-btn" aria-pressed="${def === f.code}" onclick="triggerHaptic(); setDefaultFlat(${jsArg(f.code)})">${def === f.code ? (isNativeApp() ? 'Default flat · opens first, on the widgets' : 'Default flat · opens first') : 'Make default'}</button></span>`;
+        const defBtn = (f) => !multi ? '' : `<span class="ri-sub"><button type="button" class="fl-def interactive-btn" aria-pressed="${def === f.code}" onclick="triggerHaptic(); setDefaultFlat(${jsArg(f.code)})">${def === f.code ? (isNativeApp() ? 'Default flat · opens first, on the widgets' : 'Default flat · opens first') : 'Make default'}</button>${flatPinBtn(f)}</span>`;
         const row = (f, here) => `<div class="row-item fl-row" data-code="${c(f)}" style="cursor:default;"><span class="ri-icon" data-ic="home"></span><span class="ri-label"><span translate="no">${escapeHTML(f.name || f.code)}</span><span class="ri-sub">${here ? 'This flat · ' : ''}Code <span translate="no">${c(f)}</span>${f.user ? ` · <span translate="no">${escapeHTML(f.user)}</span>` : ''}<b class="fl-new"></b></span><span class="ri-sub fl-next"></span><span class="ri-sub fl-warn"></span>${defBtn(f)}</span><span class="fl-end"><span class="tag fl-bal"></span>${here ? '' : `<span class="fl-btns"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); flatOpen(${jsArg(f.code)})">Open</button><button class="btn-pill danger interactive-btn" aria-label="Forget this flat" onclick="triggerHaptic(); flatForget(${jsArg(f.code)})">Forget</button></span>`}</span></div>`;
         document.getElementById('flatsList').innerHTML = (cur && l.length ? `<div id="flatsSum" class="fl-sum"><div class="card-meta">Across your ${l.length + 1} flats</div><div class="fl-sum-v">…</div><div class="card-meta fl-sum-sub"></div></div>` : '')
             + ((cur ? row({ code: cur, name: flatLabel(), user: currentUser }, true) : '') + l.map(f => row(f, false)).join('') || `<div class="row-item u-cd"><span class="ri-label">No flats on this phone yet</span></div>`);
@@ -3529,6 +3548,7 @@
         }
         // (7.62) In order: your flats, security, friends, then starting a new flat (folded once you have one)
         h += `<div class="group-label">Security</div><div class="group" id="acctSec">${skelRows(2, 'acct-skel')}</div>` + hFriends + hNew;
+        h += `<div class="group-label">Delete account</div><div class="group"><button class="row-item interactive-btn" onclick="triggerHaptic(); acctDeleteAsk(${flats.length})"><span class="ri-icon" data-ic="trash"></span><span class="ri-label">Delete my account<span class="ri-sub">${flats.length ? 'Close your flats or give them to someone first' : 'Your sign-in and everything linked to it'}</span></span></button></div>`;
         b.innerHTML = h; fillIcons(b); pwEyes(b); acctSecLoad();
         if (autoNew) openNewFlat();
     }
@@ -3659,12 +3679,13 @@
     /** One of your flats (code: [A-Z0-9] only): its tools open one at a time underneath */
     function acctFlatHTML(f) {
         const c = f.code, first = c === 'HOUSE', name = escapeHTML(f.name || c);
-        return `<div class="row-item acct-flat u-cd"><span class="ri-icon" data-ic="home"></span><span class="ri-label">${name}<span class="ri-sub">Code ${c}</span></span>
+        const cAt = Number(f.closeAt) || 0, closing = cAt > 0 ? `<div class="acct-closing"><span>${escapeHTML(l10nOrSame('Closes on {0}').replace('{0}', FMT_DM.format(new Date(cAt))))}</span><button class="btn-pill interactive-btn" onclick="triggerHaptic(); acctCloseCancel('${c}')">Keep it open</button></div>` : '';
+        return `<div class="row-item acct-flat u-cd"><span class="ri-icon" data-ic="home"></span><span class="ri-label">${name}<span class="ri-sub">Code ${c}</span></span>${closing}
             <div class="acct-acts"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); acctPanel('${c}', 'pw')">Change password</button><button class="btn-pill interactive-btn" onclick="triggerHaptic(); acctPanel('${c}', 'ph')">Phones</button><button class="btn-pill interactive-btn" onclick="triggerHaptic(); acctPanel('${c}', 'tr')">Hand over</button>${first ? '' : `<button class="btn-pill danger interactive-btn" onclick="triggerHaptic(); acctPanel('${c}', 'cl')">Close flat</button>`}</div>
             <p id="acpwAge_${c}" class="acct-lead" style="display:none;"></p><div id="acpwRow_${c}" class="acct-pw" style="display:none;"><input id="acpw_${c}" class="chat-note" placeholder="New password, 6+ characters" aria-label="New flat password" autocomplete="off" maxlength="40"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); acctChangePw('${c}')">Save</button></div>
             <div id="acphRow_${c}" class="acct-panel" style="display:none;"></div>
             <div id="actrRow_${c}" class="acct-panel" style="display:none;"><p class="acct-lead">Moving out? Give ${name} to someone else's account. They become its owner (password, phones, restoring backups); you stop being it.</p><div class="acct-pw u-m0"><input id="actr_${c}" class="chat-note" type="email" placeholder="Their email" aria-label="New owner's email" autocapitalize="none" spellcheck="false"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); acctTransfer('${c}', ${jsArg(f.name || c)})">Hand over</button></div></div>
-            ${first ? '' : `<div id="acclRow_${c}" class="acct-panel" style="display:none;"><p class="acct-lead"><b>This deletes everything in ${name}</b>: expenses, notes, photos and backups, for everyone. It can't be undone. Type the code <b>${c}</b> to close it.</p><button class="btn-pill interactive-btn acct-dl" onclick="triggerHaptic(); acctExportFlat('${c}')"><span class="ic" data-ic="download"></span>Download everything first</button><div class="acct-pw u-m0"><input id="accl_${c}" class="chat-note" placeholder="${c}" aria-label="Type the flat code to confirm" autocapitalize="characters" autocomplete="off" maxlength="6"><button class="btn-pill danger interactive-btn" onclick="triggerHaptic(); acctCloseFlat('${c}')">Close flat</button></div></div>`}</div>`;
+            ${first ? '' : `<div id="acclRow_${c}" class="acct-panel" style="display:none;"><p class="acct-lead"><b>This deletes everything in ${name}</b>: expenses, notes, photos and backups, for everyone. It can't be undone. Type the code <b>${c}</b> to close it.</p><button class="btn-pill interactive-btn acct-dl" onclick="triggerHaptic(); acctExportFlat('${c}')"><span class="ic" data-ic="download"></span>Download everything first</button><div class="acct-pw u-m0"><input id="accl_${c}" class="chat-note" placeholder="${c}" aria-label="Type the flat code to confirm" autocapitalize="characters" autocomplete="off" maxlength="6"></div><div class="acct-btns u-mt8"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); acctCloseFlat('${c}', true)">Close in 30 days</button><button class="btn-pill danger interactive-btn" onclick="triggerHaptic(); acctCloseFlat('${c}')">Close now</button></div><p class="acct-lead u-mt8">In 30 days: everyone is told now and can still use it until then. You can change your mind.</p></div>`}</div>`;
     }
     function acctPanel(code, which) {
         const ids = { pw: 'acpwRow_', ph: 'acphRow_', tr: 'actrRow_', cl: 'acclRow_' };
@@ -3742,14 +3763,33 @@
             acctSay(`Downloaded: the flat's data and ${n} photo${n === 1 ? '' : 's'}`);
         });
     }
-    function acctCloseFlat(code) {
+    function acctCloseFlat(code, later) {
         if (acctVal('accl_' + code).trim().toUpperCase() !== code) return acctSay(`Type ${code} to close it`, true);
+        if (later) return acctConfirm(`Close this flat in 30 days? Everyone is told now. Until then it works as usual, and you can keep it open after all.`, () => acctBusy(async () => {
+            const r = await acctApi(`/account/flats/${code}/close`, { confirm: code, when: 'later' });
+            acctSay(l10nOrSame('Closes on {0}').replace('{0}', FMT_DM.format(new Date(Number(r && r.at) || Date.now() + 30 * 864e5)))); await renderAccount();
+        }));
         acctConfirm(`Close this flat <b>for good</b>? Everything in it is deleted for everyone.`, () => acctBusy(async () => {
             const r = await acctApi(`/account/flats/${code}/close`, { confirm: code });
             const here = code === flatCode(); setSavedFlats(savedFlats().filter(x => x.code !== code));
             acctSay(`Flat closed${r && r.photos ? ` (${r.photos} photos deleted)` : ''}`);
             if (here) { flatWipeHere(code, "This flat was closed. Join or start another one"); } // its copy here goes too; on to another flat this phone has (7.53)
             else await renderAccount();
+        }));
+    }
+    async function acctCloseCancel(code) { // (7.82) a flat set to close in 30 days stays open
+        await acctBusy(async () => { await acctApi(`/account/flats/${code}/close`, { when: 'cancel' }); acctSay('The flat stays open'); await renderAccount(); });
+    }
+    /** (7.82) Delete your owner account: your flats must be closed or given to someone first */
+    function acctDeleteAsk(nFlats) {
+        if (nFlats > 0) return acctSay('Close your flats or give them to someone else first', true);
+        acctConfirm('Delete your account? Your sign-in, two-step sign-in and the friends you approved are removed. The flats you are in stay as they are.', () => acctBusy(async () => {
+            await acctApi('/account/delete', {});
+            const { au, auth } = await fb(); let gone = true;
+            try { if (auth.currentUser) await au.deleteUser(auth.currentUser); } catch (e) { gone = false; }
+            try { const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication; if (P) { if (gone) { try { await P.deleteUser(); } catch (e) {} } await P.signOut(); } } catch (e) { }
+            try { await au.signOut(auth); } catch (e) { } try { localStorage.removeItem('acct_on'); } catch (e) { }
+            await renderAccount(); acctSay(gone ? 'Your account is deleted' : 'Deleted here. To remove your sign-in too, sign in again and delete once more');
         }));
     }
     async function acctChangePw(code) {
@@ -5377,7 +5417,7 @@
         const now = new Date(); calMonth = new Date(now.getFullYear(), now.getMonth(), 1); calSel = isoDay(Date.now()); calAddOpen = false; calWeek = calMonday(Date.now()); cal3 = calDay0(Date.now()); calDayD = calDay0(Date.now()); calMP = 0; { const f = document.getElementById('calFab'); if (f) f.classList.remove('fab-away'); }
         renderCalendar(); document.getElementById('calendarOverlay').style.display = 'flex'; if (calGridOn()) calWeekScroll();
     }
-    function closeCalendar() { reactPickerClose(); document.getElementById('calendarOverlay').style.display = 'none'; }
+    function closeCalendar() { reactPickerClose(); if (calQ !== null) { calQ = null; const b = document.getElementById('calBody'); if (b) b.innerHTML = ''; } document.getElementById('calendarOverlay').style.display = 'none'; }
     function calStep(dir) { triggerHaptic(); calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + dir, 1); renderCalendar(); }
     let calMP = 0; // (7.67) the year shown while picking a month (0: not picking)
     function calMonthPick() { triggerHaptic(); calMP = calMP ? 0 : calMonth.getFullYear(); renderCalendar(); }
@@ -5436,6 +5476,11 @@
         if (calEvCur) calEvRender(); // (7.65) the event's page, when open
         const body = document.getElementById('calBody'); if (!body || !calMonth) return;
         if (!localDbLoaded) { body.dataset.skel = '1'; body.innerHTML = skelCards(4); return; } delete body.dataset.skel;
+        const cfb = document.getElementById('calFindBtn'); if (cfb) cfb.classList.toggle('on', calQ !== null);
+        if (calQ !== null) { // (7.82) searching: a box and what matches, in place of the calendar
+            if (!document.getElementById('calQ')) body.innerHTML = `<input id="calQ" class="chat-note cal-find-in" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search events and dated notes" aria-label="Search the calendar" oninput="calQ = this.value; calFindFill()"><div id="calQRes"></div>`;
+            document.getElementById('calQ').value = calQ; calFindFill(); return;
+        }
         const y = calMonth.getFullYear(), m = calMonth.getMonth(), first = new Date(y, m, 1), lead = (first.getDay() + 6) % 7; // weeks start on Monday
         const startT = new Date(y, m, 1 - lead), cells = [];
         for (let i = 0; i < 42; i++) cells.push(new Date(startT.getFullYear(), startT.getMonth(), startT.getDate() + i));
@@ -5738,6 +5783,25 @@
         const until = rep && /^\d{4}-\d{2}-\d{2}$/.test(String(x.until || '')) && x.until >= day ? x.until : '', skip = rep && Array.isArray(x.skip) ? x.skip.filter(s => typeof s === 'string') : []; // (7.67)
         const details = ev ? String(x.details || '').trim().slice(0, 500) : String(x.text || '').split('\n').slice(1).join('\n').trim();
         return { kind: ev ? 'event' : 'note', id: x.id, x, day, time, end, endDay, title: ev ? String(x.title || '') : String(x.text || '').split('\n')[0] || 'Event', by: x.by || '', rep, until, skip, details, cancelled: x.cancelled === true };
+    }
+    // ---- (7.82) Search the calendar: events and dated notes, coming ones first (a repeating one: its next date) ----
+    let calQ = null;
+    function calFindToggle() {
+        triggerHaptic(); calQ = calQ === null ? '' : null; const body = document.getElementById('calBody'); if (body) body.innerHTML = '';
+        renderCalendar(); if (calQ !== null) setTimeout(() => { const i = document.getElementById('calQ'); if (i) i.focus(); }, 60);
+    }
+    function calFindFill() {
+        const out = document.getElementById('calQRes'); if (!out) return;
+        const q = String(calQ || '').trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean);
+        if (!words.length) { out.innerHTML = emptyState('search', 'Type a word from an event or a dated note.'); return; }
+        const today = isoDay(Date.now()), far = calDayAdd(today, 400), recs = [];
+        calEvents().forEach(e => { const r = calRec('event', e); if (r) recs.push(r); });
+        liveNotices().forEach(n => { if (n.event) { const r = calRec('note', n); if (r) recs.push(r); } });
+        const hits = recs.filter(r => { const h = [r.title, r.details, r.by].join(' ').toLowerCase(); return words.every(w => h.includes(w) || nearWord(h, w)); })
+            .map(r => { const nx = r.rep ? (calDaysOf(r, today, far)[0] || r.day) : r.endDay >= today && r.day < today ? today : r.day; return { r, d: nx, past: (r.rep ? nx : r.endDay) < today }; });
+        const soon = hits.filter(h => !h.past).sort((a, b) => a.d < b.d ? -1 : 1), past = hits.filter(h => h.past).sort((a, b) => a.d < b.d ? 1 : -1);
+        const row = ({ r, d, past }) => `<button type="button" class="card cal-find-row interactive-btn${past ? ' past' : ''}" onclick="triggerHaptic(); calEvOpen(${jsArg(r.kind)}, ${jsArg(r.id)}${r.rep ? `, '${d}'` : ''})"><div class="card-title" translate="no">${hlText(r.title.slice(0, 120), q)}</div><div class="card-meta u-m0">${escapeHTML(FMT_DM.format(new Date(d + 'T12:00')))}${r.time ? ' · ' + escapeHTML(r.time) : ''}${r.rep ? ' · ' + escapeHTML(calRepText(r)) : ''}${r.cancelled ? ' · Cancelled' : ''} · ${r.kind === 'event' ? 'Calendar' : 'Note'} · <span translate="no">${escapeHTML(r.by || '?')}</span></div></button>`;
+        out.innerHTML = !hits.length ? emptyState('search', 'Nothing found') : (soon.length ? `<div class="group-label">Coming up</div>${soon.slice(0, 60).map(row).join('')}` : '') + (past.length ? `<div class="group-label">Past</div>${past.slice(0, 60).map(row).join('')}` : '');
     }
     function calRecOf(kind, id) { return calRec(kind, kind === 'event' ? calEvents().find(e => e.id === id) : (db.notices || []).find(n => n && n.id === id && n.event)); }
     /** The days (from..to) it's on: every day of one over several days, each time of a repeating one */
@@ -6607,7 +6671,7 @@
         const sig = Object.keys(photos).map(u => u + ':' + photos[u].length + photos[u].slice(-24)).join('|'); if (sig === peopleSig) return;
         peopleSig = sig; window.updatePeoplePhotos({ photos });
     }
-    function openSetYou() { moveOutRowSync(); setPageOpen('setYouOverlay'); }
+    function openSetYou() { moveOutRowSync(); phoneRowSync(); setPageOpen('setYouOverlay'); }
     function closeSetFlat() { setPageClose('setFlatOverlay'); }
     function closeSetDisplay() { setPageClose('setDisplayOverlay'); }
     function closeSetYou() { setPageClose('setYouOverlay'); }
@@ -6842,7 +6906,9 @@
     function searchMatches(entry, words, rate) {
         const ex = entry.ex; if (!ex) return false;
         const text = [ex.desc, ex.name, ex.date || entry.fallbackDate, entry.cycle, (ex.involved || []).join(' ')].join(' ').toLowerCase();
-        return words.every(w => {
+        return amtWords(words).every(w => {
+            const cmp = /^([<>])[£$€]?(\d+(?:\.\d+)?)$/.exec(w); // (7.82) "over 50" / "under 10" / ">50"
+            if (cmp) { const v = ex.amount * rate, n = parseFloat(cmp[2]); return cmp[1] === '>' ? v > n : v < n; }
             if (/^[£$€]?\d+(\.\d{1,2})?$/.test(w)) { // amount: match the stored (£) amount or the amount in the shown currency
                 const n = parseFloat(w.replace(/^[£$€]/, ''));
                 if (Math.abs(ex.amount - n) < 0.005 || Math.abs(ex.amount * rate - n) < 0.005) return true;
@@ -6850,6 +6916,16 @@
             }
             return text.includes(w) || nearWord(text, w);
         });
+    }
+    /** (7.82) the words over 50 become >50, under 10 becomes <10 */
+    function amtWords(words) {
+        const out = [];
+        for (let i = 0; i < words.length; i++) {
+            const w = String(words[i]).toLowerCase(), nx = words[i + 1] || '';
+            const dir = /^(over|above|>)$/.test(w) ? '>' : /^(under|below|<)$/.test(w) ? '<' : '';
+            if (dir && /^[£$€]?\d+(\.\d+)?$/.test(nx)) { out.push(dir + nx); i++; } else out.push(words[i]);
+        }
+        return out;
     }
     /** A search word with a small typo still finds the word ("electrcity" -> electricity): 1 letter off, 2 for long words */
     function nearWord(hay, w) {
@@ -7481,6 +7557,7 @@
         if (!shareReady()) { pendingShortcut = what; return; }
         pendingShortcut = null;
         if (what === 'add' || what === 'log') { openQuickAdd(); return; }
+        const fl = /^flat:([A-Z0-9]{4,6})$/.exec(String(what || '')); if (fl) { flatFromShortcut(fl[1]); return; } // (7.82)
         const pay = /^pay:(.{1,40})$/.exec(String(what || ''));
         if (pay) { // "Pay Ali" on a reminder: Settle up opens and presses Ali's Pay button (the same amount and link as there)
             const to = pay[1]; navCloseAll(); openDebts();
@@ -8123,7 +8200,21 @@
         const sc = (id, short, long, link) => ({ id, short: l10nOrSame(short), long: l10nOrSame(long), link });
         try { window.updateNativeText({ text, shortcuts: [sc('add_expense', 'Add expense', 'Add an expense', 'houseexpenses://add'), sc('shopping', 'Shopping list', 'Open the shopping list', 'houseexpenses://shopping'), sc('settle', 'Settle up', 'What you owe and are owed', 'houseexpenses://settle'), sc('notices', 'Notices', 'Open the noticeboard', 'houseexpenses://notices')] }); } catch (e) { console.warn('widget text', e); }
     }
+    // (7.82) App: a reply typed into a notification goes straight to the server; each flat's headers (this phone's own token)
+    let lastReplySig = '';
+    function feedReplyKeys() {
+        if (!isNativeApp() || typeof window.setReplyKeys !== 'function' || !localDbLoaded || testMode()) return;
+        try {
+            const flats = {}, cur = flatCode() || 'HOUSE';
+            if (currentUser && deviceToken()) { const h = apiHeaders(); delete h['X-Want-Device']; flats[cur] = h; }
+            savedFlats().forEach(f => { if (f.code === cur || !/^[0-9a-f]{64}$/.test(String(f.device || '')) || !f.user) return;
+                flats[f.code] = Object.assign({ 'X-House-Key': f.key, 'X-Device-Token': f.device, 'X-House-User': encodeURIComponent(f.user) }, f.code !== 'HOUSE' ? { 'X-Flat': f.code } : {}); });
+            const sig = JSON.stringify(flats); if (sig === lastReplySig) return; lastReplySig = sig;
+            window.setReplyKeys({ api: API_URL, flats, reply: l10nOrSame('Reply'), add: l10nOrSame('Add to the list'), failed: l10nOrSame("Couldn't send. Open the app and try again.") });
+        } catch (e) { }
+    }
     function feedShopWidget() { // not "updateShopWidget": that is the name native-shim.js gives the bridge
+        feedReplyKeys();
         if (!isNativeApp() || typeof window.updateShopWidget !== 'function' || !localDbLoaded || !widgetsHere()) return;
         applyWidgetTicks();
         try {
@@ -8522,7 +8613,8 @@
         const sz = Number(p.snooze) > Date.now() ? Number(p.snooze) : 0;
         const szOpt = (v, title, sub, on) => `<label class="choice interactive-btn"><input type="radio" name="notifSnooze" value="${v}" ${on ? 'checked' : ''}><span class="ch-text"><b>${title}</b><small>${sub}</small></span></label>`;
         const szHTML = `<div class="group-label">Pause</div><div class="group">` + (sz ? szOpt('keep', l10nOrSame('Paused until {0}').replace('{0}', FMT_DAY.format(new Date(sz)) + ' ' + FMT_TIME.format(new Date(sz))), 'Nothing from this flat until then.', true) : '')
-            + szOpt('off', 'Not paused', 'Notifications come as set below.', !sz) + szOpt('day', 'For a day', 'Nothing from this flat for 24 hours.', false) + szOpt('week', 'For a week', 'Nothing from this flat for 7 days.', false) + `</div>`;
+            + szOpt('off', 'Not paused', 'Notifications come as set below.', !sz) + szOpt('day', 'For a day', 'Nothing from this flat for 24 hours.', false) + szOpt('week', 'For a week', 'Nothing from this flat for 7 days.', false)
+            + `<label class="choice interactive-btn u-ac"><span class="ch-text"><b>Quiet on my away days</b><small>Changes in the house don't notify you while you're away. Your own reminders still come.</small></span><input id="notifAwayQuiet" type="checkbox" ${p.awayOn === true ? '' : 'checked'}></label></div>`;
         document.getElementById('historyList').innerHTML = szHTML + `<div class="group-label u-mt12">Tell me about</div><div class="group">` + opt('all', 'Everything', 'Every expense, payment and change in the house.')
             + opt('mine', 'Only things involving me', "Expenses you paid or are part of, payments to or from you, plus house-wide things (new cycle, housemates, notes, restores).") + `</div>`
             + `<div class="group-label u-mt12">Filters</div><div class="group"><label class="choice u-ac"><span class="ch-text"><b>Skip small expenses</b><small>Under this amount (0 = never skip). Payments always notify.</small></span><span style="display:flex; align-items:center; gap:4px; font-weight:700;">${escapeHTML(sym)}<input id="notifMinAmt" class="mini-input" type="number" inputmode="decimal" min="0" step="1" value="${p.minAmount ? Math.round(p.minAmount * rate * 100) / 100 : 0}"></span></label>`
@@ -8541,8 +8633,9 @@
         const ev = (document.querySelector('input[name="notifEv"]:checked') || {}).value; const evSet = ev === 'hour' || ev === 'off' ? ev : '';
         const old = db.notifPrefs[currentUser], szPick = (document.querySelector('input[name="notifSnooze"]:checked') || {}).value;
         const snooze = szPick === 'day' ? Date.now() + 864e5 : szPick === 'week' ? Date.now() + 7 * 864e5 : szPick === 'keep' && old && Number(old.snooze) > Date.now() ? Number(old.snooze) : 0;
-        if (scope === 'all' && !minAmount && shopping && !evSet && !snooze) delete db.notifPrefs[currentUser];
-        else { db.notifPrefs[currentUser] = { scope, minAmount }; if (!shopping) db.notifPrefs[currentUser].shopping = false; if (evSet) db.notifPrefs[currentUser].ev = evSet; if (snooze) db.notifPrefs[currentUser].snooze = snooze; }
+        const awayOn = !document.getElementById('notifAwayQuiet').checked; // (7.82) true = notify me on my away days too
+        if (scope === 'all' && !minAmount && shopping && !evSet && !snooze && !awayOn) delete db.notifPrefs[currentUser];
+        else { db.notifPrefs[currentUser] = { scope, minAmount }; if (!shopping) db.notifPrefs[currentUser].shopping = false; if (evSet) db.notifPrefs[currentUser].ev = evSet; if (snooze) db.notifPrefs[currentUser].snooze = snooze; if (awayOn) db.notifPrefs[currentUser].awayOn = true; }
         logAudit("Changed notification settings", null, true); executeActionWithSave(); navBack(); showToast("NOTIFICATION SETTINGS SAVED", 2000);
     }
 
@@ -8580,6 +8673,35 @@
             logAudit(link ? "Updated payment link" : "Removed payment link", null, true);
             render(); executeActionWithSave(); showToast(link ? "PAYMENT LINK SAVED" : "PAYMENT LINK REMOVED", 2000);
         }, "url");
+    }
+    // ---- (7.82) Your phone number (optional): housemates get WhatsApp and Call on your card. db.phones = { name: '+447700900123' } ----
+    function cleanPhone(raw) {
+        const s = String(raw || '').replace(/[\s().-]/g, ''); if (!s) return '';
+        const v = s.replace(/^00/, '+'); return /^\+?\d{7,15}$/.test(v) ? v : null;
+    }
+    function phoneOf(u) { const p = db.phones && typeof db.phones === 'object' ? db.phones[u] : ''; const c = cleanPhone(p); return c || ''; }
+    function setPhone() {
+        if (!currentUser) return; const cur = phoneOf(currentUser);
+        customPrompt(`${l10nOrSame('Your phone number')}<br><span style="font-size:0.75rem; color:var(--text-muted);">${l10nOrSame('Your housemates see WhatsApp and Call buttons on your card. Start with the country code, like +44. Leave it empty to remove it.')}</span>`, cur, (val) => {
+            const p = cleanPhone(val);
+            if (p === null) { fieldErr('promptInput', "That doesn't look like a phone number"); return false; }
+            if (p === cur) return;
+            if (!db.phones || typeof db.phones !== 'object' || Array.isArray(db.phones)) db.phones = {};
+            if (p) db.phones[currentUser] = p; else delete db.phones[currentUser];
+            logAudit(p ? 'Updated phone number' : 'Removed phone number', null, true);
+            phoneRowSync(); executeActionWithSave(); showToast(p ? 'PHONE NUMBER SAVED' : 'PHONE NUMBER REMOVED', 2000);
+        }, 'tel');
+    }
+    function phoneRowSync() { const el = document.getElementById('myPhoneSub'); if (el) el.textContent = phoneOf(currentUser) || l10nOrSame('For WhatsApp and Call on your card (optional)'); }
+    function phoneOpen(u, how) {
+        const p = phoneOf(u); if (!p) return;
+        const url = how === 'wa' ? 'https://wa.me/' + p.replace(/^\+/, '') : 'tel:' + p;
+        const native = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform();
+        if (native || how !== 'wa') window.location.href = url; else window.open(url, '_blank', 'noopener');
+    }
+    function phoneBtnsHTML(u) {
+        if (!u || u === currentUser || !phoneOf(u)) return '';
+        return `<div class="prof-phone"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); phoneOpen(${jsArg(u)}, 'wa')">${ico('chat')}WhatsApp</button><button class="btn-pill interactive-btn" onclick="triggerHaptic(); phoneOpen(${jsArg(u)}, 'tel')">${ico('phone')}${l10nOrSame('Call')}</button></div>`;
     }
     function payOrPending(from, to, amountLocal, settled, key = null, arcIdx = -1, remainingBase = 0) {
         if (settled) return `<span class="tag success">${ico('check').replace('<svg', '<svg width="12" height="12"')}Settled</span>`;
@@ -9436,9 +9558,24 @@
                 + (!left && canManage(u, 'rename') ? btn('Rename', 'editUser') : '')
                 + (canManage(u, 'remove') ? (left ? btn('Remove now', 'removeNowForce', ' danger') : btn('Remove', 'deleteUser', ' danger')) : '')
                 + (isSuper() && !isSuper(u) ? (isAdmin(u) ? btn('Remove admin', 'unAdmin') : btn('Make admin', 'mkAdmin')) + btn('Make super admin', 'makeSuper') : '');
-            return `<div class="card"><div style="display:flex; align-items:center; gap:12px;">${avatarHTML(u)}<div class="card-title" style="flex:1; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">${escapeHTML(u)}${role}${miTag}${moTag}${isLeaving(u) ? ' <span class="tag danger">left · settling up</span>' : (db.activeUsers || []).includes(u) ? '' : ' <span class="tag muted">away</span>'}</div></div><div class="card-actions">${acts}</div></div>`;
+            return `<div class="card"><div style="display:flex; align-items:center; gap:12px;">${avatarHTML(u)}<div class="card-title" style="flex:1; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">${escapeHTML(u)}${role}${miTag}${moTag}${isLeaving(u) ? ' <span class="tag danger">left · settling up</span>' : (db.activeUsers || []).includes(u) ? '' : ' <span class="tag muted">away</span>'}<span class="seen-tag card-meta u-m0" data-u="${escapeHTML(u)}"></span></div></div><div class="card-actions">${acts}</div></div>`;
         }).join('') + `<div class="card-meta" style="text-align:center; margin-top:4px;">${isSuper() ? "You're the super admin: you can manage admins." : 'Admins can only be renamed or removed by the super admin (' + escapeHTML(superAdmin()) + ').'}</div>`;
         document.getElementById('addHousemateBtn').style.display = isAdmin() ? 'flex' : 'none';
+        seenFill();
+    }
+    // (7.82) When each housemate last used the app (their newest trusted phone; the server notes it at most hourly)
+    let seenCache = null;
+    async function seenFill() {
+        const put = (seen) => document.querySelectorAll('#manageUserList .seen-tag').forEach(el => {
+            const t = Number(seen && seen[el.dataset.u]) || 0;
+            el.textContent = !t ? '' : Date.now() - t < 3600e3 ? l10nOrSame('Active in the last hour') : l10nOrSame('Active {0}').replace('{0}', l10nOrSame(timeAgo(t)).toLowerCase());
+        });
+        if (seenCache && Date.now() - seenCache.at < 5 * 60e3) { put(seenCache.seen); return; }
+        if (lastHealth && lastHealth.seen && typeof lastHealth.seen === 'object') put(lastHealth.seen);
+        try {
+            const res = await secureFetch(`${API_URL}/status`, { headers: apiHeaders() }, 10000); if (!res.ok) return;
+            const s = await res.json(); if (s && s.seen && typeof s.seen === 'object') { seenCache = { at: Date.now(), seen: s.seen }; put(s.seen); }
+        } catch (e) { }
     }
     function mkAdmin(u) { setAdmin(u, true); }
     function unAdmin(u) { setAdmin(u, false); }
@@ -9474,6 +9611,7 @@
             if (db.appVer && db.appVer[oldName]) { db.appVer[n] = db.appVer[oldName]; delete db.appVer[oldName]; }
             (db.away || []).forEach(a => { if (a && a.who === oldName) a.who = n; });
             if (db.movedIn && db.movedIn[oldName]) { db.movedIn[n] = db.movedIn[oldName]; delete db.movedIn[oldName]; } // (7.54)
+            if (db.phones && db.phones[oldName]) { db.phones[n] = db.phones[oldName]; delete db.phones[oldName]; } // (7.82)
             if (db.moveOut && db.moveOut[oldName]) { db.moveOut[n] = db.moveOut[oldName]; delete db.moveOut[oldName]; } // (7.80)
             { const rk = (o) => { if (!o || typeof o !== 'object') return o; const out = {}; Object.keys(o).forEach(k => { const p = k.split('_'); if (p[0] === oldName) p[0] = n; if (p[1] === oldName) p[1] = n; out[p.join('_')] = o[k]; }); return out; };
               if (db.paidHow) db.paidHow = rk(db.paidHow); db.archives.forEach(a => { if (a && a.paidHow) a.paidHow = rk(a.paidHow); }); } // (7.54)
@@ -10123,6 +10261,7 @@
         if (db.needReceipt != null && db.needReceipt !== true) delete db.needReceipt; // (7.53)
         { // (7.54) move-in days, the settle-by day, how payments were made
             if (db.movedIn != null) { if (!isObj(db.movedIn)) delete db.movedIn; else { const s = exIsoDate({ date: db.startDate }); Object.keys(db.movedIn).forEach(k => { const v = db.movedIn[k]; if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v) || (s && v <= s)) delete db.movedIn[k]; }); } }
+            if (db.phones != null) { if (!isObj(db.phones)) delete db.phones; else Object.keys(db.phones).forEach(k => { if (typeof db.phones[k] !== 'string' || !cleanPhone(db.phones[k])) delete db.phones[k]; }); } // (7.82)
             if (db.moveOut != null) { if (!isObj(db.moveOut)) delete db.moveOut; else Object.keys(db.moveOut).forEach(k => { const v = db.moveOut[k]; if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) delete db.moveOut[k]; }); } // (7.80)
             if (db.settleBy != null && !(Number.isInteger(db.settleBy) && db.settleBy >= 1 && db.settleBy <= 28)) delete db.settleBy;
             const how = (h) => { if (h.paidHow == null) return; if (!isObj(h.paidHow)) { delete h.paidHow; return; } Object.keys(h.paidHow).forEach(k => { if (h.paidHow[k] !== 'cash' && h.paidHow[k] !== 'bank') delete h.paidHow[k]; }); };
@@ -10478,7 +10617,7 @@
         const recent = all.slice().sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)).slice(0, 12);
         const status = name === currentUser ? 'You' : (db.activeUsers || []).includes(name) ? 'Housemate' : (db.users.includes(name) ? 'Away this cycle' : 'Moved out');
         const mi = db.movedIn && /^\d{4}-\d{2}-\d{2}$/.test(db.movedIn[name] || '') ? db.movedIn[name].split('-').map(Number) : null; // (7.63)
-        let html = `<div class="prof-hero">${avatarHTML(name)}<h3>${escapeHTML(name)}</h3><div class="card-meta u-m0">${status}${mi ? ` · ${l10nOrSame('Moved in')} ${escapeHTML(FMT_DM.format(new Date(mi[0], mi[1] - 1, mi[2])))}` : ''}</div></div>`;
+        let html = `<div class="prof-hero">${avatarHTML(name)}<h3>${escapeHTML(name)}</h3><div class="card-meta u-m0">${status}${mi ? ` · ${l10nOrSame('Moved in')} ${escapeHTML(FMT_DM.format(new Date(mi[0], mi[1] - 1, mi[2])))}` : ''}</div>${phoneBtnsHTML(name)}</div>`;
         html += `<div class="tiles"><div class="tile"><div class="k">Paid this cycle</div><div class="v">${fmt(paid)}</div></div><div class="tile"><div class="k">Share this cycle</div><div class="v">${fmt(share)}</div></div></div>`;
         html += `<div class="tiles u-mt8"><div class="tile"><div class="k">Expenses this cycle</div><div class="v">${count}</div></div><div class="tile"><div class="k">Last 12 months</div><div class="v">${fmt(year)}</div></div></div>`;
         { // (7.52) the last 12 months: what they paid against their fair share, every cycle and #tag bill
