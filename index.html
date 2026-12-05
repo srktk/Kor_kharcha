@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.66.0">
+    <meta name="app-version" content="7.67.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -36,8 +36,13 @@
             if (hex) {
                 const n = parseInt(hex.slice(1), 16), lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
                 root.style.setProperty('--cu', hex); root.style.setProperty('--cu-on', lum > 0.62 ? '#111111' : '#ffffff'); root.setAttribute('data-accent', 'custom');
+                // (7.67) text in the colour: darkened (light theme) or lightened (dark theme) until it reads at 4.5:1
+                const rgb = [n >> 16, (n >> 8) & 255, n & 255], lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+                const L = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]), toHex = (c) => '#' + c.map((x) => x.toString(16).padStart(2, '0')).join('');
+                const shade = (to, ok, t0) => { for (let t = t0; t < 0.95; t += 0.03) { const c = rgb.map((x) => Math.round(x + (to - x) * t)); if (ok(L(c))) return toHex(c); } return to ? '#ffffff' : '#000000'; };
+                root.style.setProperty('--cu-ink', shade(0, (l) => 1.05 / (l + 0.05) >= 4.6, 0.18)); root.style.setProperty('--cu-ink-d', shade(255, (l) => (l + 0.05) / 0.062 >= 4.6, 0.48));
             } else {
-                root.style.removeProperty('--cu'); root.style.removeProperty('--cu-on');
+                root.style.removeProperty('--cu'); root.style.removeProperty('--cu-on'); root.style.removeProperty('--cu-ink'); root.style.removeProperty('--cu-ink-d');
                 if (['blue', 'purple', 'orange'].includes(acc)) root.setAttribute('data-accent', acc); else { root.removeAttribute('data-accent'); acc = 'teal'; }
             }
             document.querySelectorAll('.swatch[data-accent]').forEach((b) => b.classList.toggle('on', b.dataset.accent === acc || (b.dataset.accent === 'pick' && /^#/.test(acc))));
@@ -321,7 +326,23 @@
         .cwg-head .cw-n { width: 26px; height: 26px; line-height: 26px; font-size: 0.9rem; margin: 0; } .cwg-head .cw-wd { font-size: 0.58rem; }
         .cwg-ad { height: calc(var(--ad) * 22px + 4px); display: flex; flex-direction: column; gap: 2px; padding: 2px 1px; border-bottom: 1px solid var(--border); box-sizing: border-box; }
         .cwg-hours .cwg-ad small { font-size: 0.52rem; color: var(--text-muted); line-height: 1.1; }
-        .cwg-tm { position: relative; background: repeating-linear-gradient(to bottom, var(--border) 0 1px, transparent 1px var(--hh)); }
+        .cwg-tm { position: relative; background: repeating-linear-gradient(to bottom, var(--border) 0 1px, transparent 1px var(--hh)), repeating-linear-gradient(to bottom, transparent 0 calc(var(--hh) / 2), color-mix(in srgb, var(--border) 60%, transparent) calc(var(--hh) / 2) calc(var(--hh) / 2 + 1px), transparent calc(var(--hh) / 2 + 1px) var(--hh)); }
+        .cw-day.today .cwg-head, .cw-day.today .cwg-ad, .cw-day.today .cwg-tm { background-color: color-mix(in srgb, var(--accent) 8%, transparent); } /* (7.67) today's column */
+        .cwg-away { position: absolute; inset: 0; background: color-mix(in srgb, #6d28d9 9%, transparent); border-left: 3px solid color-mix(in srgb, #6d28d9 45%, transparent); pointer-events: none; font-style: normal; }
+        .cwg-away span { position: sticky; top: 0; display: block; padding: 2px 3px; font-size: 0.56rem; font-weight: 700; line-height: 1.2; color: #6d28d9; overflow-wrap: anywhere; }
+        [data-theme="dark"] .cwg-away span { color: #c4b5fd; }
+        .cwg-rs { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; cursor: ns-resize; touch-action: none; }
+        .cwg-rs::after { content: ''; position: absolute; left: 50%; bottom: 2px; width: 14px; height: 3px; margin-left: -7px; border-radius: 2px; background: rgba(255, 255, 255, 0.75); }
+        .cwg-sel { position: absolute; left: 1px; right: 1px; z-index: 2; border-radius: var(--r-xs); background: color-mix(in srgb, var(--accent) 30%, transparent); border: 2px solid var(--accent); pointer-events: none; font-size: 0.6rem; font-weight: 700; padding: 2px 3px; color: var(--text-main); font-style: normal; }
+        .cwg-ev.cwg-resizing { box-shadow: 0 0 0 2px var(--accent); z-index: 3; }
+        body.cal-drag-on .cwg-tm .cal-ghost-line { display: block; }
+        .cal-mpick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 14px; }
+        .cal-mpick button { padding: 14px 4px; border-radius: var(--r-m); border: 1px solid var(--border); background: var(--surface); color: var(--text-main); font: inherit; font-weight: 600; }
+        .cal-mpick button.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+        .cal-mpick button.now { border-color: var(--accent); }
+        .cal-head .cal-title { flex: 1; font: inherit; font-size: 1.05rem; font-weight: 700; text-align: center; background: none; border: none; color: var(--text-main); padding: 6px 4px; border-radius: var(--r-s); display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+        .cal-head .cal-title svg { width: var(--ic-s); height: var(--ic-s); opacity: 0.6; transform: rotate(90deg); } .cal-head .cal-title b { flex: none; }
+        .cwg-col:not(.cwg-hours) .cwg-tm { user-select: none; -webkit-user-select: none; }
         .cwg-hours .cwg-tm { background: none; }
         .cwg-hours .cwg-tm small { position: absolute; right: 4px; transform: translateY(-50%); font-size: 0.56rem; color: var(--text-muted); }
         .cal-item.cwg-ev, .cal-item.cwg-chip { display: block; position: absolute; padding: 2px 3px; margin: 0; border: 1px solid var(--surface); border-radius: var(--r-xs); font: inherit; font-size: 0.6rem; line-height: 1.2; text-align: start; overflow: hidden; overflow-wrap: anywhere; color: #fff; cursor: pointer; box-sizing: border-box; }
@@ -429,7 +450,7 @@
         .auto-form { display: flex; flex-direction: column; gap: 6px; }
         .auto-form .field-label { margin: 6px 0 0; }
         .auto-split { display: flex; flex-wrap: wrap; gap: 6px; }
-        .auto-seg { display: flex; }
+        .auto-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
         .auto-seg button { flex: 1; }
         .auto-when { display: flex; gap: 8px; }
         .auto-when label { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -770,9 +791,9 @@
         .ic svg { width: var(--ic-m); height: var(--ic-m); }
         .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
         .sheet-head h2 { margin: 0 !important; font-size: clamp(1.2rem, 1.08rem + 0.5vw, 1.42rem) !important; text-align: left !important; }
-        .sheet-close { width: 36px; height: 36px; border-radius: 50%; border: none; background: var(--input-bg); color: var(--text-muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+        .sheet-close { width: 38px; height: 38px; border-radius: 50%; border: none; background: color-mix(in srgb, var(--text-main) 10%, var(--surface)); color: var(--text-main); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-main) 14%, transparent); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
         .sheet-close:active { transform: scale(0.94); }
-        .sheet-close svg { width: var(--ic-m); height: var(--ic-m); }
+        .sheet-close svg { width: var(--ic-l); height: var(--ic-l); } .sheet-close svg, .sheet-close svg *, .sheet-back svg, .sheet-back svg * { stroke-width: 2.6; } /* (7.67) easy to see */
         .sheet-sub { font-size: 0.84rem; color: var(--text-muted); line-height: 1.45; margin: -6px 0 14px; }
         .sheet-body { display: flex; flex-direction: column; gap: 8px; }
         .login-card.sheet.tall { height: calc(90dvh - var(--kb, 0px)); display: flex; flex-direction: column; }
@@ -1228,8 +1249,8 @@
         #noticeList .card.unsynced::after, #shopList .unsynced::after { content: ''; position: absolute; top: 9px; right: 9px; width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; animation: unsync-pulse 1.6s ease-in-out infinite; pointer-events: none; }
         @media (prefers-reduced-motion: reduce) { #noticeList .card.unsynced::after, #shopList .unsynced::after { animation: none; } }
         /* ---- Any accent colour: extra presets and the colour picker set --cu (data-accent="custom") ---- */
-        html[data-accent="custom"] { --accent: var(--cu); --accent-strong: color-mix(in srgb, var(--cu) 82%, black); --on-accent: var(--cu-on); --accent-glow: color-mix(in srgb, var(--cu) 14%, transparent); --accent-soft: color-mix(in srgb, var(--cu) 10%, transparent); --hero-gradient: linear-gradient(140deg, color-mix(in srgb, var(--cu) 58%, black) 0%, var(--cu) 50%, color-mix(in srgb, var(--cu) 55%, #7c3aed) 130%); }
-        html[data-theme="dark"][data-accent="custom"] { --accent: color-mix(in srgb, var(--cu) 72%, white); --accent-strong: color-mix(in srgb, var(--cu) 48%, white); --on-accent: color-mix(in srgb, var(--cu) 20%, black); --accent-glow: color-mix(in srgb, var(--cu) 24%, transparent); --accent-soft: color-mix(in srgb, var(--cu) 15%, transparent); --hero-gradient: linear-gradient(140deg, color-mix(in srgb, var(--cu) 28%, black) 0%, color-mix(in srgb, var(--cu) 78%, black) 55%, color-mix(in srgb, var(--cu) 50%, #6d28d9) 135%); }
+        html[data-accent="custom"] { --accent: var(--cu); --accent-strong: var(--cu-ink, color-mix(in srgb, var(--cu) 82%, black)); --on-accent: var(--cu-on); --accent-glow: color-mix(in srgb, var(--cu) 14%, transparent); --accent-soft: color-mix(in srgb, var(--cu) 10%, transparent); --hero-gradient: linear-gradient(140deg, color-mix(in srgb, var(--cu) 58%, black) 0%, var(--cu) 50%, color-mix(in srgb, var(--cu) 55%, #7c3aed) 130%); }
+        html[data-theme="dark"][data-accent="custom"] { --accent: color-mix(in srgb, var(--cu) 72%, white); --accent-strong: var(--cu-ink-d, color-mix(in srgb, var(--cu) 48%, white)); --on-accent: color-mix(in srgb, var(--cu) 20%, black); --accent-glow: color-mix(in srgb, var(--cu) 24%, transparent); --accent-soft: color-mix(in srgb, var(--cu) 15%, transparent); --hero-gradient: linear-gradient(140deg, color-mix(in srgb, var(--cu) 28%, black) 0%, color-mix(in srgb, var(--cu) 78%, black) 55%, color-mix(in srgb, var(--cu) 50%, #6d28d9) 135%); }
         .swatches { flex-wrap: wrap; }
         .swatch.on { box-shadow: 0 0 0 2px var(--sw) !important; }
         .swatch-pick { position: relative; overflow: hidden; background: conic-gradient(#ef4444, #f59e0b, #84cc16, #10b981, #06b6d4, #3b82f6, #8b5cf6, #ec4899, #ef4444) !important; }
@@ -1666,8 +1687,8 @@
         /* Smaller pence on big amounts */
         .pence { font-size: 0.62em; font-weight: 750; letter-spacing: 0; margin-left: 1px; opacity: 0.88; }
         /* Settings pages: a back arrow beside the title */
-        .sheet-back { width: 36px; height: 36px; border-radius: 50%; border: none; background: var(--input-bg); color: var(--text-muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; margin-right: -4px; }
-        .sheet-back svg { width: var(--ic-m); height: var(--ic-m); }
+        .sheet-back { width: 38px; height: 38px; border-radius: 50%; border: none; background: color-mix(in srgb, var(--text-main) 10%, var(--surface)); color: var(--text-main); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-main) 14%, transparent); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; margin-right: -4px; }
+        .sheet-back svg { width: var(--ic-l); height: var(--ic-l); }
         .sheet-back + h2 { flex: 1; min-width: 0; }
         /* Calendar: now line with a dot; weekends shaded; tap an empty hour; striped when cancelled; names wrap */
         .cwg-now::before { content: ''; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }
@@ -1702,7 +1723,11 @@
             #shopList > *, #noticeList > * { break-inside: avoid; margin: 0 0 8px !important; border-radius: var(--r-l) !important; }
             #shopList > .shop-fold, #noticeList > .note-fold, #shopList > .empty, #noticeList > .empty, #shopList > .stack, #noticeList > .stack { column-span: all; }
         }
-        /* A phone on its side: the month on the left, the chosen day and what's coming up on the right */
+        /* A phone on its side (and a big computer screen): the month on the left, the chosen day and what's coming up on the right */
+        @media (min-width: 960px) {
+            .cal-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+            .cs-r > .group-label:first-child { margin-top: 6px; }
+        }
         @media (orientation: landscape) and (max-height: 520px) {
             .cal-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
             .cs-r > .group-label:first-child { margin-top: 6px; }
@@ -1711,8 +1736,8 @@
         /* Settings as two panes on a wide screen: the list on the left, the page on the right */
         @media (min-width: 1040px) {
             html.set-split #settingsOverlay > .login-card.sheet { translate: calc(-50% - 8px) 0; }
-            html.set-split #setFlatOverlay, html.set-split #setDisplayOverlay, html.set-split #setYouOverlay { background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; pointer-events: none; animation: none; }
-            html.set-split #setFlatOverlay > .login-card.sheet, html.set-split #setDisplayOverlay > .login-card.sheet, html.set-split #setYouOverlay > .login-card.sheet { pointer-events: auto; translate: calc(50% + 8px) 0; animation: none; box-shadow: var(--shadow-lg); }
+            html.set-split :is(#setFlatOverlay, #setDisplayOverlay, #setYouOverlay, #historyOverlay, #adminOverlay) { background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; pointer-events: none; animation: none; }
+            html.set-split :is(#setFlatOverlay, #setDisplayOverlay, #setYouOverlay, #historyOverlay, #adminOverlay) > .login-card.sheet { pointer-events: auto; translate: calc(50% + 8px) 0; animation: none; box-shadow: var(--shadow-lg); }
             html.set-split .sheet-back { display: none; }
             #settingsOverlay .row-item.on { background: color-mix(in srgb, var(--accent) 12%, transparent); }
         }
@@ -1992,18 +2017,18 @@
             <button class="row-item interactive-btn" data-setpage="setFlatOverlay" onclick="triggerHaptic(); openSetFlat();"><span class="ri-icon" data-ic="home"></span><span class="ri-label">Flat<span class="ri-sub">Name, code, invite, switch, owner</span></span><span class="ri-end" data-ic="chev"></span></button>
             <button class="row-item interactive-btn" data-setpage="setDisplayOverlay" onclick="triggerHaptic(); openSetDisplay();"><span class="ri-icon" data-ic="palette"></span><span class="ri-label">Display<span class="ri-sub">Theme, language, text size, colour, currency</span></span><span class="ri-end" data-ic="chev"></span></button>
             <button class="row-item interactive-btn" data-setpage="setYouOverlay" onclick="triggerHaptic(); openSetYou();"><span class="ri-icon" data-ic="user"></span><span class="ri-label">You<span class="ri-sub">Photo, away dates, payment link</span></span><span class="ri-end" data-ic="chev"></span></button>
-            <button class="row-item interactive-btn" onclick="triggerHaptic(); openNotifPrefs();"><span class="ri-icon" data-ic="bell"></span><span class="ri-label">What Notifies Me</span><span class="ri-end" data-ic="chev"></span></button>
+            <button class="row-item interactive-btn" data-setpage="notif" onclick="triggerHaptic(); openNotifPrefs();"><span class="ri-icon" data-ic="bell"></span><span class="ri-label">What Notifies Me</span><span class="ri-end" data-ic="chev"></span></button>
         </div>
 
 
         <div id="adminGroup" style="display:none;"><div class="group-label">Admin</div>
         <div class="group">
-            <button id="adminBtn" class="row-item interactive-btn" style="display:none;" onclick="triggerHaptic(); openAdmin();"><span class="ri-icon" data-ic="shield"></span><span class="ri-label">Admin Panel<span class="ri-sub">Owner-only settings and tools</span></span><span class="ri-end" data-ic="chev"></span></button>
+            <button id="adminBtn" class="row-item interactive-btn" data-setpage="adminOverlay" style="display:none;" onclick="triggerHaptic(); openAdmin();"><span class="ri-icon" data-ic="shield"></span><span class="ri-label">Admin Panel<span class="ri-sub">Owner-only settings and tools</span></span><span class="ri-end" data-ic="chev"></span></button>
         </div></div>
 
         <div class="group-label">Export</div>
         <div class="group">
-            <button class="row-item interactive-btn" onclick="triggerHaptic(); openExport();"><span class="ri-icon" data-ic="download"></span><span class="ri-label">Export<span class="ri-sub">PDF, Excel, CSV and receipt photos</span></span><span class="ri-end" data-ic="chev"></span></button>
+            <button class="row-item interactive-btn" data-setpage="export" onclick="triggerHaptic(); openExport();"><span class="ri-icon" data-ic="download"></span><span class="ri-label">Export<span class="ri-sub">PDF, Excel, CSV and receipt photos</span></span><span class="ri-end" data-ic="chev"></span></button>
         </div>
 
         <div class="group-label">Help</div>
@@ -2139,13 +2164,15 @@
         <div class="cal-add">
             <label class="field-label" for="calTitle">What's happening</label>
             <input id="calTitle" class="chat-note" maxlength="200" placeholder="e.g. Landlord visit" autocomplete="off" onkeydown="if (event.key === 'Enter') { event.preventDefault(); calAdd(); }">
+            <label class="field-label" for="calDetails">Details (optional)</label>
+            <textarea id="calDetails" class="chat-note" rows="2" maxlength="500" placeholder="e.g. Door code, where to park, who to ask" style="resize:none; min-height:54px; line-height:1.4;"></textarea>
             <div class="xf-row u-mt4">
                 <label class="u-f1 u-mw0"><span class="field-label">Date</span><input id="calDate" type="date" class="chat-note" onclick="try { this.showPicker(); } catch (e) {}"></label>
                 <label class="u-f1 u-mw0"><span class="field-label">Starts (optional)</span><input id="calTime" type="time" class="chat-note"></label>
             </div>
-            <div class="xf-row u-mt4"><label class="u-f1 u-mw0" id="calEndDateWrap"><span class="field-label">Last day (optional)</span><input id="calEndDate" type="date" class="chat-note" onclick="try { this.showPicker(); } catch (e) {}"></label>
+            <div class="xf-row u-mt4"><label class="u-f1 u-mw0" id="calUntilWrap" style="display:none;"><span class="field-label">Until (optional)</span><input id="calUntil" type="date" class="chat-note" onclick="try { this.showPicker(); } catch (e) {}"></label><label class="u-f1 u-mw0" id="calEndDateWrap"><span class="field-label">Last day (optional)</span><input id="calEndDate" type="date" class="chat-note" onclick="try { this.showPicker(); } catch (e) {}"></label>
             <label class="u-f1 u-mw0"><span class="field-label">Ends (optional)</span><input id="calEnd" type="time" class="chat-note"></label></div>
-            <div class="xf-row u-mt4"><label style="flex:1; min-width:0; display:block;"><span class="field-label">Repeats</span><select id="calRepeat" class="chat-note" onchange="calRepeatSync()"><option value="">Never</option><option value="weekly">Every week</option><option value="monthly">Every month</option><option value="yearly">Every year</option></select></label>
+            <div class="xf-row u-mt4"><label style="flex:1; min-width:0; display:block;"><span class="field-label">Repeats</span><select id="calRepeat" class="chat-note" onchange="calRepeatSync()"><option value="">Never</option><option value="weekly">Every week</option><option value="fortnightly">Every two weeks</option><option value="monthly">Every month</option><option value="yearly">Every year</option></select></label>
             <label id="calRemindWrap" style="flex:1; min-width:0; display:block;"><span class="field-label">Reminder</span><select id="calRemind" class="chat-note"><option value="">Each person's choice</option><option value="hour">An hour before</option><option value="day">The day before</option></select></label></div>
             <label id="calToNotesRow" class="sw-row u-mt8"><span>Also add to Notices<small>Shows on the noticeboard with a countdown on Home</small></span><input id="calToNotes" type="checkbox" class="sw" role="switch" checked></label>
             <label id="calRemindAllRow" class="sw-row u-mt8"><span>Remind everyone<small>The whole house gets the reminder, not only who said Going</small></span><input id="calRemindAll" type="checkbox" class="sw" role="switch"></label>
@@ -2168,7 +2195,7 @@
                 <div id="autoSplit" class="auto-split"></div>
                 <div class="field-label">How often</div>
                 <div id="autoFreq" class="seg auto-seg" role="radiogroup" aria-label="How often">
-                    <button type="button" data-f="once" role="radio" onclick="autoFreqPick('once')">Once</button><button type="button" data-f="daily" role="radio" onclick="autoFreqPick('daily')">Daily</button><button type="button" data-f="weekly" role="radio" onclick="autoFreqPick('weekly')">Weekly</button><button type="button" data-f="monthly" role="radio" onclick="autoFreqPick('monthly')">Monthly</button>
+                    <button type="button" data-f="once" role="radio" onclick="autoFreqPick('once')">Once</button><button type="button" data-f="daily" role="radio" onclick="autoFreqPick('daily')">Daily</button><button type="button" data-f="weekly" role="radio" onclick="autoFreqPick('weekly')">Weekly</button><button type="button" data-f="fortnightly" role="radio" onclick="autoFreqPick('fortnightly')">Every 2 weeks</button><button type="button" data-f="monthly" role="radio" onclick="autoFreqPick('monthly')">Monthly</button><button type="button" data-f="yearly" role="radio" onclick="autoFreqPick('yearly')">Yearly</button>
                 </div>
                 <div class="auto-when">
                     <label id="autoDateWrap"><span class="field-label">Date</span><input id="autoDate" type="date" class="chat-note" onclick="try { this.showPicker(); } catch (e) {}" onchange="autoHintSync()"></label>
@@ -2534,7 +2561,7 @@
         <div class="hero-stats-grid">
             <div class="stat-block">
                 <span class="label">Per head</span>
-                <span id="perPerson" class="val">0</span>
+                <span id="perPerson" class="val" data-pence>0</span>
             </div>
             <div class="stat-block interactive-btn u-cp" onclick="triggerHaptic(); changeStartDate()">
                 <span class="label">Cycle started</span>
@@ -2687,7 +2714,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text) { return `<div class="empty"><span class="empty-art" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.66.0";
+    const APP_VERSION = "7.67.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -3797,6 +3824,7 @@
             if (entry.id === 'menu') { if (!navShown('menu')) toggleMenu(); }
             else { document.getElementById(entry.id).style.display = 'flex'; requestAnimationFrame(() => entry.scrolls.forEach(([el, y]) => { el.scrollTop = y; })); }
         } finally { navBusy = false; }
+        setSplitSync();
     }
     function navInstall() {
         Object.entries(NAV_OPENERS).forEach(([name, target]) => {
@@ -3809,6 +3837,7 @@
                 try { result = orig.apply(this, args); } finally { navBusy = false; }
                 if (from && from !== target && navShown(target)) {
                     const split = setSplitKeep(from, target); // (7.66) Settings as two panes: the list stays beside the page
+                    if (split) { SET_PAGES.forEach(p => { if (p !== target) document.getElementById(p).style.display = 'none'; }); setSplitSync(); }
                     if (split === 'swap') { const last = navStack[navStack.length - 1]; if (last) last.child = target; }
                     else {
                         if (split === 'keep') {} else if (from === 'menu') { if (navShown('menu')) toggleMenu(); } else document.getElementById(from).style.display = 'none';
@@ -4441,10 +4470,10 @@
 
     function customPrompt(msg, defaultValue, action, inputMode = "text") {
         if(document.activeElement) document.activeElement.blur(); 
-        document.getElementById('promptMessage').innerHTML = msg; const input = document.getElementById('promptInput'); input.oninput = null; input.value = defaultValue || ""; input.inputMode = inputMode; input.removeAttribute('maxlength'); input.placeholder = ''; promptAction = action; document.getElementById('promptOverlay').style.display = 'flex'; setTimeout(() => input.focus(), 100);
+        document.getElementById('promptMessage').innerHTML = msg; fieldErrsClear('promptOverlay'); const input = document.getElementById('promptInput'); input.oninput = null; input.value = defaultValue || ""; input.inputMode = inputMode; input.removeAttribute('maxlength'); input.placeholder = ''; promptAction = action; document.getElementById('promptOverlay').style.display = 'flex'; setTimeout(() => input.focus(), 100);
     }
     function closePrompt() { document.getElementById('promptOverlay').style.display = 'none'; promptAction = null; }
-    function executePrompt() { if (promptAction) promptAction(document.getElementById('promptInput').value); closePrompt(); }
+    function executePrompt() { const keep = promptAction ? promptAction(document.getElementById('promptInput').value) === false : false; if (!keep) closePrompt(); }
 
     function openSettings() {
         if(document.activeElement) document.activeElement.blur();
@@ -4557,7 +4586,7 @@
         const native = isNativeApp();
         customConfirm(`<b>Update needed</b><br><br>${escapeHTML(superAdmin() || 'An admin')} asked everyone to update to version ${escapeHTML(String(db.minVer.v))}. You're on ${APP_VERSION}.<br><br>${native ? 'Tap Confirm to download the newest app, then open the downloaded file to install it.' : 'Tap Confirm to load the new version now.'}`, () => { if (native) { openApkDownload(); return; } { try { navigator.serviceWorker && navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.update())); } catch (e) {} setTimeout(() => location.reload(), 300); } });
     }
-    function closeAdmin() { document.getElementById('adminOverlay').style.display = 'none'; }
+    function closeAdmin() { document.getElementById('adminOverlay').style.display = 'none'; setSplitSync(); }
     /* ---- Away dates (db.away = [{id, who, from, to}] as YYYY-MM-DD): an expense in THIS cycle dated while someone is away,
        split between everyone, leaves them out (ex.involved set, ex.awayAdj marks it as done by this). Taking the dates away
        puts the expense back to everyone. Splits picked by hand (ex.awayOff, or a custom split) and past cycles are never touched. ---- */
@@ -4569,7 +4598,7 @@
         if (!isAdmin()) return; const cur = movedInMap()[u] || isoDay(Date.now());
         customPrompt(`When did <b>${escapeHTML(u)}</b> move in?<br><span class="u-subn">Bills from before that day aren't split with them. Clear it if they were here all cycle.</span>`, cur, (val) => {
             if (val === null) return; const v = String(val).trim();
-            if (v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) { showToast('Pick a day', 2000); return; }
+            if (v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) { fieldErr('promptInput', 'Pick a day'); return false; }
             if (!db.movedIn || typeof db.movedIn !== 'object' || Array.isArray(db.movedIn)) db.movedIn = {};
             const [y, m, d] = (v || '2000-01-01').split('-').map(Number);
             if (v && (!db.minVer || verCmp(db.minVer.v, '7.55.0') < 0)) db.minVer = { v: '7.55.0', t: Date.now() }; // (older apps would undo it)
@@ -4655,16 +4684,16 @@
     let calWeek = null; // (7.54) Monday of the week shown in Week view
     const calMonday = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; };
     function calWeekStep(dir) { triggerHaptic(); calWeek = dir ? new Date(calWeek.getFullYear(), calWeek.getMonth(), calWeek.getDate() + 7 * dir) : calMonday(Date.now()); renderCalendar(); calWeekScroll(); }
-    function calSetView(v) { if (v !== 'list' && v !== 'month' && v !== 'week') return; triggerHaptic(); calView = v; try { localStorage.setItem('cal_view', v); } catch (e) {} renderCalendar(); if (v === 'week') calWeekScroll(); }
+    function calSetView(v) { if (v !== 'list' && v !== 'month' && v !== 'week') return; triggerHaptic(); calView = v; calMP = 0; try { localStorage.setItem('cal_view', v); } catch (e) {} renderCalendar(); if (v === 'week') calWeekScroll(); }
     const calItemHTML = (it) => `<div class="card cal-item interactive-btn${it.off ? ' cal-off' : ''}"${it.mv ? ` data-mv="${escapeHTML(it.mv)}"` : ''} onclick="triggerHaptic(); ${it.act}"><span class="ci-ic ${it.kind}" aria-hidden="true">${ico(CAL_IC[it.kind])}</span><div class="ci-main"><button type="button" class="ci-t ci-btn" onclick="event.stopPropagation(); triggerHaptic(); ${it.act}">${escapeHTML(it.title)}</button>${it.now ? '<span class="tag on-now">On now</span>' : ''}${it.off ? '<span class="tag muted">Cancelled</span>' : ''}<div class="ci-s">${escapeHTML(it.sub)}</div>${it.rsvp ? rsvpHTML(it.rsvp[0], it.rsvp[1]) : it.save ? `<div class="rsvp" onclick="event.stopPropagation()">${calSaveBtn('event', it.save)}</div>` : ''}</div></div>`;
     let calEdit = null; // (7.65) { kind, id } while the form changes an event or a dated note
     /** The form: empty for a new event, or filled in to change one (kind 'event' | 'note') */
     function calFormOpen(editKind, editId) {
         const $ = (id) => document.getElementById(id), today = isoDay(Date.now()), d = calSel >= today ? calSel : today;
         const r = editKind ? calRecOf(editKind, editId) : null; calEdit = r ? { kind: r.kind, id: r.id } : null;
-        $('calTitle').value = r ? String(r.title).slice(0, 200) : ''; $('calTime').value = r ? r.time : ''; $('calEnd').value = r ? r.end : ''; $('calEndDate').value = r && r.endDay > r.day ? r.endDay : '';
+        $('calTitle').value = r ? String(r.title).slice(0, 200) : ''; $('calDetails').value = r ? r.details.slice(0, 500) : ''; $('calUntil').value = r ? r.until : ''; $('calTime').value = r ? r.time : ''; $('calEnd').value = r ? r.end : ''; $('calEndDate').value = r && r.endDay > r.day ? r.endDay : '';
         $('calToNotes').checked = true; $('calRemindAll').checked = !!(r && r.x.remindAll === true); $('calRepeat').value = r ? r.rep : ''; $('calRemind').value = r && CAL_REMIND[r.x.remind] ? r.x.remind : '';
-        const di = $('calDate'); di.min = r && r.day < today ? r.day : today; di.value = r ? r.day : d; $('calEndDate').min = di.value;
+        const di = $('calDate'); di.min = r && r.day < today ? r.day : today; di.value = r ? r.day : d; $('calEndDate').min = di.value; $('calUntil').min = di.value;
         fieldErrsClear('calAddOverlay'); $('calAddTitle').textContent = r ? 'Edit event' : 'New event'; $('calSaveBtn').textContent = r ? 'Save' : 'Add event';
         $('calRepeat').disabled = !!(r && r.kind === 'note'); // (a note doesn't repeat)
         calRepeatSync();
@@ -4673,26 +4702,32 @@
     function closeCalForm() { document.getElementById('calAddOverlay').style.display = 'none'; calEdit = null; }
     function calRepeatSync() {
         const on = !!document.getElementById('calRepeat').value, show = (id, v) => { document.getElementById(id).style.display = v ? '' : 'none'; };
-        show('calToNotesRow', !on && !calEdit); show('calRepeatNote', on); show('calEndDateWrap', !on); show('calRemindWrap', !on); show('calRemindAllRow', !on);
+        show('calToNotesRow', !on && !calEdit); show('calRepeatNote', on); show('calEndDateWrap', !on); show('calUntilWrap', on); show('calRemindWrap', !on); show('calRemindAllRow', !on);
     }
     function calFormClose() { navBack(); }
     function openCalendar() {
         if (document.activeElement) document.activeElement.blur();
         const menu = document.getElementById('sideMenu'); if (menu.classList.contains('open')) toggleMenu();
-        const now = new Date(); calMonth = new Date(now.getFullYear(), now.getMonth(), 1); calSel = isoDay(Date.now()); calAddOpen = false; calWeek = calMonday(Date.now());
+        const now = new Date(); calMonth = new Date(now.getFullYear(), now.getMonth(), 1); calSel = isoDay(Date.now()); calAddOpen = false; calWeek = calMonday(Date.now()); calMP = 0;
         renderCalendar(); document.getElementById('calendarOverlay').style.display = 'flex'; if (calView === 'week') calWeekScroll();
     }
     function closeCalendar() { reactPickerClose(); document.getElementById('calendarOverlay').style.display = 'none'; }
     function calStep(dir) { triggerHaptic(); calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + dir, 1); renderCalendar(); }
+    let calMP = 0; // (7.67) the year shown while picking a month (0: not picking)
+    function calMonthPick() { triggerHaptic(); calMP = calMP ? 0 : calMonth.getFullYear(); renderCalendar(); }
+    function calMPYear(d) { triggerHaptic(); calMP = Math.max(2000, Math.min(2100, calMP + d)); renderCalendar(); }
+    function calMPSet(i) { triggerHaptic(); calMonth = new Date(calMP, i, 1); calMP = 0; renderCalendar(); }
     function calToday() { triggerHaptic(); const n = new Date(); calMonth = new Date(n.getFullYear(), n.getMonth(), 1); calSel = isoDay(Date.now()); renderCalendar(); }
-    function calPick(iso) { triggerHaptic(); calSel = iso; const [y, m] = iso.split('-').map(Number); if (y !== calMonth.getFullYear() || m - 1 !== calMonth.getMonth()) calMonth = new Date(y, m - 1, 1); renderCalendar(); }
+    function calPick(iso) {
+        if (iso === calSel && calView === 'month' && iso >= isoDay(Date.now()) && navShown('calendarOverlay')) { triggerHaptic(); calFormOpen(); return; } // (7.67) the chosen day again: add on it
+        triggerHaptic(); calSel = iso; const [y, m] = iso.split('-').map(Number); if (y !== calMonth.getFullYear() || m - 1 !== calMonth.getMonth()) calMonth = new Date(y, m - 1, 1); renderCalendar(); }
     /** Everything dated between two days (YYYY-MM-DD, inclusive): { day: [items] } */
     function calItems(from, to) {
         const out = {}; const add = (day, it) => { if (day >= from && day <= to) (out[day] = out[day] || []).push(it); };
-        const evItem = (r, day) => { const w = calWhenText(r), multi = r.endDay > r.day; // (7.65) a tap opens the event's own page
-            return { kind: r.kind, title: r.title.slice(0, 120), sub: (w ? w + ' · ' : '') + (r.rep ? CAL_REPEAT[r.rep] + ' · ' : '') + (r.kind === 'event' ? 'Calendar · ' : 'Note by ') + (r.by || '?'),
-                time: r.time && (!multi || day === r.day) ? r.time : '', hm: multi ? '' : r.time, till: multi ? '' : r.end, act: `calEvOpen(${jsArg(r.kind)}, ${jsArg(r.id)})`,
-                rsvp: r.rep || r.cancelled ? null : [r.kind, r.id], rep: r.rep ? r.id : '', save: r.rep && !r.cancelled ? r.id : '', mv: r.kind + ':' + r.id, key: r.kind + ':' + r.id, now: calNow(r, day), off: r.cancelled }; };
+        const evItem = (r, day) => { const w = calWhenText(r), multi = r.endDay > r.day, skipped = r.rep && r.skip.includes(day); // (7.65) a tap opens the event's own page
+            return { kind: r.kind, title: r.title.slice(0, 120), sub: (w ? w + ' · ' : '') + (r.rep ? calRepText(r) + ' · ' : '') + (r.kind === 'event' ? 'Calendar · ' : 'Note by ') + (r.by || '?'),
+                time: r.time && (!multi || day === r.day) ? r.time : '', hm: multi ? '' : r.time, till: multi ? '' : r.end, act: `calEvOpen(${jsArg(r.kind)}, ${jsArg(r.id)}${r.rep ? `, '${day}'` : ''})`,
+                rsvp: r.rep || r.cancelled ? null : [r.kind, r.id], rep: r.rep ? r.id : '', save: r.rep && !r.cancelled ? r.id : '', mv: r.kind + ':' + r.id, key: r.kind + ':' + r.id, now: calNow(r, day), off: r.cancelled || skipped, edit: !r.cancelled && (r.by === currentUser || isAdmin()) }; };
         calEvents().forEach(e => { const r = calRec('event', e); calDaysOf(r, from, to).forEach(day => add(day, evItem(r, day))); });
         liveNotices().forEach(n => { if (!n.event) return; const r = calRec('note', n); if (r) calDaysOf(r, from, to).forEach(day => add(day, evItem(r, day))); });
         (Array.isArray(db.ious) ? db.ious : []).forEach(i => { if (i && i.due && !i.paid && (i.from === currentUser || i.to === currentUser)) add(String(i.due), { kind: 'iou', title: `${i.from} pays ${i.to} ${viewMoney().fmt(Number(i.amt) || 0)}`, sub: 'IOU due' + (i.note ? ' · ' + i.note : ''), act: 'navCloseAll(); openDebts()' }); });
@@ -4754,17 +4789,17 @@
             const cols = days.map(d => { const iso = isoDay(d.getTime()), its = all[iso] || [];
                 const timed = its.filter(it => HM.test(it.hm || '')).map(it => { const s = mins(it.hm), e = HM.test(it.till || '') && mins(it.till) > s ? mins(it.till) : s + 60; return { it, s, e: Math.max(e, s + 30) }; }).sort((a, b) => a.s - b.s);
                 const lanes = []; timed.forEach(b => { let i = lanes.findIndex(x => x <= b.s); if (i < 0) { i = lanes.length; lanes.push(0); } lanes[i] = b.e; b.lane = i; }); timed.forEach(b => { b.of = lanes.length; }); // side by side when they overlap
-                return { d, iso, allDay: its.filter(it => !HM.test(it.hm || '')), timed }; });
+                return { d, iso, allDay: its.filter(it => !HM.test(it.hm || '') && it.kind !== 'away'), away: its.filter(it => it.kind === 'away'), timed }; }); // (7.67) away: a band down the day
             let h0 = 8, h1 = 22; cols.forEach(c => c.timed.forEach(b => { h0 = Math.min(h0, Math.floor(b.s / 60)); h1 = Math.max(h1, Math.min(24, Math.ceil(b.e / 60))); }));
             const adN = Math.min(4, Math.max(0, ...cols.map(c => c.allDay.length))), nowD = new Date(), nowM = nowD.getHours() * 60 + nowD.getMinutes();
-            const evBtn = (it, cls, style, hgt) => { const tm = it.hm && cls === 'cwg-ev' && !(hgt < 30), ln = hgt ? Math.max(1, Math.floor((hgt - 4 - (tm ? 12 : 0)) / 11.5)) : 1; // (the name wraps onto as many lines as the block has room for)
-                return `<button type="button" class="cal-item ${cls} ${it.kind}${it.off ? ' cal-off' : ''}${it.now ? ' now' : ''}"${it.mv ? ` data-mv="${escapeHTML(it.mv)}"` : ''} style="${style || ''}${hgt ? ` --ln:${ln};` : ''}" onclick="triggerHaptic(); ${it.act}">${tm ? `<b>${escapeHTML(calSpan(it.hm, it.till))}</b>` : ''}<span>${escapeHTML(it.title)}</span></button>`; };
+            const evBtn = (it, cls, style, hgt, blk) => { const tm = it.hm && cls === 'cwg-ev' && !(hgt < 30), ln = hgt ? Math.max(1, Math.floor((hgt - 4 - (tm ? 12 : 0)) / 11.5)) : 1; // (the name wraps onto as many lines as the block has room for)
+                return `<button type="button" class="cal-item ${cls} ${it.kind}${it.off ? ' cal-off' : ''}${it.now ? ' now' : ''}"${it.mv ? ` data-mv="${escapeHTML(it.mv)}"` : ''}${blk ? ` data-s="${blk.s}" data-e="${blk.e}"` : ''} style="${style || ''}${hgt ? ` --ln:${ln};` : ''}" onclick="triggerHaptic(); ${it.act}">${tm ? `<b>${escapeHTML(calSpan(it.hm, it.till))}</b>` : ''}<span>${escapeHTML(it.title)}</span>${blk && it.mv && it.edit ? '<i class="cwg-rs" aria-hidden="true"></i>' : ''}</button>`; };
             wh += `<div class="cal-wgrid" style="--ad:${adN}; --hh:${H}px;"><div class="cwg-col cwg-hours"><div class="cwg-head"></div><div class="cwg-ad">${adN ? '<small>All day</small>' : ''}</div><div class="cwg-tm" style="height:${(h1 - h0) * H}px;">${[...Array(h1 - h0)].map((_, i) => i ? `<small style="top:${i * H}px;">${String(h0 + i).padStart(2, '0')}</small>` : '').join('')}</div></div>`;
             wh += cols.map(c => `<div class="cw-day cwg-col${c.iso === today ? ' today' : ''}${c.d.getDay() % 6 ? '' : ' wkend'}" data-day="${c.iso}"><div class="cwg-head"><span class="cw-wd">${escapeHTML(wd.format(c.d))}</span><span class="cw-n">${c.d.getDate()}</span></div>`
                 + `<div class="cwg-ad">${c.allDay.slice(0, c.allDay.length > adN ? adN - 1 : adN).map(it => evBtn(it, 'cwg-chip')).join('')}${c.allDay.length > adN ? `<button type="button" class="cwg-more interactive-btn" aria-label="${c.allDay.length - adN + 1} more" onclick="triggerHaptic(); calPick('${c.iso}'); calSetView('month')">+${c.allDay.length - adN + 1}</button>` : ''}</div>`
-                + `<div class="cwg-tm" style="height:${(h1 - h0) * H}px;" onclick="calGridTap(event, '${c.iso}', ${h0})">${c.timed.map(b => { const hg = Math.max(18, (Math.min(b.e, h1 * 60) - b.s) * H / 60 - 2); return evBtn(b.it, 'cwg-ev', `top:${(b.s - h0 * 60) * H / 60}px; height:${hg}px; left:${b.lane / b.of * 100}%; width:${100 / b.of}%;`, hg); }).join('')}`
+                + `<div class="cwg-tm" style="height:${(h1 - h0) * H}px;" data-h0="${h0}" onclick="calGridTap(event, '${c.iso}', ${h0})">${c.away.length ? `<i class="cwg-away"><span>${escapeHTML(c.away.map(a => a.title).join(', '))}</span></i>` : ''}${c.timed.map(b => { const hg = Math.max(18, (Math.min(b.e, h1 * 60) - b.s) * H / 60 - 2); return evBtn(b.it, 'cwg-ev', `top:${(b.s - h0 * 60) * H / 60}px; height:${hg}px; left:${b.lane / b.of * 100}%; width:${100 / b.of}%;`, hg, b); }).join('')}`
                 + `${c.iso === today && nowM >= h0 * 60 && nowM < h1 * 60 ? `<i class="cwg-now" style="top:${(nowM - h0 * 60) * H / 60}px;" aria-hidden="true"></i>` : ''}</div></div>`).join('');
-            body.innerHTML = wh + '</div>' + CAL_KEY + `<p class="cal-hint">Tap an empty hour to add an event then.</p>` + linkBox; return;
+            body.innerHTML = wh + '</div>' + CAL_KEY + `<p class="cal-hint">Tap an empty hour to add an event then, or drag down the hours to pick how long. Hold an event to move it; drag its bottom edge to change when it ends.</p>` + linkBox; return;
         }
         if (calView === 'list') { // everything in the next 3 months, day by day
             const until = isoDay(Date.now() + 91 * 864e5), all = calItems(today, until), dayList = Object.keys(all).sort(), tmr = isoDay(Date.now() + 864e5);
@@ -4776,12 +4811,18 @@
             const total = dayList.reduce((k, d) => k + all[d].length, 0); if (total > shown) lh += `<div class="card-meta u-tc u-mt6">and ${total - shown} more</div>`;
             body.innerHTML = lh + linkBox; return;
         }
-        let h = seg + `<div class="cal-split"><div class="cs-l">` + `<div class="cal-head"><button class="cal-nav interactive-btn" aria-label="Previous month" onclick="calStep(-1)">${ico('chevl')}</button><b>${escapeHTML(title)}</b><button class="cal-nav interactive-btn" aria-label="Next month" onclick="calStep(1)">${ico('chev')}</button><button class="btn-pill interactive-btn" onclick="calToday()">Today</button></div>`;
+        if (calMP) { // (7.67) the month name was tapped: pick any month of any year
+            const mf = new Intl.DateTimeFormat(undefined, { month: 'short' }), nd = new Date();
+            body.innerHTML = seg + `<div class="cal-head"><button class="cal-nav interactive-btn" aria-label="Previous year" onclick="calMPYear(-1)">${ico('chevl')}</button><button type="button" class="cal-title interactive-btn" aria-label="Back to the month" onclick="calMonthPick()"><b>${calMP}</b></button><button class="cal-nav interactive-btn" aria-label="Next year" onclick="calMPYear(1)">${ico('chev')}</button></div>`
+                + `<div class="cal-mpick" role="group" aria-label="${calMP}">${[...Array(12)].map((_, i) => `<button type="button" class="interactive-btn${i === m && calMP === y ? ' on' : ''}${i === nd.getMonth() && calMP === nd.getFullYear() ? ' now' : ''}" onclick="calMPSet(${i})">${escapeHTML(mf.format(new Date(calMP, i, 1)))}</button>`).join('')}</div>` + linkBox;
+            return;
+        }
+        let h = seg + `<div class="cal-split"><div class="cs-l">` + `<div class="cal-head"><button class="cal-nav interactive-btn" aria-label="Previous month" onclick="calStep(-1)">${ico('chevl')}</button><button type="button" class="cal-title interactive-btn" aria-label="${escapeHTML(title)}: pick a month" onclick="calMonthPick()"><b>${escapeHTML(title)}</b>${ico('chev')}</button><button class="cal-nav interactive-btn" aria-label="Next month" onclick="calStep(1)">${ico('chev')}</button><button class="btn-pill interactive-btn" onclick="calToday()">Today</button></div>`;
         h += `<div class="cal-grid" role="group" aria-label="${escapeHTML(title)}">${wds.map(w => `<div class="cal-wd">${w}</div>`).join('')}` + cells.map(d => {
             const iso = isoDay(d.getTime()), its = items[iso] || [], kinds = [...new Set(its.map(x => x.kind))];
             return `<button class="cal-day interactive-btn${d.getMonth() !== m ? ' out' : ''}${iso === today ? ' today' : ''}${iso === calSel ? ' sel' : ''}${d.getDay() % 6 ? '' : ' wkend'}" aria-label="${escapeHTML(FMT_DM.format(d))}${its.length ? `, ${its.length} event${its.length === 1 ? '' : 's'}` : ''}" aria-pressed="${iso === calSel}" data-day="${iso}" onclick="calPick('${iso}')">${d.getDate()}<span class="cal-dots">${kinds.slice(0, 4).map(k => `<i class="${k}"></i>`).join('')}</span>${its.length ? `<span class="cal-names" aria-hidden="true" translate="no">${its.slice(0, its.length > 3 ? 2 : 3).map(x => `<i class="${x.kind}${x.off ? ' cal-off' : ''}">${escapeHTML(x.title)}</i>`).join('')}${its.length > 3 ? `<i class="more">+${its.length - 2}</i>` : ''}</span>` : ''}</button>`;
         }).join('') + '</div>';
-        h += CAL_KEY + '</div><div class="cs-r">'; // (7.66) sideways: the month on the left, the day's list on the right
+        h += CAL_KEY + `<p class="cal-hint">Tap the chosen day again to add an event on it.</p></div><div class="cs-r">`; // (7.66) sideways: the month on the left, the day's list on the right
         const selD = (() => { const [a, b, c] = calSel.split('-').map(Number); return new Date(a, b - 1, c); })();
         const dayItems = calItems(calSel, calSel)[calSel] || [];
         h += `<div class="group-label">${escapeHTML(new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' }).format(selD))}</div>`;
@@ -4811,14 +4852,14 @@
         document.addEventListener('pointerdown', (e) => {
             fired = false; // (a hold that ended outside the calendar must not swallow a later tap)
             const c = e.target.closest && e.target.closest('#calBody .cal-item[data-mv]'); if (!c || (calView !== 'month' && calView !== 'week') || e.button > 0) return; // (7.63) week view too
-            if (e.target.closest('.rsvp, .cal-save')) return;
+            if (e.target.closest('.rsvp, .cal-save, .cwg-rs')) return;
             sx = e.clientX; sy = e.clientY; src = c; cancel();
             timer = setTimeout(() => {
                 timer = null; if (!src) return; fired = true; haptic('tick');
                 const r = src.getBoundingClientRect(); offX = sx - r.left; offY = sy - r.top;
                 ghost = src.cloneNode(true); ghost.classList.add('cal-ghost'); ghost.style.width = r.width + 'px'; ghost.style.left = r.left + 'px'; ghost.style.top = r.top + 'px';
                 ghost.removeAttribute('onclick'); document.body.appendChild(ghost); src.classList.add('cal-dragging'); document.body.classList.add('cal-drag-on');
-                showToast('DRAG IT ONTO A DAY', 1600);
+                showToast(src.classList.contains('cwg-ev') ? 'DRAG IT TO ANOTHER TIME OR DAY' : 'DRAG IT ONTO A DAY', 1600);
             }, 450);
         }, { passive: true });
         document.addEventListener('pointermove', (e) => {
@@ -4828,30 +4869,115 @@
             ghost.style.visibility = 'hidden'; const under = document.elementFromPoint(e.clientX, e.clientY); ghost.style.visibility = '';
             const day = under && under.closest && under.closest('#calBody .cal-day[data-day], #calBody .cw-day[data-day]');
             if (day !== over) { if (over) over.classList.remove('drop'); over = day || null; if (over) { over.classList.add('drop'); haptic('tick'); } }
+            const hm = calDropTime(), b = ghost.querySelector('b'); // (7.67) a timed block shows the time it would move to
+            if (hm && b) { const s = Number(src.dataset.s), e2 = Number(src.dataset.e), m = calMin(hm); b.textContent = calHm(m) + '–' + calHm(Math.min(24 * 60 - 1, m + e2 - s)); }
         }, { passive: true });
         document.addEventListener('touchmove', (e) => { if (ghost) e.preventDefault(); }, { passive: false }); // (the sheet must not scroll while dragging)
+        /** Over the week grid's hours with a timed block: the start time where its top is now (to the quarter hour) */
+        function calDropTime() {
+            if (!ghost || !src || !over || !src.classList.contains('cwg-ev')) return '';
+            const tm = over.querySelector('.cwg-tm'); if (!tm) return ''; const tr = tm.getBoundingClientRect(), top = ghost.getBoundingClientRect().top;
+            if (top < tr.top - 30 || top > tr.bottom) return '';
+            return calHm(Math.max(0, Math.min(23 * 60 + 45, Number(tm.dataset.h0) * 60 + Math.round((top - tr.top) / 44 * 4) * 15)));
+        }
         document.addEventListener('pointerup', () => {
             cancel(); if (!ghost) { src = null; return; }
-            const mv = src && src.dataset.mv, day = over && over.dataset.day; end();
-            if (mv && day) calMoveTo(mv, day);
+            const mv = src && src.dataset.mv, day = over && over.dataset.day, hm = calDropTime(); end();
+            if (mv && day) calMoveTo(mv, day, hm);
         }, true);
         document.addEventListener('pointercancel', () => { cancel(); end(); }, true);
         document.addEventListener('click', (e) => { if (fired) { fired = false; if (e.target.closest && e.target.closest('#calBody')) { e.stopPropagation(); e.preventDefault(); } } }, true);
     })();
-    function calMoveTo(mv, day) {
+    const calMin = (s) => { const [h, m] = String(s).split(':').map(Number); return h * 60 + m; };
+    const calHm = (x) => String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0');
+    function calMoveTo(mv, day, hm) {
         const i = mv.indexOf(':'), kind = mv.slice(0, i), id = mv.slice(i + 1);
         const x = kind === 'event' ? calEvents().find(e => e.id === id) : (db.notices || []).find(n => n && n.id === id && n.event);
         if (!x || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
-        const from = kind === 'event' ? x.date : x.event; if (from === day) return;
+        const r0 = calRec(kind, x); if (!/^\d{2}:\d{2}$/.test(String(hm || '')) || !r0 || !r0.time || r0.endDay > r0.day) hm = ''; // (7.67) a new time too (one-day timed ones)
+        const from = kind === 'event' ? x.date : x.event; if (from === day && (!hm || hm === r0.time)) return;
         if (x.by !== currentUser && !isAdmin()) { showToast(`ONLY ${escapeHTML(x.by || 'WHO ADDED IT').toUpperCase()} OR AN ADMIN CAN MOVE IT`, 2500); return; }
         if (day < isoDay(Date.now())) { showToast("PICK TODAY OR A LATER DAY", 2200); return; }
         const [y, m, d] = day.split('-').map(Number), title = kind === 'event' ? x.title : String(x.text || '').split('\n')[0];
-        const r0 = calRec(kind, x), span = r0 && r0.endDay > r0.day ? Math.round((new Date(r0.endDay + 'T12:00') - new Date(r0.day + 'T12:00')) / 864e5) : 0; // (7.65) its last day moves with it
+        const span = r0 && r0.endDay > r0.day ? Math.round((new Date(r0.endDay + 'T12:00') - new Date(r0.day + 'T12:00')) / 864e5) : 0; // (7.65) its last day moves with it
         if (kind === 'event') { x.date = day; if (span) x.endDate = calDayAdd(day, span); } else { x.event = day; if (span) x.eventEndDate = calDayAdd(day, span); if (x.exp) x.exp = new Date(y, m - 1, d + 2 + span).getTime(); }
-        if (x.rsvp) delete x.rsvp; // a new day: everyone answers again
-        logAudit(`Moved ${String(title).slice(0, 40)} to ${FMT_DM.format(new Date(y, m - 1, d))}`, null, kind === 'event');
+        if (hm) { const dm = calMin(hm) - calMin(r0.time), kT = kind === 'event' ? 'time' : 'eventTime', kE = kind === 'event' ? 'end' : 'eventEnd'; x[kT] = hm;
+            if (r0.end) { const e2 = calMin(r0.end) + dm; if (e2 < 24 * 60) x[kE] = calHm(e2); else delete x[kE]; } }
+        if (x.rsvp) delete x.rsvp; // a new day or time: everyone answers again
+        logAudit(`Moved ${String(title).slice(0, 40)} to ${FMT_DM.format(new Date(y, m - 1, d))}${hm ? ' ' + hm : ''}`, null, kind === 'event');
         calSel = day; renderNotices(); renderCalendar(); executeActionWithSave(); showToast('MOVED', 1400);
     }
+    // (7.67) Week grid: drag the bottom edge of a block to change when it ends (to the quarter hour)
+    (function calResize() {
+        let st = null, fired = false;
+        document.addEventListener('pointerdown', (e) => {
+            const h = e.target.closest && e.target.closest('#calBody .cwg-rs'); if (!h || e.button > 0) return;
+            const ev = h.closest('.cwg-ev'), tm = h.closest('.cwg-tm'); if (!ev || !tm || !ev.dataset.mv) return;
+            e.preventDefault(); e.stopPropagation(); haptic('tick');
+            st = { ev, mv: ev.dataset.mv, s: Number(ev.dataset.s), e0: Number(ev.dataset.e), y0: e.clientY, end: Number(ev.dataset.e), moved: false };
+            ev.classList.add('cwg-resizing'); try { h.setPointerCapture(e.pointerId); } catch (x) {}
+        }, true);
+        document.addEventListener('pointermove', (e) => {
+            if (!st) return; if (Math.abs(e.clientY - st.y0) > 3) st.moved = true;
+            st.end = Math.max(st.s + 15, Math.min(24 * 60 - 1, Math.round((st.e0 + (e.clientY - st.y0) / 44 * 60) / 15) * 15));
+            st.ev.style.height = Math.max(18, (st.end - st.s) * 44 / 60 - 2) + 'px'; const b = st.ev.querySelector('b'); if (b) b.textContent = calHm(st.s) + '–' + calHm(st.end);
+        }, true);
+        const done = (ok) => { if (!st) return; const s = st; st = null; s.ev.classList.remove('cwg-resizing'); if (!s.moved) { renderCalendar(); return; } fired = true; setTimeout(() => { fired = false; }, 400); if (ok && s.end !== s.e0) calSetEnd(s.mv, calHm(s.end)); else renderCalendar(); };
+        document.addEventListener('pointerup', () => done(true), true);
+        document.addEventListener('pointercancel', () => done(false), true);
+        document.addEventListener('touchmove', (e) => { if (st) e.preventDefault(); }, { passive: false });
+        document.addEventListener('click', (e) => { if (fired || (e.target.closest && e.target.closest('#calBody .cwg-rs'))) { fired = false; e.stopPropagation(); e.preventDefault(); } }, true);
+    })();
+    function calSetEnd(mv, hm) {
+        const i = mv.indexOf(':'), kind = mv.slice(0, i), id = mv.slice(i + 1), r = calRecOf(kind, id); if (!r || !r.time) return;
+        if (r.by !== currentUser && !isAdmin()) { showToast(`ONLY ${escapeHTML(r.by || 'WHO ADDED IT').toUpperCase()} OR AN ADMIN CAN CHANGE IT`, 2500); renderCalendar(); return; }
+        if (hm <= r.time) { renderCalendar(); return; }
+        r.x[kind === 'event' ? 'end' : 'eventEnd'] = hm; logAudit(`${r.title.slice(0, 40)} now ends at ${hm}`, null, true);
+        renderNotices(); renderCalendar(); executeActionWithSave(); showToast('SAVED', 1400);
+    }
+    // (7.67) Week grid: drag down (or up) over empty hours to pick when it starts and ends. A mouse drags at once; a finger holds first
+    (function calSelDrag() {
+        let st = null, timer = null, fired = false;
+        const minAt = (tm, y) => Math.max(0, Math.min(24 * 60, Number(tm.dataset.h0) * 60 + (y - tm.getBoundingClientRect().top) / 44 * 60));
+        const span = () => { let a = Math.floor(Math.min(st.a, st.b) / 15) * 15, z = Math.ceil(Math.max(st.a, st.b) / 15) * 15; if (z - a < 15) z = a + 30; return [a, Math.min(z, 24 * 60 - 1)]; };
+        const draw = () => { const [a, z] = span(), h0 = Number(st.tm.dataset.h0) * 60; st.box.style.top = (a - h0) * 44 / 60 + 'px'; st.box.style.height = Math.max(10, (z - a) * 44 / 60) + 'px'; st.box.textContent = calHm(a) + '–' + calHm(z); };
+        const begin = () => { st.on = true; st.box = document.createElement('i'); st.box.className = 'cwg-sel'; st.tm.appendChild(st.box); haptic('tick'); draw(); };
+        const stop = () => { clearTimeout(timer); timer = null; if (st && st.box) st.box.remove(); st = null; };
+        document.addEventListener('pointerdown', (e) => {
+            const tm = e.target.closest && e.target.closest('#calBody .cw-day .cwg-tm'); if (!tm || calView !== 'week' || e.button > 0 || e.target.closest('.cal-item, .cwg-more')) return;
+            stop(); const a = minAt(tm, e.clientY); st = { tm, day: tm.closest('.cw-day').dataset.day, x0: e.clientX, y0: e.clientY, a, b: a, on: false, touch: e.pointerType !== 'mouse' };
+            if (st.touch) timer = setTimeout(() => { timer = null; if (st && !st.on) begin(); }, 420);
+        }, true);
+        document.addEventListener('pointermove', (e) => {
+            if (!st) return;
+            if (!st.on) { if (st.touch) { if (Math.hypot(e.clientX - st.x0, e.clientY - st.y0) > 10) stop(); return; } if (Math.abs(e.clientY - st.y0) < 6) return; begin(); }
+            st.b = minAt(st.tm, e.clientY); draw();
+        }, true);
+        document.addEventListener('touchmove', (e) => { if (st && st.on) e.preventDefault(); }, { passive: false });
+        document.addEventListener('pointerup', () => {
+            if (!st) return; if (!st.on) { stop(); return; }
+            const [a, z] = span(), day = st.day; stop(); fired = true; setTimeout(() => { fired = false; }, 400);
+            if (day < isoDay(Date.now())) { showToast("PICK TODAY OR A LATER DAY", 2000); return; }
+            calSel = day; calFormOpen(); document.getElementById('calTime').value = calHm(a); document.getElementById('calEnd').value = calHm(z);
+        }, true);
+        document.addEventListener('pointercancel', stop, true);
+        document.addEventListener('click', (e) => { if (fired && e.target.closest && e.target.closest('#calBody')) { fired = false; e.stopPropagation(); e.preventDefault(); } }, true);
+    })();
+    // (7.67) Shift + mouse wheel moves the week (or month) on a computer
+    (function calWheel() {
+        let t = 0;
+        document.addEventListener('wheel', (e) => {
+            if (!e.shiftKey || !e.target.closest || !e.target.closest('#calBody') || (calView !== 'week' && calView !== 'month') || calMP) return;
+            const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (Math.abs(d) < 2) return;
+            e.preventDefault(); if (Date.now() - t < 350) return; t = Date.now();
+            if (calView === 'week') calWeekStep(d > 0 ? 1 : -1); else calStep(d > 0 ? 1 : -1);
+        }, { passive: false });
+    })();
+    // (7.67) On a computer, a button that's only an icon shows its name under the pointer
+    document.addEventListener('pointerover', (e) => {
+        if (e.pointerType !== 'mouse') return; const b = e.target && e.target.closest && e.target.closest('button[aria-label], a[aria-label], [role="button"][aria-label]');
+        if (!b || b.hasAttribute('title') || b.textContent.trim()) return; b.title = b.getAttribute('aria-label');
+    }, { passive: true });
     // ---- The calendar in Google / Apple / Outlook: a secret link to a feed of the events, dated notes and away dates ----
     let calLinkUrl = '';
     function calLinkHTML() {
@@ -4877,11 +5003,13 @@
     /** The days (YYYY-MM-DD, from..to) a calendar event falls on: once, or every week / month / year from its date */
     function calOccur(e, from, to) {
         const d0 = String(e.date); if (!CAL_REPEAT[e.repeat]) { const r = calRec('event', e); return r ? calDaysOf(r, from, to) : []; } // (7.65) several days
-        const [y, m, d] = d0.split('-').map(Number), [fy, fm, fd] = from.split('-').map(Number), out = [];
-        const k0 = Math.max(0, e.repeat === 'weekly' ? Math.floor((new Date(fy, fm - 1, fd) - new Date(y, m - 1, d)) / (7 * 864e5)) - 1 : e.repeat === 'monthly' ? (fy - y) * 12 + (fm - m) - 1 : fy - y - 1);
+        const until = /^\d{4}-\d{2}-\d{2}$/.test(String(e.until || '')) ? String(e.until) : ''; if (until && until < to) to = until; // (7.67) a last date
+        const [y, m, d] = d0.split('-').map(Number), [fy, fm, fd] = from.split('-').map(Number), out = [], wk = e.repeat === 'weekly' ? 7 : e.repeat === 'fortnightly' ? 14 : 0;
+        if (to < from) return out;
+        const k0 = Math.max(0, wk ? Math.floor((new Date(fy, fm - 1, fd) - new Date(y, m - 1, d)) / (wk * 864e5)) - 1 : e.repeat === 'monthly' ? (fy - y) * 12 + (fm - m) - 1 : fy - y - 1);
         for (let k = k0; k < k0 + 800 && out.length < 120; k++) {
             let dt;
-            if (e.repeat === 'weekly') dt = new Date(y, m - 1, d + 7 * k);
+            if (wk) dt = new Date(y, m - 1, d + wk * k);
             else if (e.repeat === 'monthly') { dt = new Date(y, m - 1 + k, d); if (dt.getDate() !== d) continue; } // no 31st that month: skipped
             else { dt = new Date(y + k, m - 1, d); if (dt.getMonth() !== m - 1) continue; } // 29 February: leap years only
             const iso = isoDay(dt.getTime()); if (iso > to) break; if (iso >= from) out.push(iso);
@@ -4903,7 +5031,7 @@
     function calSaveBtn(kind, id) { return `<button type="button" class="btn-pill cal-save interactive-btn" aria-label="Add to my calendar" title="Add to my calendar" onclick="event.stopPropagation(); triggerHaptic(); calSaveOne(${jsArg(kind)}, ${jsArg(id)})">${ico('calplus')}</button>`; }
     const ICS_LONDON = ['BEGIN:VTIMEZONE', 'TZID:Europe/London', 'BEGIN:DAYLIGHT', 'TZOFFSETFROM:+0000', 'TZOFFSETTO:+0100', 'TZNAME:BST', 'DTSTART:19700329T010000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU', 'END:DAYLIGHT',
         'BEGIN:STANDARD', 'TZOFFSETFROM:+0100', 'TZOFFSETTO:+0000', 'TZNAME:GMT', 'DTSTART:19701025T020000', 'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU', 'END:STANDARD', 'END:VTIMEZONE'];
-    const ICS_FREQ = Object.assign(Object.create(null), { weekly: 'WEEKLY', monthly: 'MONTHLY', yearly: 'YEARLY' });
+    const ICS_FREQ = Object.assign(Object.create(null), { weekly: 'WEEKLY', fortnightly: 'WEEKLY;INTERVAL=2', monthly: 'MONTHLY', yearly: 'YEARLY' });
     const icsText = (x) => String(x == null ? '' : x).replace(/[\x00-\x08\x0B-\x1F\x7F]/g, '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
     function icsFold(line) { const enc = new TextEncoder(), out = []; let cur = '', bytes = 0; for (const ch of line) { const b = enc.encode(ch).length; if (bytes + b > (out.length ? 74 : 75)) { out.push(cur); cur = ''; bytes = 0; } cur += ch; bytes += b; } out.push(cur); return out.join('\r\n '); }
     /** (7.64) "18:00–20:00", or just the start when there's no (sensible) end */
@@ -4919,7 +5047,9 @@
         const day = String(ev ? x.date : x.event); if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
         const rep = ev && CAL_REPEAT[x.repeat] ? x.repeat : '', t0 = String((ev ? x.time : x.eventTime) || ''), time = HM.test(t0) ? t0 : '';
         const endDay = calEndDay(day, ev ? x.endDate : x.eventEndDate, rep), e0 = String((ev ? x.end : x.eventEnd) || ''), end = time && HM.test(e0) && (endDay > day || e0 > time) ? e0 : '';
-        return { kind: ev ? 'event' : 'note', id: x.id, x, day, time, end, endDay, title: ev ? String(x.title || '') : String(x.text || '').split('\n')[0] || 'Event', by: x.by || '', rep, cancelled: x.cancelled === true };
+        const until = rep && /^\d{4}-\d{2}-\d{2}$/.test(String(x.until || '')) && x.until >= day ? x.until : '', skip = rep && Array.isArray(x.skip) ? x.skip.filter(s => typeof s === 'string') : []; // (7.67)
+        const details = ev ? String(x.details || '').trim().slice(0, 500) : String(x.text || '').split('\n').slice(1).join('\n').trim();
+        return { kind: ev ? 'event' : 'note', id: x.id, x, day, time, end, endDay, title: ev ? String(x.title || '') : String(x.text || '').split('\n')[0] || 'Event', by: x.by || '', rep, until, skip, details, cancelled: x.cancelled === true };
     }
     function calRecOf(kind, id) { return calRec(kind, kind === 'event' ? calEvents().find(e => e.id === id) : (db.notices || []).find(n => n && n.id === id && n.event)); }
     /** The days (from..to) it's on: every day of one over several days, each time of a repeating one */
@@ -4935,7 +5065,7 @@
         if (!r || r.cancelled || !(r.end || r.endDay > r.day)) return false;
         const today = isoDay(Date.now()); if (day && day !== today) return false;
         const at = (d, hm) => { const [y, m, dd] = d.split('-').map(Number), [h, mi] = (hm || '00:00').split(':').map(Number); return new Date(y, m - 1, dd, h, mi).getTime(); };
-        let first = r.day, last = r.endDay; if (r.rep) { if (!calOccur(r.x, today, today).length) return false; first = last = today; }
+        let first = r.day, last = r.endDay; if (r.rep) { if (!calOccur(r.x, today, today).length || r.skip.includes(today)) return false; first = last = today; }
         const now = Date.now(); return now >= at(first, r.time) && now < (r.end ? at(last, r.end) : at(last, '23:59') + 6e4);
     }
     function calIcsOne(kind, id) {
@@ -4947,9 +5077,10 @@
             'BEGIN:VEVENT', 'UID:' + icsText(id) + '@house-expenses', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')];
         if (timed) L.push(`DTSTART;TZID=Europe/London:${ymd}T${time.replace(':', '')}00`, r.end ? `DTEND;TZID=Europe/London:${ymdEnd}T${r.end.replace(':', '')}00` : r.endDay > day ? `DTEND;TZID=Europe/London:${ymdEnd}T235900` : 'DURATION:PT1H'); else L.push('DTSTART;VALUE=DATE:' + ymd, 'DTEND;VALUE=DATE:' + next);
         L.push('SUMMARY:' + icsText(title)); if (r.cancelled) L.push('STATUS:CANCELLED');
-        const by = ev ? ev.by : n.by, desc = (text.length > title.length ? text.slice(0, 1000) + '\n\n' : '') + (by ? (ev ? 'Added by ' : 'Note by ') + by : '');
+        const by = ev ? ev.by : n.by, more = ev ? r.details : text.slice(0, 1000), desc = (ev ? (more ? more + '\n\n' : '') : text.length > title.length ? more + '\n\n' : '') + (by ? (ev ? 'Added by ' : 'Note by ') + by : '');
         if (desc) L.push('DESCRIPTION:' + icsText(desc));
-        if (ev && ICS_FREQ[ev.repeat]) L.push('RRULE:FREQ=' + ICS_FREQ[ev.repeat]);
+        if (ev && ICS_FREQ[ev.repeat]) { L.push('RRULE:FREQ=' + ICS_FREQ[ev.repeat] + (r.until ? ';UNTIL=' + r.until.replace(/-/g, '') + (timed ? 'T235959Z' : '') : '')); // (7.67) a last date, and dates skipped
+            const sk = r.skip.filter(s => /^\d{4}-\d{2}-\d{2}$/.test(s)).slice(0, 60); if (sk.length) L.push(timed ? 'EXDATE;TZID=Europe/London:' + sk.map(s => s.replace(/-/g, '') + 'T' + time.replace(':', '') + '00').join(',') : 'EXDATE;VALUE=DATE:' + sk.map(s => s.replace(/-/g, '')).join(',')); }
         L.push('END:VEVENT', 'END:VCALENDAR');
         return { ics: L.map(icsFold).join('\r\n') + '\r\n', title };
     }
@@ -4994,7 +5125,7 @@
     }
     function rsvpClean(o) { if (!o || typeof o !== 'object' || Array.isArray(o)) return null; const out = {}; Object.keys(o).slice(0, 40).forEach(k => { if (k !== '__proto__' && k.length <= 40 && (o[k] === 1 || o[k] === 0)) out[k] = o[k]; }); return out; } // {} kept (see rsvpSet)
     /* Events kept off the noticeboard: db.events = [{id, t, by, title, date, time, repeat?, rsvp?}] - only on the calendar, until deleted */
-    const CAL_EVENTS_MAX = 500, CAL_REPEAT = Object.assign(Object.create(null), { weekly: 'Every week', monthly: 'Every month', yearly: 'Every year' }); // no inherited keys: "constructor" isn't a repeat
+    const CAL_EVENTS_MAX = 500, CAL_REPEAT = Object.assign(Object.create(null), { weekly: 'Every week', fortnightly: 'Every two weeks', monthly: 'Every month', yearly: 'Every year' }); // no inherited keys: "constructor" isn't a repeat
     function calEvents() { return (Array.isArray(db.events) ? db.events : []).filter(e => e && typeof e.id === 'string' && typeof e.title === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(String(e.date))); }
     function calEventDelete(id) {
         const e = calEvents().find(x => x.id === id); if (!e) return;
@@ -5020,29 +5151,47 @@
     }
     // ---- (7.65) An event's own page: when, who's going, the reminder, who added it; Edit, Cancel, Delete, Add to my calendar ----
     let calEvCur = null;
-    function calEvOpen(kind, id) {
-        if (!calRecOf(kind, id)) { showToast("THAT EVENT IS GONE", 2000); return; }
-        reactPickerClose(); calEvCur = { kind, id }; calEvRender(); document.getElementById('calEvOverlay').style.display = 'flex';
+    /** The repeat in words, with its last date if it has one */
+    function calRepText(r) { return CAL_REPEAT[r.rep] + (r.until ? ' ' + l10nOrSame('until {0}').replace('{0}', FMT_DM.format(new Date(r.until + 'T12:00'))) : ''); }
+    function calEvOpen(kind, id, day) {
+        const r0 = calRecOf(kind, id); if (!r0) { showToast("THAT EVENT IS GONE", 2000); return; }
+        reactPickerClose(); calEvCur = { kind, id, day: r0.rep && /^\d{4}-\d{2}-\d{2}$/.test(String(day || '')) ? day : '' }; /* (7.67) a repeating one: the date tapped */ calEvRender(); document.getElementById('calEvOverlay').style.display = 'flex';
     }
     function closeCalEv() { document.getElementById('calEvOverlay').style.display = 'none'; calEvCur = null; }
     function calEvRender() {
         const body = document.getElementById('calEvBody'); if (!body || !calEvCur) return;
         const r = calRecOf(calEvCur.kind, calEvCur.id);
         if (!r) { setHTML(body, emptyState('calendar', 'This event was deleted.')); return; }
-        const mine = r.by === currentUser || isAdmin(), [y, m, d] = r.day.split('-').map(Number), x = r.x;
+        const mine = r.by === currentUser || isAdmin(), one = r.rep ? calEvCur.day : '', [y, m, d] = (one || r.day).split('-').map(Number), x = r.x, skipped = !!one && r.skip.includes(one);
         const when = r.endDay > r.day ? calWhenText(r) : FMT_FULLDAY.format(new Date(y, m - 1, d)) + (r.time ? ' · ' + calSpan(r.time, r.end) : '');
         const row = (k, v) => `<div class="cev-row"><span>${k}</span><b>${v}</b></div>`;
         let h = `<div class="cev-top">${evBadgeHTML(r.day)}<div class="cev-main"><h3 class="cev-title${r.cancelled ? ' off' : ''}">${escapeHTML(r.title)}</h3><div class="cev-when">${escapeHTML(when)}</div>`
-            + `${r.cancelled || calNow(r) ? `<div class="cev-tags">${r.cancelled ? '<span class="tag danger">Cancelled</span>' : '<span class="tag on-now">On now</span>'}</div>` : ''}</div></div>`;
-        if (r.kind === 'note') { const rest = String(x.text || '').split('\n').slice(1).join('\n').trim(); if (rest) h += `<p class="cev-text">${escapeHTML(rest.slice(0, 1000))}</p>`; }
+            + `${r.cancelled || skipped || calNow(r) ? `<div class="cev-tags">${r.cancelled ? '<span class="tag danger">Cancelled</span>' : skipped ? '<span class="tag danger">Not on this time</span>' : '<span class="tag on-now">On now</span>'}</div>` : ''}</div></div>`;
+        if (r.details) h += `<p class="cev-text">${escapeHTML(r.details.slice(0, 1000))}</p>`; // (7.67) an event's details too
         if (!r.rep && !r.cancelled) { const t = rsvpTarget(r.kind, r.id); h += `<div class="group-label">Going?</div><div class="card cev-going">${rsvpHTML(r.kind, r.id)}${t ? `<div class="cev-who">${rsvpListsHTML(t)}</div>` : ''}</div>`; }
-        h += `<div class="card cev-rows">${r.rep ? row('Repeats', escapeHTML(CAL_REPEAT[r.rep])) : ''}${r.rep ? '' : row('Reminder', escapeHTML(CAL_REMIND[x.remind] || "Each person's choice")) + row("Who's reminded", x.remindAll === true ? 'Everyone' : 'Who said Going')}`
+        const skips = r.skip.filter(s => s >= isoDay(Date.now())).sort().slice(0, 6);
+        h += `<div class="card cev-rows">${r.rep ? row('Repeats', escapeHTML(calRepText(r))) + (skips.length ? row('Not on', escapeHTML(skips.map(s => FMT_DM.format(new Date(s + 'T12:00'))).join(', '))) : '') : ''}${r.rep ? '' : row('Reminder', escapeHTML(CAL_REMIND[x.remind] || "Each person's choice")) + row("Who's reminded", x.remindAll === true ? 'Everyone' : 'Who said Going')}`
             + row(r.kind === 'event' ? 'Added by' : 'Note by', `<span translate="no">${escapeHTML(r.by || '?')}</span>${isFinite(x.t) && x.t > 0 ? ' · ' + escapeHTML(FMT_DM.format(new Date(x.t))) : ''}`) + '</div>';
         const b = (label, fn, cls = '') => `<button class="btn-pill interactive-btn${cls}" onclick="triggerHaptic(); ${fn}">${label}</button>`, a = `${jsArg(r.kind)}, ${jsArg(r.id)}`;
         h += `<div class="card-actions cev-acts">${r.cancelled ? '' : b(ico('calplus') + 'Add to my calendar', `calSaveOne(${a})`)}${r.kind === 'note' ? b('Open the note', `navCloseAll(); openNotices(${jsArg(r.id)})`) : ''}`
-            + `${mine ? b(ico('edit') + 'Edit', `calFormOpen(${a})`) + b(r.cancelled ? 'Back on' : 'Cancel event', `calEvCancel(${a})`) + (r.kind === 'event' ? b('Delete', `calEventDelete(${jsArg(r.id)})`, ' danger') : '') : ''}</div>`;
+            + `${mine && one && !r.cancelled ? b(skipped ? 'Back on this time' : 'Skip this one', `calSkip(${a}, '${one}')`) : ''}${mine ? b(ico('edit') + 'Edit', `calFormOpen(${a})`) + b(r.cancelled ? 'Back on' : r.rep ? 'Cancel them all' : 'Cancel event', `calEvCancel(${a})`) + (r.kind === 'event' ? b('Delete', `calEventDelete(${jsArg(r.id)})`, ' danger') : '') : ''}</div>`;
         setHTML(body, h);
     }
+    /** (7.67) One date of a repeating event off (crossed out, no reminder there), or back on; the other dates stay */
+    function calSkip(kind, id, day) {
+        const r = calRecOf(kind, id); if (!r || !r.rep || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
+        if (r.by !== currentUser && !isAdmin()) { showToast(`ONLY ${escapeHTML(r.by || 'WHO ADDED IT').toUpperCase()} OR AN ADMIN CAN CHANGE IT`, 2500); return; }
+        const on = r.skip.includes(day), label = FMT_DM.format(new Date(day + 'T12:00'));
+        const done = () => {
+            const x = calRecOf(kind, id); if (!x) return; const keep = calDayAdd(isoDay(Date.now()), -31);
+            let s = x.skip.filter(v => /^\d{4}-\d{2}-\d{2}$/.test(v) && v >= keep && v !== day); if (!on) s.push(day); s = s.sort().slice(-60);
+            if (s.length) x.x.skip = s; else delete x.x.skip;
+            logAudit(`${on ? 'Back on' : 'Not on'} ${label}: ${x.title.slice(0, 40)}`, null, true); renderCalendar(); executeActionWithSave(); showToast(on ? 'BACK ON' : 'SKIPPED', 1400);
+        };
+        if (on) done(); else customConfirm(`Skip <b>${escapeHTML(r.title)}</b> on ${escapeHTML(label)}? The other dates stay.`, done);
+    }
+    /** (7.67) Data an older app would undo (it doesn't know "every two weeks" or a yearly automatic expense): ask everyone to update */
+    function needVer(v) { if (!db.minVer || verCmp(db.minVer.v, v) < 0) db.minVer = { v, t: Date.now() }; }
     function calAdd() {
         const $ = (id) => document.getElementById(id), HM = /^\d{2}:\d{2}$/;
         const t = $('calTitle'), text = String(t && t.value || '').replace(/\s+/g, ' ').trim().slice(0, 200);
@@ -5055,6 +5204,9 @@
         const repeat = CAL_REPEAT[$('calRepeat').value] && !(ed && ed.kind === 'note') ? $('calRepeat').value : '';
         let endDay = repeat ? '' : String($('calEndDate').value || ''); if (!/^\d{4}-\d{2}-\d{2}$/.test(endDay) || endDay === day) endDay = ''; // (7.65) the last day, for one over several days
         if (endDay && endDay < day) { fieldErr('calEndDate', "The last day can't be before the first"); return; }
+        let until = repeat ? String($('calUntil').value || '') : ''; if (!/^\d{4}-\d{2}-\d{2}$/.test(until)) until = '';
+        if (until && until < day) { fieldErr('calUntil', "The last date can't be before the first"); return; }
+        const details = String($('calDetails').value || '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, 500);
         if (endDay && calEndDay(day, endDay) !== endDay) { fieldErr('calEndDate', `Up to ${CAL_SPAN_MAX} days long`); return; }
         if (HM.test(end) && !HM.test(time)) { fieldErr('calTime', "Pick a start time too"); return; }
         if (HM.test(end) && !endDay && end <= time) { fieldErr('calEnd', "The end must be after the start"); return; }
@@ -5067,8 +5219,9 @@
         };
         if (ed) { // (7.65) changing one
             const x = ed.x;
-            if (ed.kind === 'event') { x.title = text; if (repeat) { x.repeat = repeat; delete x.rsvp; } else delete x.repeat; }
-            else { const lines = String(x.text || '').split('\n'); lines[0] = text; x.text = lines.join('\n'); }
+            if (ed.kind === 'event') { x.title = text; if (repeat) { x.repeat = repeat; delete x.rsvp; if (until) x.until = until; else delete x.until; } else { delete x.repeat; delete x.until; delete x.skip; } if (details) x.details = details; else delete x.details; }
+            else x.text = details ? text + '\n' + details : text;
+            if (repeat === 'fortnightly') needVer('7.67.0');
             setWhen(x, ed.kind); const r = calRec(ed.kind, x), moved = r && (r.day !== ed.day || r.time !== ed.time || r.end !== ed.end || r.endDay !== ed.endDay);
             if (ed.kind === 'note' && x.exp) x.exp = new Date(ly, lm - 1, ld + 2).getTime();
             if (moved && x.rsvp && r) calTellGoing(x, `Changed ${text.slice(0, 40)}: now ${calWhenLog(r)}`); else logAudit(`Changed an event: ${text.slice(0, 40)}`, null, true);
@@ -5079,13 +5232,13 @@
         const toNotes = !repeat && ($('calToNotes') ? $('calToNotes').checked : true); // repeating: calendar only
         if (toNotes) {
             if (!Array.isArray(db.notices)) db.notices = [];
-            const note = { id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), by: currentUser, text, pinned: false, exp: new Date(ly, lm - 1, ld + 2).getTime() }; // goes by itself after the (last) day, like a dated note
+            const note = { id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), by: currentUser, text: details ? text + '\n' + details : text, pinned: false, exp: new Date(ly, lm - 1, ld + 2).getTime() }; // goes by itself after the (last) day, like a dated note
             setWhen(note, 'note');
             db.notices.unshift(note); logAudit(`Added an event: ${text.slice(0, 40)} (${FMT_DM.format(new Date(y, m - 1, d))})`); db.auditLog[0].note = note.id; // (the notification gets Going / Can't go buttons)
         } else {
             if (calEvents().length >= CAL_EVENTS_MAX) { showToast("THE CALENDAR IS FULL - DELETE OLD EVENTS", 2600); return; }
             const ev = { id: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), by: currentUser, title: text };
-            setWhen(ev, 'event'); if (repeat) ev.repeat = repeat;
+            setWhen(ev, 'event'); if (repeat) ev.repeat = repeat; if (until) ev.until = until; if (details) ev.details = details; if (repeat === 'fortnightly') needVer('7.67.0');
             db.events = calEvents().concat(ev); logAudit(`Added to the calendar: ${text.slice(0, 40)} (${FMT_DM.format(new Date(y, m - 1, d))})`, null, true); // calendar only: no notification
         }
         navBack(); calSel = day; calMonth = new Date(y, m - 1, 1); renderNotices(); renderCalendar(); executeActionWithSave(); showToast("EVENT ADDED", 1400);
@@ -5192,12 +5345,12 @@
     async function meterAdd() {
         if (meterAdding) return;
         const k = METER_KINDS[meterKind], v = meterNum(document.getElementById('meterValue').value), day = String(document.getElementById('meterDay').value || '');
-        if (!isFinite(v) || v < 0 || v >= 1e9) { showToast("TYPE THE NUMBER ON THE METER", 2200); document.getElementById('meterValue').focus(); return; }
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day > isoDay(Date.now())) { showToast("PICK TODAY OR AN EARLIER DAY", 2200); return; }
+        if (!isFinite(v) || v < 0 || v >= 1e9) { fieldErr('meterValue', 'Type the number on the meter', '.xf-row'); return; }
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day > isoDay(Date.now())) { fieldErr('meterDay', 'Pick today or an earlier day', '.xf-row'); return; }
         const list = meterList(meterKind), before = list.filter(m => m.day < day).pop(), after = list.find(m => m.day > day);
-        if (list.some(m => m.day === day)) { showToast("THERE'S ALREADY A READING FOR THAT DAY - DELETE IT FIRST", 2800); return; }
-        if (before && v < before.v) { showToast(`LOWER THAN THE READING ON ${escapeHTML(dueLabel(before.day).date).toUpperCase()} - CHECK THE NUMBER`, 3000); return; }
-        if (after && v > after.v) { showToast(`HIGHER THAN THE READING ON ${escapeHTML(dueLabel(after.day).date).toUpperCase()} - CHECK THE NUMBER`, 3000); return; }
+        if (list.some(m => m.day === day)) { fieldErr('meterDay', "There's already a reading for that day - delete it first", '.xf-row'); return; }
+        if (before && v < before.v) { fieldErr('meterValue', `Lower than the reading on ${dueLabel(before.day).date} - check the number`, '.xf-row'); return; }
+        if (after && v > after.v) { fieldErr('meterValue', `Higher than the reading on ${dueLabel(after.day).date} - check the number`, '.xf-row'); return; }
         if (!Array.isArray(db.meters)) db.meters = [];
         if (db.meters.length >= METERS_MAX) { showToast("TOO MANY READINGS - DELETE OLD ONES", 2600); return; }
         const reading = { id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind: meterKind, v: Math.round(v * 1000) / 1000, day, by: currentUser };
@@ -5235,7 +5388,7 @@
     //      freq once / daily / weekly / monthly from `start` (YYYY-MM-DD) at `time` (HH:MM); k = how many times it has been added.
     //      Whichever phone opens the app first after that time adds it. The expense id is fixed per time (auto_<rule>_<k>), so two
     //      phones doing it together make one expense, not two. ----
-    const AUTO_FREQ = ['once', 'daily', 'weekly', 'monthly'], AUTO_MAX = 40;
+    const AUTO_FREQ = ['once', 'daily', 'weekly', 'fortnightly', 'monthly', 'yearly'], AUTO_MAX = 40;
     let autoFreq = 'monthly';
     function autoValid(r) { return !!r && typeof r === 'object' && typeof r.id === 'string' && /^a[a-z0-9]{3,24}$/.test(r.id) && typeof r.by === 'string' && isFinite(Number(r.amount)) && Number(r.amount) > 0 && Number(r.amount) <= 1e10 && AUTO_FREQ.includes(r.freq) && /^\d{4}-\d{2}-\d{2}$/.test(String(r.start)) && /^\d{2}:\d{2}$/.test(String(r.time)); }
     function autoRules() { return (Array.isArray(db.autos) ? db.autos : []).filter(autoValid); }
@@ -5248,6 +5401,8 @@
         const [y, m, d] = String(r.start).split('-').map(Number), [hh, mm] = String(r.time).split(':').map(Number);
         if (r.freq === 'daily') return new Date(y, m - 1, d + k, hh, mm).getTime();
         if (r.freq === 'weekly') return new Date(y, m - 1, d + 7 * k, hh, mm).getTime();
+        if (r.freq === 'fortnightly') return new Date(y, m - 1, d + 14 * k, hh, mm).getTime(); // (7.67)
+        if (r.freq === 'yearly') { const last = new Date(y + k, m, 0).getDate(); return new Date(y + k, m - 1, Math.min(d, last), hh, mm).getTime(); } // 29 Feb → 28 Feb
         if (r.freq === 'monthly') { const last = new Date(y, m + k, 0).getDate(); return new Date(y, m - 1 + k, Math.min(d, last), hh, mm).getTime(); } // the 31st → the last day in shorter months
         return k === 0 ? new Date(y, m - 1, d, hh, mm).getTime() : Infinity;
     }
@@ -5258,6 +5413,8 @@
         if (r.freq === 'daily') return `Every day at ${r.time}`;
         if (r.freq === 'weekly') return `Every ${new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(start)} at ${r.time}`;
         if (r.freq === 'monthly') return `Every month on the ${ord(d)} at ${r.time}`;
+        if (r.freq === 'fortnightly') return `Every other ${new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(start)} at ${r.time}`;
+        if (r.freq === 'yearly') return `Every year on ${FMT_DM.format(new Date(y, m - 1, d))} at ${r.time}`;
         return `Once, ${FMT_DM.format(start)} at ${r.time}`;
     }
     /** (7.65) ", until 30 Jun" for one with a last day */
@@ -5321,9 +5478,9 @@
     function autoFreqPick(f, quiet) {
         if (!AUTO_FREQ.includes(f)) return; if (!quiet) triggerHaptic(); autoFreq = f;
         document.querySelectorAll('#autoFreq button').forEach(b => { const on = b.dataset.f === f; b.classList.toggle('active', on); b.setAttribute('aria-checked', String(on)); });
-        document.getElementById('autoDateWrap').style.display = f === 'once' ? '' : 'none';
+        document.getElementById('autoDateWrap').style.display = f === 'once' || f === 'yearly' ? '' : 'none';
         document.getElementById('autoDayWrap').style.display = f === 'monthly' ? '' : 'none';
-        document.getElementById('autoWdWrap').style.display = f === 'weekly' ? '' : 'none';
+        document.getElementById('autoWdWrap').style.display = f === 'weekly' || f === 'fortnightly' ? '' : 'none';
         document.getElementById('autoUntilWrap').style.display = f === 'once' ? 'none' : '';
         autoHintSync();
     }
@@ -5331,9 +5488,9 @@
     function autoDraft() {
         const time = document.getElementById('autoTime').value || '09:00', now = new Date();
         const ymd = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        if (autoFreq === 'once') return { freq: 'once', start: document.getElementById('autoDate').value, time };
+        if (autoFreq === 'once' || autoFreq === 'yearly') return { freq: autoFreq, start: document.getElementById('autoDate').value, time };
         if (autoFreq === 'monthly') { const d = Math.min(31, Math.max(1, Number(document.getElementById('autoDay').value) || 1)); return { freq: 'monthly', start: ymd(now.getFullYear(), now.getMonth(), d), time }; } // the 31st in a 30-day month = the 30th
-        if (autoFreq === 'weekly') { const wd = Number(document.getElementById('autoWd').value) || 0, ahead = (wd - (now.getDay() + 6) % 7 + 7) % 7; const t = new Date(now.getFullYear(), now.getMonth(), now.getDate() + ahead); return { freq: 'weekly', start: isoDay(t.getTime()), time }; }
+        if (autoFreq === 'weekly' || autoFreq === 'fortnightly') { const wd = Number(document.getElementById('autoWd').value) || 0, ahead = (wd - (now.getDay() + 6) % 7 + 7) % 7; const t = new Date(now.getFullYear(), now.getMonth(), now.getDate() + ahead); return { freq: autoFreq, start: isoDay(t.getTime()), time }; }
         return { freq: 'daily', start: isoDay(Date.now()), time };
     }
     /** Under the form: what was picked, in words, and when the first one will be added */
@@ -5349,11 +5506,12 @@
     function autoSave() {
         const raw = String(document.getElementById('autoText').value || '').substring(0, 500).trim();
         const cur = document.getElementById('currency') ? document.getElementById('currency').value : ''; const sym = curSymbols[cur] || viewMoney().sym; const rate = rates[cur] > 0 ? rates[cur] : 1;
-        const amt = extractAmount(raw); if (!raw || !(amt > 0)) { showToast("TYPE AN AMOUNT, E.G. 35 INTERNET", 2500); return; }
-        const amount = Math.round(amt / rate * 100) / 100; if (!(amount >= 0.01) || amount > 9999999999) { showToast("No valid amount found.", 3000); return; }
+        fieldErrsClear('autoFormOverlay');
+        const amt = extractAmount(raw); if (!raw || !(amt > 0)) { fieldErr('autoText', 'Type an amount, e.g. 35 internet'); return; }
+        const amount = Math.round(amt / rate * 100) / 100; if (!(amount >= 0.01) || amount > 9999999999) { fieldErr('autoText', 'No amount found - start with a number'); return; }
         const by = document.getElementById('autoBy').value; if (!(db.users || []).includes(by)) return;
         const picked = [...document.querySelectorAll('#autoSplit [data-u]')].filter(b => b.classList.contains('primary')).map(b => b.dataset.u);
-        if (!picked.length) { showToast("Pick at least one person.", 3000); return; }
+        if (!picked.length) { fieldErr('autoSplit', 'Pick at least one person'); return; }
         const active = db.activeUsers && db.activeUsers.length ? db.activeUsers : db.users;
         const involved = picked.length === active.length && active.every(u => picked.includes(u)) ? [] : picked;
         const { start, time } = autoDraft();
@@ -5363,9 +5521,10 @@
         const until = autoFreq === 'once' ? '' : String(document.getElementById('autoUntil').value || ''); if (/^\d{4}-\d{2}-\d{2}$/.test(until)) r.until = until; // (7.65) the last day one can be added
         const ids = [...catSel.auto].filter(c => catById(c)); if (ids.length) r.cats = ids;
         // Times already gone don't count: it starts with the next one
-        const now = Date.now(); while (r.k < 4000 && autoOcc(r, r.k) <= now) { if (r.freq === 'once') { showToast("THAT TIME HAS PASSED - PICK A LATER ONE", 2800); return; } r.k++; }
-        if (!isFinite(autoOcc(r, r.k))) { showToast("IT STOPS BEFORE THE FIRST ONE - PICK A LATER LAST DAY", 2800); return; }
+        const now = Date.now(); while (r.k < 4000 && autoOcc(r, r.k) <= now) { if (r.freq === 'once') { fieldErr('autoDate', 'That time has passed - pick a later one'); return; } r.k++; }
+        if (!isFinite(autoOcc(r, r.k))) { fieldErr('autoUntil', 'It stops before the first one - pick a later last day'); return; }
         if (by !== currentUser) r.madeBy = currentUser;
+        if (r.freq === 'fortnightly' || r.freq === 'yearly') needVer('7.67.0');
         if (!Array.isArray(db.autos)) db.autos = [];
         db.autos.push(r); logAudit(`Set up an automatic expense: ${viewMoney().fmt(amount)} ${autoWhenText(r).toLowerCase()}`, null, true);
         navBack(); renderAuto(); autoMenuSync(); executeActionWithSave(); showToast("SAVED", 1400);
@@ -5662,7 +5821,9 @@
     // Settings' short pages: each is its own sheet, so Back returns to Settings
     // (7.66) On a wide screen Settings is two panes: its list stays on the left and the page opens on the right; picking
     //      another row swaps the page on the right
-    const SET_PAGES = ['setFlatOverlay', 'setDisplayOverlay', 'setYouOverlay'], SET_SPLIT = window.matchMedia('(min-width: 1040px)');
+    // (7.67) What notifies me, Export (both in historyOverlay) and the Admin Panel too, when picked from the Settings list
+    const SET_PAGES = ['setFlatOverlay', 'setDisplayOverlay', 'setYouOverlay', 'historyOverlay', 'adminOverlay'], SET_TAPPED = ['historyOverlay', 'adminOverlay'], SET_SPLIT = window.matchMedia('(min-width: 1040px)');
+    let setListTapT = 0, setHistKind = ''; document.addEventListener('click', (e) => { if (e.target && e.target.closest && e.target.closest('#settingsOverlay')) setListTapT = Date.now(); }, true);
     function setPageOpen(id) {
         const split = SET_SPLIT.matches && document.getElementById('settingsOverlay').style.display === 'flex';
         if (split) SET_PAGES.forEach(p => { if (p !== id) document.getElementById(p).style.display = 'none'; });
@@ -5671,6 +5832,7 @@
     /** For the back stack: a Settings page opened beside the list ('keep' the list), or one page swapped for another ('swap') */
     function setSplitKeep(from, target) {
         if (!SET_SPLIT.matches || !SET_PAGES.includes(target)) return false;
+        if (SET_TAPPED.includes(target) && (Date.now() - setListTapT > 1500 || !navShown('settingsOverlay'))) return false; // (opened from somewhere else: a page of its own)
         if (from === 'settingsOverlay') return 'keep';
         return SET_PAGES.includes(from) && navShown('settingsOverlay') ? 'swap' : false;
     }
@@ -5678,7 +5840,8 @@
     function setSplitSync() {
         const on = SET_SPLIT.matches && document.getElementById('settingsOverlay').style.display === 'flex', cur = SET_PAGES.find(p => document.getElementById(p).style.display === 'flex');
         document.documentElement.classList.toggle('set-split', !!(on && cur));
-        document.querySelectorAll('#settingsOverlay [data-setpage]').forEach(b => b.classList.toggle('on', !!on && b.dataset.setpage === cur));
+        const hk = cur === 'historyOverlay' ? setHistKind : cur; // (one sheet holds both What notifies me and Export)
+        document.querySelectorAll('#settingsOverlay [data-setpage]').forEach(b => b.classList.toggle('on', !!on && b.dataset.setpage === hk));
     }
     SET_SPLIT.addEventListener('change', setSplitSync);
     function openSetFlat() { flatUiSync(); setPageOpen('setFlatOverlay'); }
@@ -5887,7 +6050,7 @@
         document.getElementById('historyOverlay').style.display = 'flex';
     }
     function closeHistory() {
-        document.getElementById('historyOverlay').style.display = 'none';
+        document.getElementById('historyOverlay').style.display = 'none'; setHistKind = ''; setSplitSync();
     }
 
     // ---- Search across the current cycle and all archives (on the phone, no network) ----
@@ -6306,7 +6469,7 @@
             let v = String(val || '').trim().replace(/\s+/g, ' '); if (!v) return;
             const m = v.match(/^([\p{Extended_Pictographic}\p{Emoji_Component}\u200d\ufe0f\u20e3]+)\s*/u);
             let emo = m && CAT_EMO_RE.test(m[1]) && /\p{Extended_Pictographic}/u.test(m[1]) ? m[1] : '🏷️'; if (m) v = v.slice(m[0].length);
-            const name = v.slice(0, CAT_NAME_MAX).trim(); if (!name) { showToast("GIVE IT A NAME", 2000); return; }
+            const name = v.slice(0, CAT_NAME_MAX).trim(); if (!name) { fieldErr('promptInput', 'Give it a name'); return false; }
             const same = allCats().find(c => c.name.toLowerCase() === name.toLowerCase());
             if (same) { catSel[ctx].add(same.id); catPillsRender(ctx); showToast(`${escapeHTML(same.name).toUpperCase()} ALREADY EXISTS - PICKED IT`, 2200); return; }
             if (!Array.isArray(db.cats)) db.cats = [];
@@ -7515,7 +7678,7 @@
 
     // ---- "What notifies me": db.notifPrefs[user] = { scope: 'all' | 'mine', minAmount, shopping?: false } (the worker applies it) ----
     function openNotifPrefs() {
-        if (!currentUser) return;
+        if (!currentUser) return; setHistKind = 'notif';
         const p = (db.notifPrefs && db.notifPrefs[currentUser]) || { scope: 'all', minAmount: 0 }; const { sym, rate } = viewMoney();
         const opt = (v, title, sub) => `<label class="choice interactive-btn"><input type="radio" name="notifScope" value="${v}" ${p.scope === v ? 'checked' : ''}><span class="ch-text"><b>${title}</b><small>${sub}</small></span></label>`;
         const ev = p.ev === 'hour' || p.ev === 'off' ? p.ev : 'morning';
@@ -7568,7 +7731,7 @@
         const cur = (db.payLinks && db.payLinks[currentUser]) || '';
         customPrompt('Your payment link, so housemates can pay you in one tap<br><span style="font-size:0.75rem; color:var(--text-muted);">e.g. monzo.me/yourname or paypal.me/yourname. Leave empty to remove.</span>', cur, (val) => {
             const link = cleanPayLink(val);
-            if (link === null) { showToast("THAT DOESN'T LOOK LIKE A LINK", 3000); return; }
+            if (link === null) { fieldErr('promptInput', "That doesn't look like a link"); return false; }
             if (link === cur) return;
             if (!db.payLinks) db.payLinks = {};
             if (link) db.payLinks[currentUser] = link; else delete db.payLinks[currentUser];
@@ -7794,10 +7957,10 @@
             if (!done && /\p{L}/u.test(t)) { done = true; t = t.replace(/\p{L}/u, (c) => c.toUpperCase()); } return t; });
     }
     /** (7.66) A mistake in a form: said under the field itself (red edge and one short line), not in a message at the top */
-    function fieldErr(id, msg) {
+    function fieldErr(id, msg, under) {
         const el = document.getElementById(id); if (!el || !el.offsetParent) { showToast(String(msg).toUpperCase(), 2200); return; }
-        const box = el.closest('.login-card') || document; box.querySelectorAll('.field-err').forEach(x => x.remove()); box.querySelectorAll('.field-bad').forEach(x => { x.classList.remove('field-bad'); x.removeAttribute('aria-invalid'); });
-        const m = document.createElement('div'); m.className = 'field-err'; m.setAttribute('role', 'alert'); m.textContent = msg; el.after(m);
+        const box = el.closest('.login-card, .input-section') || document; box.querySelectorAll('.field-err').forEach(x => x.remove()); box.querySelectorAll('.field-bad').forEach(x => { x.classList.remove('field-bad'); x.removeAttribute('aria-invalid'); });
+        const m = document.createElement('div'); m.className = 'field-err'; m.setAttribute('role', 'alert'); m.textContent = msg; ((under && el.closest(under)) || el).after(m); // (7.67) under: a row to go below
         el.classList.add('field-bad'); el.setAttribute('aria-invalid', 'true'); haptic('warn');
         const clear = () => { el.classList.remove('field-bad'); el.removeAttribute('aria-invalid'); m.remove(); el.removeEventListener('input', clear); el.removeEventListener('change', clear); };
         el.addEventListener('input', clear); el.addEventListener('change', clear);
@@ -8179,7 +8342,7 @@
         const names = Object.keys(o.people).filter(n => Math.abs(o.people[n].net) > 0.01).sort((a, b) => Math.abs(o.people[b].net) - Math.abs(o.people[a].net));
         const owe = names.filter(n => o.people[n].net < 0), owed = names.filter(n => o.people[n].net > 0);
         const sum = (list) => list.reduce((a, n) => a + Math.abs(o.people[n].net), 0);
-        const cu = (key, v) => `<span data-cu="${escapeHTML(key)}" data-v="${(v * rate).toFixed(2)}" data-p="${escapeHTML(sym)}">${fmt(v)}</span>`;
+        const cu = (key, v) => `<span data-cu="${escapeHTML(key)}" data-v="${(v * rate).toFixed(2)}" data-p="${escapeHTML(sym)}" data-pence>${penceHTML(fmt(v))}</span>`;
         // Under the total, one line per place the money comes from (this cycle, a hashtag bill, a past cycle)
         const parts = (n) => {
             const p = o.people[n].parts;
@@ -8430,7 +8593,7 @@
     function addUser() {
         if (!isAdmin()) { showToast("Only admins can add housemates.", 3000); return; }
         customPrompt("Enter new housemate's name:", "", (val) => {
-            const n = sanitizeName(val); if (!n) return; const nLower = n.toLowerCase(); if (db.users.some(u => u.toLowerCase() === nLower)) { showToast("User already exists.", 3000); return; }
+            const n = sanitizeName(val); if (!n) return; const nLower = n.toLowerCase(); if (db.users.some(u => u.toLowerCase() === nLower)) { fieldErr('promptInput', 'Someone has that name already'); return false; }
             db.users.push(n); db.activeUsers.push(n); logAudit("Added User", n);
             const today = isoDay(Date.now()); if (exIsoDate({ date: db.startDate }) && exIsoDate({ date: db.startDate }) < today) { if (!db.movedIn || typeof db.movedIn !== 'object' || Array.isArray(db.movedIn)) db.movedIn = {}; db.movedIn[n] = today; } // (7.54) mid-cycle: their share starts today
             renderUsers(); openManageUsers(); render(); executeActionWithSave();
@@ -8442,7 +8605,7 @@
         customPrompt(`Rename ${escapeHTML(oldName)} to:`, oldName, (newName) => {
             const n = sanitizeName(newName); if (!n || n === oldName) return;
             if (!db.users.includes(oldName)) { showToast("That housemate was renamed or removed on another phone.", 3000); openManageUsers(); return; }
-            const nLower = n.toLowerCase(); if (db.users.some(u => u.toLowerCase() === nLower)) { showToast("Name already exists.", 3000); return; }
+            const nLower = n.toLowerCase(); if (db.users.some(u => u.toLowerCase() === nLower)) { fieldErr('promptInput', 'Someone has that name already'); return false; }
             db.users[db.users.indexOf(oldName)] = n; if (db.activeUsers.includes(oldName)) db.activeUsers[db.activeUsers.indexOf(oldName)] = n;
             db.expenses.forEach(ex => { if (ex.name === oldName) ex.name = n; if (ex.involved && ex.involved.includes(oldName)) ex.involved[ex.involved.indexOf(oldName)] = n; });
             db.archives.forEach(arc => {
@@ -9016,7 +9179,10 @@
             db.events = items(db.events).filter(e => typeof e.id === 'string' && /^v[a-z0-9]{3,24}$/.test(e.id) && !seenEv.has(e.id) && seenEv.add(e.id) && typeof e.title === 'string' && e.title.trim() && /^\d{4}-\d{2}-\d{2}$/.test(String(e.date))).slice(-CAL_EVENTS_MAX);
             db.events.forEach(e => { e.title = e.title.slice(0, 200); if (e.time != null && !/^\d{2}:\d{2}$/.test(String(e.time))) delete e.time; if (e.end != null && (!/^\d{2}:\d{2}$/.test(String(e.end)) || !e.time || (String(e.end) <= e.time && !(typeof e.endDate === 'string' && calEndDay(String(e.date), e.endDate, CAL_REPEAT[e.repeat]) === e.endDate)))) delete e.end; if (e.by != null && typeof e.by !== 'string') delete e.by;
                 if (e.repeat != null && !CAL_REPEAT[e.repeat]) delete e.repeat; if (e.remindAll != null && (e.remindAll !== true || e.repeat)) delete e.remindAll; if (e.rsvp != null) { const r = rsvpClean(e.rsvp); if (r && !e.repeat) e.rsvp = r; else delete e.rsvp; }
-                if (e.endDate != null && calEndDay(String(e.date), e.endDate, e.repeat) !== e.endDate) delete e.endDate; if (e.remind != null && (!CAL_REMIND[e.remind] || e.repeat)) delete e.remind; if (e.cancelled != null && e.cancelled !== true) delete e.cancelled; }); // (7.65)
+                if (e.endDate != null && calEndDay(String(e.date), e.endDate, e.repeat) !== e.endDate) delete e.endDate; if (e.remind != null && (!CAL_REMIND[e.remind] || e.repeat)) delete e.remind; if (e.cancelled != null && e.cancelled !== true) delete e.cancelled;
+                if (e.details != null) { if (typeof e.details === 'string' && e.details.trim()) e.details = e.details.slice(0, 500); else delete e.details; } // (7.67)
+                if (e.until != null && (!e.repeat || !/^\d{4}-\d{2}-\d{2}$/.test(String(e.until)) || String(e.until) < String(e.date))) delete e.until;
+                if (e.skip != null) { const s = e.repeat && Array.isArray(e.skip) ? [...new Set(e.skip.filter(v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)))].slice(-60) : []; if (s.length) e.skip = s; else delete e.skip; } }); // (7.65)
             if (!db.events.length) delete db.events;
         }
         if (db.meters != null) {
@@ -9508,7 +9674,7 @@
         const txs = getSettlements(exps, total, active, arc.mathV);
         const tile = (k, v) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`;
         let h = `<div class="recap-hero"><div class="rh-k">${escapeHTML(formatNiceDate(arc.start))} → ${escapeHTML(formatNiceDate(arc.end))}</div><div class="rh-v">${penceHTML(fmt(total))}</div><div class="rh-s">${exps.length} expense${exps.length === 1 ? '' : 's'}${diff === null ? '' : ` · ${Math.abs(diff).toFixed(0)}% ${diff >= 0 ? 'more' : 'less'} than last time`}</div></div>`;
-        h += `<div class="tiles u-mt10">${tile('Per head', escapeHTML(fmt(total / Math.max(active.length, 1))))}${tile('Paid the most', topPayer ? escapeHTML(topPayer) + ' · ' + escapeHTML(fmt(paid[topPayer])) : '-')}</div>`;
+        h += `<div class="tiles u-mt10">${tile('Per head', penceHTML(fmt(total / Math.max(active.length, 1))))}${tile('Paid the most', topPayer ? escapeHTML(topPayer) + ' · ' + escapeHTML(fmt(paid[topPayer])) : '-')}</div>`;
         if (biggest) h += `<div class="group-label">Biggest expense</div><div class="group"><div class="health-row"><span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><b>${escapeHTML(biggest.name)}</b> · ${formatDescDisplay(biggest.desc, biggest.originalSym || viewMoney().sym)}</span><span class="hv">${escapeHTML(fmt(biggest.amount))}</span></div></div>`;
         h += categoryBarsHtml(exps, { click: false });
         h += `<div class="group-label">Who pays whom</div><div class="group">${txs.length ? txs.map(t => { const left = t.amt - ((arc.paidStatus || {})[`${t.from}_${t.to}`] || 0); return `<div class="health-row"><span>${escapeHTML(t.from)} → ${escapeHTML(t.to)}</span><span class="hv"${left <= 0.01 ? ' style="color:var(--success);"' : ''}>${left <= 0.01 ? 'Paid ✓' : escapeHTML(fmt(left))}</span></div>`; }).join('') : '<div class="health-row"><span>Everyone is square</span><span class="hv" style="color:var(--success);">✓</span></div>'}</div>`;
@@ -9839,7 +10005,7 @@
     function iouSave() {
         const who = document.getElementById('iouWho').value; const { sym, rate } = viewMoney();
         const v = parseFloat(String(document.getElementById('iouAmt').value || '').replace(/,/g, '').replace(/[^\d.]/g, ''));
-        if (!(v > 0) || v > 1000000) { showToast("ENTER AN AMOUNT", 2000); return; }
+        if (!(v > 0) || v > 1000000) { fieldErr('iouAmt', 'Type an amount'); return; }
         if (!(db.users || []).includes(who) || who === currentUser) return;
         const note = String(document.getElementById('iouNote').value || '').replace(/\s+/g, ' ').trim().slice(0, 80);
         const i = { id: 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), by: currentUser, from: iouLent ? who : currentUser, to: iouLent ? currentUser : who, amt: Math.round(v / (rate > 0 ? rate : 1) * 100) / 100 };
@@ -9861,7 +10027,7 @@
     }
 
     // ---- Settings → Export: one page with every download ----
-    function openExport() { exportMenu(); document.getElementById('historyOverlay').style.display = 'flex'; }
+    function openExport() { setHistKind = 'export'; exportMenu(); document.getElementById('historyOverlay').style.display = 'flex'; }
     function exportMenu() {
         const row = (icon, label, sub, kind) => `<button class="row-item interactive-btn" onclick="triggerHaptic(); exportPick('${kind}')"><span class="ri-icon">${ico(icon)}</span><span class="ri-label">${label}<span class="ri-sub">${sub}</span></span><span class="ri-end" data-ic="chev">${ico('chev')}</span></button>`;
         document.getElementById('historyOverlay').querySelector('h2').innerText = 'Export';
@@ -10163,7 +10329,7 @@
         
         const perPersonEl = document.getElementById('perPerson');
         if (Math.abs(prevPerHeadAmount - avgPerHead) > 0.01) { animateValue(perPersonEl, prevPerHeadAmount, avgPerHead, 800, sym); prevPerHeadAmount = avgPerHead; } 
-        else { perPersonEl.innerText = sym + money2(avgPerHead); }
+        else { moneySet(perPersonEl, sym + money2(avgPerHead)); }
         
         const txs = getSettlements(contextExpenses, totalBase, db.activeUsers, db.mathV);
         let credMap = {};
@@ -10387,7 +10553,7 @@
                 return `<div class="linear-row timeline-item">${avatarHTML(d.name, 'sm')}<div class="item-main"><div class="item-top"><div class="item-title" style="font-size:0.9rem;">${escapeHTML(d.name)}</div><div class="item-amt" style="font-size:0.92rem;">${money(d.amount * rate)}</div></div><div class="item-sub">${descText ? escapeHTML(descText) : ''}${editedTag(d)}</div>${d.receipt ? `<div class="row-actions"><button class="btn-pill success interactive-btn" aria-label="View Receipt" onclick="triggerHaptic(); viewImg(${receiptSafeStr})">Receipt</button></div>` : ''}</div></div>`;
             }).join('');
             const status = cycUnpaidN ? `<span class="tag danger">${cycUnpaidN} unpaid</span>` : (isFullySettled ? `<span class="tag success">Settled</span>` : '');
-            cyclesHtml += `<div class="archive-item gs-card" id="archive-card-${idx}"><div class="archive-header interactive-btn" onclick="toggleSection(this)">${calTileHTML(a)}<div class="arc-t"><b>${arcTitle(a)}${a.locked ? ` <span class="arc-lock" title="Locked">${ico('lock')}</span>` : ''}</b><small>${range} · ${details.length} expense${details.length === 1 ? '' : 's'}</small></div><div class="arc-r"><div class="cycle-total">${money((Number(a.total) || 0) * rate)}</div>${status}</div><svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></div>`
+            cyclesHtml += `<div class="archive-item gs-card" id="archive-card-${idx}"><div class="archive-header interactive-btn" onclick="toggleSection(this)">${calTileHTML(a)}<div class="arc-t"><b>${arcTitle(a)}${a.locked ? ` <span class="arc-lock" title="Locked">${ico('lock')}</span>` : ''}</b><small>${range} · ${details.length} expense${details.length === 1 ? '' : 's'}</small></div><div class="arc-r"><div class="cycle-total">${penceHTML(money((Number(a.total) || 0) * rate))}</div>${status}</div><svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></div>`
                 + `<div class="archive-details" onclick="event.stopPropagation()">`
                 + `<div class="arc-foot"><button class="btn-pill interactive-btn" aria-label="Download Snapshot" onclick="triggerHaptic(); downloadArchive(event, ${idx})">${ico('download')}Snapshot</button>${a.locked ? '' : `<button class="btn-pill danger interactive-btn" aria-label="Delete Archive" onclick="triggerHaptic(); deleteArchive(event, ${idx})">${ico('trash')}Delete</button>`}${isAdmin() ? `<button class="btn-pill interactive-btn" aria-label="${a.locked ? 'Unlock' : 'Lock'} this cycle" onclick="triggerHaptic(); toggleArcLock(event, ${idx})">${ico(a.locked ? 'unlock' : 'lock')}${a.locked ? 'Unlock' : 'Lock'}</button>` : ''}</div>`
                 + (a.locked ? `<div class="card-meta" style="margin:-6px 2px 12px; display:flex; align-items:center; gap:6px;">${ico('lock').replace('<svg', '<svg width="13" height="13"')}Locked by an admin: it can't be deleted and payments can't be un-marked. Unpaid amounts can still be paid.</div>` : '')
@@ -10562,13 +10728,13 @@
         const galleryFiles = document.getElementById('receiptInput').files; const cameraFiles = document.getElementById('cameraInput').files;
         let files = []; if (galleryFiles && galleryFiles.length > 0) files = [...files, ...galleryFiles]; if (cameraFiles && cameraFiles.length > 0) files = [...files, ...cameraFiles];
         const cur = document.getElementById('currency').value; const sym = curSymbols[cur]; const rate = (rates[cur] && rates[cur] > 0) ? rates[cur] : 1;
-        if (!safeInput.trim()) { showToast("Please enter an amount.", 3000); return; }
+        if (!safeInput.trim()) { fieldErr('amtInput', 'Type an amount, e.g. 12.50 milk', '.chat-row'); return; }
         if (db.needReceipt && !editingId && !files.length) { showToast("This flat needs a receipt photo with each expense. Add one with Camera or Gallery", 4000); return; } // (7.53, Admin Panel)
         
         let extractedBase = extractAmount(safeInput); 
-        if (extractedBase <= 0 || isNaN(extractedBase)) { showToast("No valid amount found.", 3000); return; }
-        let baseAmt = Math.round((extractedBase / rate) * 100) / 100; if (!isFinite(baseAmt) || baseAmt > 9999999999999) { showToast("Amount exceeds safe limits.", 3000); return; }
-        if (baseAmt < 0.01) { showToast("No valid amount found.", 3000); return; } // e.g. "0.004" would round to a £0.00 expense
+        if (extractedBase <= 0 || isNaN(extractedBase)) { fieldErr('amtInput', 'No amount found - start with a number, e.g. 12.50 milk', '.chat-row'); return; }
+        let baseAmt = Math.round((extractedBase / rate) * 100) / 100; if (!isFinite(baseAmt) || baseAmt > 9999999999999) { fieldErr('amtInput', 'That amount is too big', '.chat-row'); return; }
+        if (baseAmt < 0.01) { fieldErr('amtInput', 'No amount found - start with a number, e.g. 12.50 milk', '.chat-row'); return; } // e.g. "0.004" would round to a £0.00 expense
 
         // Same person, same amount within a day: probably added twice by mistake (others' expenses never trigger this)
         if (!editingId && !skipDupCheck) {
@@ -10847,7 +11013,7 @@
         customPrompt("Start Date (DD/MM/YYYY):", db.startDate, (val) => {
             const m = String(val || '').trim().match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
             const d = m && new Date(+m[3], +m[2] - 1, +m[1]);
-            if (!m || d.getDate() !== +m[1] || d.getMonth() !== +m[2] - 1) { if (val && val.trim()) showToast("Use a real date like 01/11/2026", 2500); return; }
+            if (!m || d.getDate() !== +m[1] || d.getMonth() !== +m[2] - 1) { if (val && val.trim()) { fieldErr('promptInput', 'Use a real date like 01/11/2026'); return false; } return; }
             db.startDate = `${m[1].padStart(2, '0')}/${m[2].padStart(2, '0')}/${m[3]}`; render(); executeActionWithSave();
         });
     }
