@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.76.0">
+    <meta name="app-version" content="7.77.0">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
@@ -1655,9 +1655,9 @@
         .settle-diagram.tip-on .sd-amt:not(.sel) { animation: sd-ring 1.4s ease-out infinite; }
         @keyframes sd-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 9px transparent; } }
         @media (prefers-reduced-motion: reduce) { .sd-tip-hand, .settle-diagram.tip-on .sd-amt { animation: none !important; } }
-        .sd-dot { position: absolute; top: 2px; right: 2px; width: 6px; height: 6px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--gs-bg); z-index: 1; }
-        .sd-dot.owes { background: var(--danger); }
-        .sd-dot.owed { background: var(--success); }
+        /* (7.77) who owes: a red ring round the photo; who is owed: a green one */
+        .sd-av.owes .avatar { box-shadow: 0 0 0 2px var(--gs-bg), 0 0 0 4.5px var(--danger) !important; }
+        .sd-av.owed .avatar { box-shadow: 0 0 0 2px var(--gs-bg), 0 0 0 4.5px var(--success) !important; }
         .sd-person { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: var(--sp-1); z-index: 1; }
         .sd-person .avatar { width: 40px; height: 40px; box-shadow: 0 0 0 3px var(--gs-bg); }
         .sd-person small { font-size: 0.66rem; font-weight: 700; color: var(--text-muted); max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -2081,19 +2081,18 @@
         .login-card.sheet .sheet-head h2 { margin: 0 !important; }
         /* (7.76) Insights ring: an SVG drawn round on opening, each slice's amount beside it (a short line out to small or moved labels);
            pressing a pill lights its slice */
-        .cat-ring { flex-direction: column; align-items: stretch; gap: 10px; }
-        .cr-svg { display: block; width: 100%; max-width: 330px; height: auto; margin: 0 auto; overflow: visible; }
+        .cr-svg { display: block; flex-shrink: 0; width: 138px; height: 138px; overflow: visible; }
+        .cat-ring:has(.cr-svg) { gap: 10px; padding: 12px; }
         .cr-svg .crs { cursor: pointer; transition: opacity 0.2s, stroke-width 0.2s; }
-        .cr-svg .cr-lab { font-size: 11px; font-weight: 700; fill: var(--text-main); font-variant-numeric: tabular-nums; transition: opacity 0.2s; }
-        .cr-svg .cr-line { fill: none; stroke: var(--text-muted); stroke-width: 1; transition: opacity 0.2s; }
-        .cr-svg .cr-total { font-size: 14px; font-weight: 800; fill: var(--text-main); font-variant-numeric: tabular-nums; }
-        .cr-pills { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+        .cr-svg .cr-lab { font-size: 9.5px; font-weight: 800; fill: var(--text-muted); font-variant-numeric: tabular-nums; letter-spacing: 0.2px; transition: opacity 0.2s; }
+        .cr-svg .cr-total { font-size: 13px; font-weight: 800; fill: var(--text-main); font-variant-numeric: tabular-nums; }
         .cr-pill { transition: opacity 0.2s; }
-        .cat-ring[data-hl] :is(.crs, .cr-lab, .cr-line):not(.hl) { opacity: 0.2; }
+        .cat-ring[data-hl] :is(.crs, .cr-lab):not(.hl) { opacity: 0.2; }
+        .cat-ring[data-hl] .cr-lab.hl { fill: var(--text-main); }
         .cat-ring[data-hl] .crs.hl { stroke-width: 24px; }
         .cat-ring[data-hl] .cr-pill:not(.hl) { opacity: 0.5; }
         .ins-anim .cr-draw { stroke-dasharray: 100 100; animation: cr-draw 0.9s cubic-bezier(0.32, 0.72, 0, 1) both; }
-        .ins-anim :is(.cr-lab, .cr-line) { animation: cr-fade 0.3s 0.6s both; }
+        .ins-anim .cr-lab { animation: cr-fade 0.3s 0.6s both; }
         @keyframes cr-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
         @keyframes cr-fade { from { opacity: 0; } }
         /* (7.76) Year chart: the bars rise one after another */
@@ -2114,11 +2113,6 @@
         @keyframes shop-strike { from { transform: scaleX(0); } }
         /* (7.76) the field you're typing in: its label and icon in the accent colour */
         .field-label:has(+ :focus), .field-label:has(+ * :focus), label:focus-within > .field-label, .ex-search:focus-within > .ic { color: var(--accent-strong); }
-        /* (7.76) How to use: each card numbered in an accent circle */
-        #helpBody .stack { counter-reset: hstep; }
-        .help-card { counter-increment: hstep; }
-        .help-card > .ri-icon { position: relative; }
-        .help-card > .ri-icon::before { content: counter(hstep); position: absolute; top: -7px; left: -7px; min-width: 17px; height: 17px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 0.62rem; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px var(--surface); }
         /* (7.76) empty-screen pictures in the accent colour; "Nothing found" and "offline" pictures */
         .empty-art svg.ea-bg rect { fill: color-mix(in srgb, var(--accent) 10%, var(--surface)) !important; stroke: color-mix(in srgb, var(--accent) 34%, transparent) !important; }
         .empty-art svg.ea-bg rect:nth-of-type(3) { fill: color-mix(in srgb, var(--accent) 4%, var(--surface)) !important; }
@@ -2134,7 +2128,7 @@
         /* (7.76) the meter summary: up / down against the time before */
         .ms-trend { float: right; margin: -2px -4px 6px 10px; padding: 3px 9px; border-radius: 999px; background: rgb(var(--hi) / 0.18); font-size: 0.76rem; font-weight: 800; white-space: nowrap; }
         .ms-trend:dir(rtl) { float: left; margin: -2px 10px 6px -4px; }
-        @media (prefers-reduced-motion: reduce) { .ins-anim :is(.cr-draw, .cr-lab, .cr-line), .ins-anim .mc2 .mc-col > i, .shop-item.strike-in .shop-text::after { animation: none !important; } }
+        @media (prefers-reduced-motion: reduce) { .ins-anim :is(.cr-draw, .cr-lab), .ins-anim .mc2 .mc-col > i, .shop-item.strike-in .shop-text::after { animation: none !important; } }
     </style>
 </head>
 <body class="booting">
@@ -3076,7 +3070,7 @@
     const EMPTY_ART = '<svg class="ea-bg" viewBox="0 0 150 112" aria-hidden="true"><ellipse cx="75" cy="60" rx="64" ry="44" style="fill:var(--accent-soft)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(-11 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="26" width="66" height="62" rx="14" transform="rotate(8 75 57)" style="fill:var(--surface-2); stroke:var(--gs-border)"/><rect x="42" y="22" width="66" height="68" rx="14" style="fill:var(--surface); stroke:var(--gs-border)"/><rect x="58" y="80" width="34" height="4" rx="2" style="fill:var(--border)"/><path class="ea-spark" d="M22 18l2.2 5.8 5.8 2.2-5.8 2.2L22 34l-2.2-5.8L14 26l5.8-2.2z" style="fill:var(--accent)"/><path class="ea-spark s2" d="M128 24l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" style="fill:var(--accent)"/><path class="ea-spark s3" d="M122 84l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" style="fill:var(--accent)"/><circle cx="30" cy="88" r="3" style="fill:var(--accent); opacity:0.45"/><circle cx="112" cy="12" r="2.5" style="fill:var(--accent); opacity:0.45"/></svg>';
     function emptyState(icon, text, kind) { return `<div class="empty"><span class="empty-art${kind ? ' ea-' + kind : ''}" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.76.0";
+    const APP_VERSION = "7.77.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -3756,7 +3750,10 @@
         // Android app: its own notifications (Firebase, native-shim.js), not the browser's
         if (isNativeApp()) {
             if (!window.nativePush) { showToast("UPDATE THE APP TO CHANGE NOTIFICATIONS HERE", 3000); return false; }
-            if ((await window.nativePush.status()) === 'granted') { setNotifLabel(true); showToast("NOTIFICATIONS ARE ON. TO TURN THEM OFF: ANDROID SETTINGS → APPS → HOUSE EXPENSES → NOTIFICATIONS", 6000); return true; }
+            if ((await window.nativePush.status()) === 'granted') {
+                if (mode === 'on') { setNotifLabel(true); showToast("NOTIFICATIONS ARE ALREADY ON", 2000); return true; }
+                if (window.nativePush.disable) { await window.nativePush.disable(); setNotifLabel(false); showToast("NOTIFICATIONS OFF", 2000); return false; } // (7.77) off right here
+                setNotifLabel(true); showToast("NOTIFICATIONS ARE ON. TO TURN THEM OFF: ANDROID SETTINGS → APPS → HOUSE EXPENSES → NOTIFICATIONS", 6000); return true; }
             const st = await window.nativePush.enable(); setNotifLabel(st === 'granted');
             if (st === 'granted') { showToast("NOTIFICATIONS ON", 2000); return true; }
             showToast("NOTIFICATIONS ARE BLOCKED. TURN THEM ON IN ANDROID SETTINGS → APPS → HOUSE EXPENSES → NOTIFICATIONS", 7000); return false;
@@ -5028,18 +5025,28 @@
             if (verCmp(v, APP_VERSION) <= 0) { if (asked) showToast("YOU HAVE THE NEWEST APP", 2500); return; }
             if (quiet || (!asked && skipped === v)) return;
             safeSetStorage('apk_offered', v);
-            customConfirm(`<b>New app version ${escapeHTML(v)}</b><br><br>You're on ${APP_VERSION}. Tap Confirm to download it, then open the downloaded file to install. Your settings stay.`, openApkDownload);
+            customConfirm(`<b>New app version ${escapeHTML(v)}</b><br><br>You're on ${APP_VERSION}. ${window.nativeUpdate ? 'Tap Confirm to download and install it.' : 'Tap Confirm to download it, then open the downloaded file to install.'} Your settings stay.`, openApkDownload);
         } catch (e) { if (asked) showToast("COULDN'T CHECK - ARE YOU ONLINE?", 3000); }
         finally { apkChecking = false; }
     }
     /** (7.71) A newer app is out: a dot on More, About app and Check for an app update (until it's installed) */
     function updDots() { let v = ''; try { v = localStorage.getItem('apk_newest') || ''; } catch (e) {} document.documentElement.toggleAttribute('data-upd', isNativeApp() && /^\d+\.\d+\.\d+$/.test(v) && verCmp(v, APP_VERSION) > 0); }
-    function openApkDownload() { const a = document.createElement('a'); a.href = APK_URL; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
+    /** (7.77) The app downloads its update itself and Android's installer opens on it; an older app (or a failed
+        download) opens the download in the browser */
+    let apkBusy = false;
+    function openApkDownload() {
+        if (!(isNativeApp() && window.nativeUpdate)) { apkBrowser(); return; }
+        if (apkBusy) return; apkBusy = true; showToast('Downloading the update...', 0);
+        window.nativeUpdate(APK_URL, (p) => { if (p >= 0) showToast(`Downloading the update · ${p}%`, 0); })
+            .then(() => showToast('Tap Install on the next screen', 5000), () => { showToast("Couldn't download the update here. Opening the browser", 4000); apkBrowser(); })
+            .finally(() => { apkBusy = false; });
+    }
+    function apkBrowser() { const a = document.createElement('a'); a.href = APK_URL; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
     function checkMinVersion() {
         if (updateAsked || !db.minVer || !db.minVer.v || verCmp(APP_VERSION, db.minVer.v) >= 0 || !currentUser) return;
         updateAsked = true;
         const native = isNativeApp();
-        customConfirm(`<b>Update needed</b><br><br>${escapeHTML(superAdmin() || 'An admin')} asked everyone to update to version ${escapeHTML(String(db.minVer.v))}. You're on ${APP_VERSION}.<br><br>${native ? 'Tap Confirm to download the newest app, then open the downloaded file to install it.' : 'Tap Confirm to load the new version now.'}`, () => { if (native) { openApkDownload(); return; } { try { navigator.serviceWorker && navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.update())); } catch (e) {} setTimeout(() => location.reload(), 300); } });
+        customConfirm(`<b>Update needed</b><br><br>${escapeHTML(superAdmin() || 'An admin')} asked everyone to update to version ${escapeHTML(String(db.minVer.v))}. You're on ${APP_VERSION}.<br><br>${native ? (window.nativeUpdate ? 'Tap Confirm to download and install the newest app.' : 'Tap Confirm to download the newest app, then open the downloaded file to install it.') : 'Tap Confirm to load the new version now.'}`, () => { if (native) { openApkDownload(); return; } { try { navigator.serviceWorker && navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.update())); } catch (e) {} setTimeout(() => location.reload(), 300); } });
     }
     function closeAdmin() { document.getElementById('adminOverlay').style.display = 'none'; setSplitSync(); }
     /* ---- Away dates (db.away = [{id, who, from, to}] as YYYY-MM-DD): an expense in THIS cycle dated while someone is away,
@@ -7033,22 +7040,24 @@
         const click = opts.click !== false; if (catLists.length > 40) catLists = []; const listId = catLists.push(exps) - 1;
         if (opts.ring) { // (7.75) Insights: a ring of the shares, the categories beside it as pills (tap one for its expenses)
             const col = (i, k) => k === 'other' ? 'var(--text-muted)' : CAT_RING[i % CAT_RING.length], { sym, rate } = viewMoney();
-            const R = 50, SW = 18, cx = 150, cy = 86, H = 172, n = ++crSeq; let at = 0;
-            const segs = rows.map((k, i) => { const p = sums[k] / total, mid = (at + p / 2) * 2 * Math.PI - Math.PI / 2, s = { k, i, p, a0: at, x: Math.cos(mid), y: Math.sin(mid) }; at += p; return s; });
-            [true, false].forEach(right => { // labels down each side, at least 14px apart, kept inside the picture
-                const L = segs.filter(s => (s.x >= 0) === right).sort((a, b) => a.y - b.y); let prev = -1e9;
-                L.forEach(s => { s.ny = cy + s.y * (R + SW / 2 + 12); s.ly = Math.max(s.ny, prev + 14, 10); prev = s.ly; });
-                const over = prev - (H - 6); if (over > 0) L.forEach(s => { s.ly -= over; });
+            // (7.77) each slice's amount curved round the outside of the ring; one that would run into a bigger slice's is left off
+            const R = 48, SW = 16, cx = 75, cy = 75, n = ++crSeq, rad = Math.PI / 180; let at = 0;
+            const segs = rows.map((k, i) => { const p = sums[k] / total, s = { k, i, p, mid: (at + p / 2) * 360 - 90, t: sym + FMT_N0.format(Math.round(sums[k] * rate)) }; at += p; return s; });
+            const pt = (r, d) => `${(cx + r * Math.cos(d * rad)).toFixed(1)},${(cy + r * Math.sin(d * rad)).toFixed(1)}`, taken = [];
+            segs.slice().sort((x, y) => y.p - x.p).forEach(s => {
+                const half = s.t.length * 2.9 / 62 / rad + 3, lo = s.mid - half, hi = s.mid + half;
+                const hit = (x) => taken.some(([a, b]) => [x - 360, x, x + 360].some(o => o - half < b && o + half > a));
+                if (!hit(s.mid)) { taken.push([lo, hi]); s.show = true; }
             });
-            const gap = segs.length > 1 ? 0.5 : 0, r0 = R + SW / 2;
-            const slices = segs.map(s => `<circle class="crs" data-i="${s.i}" cx="${cx}" cy="${cy}" r="${R}" pathLength="100" stroke="${col(s.i, s.k)}" stroke-width="${SW}" fill="none" stroke-dasharray="${Math.max(0.01, s.p * 100 - gap).toFixed(2)} 100" stroke-dashoffset="${(-s.a0 * 100).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})" onclick="triggerHaptic(); showCategoryExpenses(${listId}, ${jsArg(s.k)})"/>`).join('');
-            const labels = segs.map(s => {
-                const side = s.x >= 0 ? 1 : -1, tx = cx + side * (r0 + 22), moved = Math.abs(s.ly - s.ny) > 3, line = s.p < 0.08 || moved;
-                const ex = cx + s.x * (r0 + 2), ey = cy + s.y * (r0 + 2), elx = cx + s.x * (r0 + 9), ely = cy + s.y * (r0 + 9);
-                return (line ? `<polyline class="cr-line" data-i="${s.i}" points="${ex.toFixed(1)},${ey.toFixed(1)} ${elx.toFixed(1)},${ely.toFixed(1)} ${(tx - side * 3).toFixed(1)},${s.ly.toFixed(1)}"/>` : '')
-                    + `<text class="cr-lab" data-i="${s.i}" x="${(tx + side * (line ? 0 : -6)).toFixed(1)}" y="${s.ly.toFixed(1)}" dy="0.35em" text-anchor="${side > 0 ? 'start' : 'end'}" translate="no">${escapeHTML(sym + FMT_N0.format(Math.round(sums[s.k] * rate)))}</text>`;
+            const gap = segs.length > 1 ? 0.6 : 0;
+            const slices = segs.map(s => `<circle class="crs" data-i="${s.i}" cx="${cx}" cy="${cy}" r="${R}" pathLength="100" stroke="${col(s.i, s.k)}" stroke-width="${SW}" fill="none" stroke-dasharray="${Math.max(0.01, s.p * 100 - gap).toFixed(2)} 100" stroke-dashoffset="${(-((s.mid + 90) / 360 - s.p / 2) * 100).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})" onclick="triggerHaptic(); showCategoryExpenses(${listId}, ${jsArg(s.k)})"/>`).join('');
+            const labels = segs.filter(s => s.show).map(s => {
+                const top = Math.sin(s.mid * rad) <= 0.05, r = top ? 59 : 66.5, id = `crp${n}_${s.i}`; // (the lower half runs the other way round, so it reads left to right)
+                const d = top ? `M${pt(r, s.mid - 80)} A${r} ${r} 0 0 1 ${pt(r, s.mid + 80)}` : `M${pt(r, s.mid + 80)} A${r} ${r} 0 0 0 ${pt(r, s.mid - 80)}`;
+                return `<path id="${id}" d="${d}" fill="none"/><text class="cr-lab" data-i="${s.i}" translate="no"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${escapeHTML(s.t)}</textPath></text>`;
             }).join('');
-            return `<div class="card cat-ring"><svg class="cr-svg" viewBox="0 0 300 ${H}" role="img" aria-label="Share by category"><mask id="crm${n}"><circle class="cr-draw" cx="${cx}" cy="${cy}" r="${R}" pathLength="100" stroke="#fff" stroke-width="${SW + 8}" fill="none" transform="rotate(-90 ${cx} ${cy})"/></mask><g mask="url(#crm${n})">${slices}</g>${labels}<text class="cr-total" x="${cx}" y="${cy}" dy="0.35em" text-anchor="middle" translate="no" data-n="${total}">${escapeHTML(fmt(total))}</text></svg><div class="cr-pills">` + rows.map((k, i) => {
+            const tot = fmt(total);
+            return `<div class="card cat-ring"><svg class="cr-svg" viewBox="0 0 150 150" role="img" aria-label="Share by category"><mask id="crm${n}"><circle class="cr-draw" cx="${cx}" cy="${cy}" r="${R}" pathLength="100" stroke="#fff" stroke-width="${SW + 8}" fill="none" transform="rotate(-90 ${cx} ${cy})"/></mask><g mask="url(#crm${n})">${slices}</g>${labels}<text class="cr-total" x="${cx}" y="${cy}" dy="0.35em" text-anchor="middle" translate="no" data-n="${total}"${tot.length > 9 ? ' style="font-size:11px"' : ''}>${escapeHTML(tot)}</text></svg><div class="cr-pills">` + rows.map((k, i) => {
                 const c = catById(k), name = c ? c.name : 'Other';
                 return `<button type="button" class="cr-pill interactive-btn" data-i="${i}" aria-label="${escapeHTML(name)} expenses" onclick="triggerHaptic(); showCategoryExpenses(${listId}, ${jsArg(k)})"><i style="background:${col(i, k)}"></i><span aria-hidden="true">${escapeHTML(c ? c.emo : '•')}</span><span class="cr-name">${escapeHTML(name)}</span><b>${Math.round(sums[k] / total * 100)}%</b>${ico('chev')}</button>`;
             }).join('') + '</div></div>';
@@ -10512,7 +10521,7 @@
             const claim = !t.settled && getClaim(t.key, -1) ? ' claim' : '';
             return `<button class="sd-amt interactive-btn${t.settled ? ' done' : ''}${claim}${sel}" data-key="${escapeHTML(t.key)}" aria-label="${escapeHTML(t.from)} to ${escapeHTML(t.to)}" style="left:${(x / W * 100).toFixed(2)}%; top:${(y / H * 100).toFixed(2)}%;" onclick="sdPick(${jsArg(t.key)})">${escapeHTML(text)}</button>`;
         }).join('');
-        const avs = people.map(p => `<span class="sd-person${busy.has(p) ? '' : ' square'}${pos[p][1] < cy - 1 ? ' up' : ''}" style="left:${(pos[p][0] / W * 100).toFixed(2)}%; top:${(pos[p][1] / H * 100).toFixed(2)}%;"><span class="sd-av">${avatarHTML(p)}${(net[p] || 0) < -0.005 ? '<i class="sd-dot owes" title="Owes"></i>' : (net[p] || 0) > 0.005 ? '<i class="sd-dot owed" title="Is owed"></i>' : ''}</span><small>${escapeHTML(p)}</small></span>`).join('');
+        const avs = people.map(p => `<span class="sd-person${busy.has(p) ? '' : ' square'}${pos[p][1] < cy - 1 ? ' up' : ''}" style="left:${(pos[p][0] / W * 100).toFixed(2)}%; top:${(pos[p][1] / H * 100).toFixed(2)}%;">${(net[p] || 0) < -0.005 ? '<span class="sd-av owes" title="Owes">' : (net[p] || 0) > 0.005 ? '<span class="sd-av owed" title="Is owed">' : '<span class="sd-av">'}${avatarHTML(p)}</span><small>${escapeHTML(p)}</small></span>`).join('');
         const tip = list.length > 1 && sdTipWanted();
         const hint = tip ? `<div class="sd-tip" role="note"><span class="sd-tip-hand" aria-hidden="true">👆</span><div class="sd-tip-text"><b>Tip:</b> tap an amount on an arrow to see that payment and its buttons.</div><div class="sd-tip-btns"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); sdTipClose(true)">Never show</button><button class="btn-pill primary interactive-btn" onclick="triggerHaptic(); sdTipClose(false)">OK</button></div></div>`
             : `<div class="card-meta" style="text-align:center; margin:2px 0 0;">${list.length > 1 ? 'Arrows point to who gets paid · tap an amount' : 'Arrows point to who gets paid'}</div>`;
