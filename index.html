@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.89.1">
+    <meta name="app-version" content="7.89.2">
     <link rel="manifest" href="manifest.json">
     <!-- (7.86) Android browsers: the Android app (APK) is the way to install it, so Chrome isn't told the website can be installed (the copy already installed keeps it) -->
     <script>try { if (/Android/i.test(navigator.userAgent) && !window.Capacitor && !matchMedia('(display-mode: standalone)').matches) { var mf = document.querySelector('link[rel="manifest"]'); if (mf) mf.remove(); } } catch (e) { /* keep it */ }</script>
@@ -100,12 +100,14 @@
         }
         // (7.66) The phone's status bar dims with the backdrop while a pop-up is open; in the app the bars' icons turn light
         //      on it, and older Androids (which still colour their bars) get the page's colour and the tab bar's colour
-        let barsDim = false, barsSig = '';
+        let barsDim = 0, barsSig = '';
+        // (7.89.2) dim = how dark the backdrop is (0-1): the bars take exactly the dimmed page's colour, so nothing flashes at the edges
+        function barsMix(hex, a) { if (!a) return hex; const n = parseInt(hex.slice(1), 16), s = [5, 10, 20]; return '#' + [16, 8, 0].map((b, i) => Math.round(((n >> b) & 255) * (1 - a) + s[i] * a).toString(16).padStart(2, '0')).join(''); }
         function barsSync(dim) {
-            if (dim != null) barsDim = !!dim;
-            const dark = document.documentElement.getAttribute('data-theme') === 'dark', status = barsDim ? (dark ? '#020509' : '#7b7f86') : (dark ? '#000000' : '#f2f4f7');
+            if (dim != null) barsDim = dim === true ? 0.58 : Number(dim) || 0;
+            const dark = document.documentElement.getAttribute('data-theme') === 'dark', status = barsMix(dark ? '#000000' : '#f2f4f7', barsDim);
             const m = document.querySelector('meta[name="theme-color"]'); if (m && m.getAttribute('content') !== status) m.setAttribute('content', status);
-            const d = { status, nav: dark ? '#0b0d11' : '#ffffff', lightIcons: dark || barsDim, lightNavIcons: dark }, sig = JSON.stringify(d);
+            const d = { status, nav: barsMix(dark ? '#0b0d11' : '#ffffff', barsDim), lightIcons: dark || barsDim > 0, lightNavIcons: dark || barsDim > 0.3 }, sig = JSON.stringify(d);
             if (sig !== barsSig && typeof window.updateBars === 'function') { barsSig = sig; window.updateBars(d); }
         }
         // The Android widgets wear the same theme and accent colour (asked after the page has its colours)
@@ -121,6 +123,7 @@
         }
         applyTheme();
         // (7.89.1) Light <-> dark in one step: every fade is paused for that moment (80-odd colour fades at once flickered)
+        if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add('is-android'); // (7.89.2) no live blur there: it flickered
         function themeSwap(fn) { const h = document.documentElement; h.classList.add('theme-swap'); fn(); requestAnimationFrame(() => requestAnimationFrame(() => h.classList.remove('theme-swap'))); }
         themeQuery.addEventListener('change', () => themeSwap(applyTheme));
 
@@ -225,8 +228,6 @@
 
         @keyframes highlight-glow { 0% { box-shadow: 0 0 0 3px var(--accent-glow); } 100% { box-shadow: var(--shadow); } }
         .highlight-pulse { animation: highlight-glow 1.5s ease-out; }
-        @keyframes input-glow { 0%, 100% { box-shadow: var(--shadow); border-color: var(--border); } 50% { box-shadow: 0 0 0 4px var(--accent-glow); border-color: var(--accent); } }
-        .intro-glow { animation: input-glow 2.5s ease-in-out infinite; }
         @keyframes skel-pulse { 0% { opacity: 0.3; } 50% { opacity: 0.7; } 100% { opacity: 0.3; } }
         /* Loading placeholders: grey shapes with a soft light sweeping across them */
         @keyframes skel-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
@@ -601,7 +602,7 @@
         .archive-details .linear-row:last-child { border-bottom: none; }
         .add-chip.on .ic { color: inherit; }
         .tab-add { display: flex; align-items: center; justify-content: center; background: none; border: none; cursor: pointer; }
-        .tab-add span { border-radius: 50%; color: var(--on-accent); display: flex; align-items: center; justify-content: center; position: relative; width: 50px; height: 50px; transform: none; border: none; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 78%, #fff), var(--accent) 65%); box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 42%, transparent), inset 0 1px 1px rgba(255, 255, 255, 0.55), inset 0 -2px 5px rgba(0, 0, 0, 0.1); transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
+        .tab-add span { border-radius: 50%; color: var(--on-accent); display: flex; align-items: center; justify-content: center; position: relative; width: 50px; height: 50px; transform: none; border: none; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 78%, #fff), var(--accent) 65%); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.55), inset 0 -2px 5px rgba(0, 0, 0, 0.1); transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
         .tab-add span svg { width: 24px; height: 24px; transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1); }
         .tab-add:active span { transform: scale(0.9); transition-duration: 0.1s; }
         .tab-add.has-draft span::after { content: ''; position: absolute; top: 0; right: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--danger); border: 2px solid var(--bg); }
@@ -629,7 +630,7 @@
         .chat-textarea::placeholder { color: var(--text-muted); }
 
         .chat-btn { background: transparent; color: var(--text-muted); width: 38px; height: 38px; border-radius: 50%; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; flex-shrink: 0; margin-bottom: 2px; }
-        .chat-btn.primary { width: 44px; height: 44px; background: var(--accent); color: var(--on-accent); box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 35%, transparent); margin-bottom: 0; }
+        .chat-btn.primary { width: 44px; height: 44px; background: var(--accent); color: var(--on-accent); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16); margin-bottom: 0; }
         .chat-btn.primary:active { transform: scale(0.94); }
         .chat-btn.primary:disabled { opacity: 0.5; cursor: not-allowed; }
 
@@ -1440,7 +1441,9 @@
         .about-top { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; padding: 2px 0 16px; }
         .about-logo { width: 72px; height: 72px; border-radius: var(--r-xl); box-shadow: 0 8px 24px rgba(0,0,0,0.2); margin-bottom: 8px; }
         .about-top h3 { margin: 0; font-size: 1.2rem; }
-        .about-ver { font-size: 0.8rem; font-weight: 700; color: var(--accent-strong); }
+        .about-ver { font-size: 0.8rem; font-weight: 700; color: var(--accent-strong); display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+        .about-upd { border: 0; border-radius: 999px; padding: 3px 11px; font: inherit; font-size: 0.74rem; font-weight: 800; background: var(--accent); color: var(--on-accent); cursor: pointer; animation: pop-in 0.3s ease-out both; }
+        #aboutUpdBtn.busy svg { animation: spin 0.8s linear infinite; } /* (7.89.2) */
         .about-by { font-size: 0.82rem; color: var(--text-muted); margin-top: 4px; }
         .help-cats { display: flex; gap: var(--sp-2); overflow-x: auto; padding: 2px 0 10px; scrollbar-width: none; flex-shrink: 0; }
         .help-cats::-webkit-scrollbar { display: none; }
@@ -1481,10 +1484,10 @@
         .login-card:has(> .fab-foot.collapsed) > .sheet-body { padding-bottom: 76px; }
         .login-card:has(> .fab-foot.collapsed) > #shopBoughtActions { margin-right: 102px; min-height: 56px; align-items: center; }
         .login-card:has(> .fab-foot.collapsed) > #shopBoughtActions .btn-glowing { white-space: nowrap; font-size: 0.82rem; padding-left: 8px; padding-right: 8px; }
-        .fab-foot.collapsed > .foot-fab { flex: none !important; display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); height: 52px; padding: 0 26px; border: 0; border-radius: var(--r-2xl); font: inherit; font-size: 0.95rem; font-weight: 800; letter-spacing: 0.2px; background: var(--accent); color: var(--on-accent, #fff); cursor: pointer; box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 45%, transparent), 0 2px 6px rgba(0,0,0,0.18); animation: fab-pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .fab-foot.collapsed > .foot-fab { flex: none !important; display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); height: 52px; padding: 0 26px; border: 0; border-radius: var(--r-2xl); font: inherit; font-size: 0.95rem; font-weight: 800; letter-spacing: 0.2px; background: var(--accent); color: var(--on-accent, #fff); cursor: pointer; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18); animation: fab-pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
         .foot-fab svg, .sheet-fab svg { width: var(--ic-l); height: var(--ic-l); flex-shrink: 0; }
         /* The same button on Calendar and Automatic expenses: it opens the form for adding one */
-        .sheet-fab { position: absolute; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 6; display: inline-flex; align-items: center; gap: var(--sp-2); height: 52px; padding: 0 26px; border: 0; border-radius: var(--r-2xl); background: var(--accent); color: var(--on-accent, #fff); font: inherit; font-size: 0.95rem; font-weight: 800; letter-spacing: 0.2px; cursor: pointer; box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 45%, transparent), 0 2px 6px rgba(0,0,0,0.18); animation: fab-pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .sheet-fab { position: absolute; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 6; display: inline-flex; align-items: center; gap: var(--sp-2); height: 52px; padding: 0 26px; border: 0; border-radius: var(--r-2xl); background: var(--accent); color: var(--on-accent, #fff); font: inherit; font-size: 0.95rem; font-weight: 800; letter-spacing: 0.2px; cursor: pointer; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18); animation: fab-pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
         .sheet-fab:active { transform: scale(0.94); }
         .sheet-fab[hidden] { display: none; }
         .login-card.sheet.tall:has(> .sheet-fab:not([hidden])) .sheet-body { padding-bottom: 76px; }
@@ -2106,7 +2109,7 @@
         /* tab bar: words on the current tab only; a bigger + standing up out of the bar */
         #tabBar .tab:not(.active) { font-size: 0; gap: 0; }
         #tabBar .tab:not(.active) svg { width: 24px; height: 24px; }
-        .tab-add span { width: 56px; height: 56px; translate: 0 -14px; box-shadow: 0 10px 22px color-mix(in srgb, var(--accent) 45%, transparent), 0 2px 6px rgba(0, 0, 0, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.55), inset 0 -2px 5px rgba(0, 0, 0, 0.1); }
+        .tab-add span { width: 56px; height: 56px; translate: 0 -14px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.55), inset 0 -2px 5px rgba(0, 0, 0, 0.1); }
         .tab-add span svg { width: 26px; height: 26px; }
         /* small icon buttons: a bigger place to tap than they look */
         :is(.sheet-close, .sheet-back, .cal-nav, .icon-chip) { position: relative; }
@@ -2146,8 +2149,8 @@
         /* (7.71) a newer app is out */
         .tab-more { position: relative; }
         html[data-upd] .tab-more::before { content: ''; z-index: 2; position: absolute; top: 7px; left: calc(50% + 7px); width: 9px; height: 9px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 2px var(--surface); }
-        html[data-upd] :is(.about-row, #aboutApkRow) .ri-icon { position: relative; }
-        html[data-upd] :is(.about-row, #aboutApkRow) .ri-icon::after { content: ''; position: absolute; top: -2px; right: -2px; width: 9px; height: 9px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 2px var(--surface); }
+        html[data-upd] .about-row .ri-icon, html[data-upd] #aboutUpdBtn { position: relative; }
+        html[data-upd] .about-row .ri-icon::after, html[data-upd] #aboutUpdBtn::after { content: ''; position: absolute; top: -2px; right: -2px; width: 9px; height: 9px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 2px var(--surface); }
         /* (7.76) B: a page's title in the middle of its icon (.login-card.sheet h2 gave it a 14px bottom margin) */
         .login-card.sheet .sheet-head h2 { margin: 0 !important; }
         /* (7.76) Insights ring: an SVG drawn round on opening, each slice's amount beside it (a short line out to small or moved labels);
@@ -2290,6 +2293,9 @@
            fading layer flashed in the Android app, worse with sheets on top of sheets); a slightly deeper tint instead */
         html.theme-swap, html.theme-swap *, html.theme-swap *::before, html.theme-swap *::after { transition: none !important; }
         .sheet-overlay, .dialog-overlay, #menuOverlay, #addBackdrop, .ctx-overlay { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    html.is-android :is(.glass-nav, #tabGlass, #jumpTop, #tabBar) { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    html.is-android .glass-nav { background: rgb(242, 244, 247); } html.is-android[data-theme="dark"] .glass-nav { background: #000; }
+    html.is-android :is(#tabGlass, #jumpTop) { background: linear-gradient(180deg, #ffffff, #f4f6f9); } html.is-android[data-theme="dark"] :is(#tabGlass, #jumpTop) { background: linear-gradient(180deg, #23262e, #121419); }
         .sheet-overlay, .dialog-overlay { background: rgba(5, 10, 20, 0.58); } #menuOverlay { background: rgba(5, 10, 20, 0.56); } #addBackdrop { background: rgba(5, 10, 20, 0.46); } .ctx-overlay { background: rgba(5, 10, 20, 0.4); }
     </style>
 </head>
@@ -2316,11 +2322,11 @@
     // (7.88) Opened again within 5 minutes: no opening animation. In the Android app the drawing starts exactly where
     // Android's own opening screen left it (same size and place), so the hand-over doesn't jump.
     var quick = t0 - last < 3e5;
-    if (s && quick) s.classList.add('bs-quick'); else if (s && (window.Capacitor || navigator.standalone === true)) s.classList.add('bs-native'); // (iPhone: carries on from its opening picture)
+    if (s && quick) s.classList.add('bs-quick'); else if (s && navigator.standalone === true) s.classList.add('bs-native'); // (iPhone: carries on from its opening picture; the Android app plays the whole opening, 7.89.2)
     var off = function () { if (!s || !s.isConnected) return; s.classList.add('off'); setTimeout(function () { s.remove(); }, 400); };
-    var check = function () { if (booted()) { mo.disconnect(); done(); setTimeout(off, quick ? 0 : Math.max(0, (window.Capacitor ? 1000 : 1700) - (Date.now() - t0))); /* (7.87) long enough for the opening to play (7.89.1: a little longer, with a moment to rest) */ } };
+    var check = function () { if (booted()) { mo.disconnect(); done(); setTimeout(off, quick ? 0 : Math.max(0, (s && s.classList.contains('bs-native') ? 1700 : 2600) - (Date.now() - t0))); /* (7.87) long enough for the opening to play (7.89.2: the whole one, as long as About's replay) */ } };
     var mo = new MutationObserver(check); mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-    setTimeout(off, 3000);
+    setTimeout(off, 4500); // (never longer, even if the first screen is slow)
     function safeStart() {
         var T = { 'ur-Latn': ['App theek se nahi khuli. Ise theek karein? Aap ka data mehfooz rahega.', 'Theek karein', 'Dobara koshish karein'],
                   'ps-Latn': ['App sam na khlasa shwa. Sam ye kro? Staso data ba khwandi pati shi.', 'Sam ye kra', 'Biya koshish wkra'],
@@ -2823,11 +2829,11 @@
 </div>
 <div id="aboutOverlay" class="sheet-overlay" style="display:none;">
     <div class="login-card sheet">
-        <div class="sheet-head"><h2>About</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeAbout()" data-ic="x"></button></div>
+        <div class="sheet-head"><h2>About</h2><span style="display:flex; gap:8px; flex-shrink:0;"><button id="aboutUpdBtn" class="sheet-close interactive-btn" aria-label="Check for updates" title="Check for updates" onclick="triggerHaptic(); aboutVerCheck(true)" data-ic="refresh"></button><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeAbout()" data-ic="x"></button></span></div>
         <div class="about-top">
             <img src="icon-512.png" alt="" class="about-logo" role="button" tabindex="0" aria-label="Play the opening again" title="Play the opening again" onclick="triggerHaptic(); replayOpening()" onkeydown="if (event.key === 'Enter') replayOpening()" style="cursor:pointer;">
             <h3>House Expenses</h3>
-            <div id="aboutVersion" class="about-ver"></div>
+            <div class="about-ver"><span id="aboutVersion"></span><button id="aboutUpdPill" type="button" class="about-upd interactive-btn" style="display:none;" onclick="triggerHaptic(); aboutUpdate()"></button></div>
             <div class="about-by">Developed by <b>Shahzeb</b></div>
         </div>
         <div class="group">
@@ -2838,7 +2844,6 @@
             <div class="row-item u-cd"><span class="ri-icon" data-ic="coins"></span><span class="ri-label">What it does<span class="ri-sub">Splits the house bills fairly, works out who pays whom with the fewest payments, and keeps every past cycle.</span></span></div>
             <div class="row-item u-cd"><span class="ri-icon" data-ic="shield"></span><span class="ri-label">Your data<span class="ri-sub">Kept on the house's own private server, locked with the house PIN. Backed up every night.</span></span></div>
             <div class="row-item u-cd"><span class="ri-icon" data-ic="refresh"></span><span class="ri-label">Updates<span class="ri-sub">The website updates by itself. On Android, install the newest app file when one is shared.</span></span></div>
-            <button id="aboutApkRow" class="row-item interactive-btn" style="display:none;" onclick="triggerHaptic(); checkAppUpdate(true)"><span class="ri-icon" data-ic="download"></span><span class="ri-label">Check for an app update<span class="ri-sub">Downloads the newest Android app if there is one</span></span><span class="ri-end" data-ic="chev"></span></button>
             <button id="aboutGetApk" class="row-item interactive-btn" style="display:none;" onclick="triggerHaptic(); getApkFromAbout()"><span class="ri-icon" data-ic="download"></span><span class="ri-label">Get the Android app<span class="ri-sub">Install it on an Android phone: full screen, notifications and home-screen widgets.</span></span></button>
         </div>
         <div class="group u-mt12">
@@ -3331,7 +3336,7 @@
     }, true);
     function emptyState(icon, text, kind) { return `<div class="empty"><span class="empty-art${kind ? ' ea-' + kind : ''}" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.89.1";
+    const APP_VERSION = "7.89.2";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -4636,7 +4641,7 @@
         if (lock && !root.classList.contains('scroll-lock')) root.classList.toggle('lock-gutter', window.innerWidth - root.clientWidth > 0);
         if (lock && !root.classList.contains('scroll-lock')) root.style.setProperty('--sy', window.scrollY + 'px'); // (7.69) the page shrinks around what's on screen
         root.classList.toggle('scroll-lock', lock); root.classList.toggle('page-back', lock && !navShown('loginOverlay') && !document.body.classList.contains('adding'));
-        barsSync(lock || document.body.classList.contains('adding'));
+        barsSync(lock ? (navTop() === 'menu' ? 0.56 : 0.58) : document.body.classList.contains('adding') ? 0.46 : 0); // (the backdrops' own darkness)
         if (!open) navStack = [];
         navSyncHistory();
         // One layer REPLACED another in the same tap (More → Settings, Settings → What notifies me, Back, Shopping → "Add as
@@ -5520,11 +5525,11 @@
     const APK_URL = 'https://github.com/srktk/Kor_kharcha/releases/latest/download/HouseExpenses.apk';
     let apkChecking = false;
     let apkDotT = 0;
-    async function checkAppUpdate(asked = false) {
+    async function checkAppUpdate(asked = false, dotsOnly = false) {
         if (!isNativeApp() || apkChecking || (!asked && (!currentUser || testMode()))) return;
         let last = 0; try { last = Number(localStorage.getItem('apk_check')) || 0; } catch (e) {}
         // (7.73) the version is fetched whenever the app opens or comes back (for the dots, at most every 10 minutes); the pop-up still waits 6 hours
-        const quiet = !asked && Date.now() - last < 6 * 3600e3;
+        const quiet = !asked && (dotsOnly || Date.now() - last < 6 * 3600e3); // (7.89.2) dotsOnly: About's own look, never a pop-up
         if (quiet && Date.now() - apkDotT < 10 * 60e3) return;
         apkChecking = true; apkDotT = Date.now();
         try {
@@ -5699,7 +5704,7 @@
         const menu = document.getElementById('sideMenu'); if (menu.classList.contains('open')) toggleMenu();
         document.getElementById('aboutVersion').innerText = `Version ${APP_VERSION}${testMode() ? ' · test mode' : ''}`;
         document.getElementById('aboutDeviceSub').innerText = `${isNativeApp() ? 'Android app' : 'Website'} · signed in as ${currentUser || 'nobody'}`;
-        document.getElementById('aboutApkRow').style.display = isNativeApp() ? '' : 'none';
+        aboutUpdSync(); aboutVerCheck(false); // (7.89.2) the pill shows by itself when a newer version is out
         document.getElementById('aboutGetApk').style.display = !isNativeApp() && !isIOS() ? '' : 'none'; // (7.87) the website: the Android app file (no use on an iPhone)
         document.getElementById('aboutHouseSub').textContent = houseStats();
         document.getElementById('aboutOverlay').style.display = 'flex';
@@ -5734,6 +5739,31 @@
         file = file === 'terms.html' ? file : 'privacy.html';
         if (isNativeApp()) { fetch(file).then(r => r.ok ? r.text() : Promise.reject()).then(t => { const m = new DOMParser().parseFromString(t, 'text/html').querySelector('main'); if (!m) throw 0; m.querySelectorAll('script,style,iframe,object').forEach(x => x.remove()); m.querySelectorAll('a').forEach(x => x.replaceWith(x.textContent)); customConfirm(`<div style="text-align:left;max-height:60vh;overflow:auto;font-size:0.9rem;line-height:1.5">${m.innerHTML}</div>`, null); }).catch(() => showToast("Couldn't open the privacy page", 3000)); return; }
         const a = document.createElement('a'); a.href = SITE_URL + file; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+    }
+    /** (7.89.2) About: the newest version out (the app: its APK; the website: the page), and the Update pill beside the version */
+    function aboutNewest() { let v = ''; try { v = localStorage.getItem(isNativeApp() ? 'apk_newest' : 'web_newest') || ''; } catch (e) {} return /^\d+\.\d+\.\d+$/.test(v) && verCmp(v, APP_VERSION) > 0 ? v : ''; }
+    function aboutUpdSync() { const p = document.getElementById('aboutUpdPill'), v = aboutNewest(); if (!p) return; p.style.display = v ? '' : 'none'; if (v) p.textContent = l10nOrSame('Update to {0}').replace('{0}', v); }
+    let aboutChecking = false, aboutAskAgain = false;
+    async function aboutVerCheck(asked) {
+        if (aboutChecking) { if (asked) aboutAskAgain = true; return; } // (a tap while About's own look is running: answered when it ends)
+        aboutChecking = true; const b = document.getElementById('aboutUpdBtn'); if (asked && b) b.classList.add('busy');
+        try {
+            if (isNativeApp()) { await checkAppUpdate(asked, !asked); return; }
+            const ac = new AbortController(); setTimeout(() => ac.abort(), 8000);
+            const res = await fetch(`https://srktk.github.io/Kor_kharcha/version.json?t=${Date.now()}`, { cache: 'no-store', signal: ac.signal });
+            const j = res.ok ? await res.json() : null, v = j && typeof j.v === 'string' && /^\d+\.\d+\.\d+$/.test(j.v) ? j.v : '';
+            if (!v) throw new Error('no version');
+            safeSetStorage('web_newest', v);
+            if (asked) showToast(verCmp(v, APP_VERSION) > 0 ? l10nOrSame('VERSION {0} IS OUT').replace('{0}', v) : 'YOU HAVE THE NEWEST VERSION', 2500);
+        } catch (e) { if (asked) showToast("COULDN'T CHECK - ARE YOU ONLINE?", 3000); }
+        finally { aboutChecking = false; if (b) b.classList.remove('busy'); aboutUpdSync(); if (aboutAskAgain) { aboutAskAgain = false; aboutVerCheck(true); } }
+    }
+    /** The pill: the app downloads and installs its update; the website loads the newest page */
+    async function aboutUpdate() {
+        if (isNativeApp()) { openApkDownload(); return; }
+        showToast('Updating...', 0);
+        try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.update(); } catch (e) {}
+        location.reload();
     }
     function getApkFromAbout() { apkBrowser(); showToast('Downloading the app - open it when it finishes to install', 5000); }
     // ---- Taps land where they started. On phones the tap's target is worked out again when the finger lifts; if the page moved
