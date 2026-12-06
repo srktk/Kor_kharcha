@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.89.2">
+    <meta name="app-version" content="7.89.3">
     <link rel="manifest" href="manifest.json">
     <!-- (7.86) Android browsers: the Android app (APK) is the way to install it, so Chrome isn't told the website can be installed (the copy already installed keeps it) -->
     <script>try { if (/Android/i.test(navigator.userAgent) && !window.Capacitor && !matchMedia('(display-mode: standalone)').matches) { var mf = document.querySelector('link[rel="manifest"]'); if (mf) mf.remove(); } } catch (e) { /* keep it */ }</script>
@@ -107,7 +107,7 @@
             if (dim != null) barsDim = dim === true ? 0.58 : Number(dim) || 0;
             const dark = document.documentElement.getAttribute('data-theme') === 'dark', status = barsMix(dark ? '#000000' : '#f2f4f7', barsDim);
             const m = document.querySelector('meta[name="theme-color"]'); if (m && m.getAttribute('content') !== status) m.setAttribute('content', status);
-            const d = { status, nav: barsMix(dark ? '#0b0d11' : '#ffffff', barsDim), lightIcons: dark || barsDim > 0, lightNavIcons: dark || barsDim > 0.3 }, sig = JSON.stringify(d);
+            const d = { status, nav: barsMix(dark ? '#0b0d11' : '#ffffff', barsDim), lightIcons: dark || barsDim > 0, lightNavIcons: dark }, sig = JSON.stringify(d);
             if (sig !== barsSig && typeof window.updateBars === 'function') { barsSig = sig; window.updateBars(d); }
         }
         // The Android widgets wear the same theme and accent colour (asked after the page has its colours)
@@ -2294,6 +2294,7 @@
         html.theme-swap, html.theme-swap *, html.theme-swap *::before, html.theme-swap *::after { transition: none !important; }
         .sheet-overlay, .dialog-overlay, #menuOverlay, #addBackdrop, .ctx-overlay { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
     html.is-android :is(.glass-nav, #tabGlass, #jumpTop, #tabBar) { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    html.is-android .wrapper { transition: none !important; } html.is-android.page-back .wrapper { transform: none !important; } /* (7.89.3) the page behind stays still: Android redrew the shrunk page in flashing tiles */
     html.is-android .glass-nav { background: rgb(242, 244, 247); } html.is-android[data-theme="dark"] .glass-nav { background: #000; }
     html.is-android :is(#tabGlass, #jumpTop) { background: linear-gradient(180deg, #ffffff, #f4f6f9); } html.is-android[data-theme="dark"] :is(#tabGlass, #jumpTop) { background: linear-gradient(180deg, #23262e, #121419); }
         .sheet-overlay, .dialog-overlay { background: rgba(5, 10, 20, 0.58); } #menuOverlay { background: rgba(5, 10, 20, 0.56); } #addBackdrop { background: rgba(5, 10, 20, 0.46); } .ctx-overlay { background: rgba(5, 10, 20, 0.4); }
@@ -3336,7 +3337,7 @@
     }, true);
     function emptyState(icon, text, kind) { return `<div class="empty"><span class="empty-art${kind ? ' ea-' + kind : ''}" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.89.2";
+    const APP_VERSION = "7.89.3";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -4595,7 +4596,7 @@
                     if (split) { SET_PAGES.forEach(p => { if (p !== target) document.getElementById(p).style.display = 'none'; }); setSplitSync(); }
                     if (split === 'swap') { const last = navStack[navStack.length - 1]; if (last) last.child = target; }
                     else {
-                        if (split === 'keep') {} else if (from === 'menu') { if (navShown('menu')) toggleMenu(); } else document.getElementById(from).style.display = 'none';
+                        if (split === 'keep') {} else if (from === 'menu') { if (navShown('menu')) toggleMenu(); } else { document.getElementById(from).style.display = 'none'; navMarkClosing(from, true); } // (7.89.3: still drawn while the new page slides over it)
                         navStack.push({ id: from, child: target, scrolls });
                     }
                 }
@@ -4641,7 +4642,8 @@
         if (lock && !root.classList.contains('scroll-lock')) root.classList.toggle('lock-gutter', window.innerWidth - root.clientWidth > 0);
         if (lock && !root.classList.contains('scroll-lock')) root.style.setProperty('--sy', window.scrollY + 'px'); // (7.69) the page shrinks around what's on screen
         root.classList.toggle('scroll-lock', lock); root.classList.toggle('page-back', lock && !navShown('loginOverlay') && !document.body.classList.contains('adding'));
-        barsSync(lock ? (navTop() === 'menu' ? 0.56 : 0.58) : document.body.classList.contains('adding') ? 0.46 : 0); // (the backdrops' own darkness)
+        // (the backdrops' own darkness; 7.89.3: once per frame, so a page swapping for another never flashes the bars undimmed)
+        { const dimNow = lock ? (navTop() === 'menu' ? 0.56 : 0.58) : document.body.classList.contains('adding') ? 0.46 : 0; cancelAnimationFrame(navBarsRaf); navBarsRaf = requestAnimationFrame(() => barsSync(dimNow)); }
         if (!open) navStack = [];
         navSyncHistory();
         // One layer REPLACED another in the same tap (More → Settings, Settings → What notifies me, Back, Shopping → "Add as
@@ -4657,23 +4659,45 @@
             if ((added.includes('addBox') || removed.includes('addBox')) && addMotion) addMotion.forEach(a => a.finish()); // the add box grows / shrinks at once too // and the menu leaves at once, not sliding out behind
         }
         // Pop-ups closed in this tap slide away (navExit), unless another one took their place: then they go at once too
-        if (navClosing.length) { const list = navClosing; navClosing = []; list.forEach(el => (swapped || el.style.display === 'flex' || el.style.display === 'block') ? navEndClosing(el) : navExit(el)); }
+        // (7.89.3) A page replaced by another page moves sideways (navPush): the one left stays drawn for that
+        const pushIn = swapped && !revealMotionOff() ? added.find(l => NAV_SHEETS[l] && !DOCKS.includes(l)) : null, pushOut = pushIn ? removed.find(l => NAV_SHEETS[l] && !DOCKS.includes(l)) : null;
+        if (navClosing.length) { const list = navClosing; navClosing = []; list.forEach(el => (pushOut && el.id === pushOut) ? null : (swapped || el.style.display === 'flex' || el.style.display === 'block') ? navEndClosing(el) : navExit(el)); }
         // Opened again while still sliding away: back in place at once
         added.forEach(l => { const el = document.getElementById(l === 'menu' ? 'menuOverlay' : l); if (el && el.classList.contains('nav-closing')) navEndClosing(el); });
         // One screen replaced another (Settings → Display, Back): it slides in from the side, deeper from the end, back from the start
-        if (swapped && !revealMotionOff()) {
-            const inn = added.find(l => NAV_SHEETS[l] && !DOCKS.includes(l)), out = removed.find(l => NAV_SHEETS[l] && !DOCKS.includes(l));
-            const card = inn && out && document.querySelector(`#${inn} > .login-card`);
-            if (card) {
-                const dir = (navStack.length >= navPrevDepth ? 1 : -1) * (document.documentElement.hasAttribute('data-rtl') ? -1 : 1);
-                card.animate([{ transform: `translateX(${dir * 24}%)`, opacity: 0.3 }, { transform: 'translateX(0)', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
-            }
+        if (pushIn && pushOut) {
+            const card = document.querySelector(`#${pushIn} > .login-card`);
+            if (card) navPush(pushIn, pushOut, card, navStack.length >= navPrevDepth); else { const o = document.getElementById(pushOut); if (o && o.classList.contains('nav-closing')) navEndClosing(o); }
         }
         navPrevLayers = layers; navPrevDepth = navStack.length;
         backPeekSync();
         dockSync(); tabPillSync(); jumpTopSync();
     }
     const DOCKS = ['shoppingOverlay', 'noticeOverlay'];
+    /** (7.89.3) One page replacing another moves like a stack of pages, never see-through (the page behind showed: flicker).
+        Deeper: the new page slides in, solid, over the old one, which stays still. Back: the page left slides away and
+        uncovers the one under it. The old page is only drawn meanwhile (.nav-closing: already hidden, can't be tapped). */
+    function navPush(inn, out, card, deeper) {
+        const ovIn = document.getElementById(inn), ovOut = document.getElementById(out); if (!ovIn || !ovOut) return;
+        const kept = ovOut.classList.contains('nav-closing'), zIn = parseInt(getComputedStyle(ovIn).zIndex, 10) || 9999;
+        const was = { inBg: ovIn.style.background, outBg: ovOut.style.background, outZ: ovOut.style.zIndex };
+        const x = (document.documentElement.hasAttribute('data-rtl') ? -1 : 1) * 104, opt = { duration: 300, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' };
+        let anims;
+        if (deeper || !kept) {
+            anims = [card.animate([{ transform: `translateX(${x}%)` }, { transform: 'translateX(0)' }], opt)];
+            const oc = kept && ovOut.querySelector(':scope > .login-card');
+            if (kept) { ovOut.style.zIndex = String(zIn - 1); ovIn.style.background = 'transparent'; } // (the old page's own dim stays)
+            if (oc) anims.push(oc.animate([{ transform: 'none', opacity: 1 }, { transform: 'none', opacity: 1 }], Object.assign({ fill: 'forwards' }, opt))); // held still (no entry motion again)
+        } else {
+            ovOut.style.zIndex = String(zIn + 1); ovOut.style.background = 'transparent';
+            const oc = ovOut.querySelector(':scope > .login-card');
+            anims = oc ? [oc.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${x}%)` }], Object.assign({ fill: 'forwards' }, opt))] : [];
+        }
+        if (kept) ovOut._exit = anims;
+        let done = false;
+        const end = () => { if (done) return; done = true; ovIn.style.background = was.inBg; if (kept) { ovOut.style.background = was.outBg; ovOut.style.zIndex = was.outZ; if (ovOut._exit === anims) navEndClosing(ovOut); } };
+        Promise.all(anims.map(a => a.finished)).then(end, end); setTimeout(end, 800); // (never left behind)
+    }
     function dockSync() {
         const m = document.getElementById('sideMenu'), on = (!!m && (m.classList.contains('open') || m.classList.contains('closing'))) || DOCKS.some(id => { const el = document.getElementById(id); return !!el && (el.style.display === 'flex' || el.classList.contains('nav-closing')); });
         if (document.body.classList.contains('dock-open') !== on) document.body.classList.toggle('dock-open', on);
@@ -4801,7 +4825,7 @@
         el.classList.remove('nav-closing'); el.inert = false;
         if (anims) anims.forEach(a => a.cancel()); // in the same step as hiding, so its open position never shows again
     }
-    let navPrevLayers = [], navPrevDepth = 0;
+    let navPrevLayers = [], navPrevDepth = 0, navBarsRaf = 0;
     // ---- (7.60) Android 14+ "peek back": while a screen is open, swiping back moves it with the finger and letting go closes
     //      it (MainActivity.peek calls these). On the home screen Back still minimizes the app as before: left to Android,
     //      it closed the app instead (tested on Android 16), so it reloaded on the next opening. ----
@@ -5254,7 +5278,8 @@
             c.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: 40 + n++ * 40, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'backwards' });
         });
     }
-    const sheetMo = new MutationObserver(ms => ms.forEach(m => { const o = m.target, on = o.style.display === 'flex'; if (on && !o._wasOn) { cardsIn(o); heroReset(); } o._wasOn = on; }));
+    // (7.89.3) not when it replaces another page (Settings → Display, Back): the page slides in whole, rows already there
+    const sheetMo = new MutationObserver(ms => ms.forEach(m => { const o = m.target, on = o.style.display === 'flex'; if (on && !o._wasOn) { if (!document.querySelector('.sheet-overlay.nav-closing')) cardsIn(o); heroReset(); } o._wasOn = on; }));
     document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('.sheet-overlay').forEach(o => { o._wasOn = o.style.display === 'flex'; sheetMo.observe(o, { attributes: true, attributeFilter: ['style'] }); }));
     // ---- (7.76) Swipe a message (toast) sideways to put it away ----
     document.addEventListener('DOMContentLoaded', () => {
