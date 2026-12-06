@@ -1,6 +1,6 @@
 // House Expenses service worker: offline copy of the page + web push notifications.
 // Bump CACHE_NAME together with APP_VERSION in index.html.
-const CACHE_NAME = 'house-expenses-v7.83.0';
+const CACHE_NAME = 'house-expenses-v7.84.0';
 const APP_SHELL = ['./', 'index.html', 'manifest.json', 'icon-512.png', 'fonts/inter.woff2'];
 
 self.addEventListener('install', (e) => {
@@ -12,6 +12,8 @@ self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
     await Promise.all(keys.map((k) => (k !== CACHE_NAME && k !== 'share-in' ? caches.delete(k) : null)));
+    // (7.84) The browser starts fetching the page while this worker is still waking up (navigation preload)
+    if (self.registration.navigationPreload) { try { await self.registration.navigationPreload.enable(); } catch (err) { /* not offered */ } }
     await self.clients.claim();
   })());
 });
@@ -28,7 +30,7 @@ self.addEventListener('fetch', (e) => {
   if (req.mode === 'navigate') {
     // Network first so updates show up straight away; the saved page when offline, or when the network is slow
     // (7.60: no answer within 2.5 s on a weak signal). The download carries on and is kept for next time.
-    const net = fetch(req).then((res) => {
+    const net = Promise.resolve(e.preloadResponse).catch(() => null).then((pre) => pre || fetch(req)).then((res) => {
       if (res.ok) { const copy = res.clone(); return caches.open(CACHE_NAME).then((c) => c.put('index.html', copy)).then(() => res, () => res); }
       return res;
     });
@@ -49,6 +51,16 @@ self.addEventListener('fetch', (e) => {
   if (/\/fonts\/(?!inter\.)[\w-]+\.woff2$/.test(url.pathname)) {
     e.respondWith(caches.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req).then((res) => { if (res.ok) { const copy = res.clone(); caches.open(CACHE_NAME).then((c) => c.put(req, copy)); } return res; })));
   }
+});
+
+// (7.84) Installed website (Chrome, Edge): now and then the browser wakes this worker to fetch the newest page, so the
+// saved copy is up to date next time it opens without internet. The page asks for it (registerPeriodicRefresh).
+self.addEventListener('periodicsync', (e) => {
+  if (e.tag !== 'refresh-page') return;
+  e.waitUntil((async () => {
+    const res = await fetch('index.html', { cache: 'no-store' }).catch(() => null);
+    if (res && res.ok && /text\/html/.test(res.headers.get('content-type') || '')) await (await caches.open(CACHE_NAME)).put('index.html', res);
+  })());
 });
 
 // Notification sent by the Cloudflare Worker when someone else changes something
