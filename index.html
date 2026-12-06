@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.87.0">
+    <meta name="app-version" content="7.87.1">
     <link rel="manifest" href="manifest.json">
     <!-- (7.86) Android browsers: the Android app (APK) is the way to install it, so Chrome isn't told the website can be installed (the copy already installed keeps it) -->
     <script>try { if (/Android/i.test(navigator.userAgent) && !window.Capacitor && !matchMedia('(display-mode: standalone)').matches) { var mf = document.querySelector('link[rel="manifest"]'); if (mf) mf.remove(); } } catch (e) { /* keep it */ }</script>
@@ -3185,7 +3185,7 @@
     }, true);
     function emptyState(icon, text, kind) { return `<div class="empty"><span class="empty-art${kind ? ' ea-' + kind : ''}" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.87.0";
+    const APP_VERSION = "7.87.1";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
