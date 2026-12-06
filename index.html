@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.86.1">
+    <meta name="app-version" content="7.87.0">
     <link rel="manifest" href="manifest.json">
     <!-- (7.86) Android browsers: the Android app (APK) is the way to install it, so Chrome isn't told the website can be installed (the copy already installed keeps it) -->
     <script>try { if (/Android/i.test(navigator.userAgent) && !window.Capacitor && !matchMedia('(display-mode: standalone)').matches) { var mf = document.querySelector('link[rel="manifest"]'); if (mf) mf.remove(); } } catch (e) { /* keep it */ }</script>
@@ -2182,9 +2182,20 @@
         #loading.tbar::after { content: ''; position: absolute; left: 16px; right: 16px; bottom: 3px; height: 2px; border-radius: 2px; background: currentColor; opacity: 0.35; transform-origin: left; animation: toast-bar var(--td, 3s) linear forwards; }
         @keyframes toast-bar { to { transform: scaleX(0); } }
         /* (7.78) the app opening: your accent colour with the app's picture */
-        #bootSplash { position: fixed; inset: 0; z-index: 30000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--hero-gradient); color: rgb(var(--hi)); pointer-events: none; transition: opacity 0.35s ease, visibility 0.35s; }
-        #bootSplash img { width: 96px; height: 96px; border-radius: 50%; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); animation: boot-pop 0.5s cubic-bezier(0.32, 0.72, 0, 1) both; }
-        #bootSplash b { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.2px; animation: cr-fade 0.4s 0.15s both; }
+        #bootSplash { position: fixed; inset: 0; z-index: 30000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #f8fafc; color: #0f172a; pointer-events: none; transition: opacity 0.35s ease, visibility 0.35s; }
+        /* (7.87) The app's opening: the roof draws itself, the bill splits into three shares (light or dark with the app) */
+        [data-theme="dark"] #bootSplash { background: #0f172a; color: #fff; }
+        #bootSplash svg { width: 168px; height: 168px; overflow: visible; }
+        .bs-roof { stroke: #0d9488; stroke-dasharray: 100; stroke-dashoffset: 100; animation: bs-draw 0.5s 0.05s cubic-bezier(0.65, 0, 0.35, 1) forwards; }
+        .bs-pie { stroke: #f8fafc; transform-origin: 256px 326px; animation: bs-turn 0.6s 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .bs-sl { transform-origin: 256px 326px; transform: scale(0); animation: bs-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        .bs-a { fill: #14b8a6; animation-delay: 0.45s; } .bs-b { fill: #f59e0b; animation-delay: 0.55s; } .bs-c { fill: #ec4899; animation-delay: 0.65s; }
+        [data-theme="dark"] .bs-roof { stroke: #2dd4bf; } [data-theme="dark"] .bs-pie { stroke: #0f172a; }
+        [data-theme="dark"] .bs-a { fill: #2dd4bf; } [data-theme="dark"] .bs-b { fill: #fbbf24; } [data-theme="dark"] .bs-c { fill: #f472b6; }
+        @keyframes bs-draw { to { stroke-dashoffset: 0; } }
+        @keyframes bs-pop { to { transform: scale(1); } }
+        @keyframes bs-turn { from { transform: rotate(-30deg); } to { transform: none; } }
+        #bootSplash b { font-size: 1.3rem; font-weight: 800; letter-spacing: 0.2px; animation: cr-fade 0.4s 0.85s both; }
         #bootSplash.off { opacity: 0; visibility: hidden; }
         @keyframes boot-pop { from { transform: scale(0.6); opacity: 0; } }
         /* (7.78) Balance card: swipe sideways for last cycle */
@@ -2196,16 +2207,16 @@
         #heroSection.has-last .hero-dots { display: flex; }
         .hero-dots i { width: 6px; height: 6px; border-radius: 3px; background: rgb(var(--hi) / 0.35); transition: background 0.2s, width 0.2s; }
         #heroSection:not(.show-last) .hero-dots i:first-child, #heroSection.show-last .hero-dots i:last-child { width: 14px; background: rgb(var(--hi)); }
-        @media (prefers-reduced-motion: reduce) { #loading.tbar::after, #bootSplash img, #bootSplash b { animation: none; } .hero-last { transition: none; } }
+        @media (prefers-reduced-motion: reduce) { #loading.tbar::after, #bootSplash b, .bs-roof, .bs-pie, .bs-sl { animation: none; } .bs-roof { stroke-dashoffset: 0; } .bs-sl { transform: none; } .hero-last { transition: none; } }
     </style>
 </head>
 <body class="booting">
-<div id="bootSplash" aria-hidden="true"><img src="icon-512.png" alt=""><b translate="no">House Expenses</b></div>
+<div id="bootSplash" aria-hidden="true"><svg viewBox="0 0 512 512"><path class="bs-roof" pathLength="100" d="M112 236 L256 116 L400 236" fill="none" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><g class="bs-pie" stroke-width="12" stroke-linejoin="round"><path class="bs-sl bs-a" d="M256 326 L256 222 A104 104 0 0 1 346.1 378 Z"/><path class="bs-sl bs-b" d="M256 326 L346.1 378 A104 104 0 0 1 165.9 378 Z"/><path class="bs-sl bs-c" d="M256 326 L165.9 378 A104 104 0 0 1 256 222 Z"/></g></svg><b translate="no">House Expenses</b></div>
 <script>(function () { // (7.78) the app opening (the app and the installed web app only): gone once the first screen is ready
     var s = document.getElementById('bootSplash'), t0 = Date.now();
     if (!(window.Capacitor || (window.matchMedia && matchMedia('(display-mode: standalone)').matches))) { s.remove(); return; }
     var off = function () { if (!s.isConnected) return; s.classList.add('off'); setTimeout(function () { s.remove(); }, 400); };
-    var check = function () { if (!document.body.classList.contains('booting')) { mo.disconnect(); setTimeout(off, Math.max(0, 600 - (Date.now() - t0))); } };
+    var check = function () { if (!document.body.classList.contains('booting')) { mo.disconnect(); setTimeout(off, Math.max(0, 1250 - (Date.now() - t0))); /* (7.87) long enough for the opening to play */ } };
     var mo = new MutationObserver(check); mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
     setTimeout(off, 2500);
 })();</script>
@@ -2685,6 +2696,8 @@
             <div class="row-item u-cd"><span class="ri-icon" data-ic="shield"></span><span class="ri-label">Your data<span class="ri-sub">Kept on the house's own private server, locked with the house PIN. Backed up every night.</span></span></div>
             <div class="row-item u-cd"><span class="ri-icon" data-ic="refresh"></span><span class="ri-label">Updates<span class="ri-sub">The website updates by itself. On Android, install the newest app file when one is shared.</span></span></div>
             <button id="aboutApkRow" class="row-item interactive-btn" style="display:none;" onclick="triggerHaptic(); checkAppUpdate(true)"><span class="ri-icon" data-ic="download"></span><span class="ri-label">Check for an app update<span class="ri-sub">Downloads the newest Android app if there is one</span></span><span class="ri-end" data-ic="chev"></span></button>
+            <button id="aboutGetApk" class="row-item interactive-btn" style="display:none;" onclick="triggerHaptic(); getApkFromAbout()"><span class="ri-icon" data-ic="download"></span><span class="ri-label">Get the Android app<span class="ri-sub">Install it on an Android phone: full screen, notifications and home-screen widgets.</span></span></button>
+            <button class="row-item interactive-btn" onclick="triggerHaptic(); openLicences()"><span class="ri-icon" data-ic="info"></span><span class="ri-label">Open-source licences<span class="ri-sub">The free fonts, icons and code the app is built with.</span></span></button>
             <div id="aboutDevice" class="row-item u-cd"><span class="ri-icon" data-ic="user"></span><span class="ri-label">This phone<span id="aboutDeviceSub" class="ri-sub"></span></span></div>
         </div>
         <div class="sheet-foot"><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); closeAbout()">Done</button></div>
@@ -3172,7 +3185,7 @@
     }, true);
     function emptyState(icon, text, kind) { return `<div class="empty"><span class="empty-art${kind ? ' ea-' + kind : ''}" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.86.1";
+    const APP_VERSION = "7.87.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -5498,9 +5511,12 @@
         document.getElementById('aboutVersion').innerText = `Version ${APP_VERSION}${testMode() ? ' · test mode' : ''}`;
         document.getElementById('aboutDeviceSub').innerText = `${isNativeApp() ? 'Android app' : 'Website'} · signed in as ${currentUser || 'nobody'}`;
         document.getElementById('aboutApkRow').style.display = isNativeApp() ? '' : 'none';
+        document.getElementById('aboutGetApk').style.display = !isNativeApp() && !isIOS() ? '' : 'none'; // (7.87) the website: the Android app file (no use on an iPhone)
         document.getElementById('aboutOverlay').style.display = 'flex';
     }
     function closeAbout() { document.getElementById('aboutOverlay').style.display = 'none'; }
+    function openLicences() { const a = document.createElement('a'); a.href = SITE_URL + 'licenses.txt'; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); } // (7.87) the notices the fonts' and icons' licences ask for
+    function getApkFromAbout() { apkBrowser(); showToast('Downloading the app - open it when it finishes to install', 5000); }
     // ---- Taps land where they started. On phones the tap's target is worked out again when the finger lifts; if the page moved
     //      in between (the keyboard opening or closing, a list redrawing) it could press whatever slid under the finger - e.g.
     //      tapping the Note field closed the whole add box. A click is dropped when it isn't on (or around) the element the
