@@ -1,6 +1,6 @@
 // House Expenses service worker: offline copy of the page + web push notifications.
 // Bump CACHE_NAME together with APP_VERSION in index.html.
-const CACHE_NAME = 'house-expenses-v7.87.2';
+const CACHE_NAME = 'house-expenses-v7.88.0';
 const APP_SHELL = ['./', 'index.html', 'manifest.json', 'icon-512.png', 'fonts/inter.woff2'];
 
 self.addEventListener('install', (e) => {
@@ -48,8 +48,8 @@ self.addEventListener('fetch', (e) => {
   if (/\/(manifest\.json|icon-512\.png|fonts\/inter\.woff2)$/.test(url.pathname)) {
     e.respondWith(caches.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req)));
   }
-  // The Urdu / Pashto fonts: fetched the first time they're needed, then kept for offline
-  if (/\/fonts\/(?!inter\.)[\w-]+\.woff2$/.test(url.pathname)) {
+  // The Urdu / Pashto fonts and (7.88) the export makers in lib/: fetched the first time they're needed, then kept for offline
+  if (/\/(fonts\/(?!inter\.)[\w-]+\.woff2|lib\/[\w.-]+\.js)$/.test(url.pathname)) {
     e.respondWith(caches.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req).then((res) => { if (res.ok) { const copy = res.clone(); caches.open(CACHE_NAME).then((c) => c.put(req, copy)); } return res; })));
   }
 });
@@ -88,7 +88,7 @@ self.addEventListener('push', (e) => {
   })());
 });
 
-const GO_RE = /^(settle|shopping|notices|calendar|meters|gotit:[^<>"'&\/]{1,40}|pay:[^<>"'&\/]{1,40}|rsvp:[A-Za-z0-9_-]{1,40}(:[01])?)$/; // rsvp: Going / Can't go on a new event (7.65)
+const GO_RE = /^(settle|shopping|notices|calendar|meters|meterphoto|gotit:[^<>"'&\/]{1,40}|pay:[^<>"'&\/]{1,40}|rsvp:[A-Za-z0-9_-]{1,40}(:[01])?)$/; // rsvp: Going / Can't go on a new event (7.65)
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   const data = e.notification.data || {};

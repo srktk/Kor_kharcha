@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <!-- Security policy: even if some text slipped through unescaped, the page can only talk to its own server and load
-         scripts from here and cdnjs, so nothing can be sent to another site. ('unsafe-inline' is needed by the inline
+         scripts from here (and Google's sign-in), so nothing can be sent to another site. ('unsafe-inline' is needed by the inline
          onclick handlers.) Add any new outside address here or it will be blocked. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://house-expenses.srktk00.workers.dev; font-src 'self' data:; connect-src 'self' data: blob: https://house-expenses.srktk00.workers.dev https://srktk.github.io https://open.er-api.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com; frame-src https://house-expenses-e677b.firebaseapp.com https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://challenges.cloudflare.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://house-expenses.srktk00.workers.dev; font-src 'self' data:; connect-src 'self' data: blob: https://house-expenses.srktk00.workers.dev https://srktk.github.io https://open.er-api.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com; frame-src https://challenges.cloudflare.com https://house-expenses-e677b.firebaseapp.com https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.87.2">
+    <meta name="app-version" content="7.88.0">
     <link rel="manifest" href="manifest.json">
     <!-- (7.86) Android browsers: the Android app (APK) is the way to install it, so Chrome isn't told the website can be installed (the copy already installed keeps it) -->
     <script>try { if (/Android/i.test(navigator.userAgent) && !window.Capacitor && !matchMedia('(display-mode: standalone)').matches) { var mf = document.querySelector('link[rel="manifest"]'); if (mf) mf.remove(); } } catch (e) { /* keep it */ }</script>
@@ -22,13 +22,31 @@
          that forbids it, so the page refuses here -->
     <script>if (window.top !== window.self) { document.documentElement.style.display = 'none'; try { window.top.location.href = window.self.location.href; } catch (e) { /* the other site blocks it: stay hidden */ } }</script>
     <link rel="apple-touch-icon" href="icon-512.png">
+    <!-- (7.88) iPhone opening screens (installed website), made by tools/icons/make-icons.mjs -->
+    <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="splash/ios-1320x2868-light.png">
+    <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="splash/ios-1320x2868-dark.png">
+    <link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="splash/ios-1206x2622-light.png">
+    <link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="splash/ios-1206x2622-dark.png">
+    <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="splash/ios-1290x2796-light.png">
+    <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="splash/ios-1290x2796-dark.png">
+    <link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="splash/ios-1179x2556-light.png">
+    <link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="splash/ios-1179x2556-dark.png">
+    <link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="splash/ios-1284x2778-light.png">
+    <link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="splash/ios-1284x2778-dark.png">
+    <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="splash/ios-1170x2532-light.png">
+    <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="splash/ios-1170x2532-dark.png">
+    <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="splash/ios-1242x2688-light.png">
+    <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="splash/ios-1242x2688-dark.png">
+    <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="splash/ios-1125x2436-light.png">
+    <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="splash/ios-1125x2436-dark.png">
+    <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" href="splash/ios-828x1792-light.png">
+    <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" href="splash/ios-828x1792-dark.png">
+    <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" href="splash/ios-750x1334-light.png">
+    <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" href="splash/ios-750x1334-dark.png">
     <link rel="icon" type="image/png" href="icon-512.png">
     <title>House Expenses </title>
     
-    <!-- integrity = the exact file (checked against cdnjs's published hashes, Nov 2026): a changed copy is refused, not run -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoeqMV/TJlSKda6FXzoEyYGjTe+vXA==" crossorigin="anonymous" referrerpolicy="no-referrer" async></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer" async></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha512-XMVd28F1oH/O71fzwBnV7HucLxVwtxf26XV8P4wPk26EDxuGZ91N8bsOttmnomcCD3CS5ZMRL50H0GgOHvegtg==" crossorigin="anonymous" referrerpolicy="no-referrer" async></script>
+    <!-- (7.88) lib/: html2canvas 1.4.1, jsPDF 2.5.1, JSZip 3.10.1, qrcode-generator 1.4.4 - copied from cdnjs and checked against its published SHA-512 hashes (Dec 2026); loaded only when needed (loadLib) -->
     
     <script>
         const themeQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -2197,6 +2215,18 @@
         @keyframes bs-turn { from { transform: rotate(-30deg); } to { transform: none; } }
         #bootSplash b { font-size: 1.3rem; font-weight: 800; letter-spacing: 0.2px; animation: cr-fade 0.4s 0.85s both; }
         #bootSplash.off { opacity: 0; visibility: hidden; }
+        /* (7.88) Opened again soon: the finished drawing, no animation. In the Android app: the size and place of Android's own
+           opening icon (288dp box, the drawing's point (256, 273) in the middle), already drawn, then the shares give a small beat */
+        #bootSplash.bs-quick .bs-roof, #bootSplash.bs-native .bs-roof { animation: none; stroke-dashoffset: 0; }
+        #bootSplash.bs-quick .bs-sl, #bootSplash.bs-native .bs-sl, #bootSplash.bs-quick .bs-pie, #bootSplash.bs-quick b { animation: none; transform: none; }
+        #bootSplash.bs-native svg { position: absolute; width: 232px; height: 232px; left: calc(50% - 116px); top: calc(50% - 123.7px); }
+        #bootSplash.bs-native b { position: absolute; top: calc(50% + 128px); left: 0; right: 0; text-align: center; animation-delay: 0.15s; }
+        #bootSplash.bs-native .bs-pie { animation: bs-beat 0.6s 0.1s ease-in-out both; }
+        @keyframes bs-beat { 50% { transform: scale(1.07); } }
+        #safeStart { position: fixed; inset: 0; z-index: 30001; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; background: #0f172a; color: #fff; text-align: center; font: 600 1rem system-ui, sans-serif; }
+        #safeStart p { max-width: 320px; margin: 0 0 8px; line-height: 1.5; }
+        #safeStart button { min-width: 200px; padding: 13px 20px; border-radius: 12px; border: 0; font: 700 1rem system-ui, sans-serif; background: #2dd4bf; color: #0f172a; cursor: pointer; }
+        #safeStart button + button { background: transparent; color: #fff; border: 1px solid rgb(255 255 255 / 0.3); }
         @keyframes boot-pop { from { transform: scale(0.6); opacity: 0; } }
         /* (7.78) Balance card: swipe sideways for last cycle */
         .hero-last { position: absolute; inset: 0; padding: inherit; background: var(--hero-gradient); display: flex; flex-direction: column; transform: translateX(104%); transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1); z-index: 2; }
@@ -2213,12 +2243,45 @@
 <body class="booting">
 <div id="bootSplash" aria-hidden="true"><svg viewBox="0 0 512 512"><path class="bs-roof" pathLength="100" d="M112 236 L256 116 L400 236" fill="none" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><g class="bs-pie" stroke-width="12" stroke-linejoin="round"><path class="bs-sl bs-a" d="M256 326 L256 222 A104 104 0 0 1 346.1 378 Z"/><path class="bs-sl bs-b" d="M256 326 L346.1 378 A104 104 0 0 1 165.9 378 Z"/><path class="bs-sl bs-c" d="M256 326 L165.9 378 A104 104 0 0 1 256 222 Z"/></g></svg><b translate="no">House Expenses</b></div>
 <script>(function () { // (7.78) the app opening (the app and the installed web app only): gone once the first screen is ready
-    var s = document.getElementById('bootSplash'), t0 = Date.now();
-    if (!(window.Capacitor || (window.matchMedia && matchMedia('(display-mode: standalone)').matches))) { s.remove(); return; }
-    var off = function () { if (!s.isConnected) return; s.classList.add('off'); setTimeout(function () { s.remove(); }, 400); };
-    var check = function () { if (!document.body.classList.contains('booting')) { mo.disconnect(); setTimeout(off, Math.max(0, 1250 - (Date.now() - t0))); /* (7.87) long enough for the opening to play */ } };
+    var s = document.getElementById('bootSplash'), t0 = Date.now(), ls = window.localStorage, last = 0;
+    try { last = +ls.getItem('hx_seen') || 0; ls.setItem('hx_seen', String(t0)); } catch (e) {}
+    // (7.88) Safe start: when the app failed to finish opening twice in a row and is stuck again, offer to repair it
+    var fails = 0; try { fails = +ls.getItem('hx_boot_fail') || 0; ls.setItem('hx_boot_fail', String(fails + 1)); } catch (e) {}
+    var booted = function () { return !document.body.classList.contains('booting'); };
+    if (fails >= 2) setTimeout(function () { if (!booted()) safeStart(); }, 5000);
+    window.addEventListener('pagehide', function () { try { ls.setItem('hx_seen', String(Date.now())); } catch (e) {} });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) try { ls.setItem('hx_seen', String(Date.now())); } catch (e) {} });
+    var done = function () { try { ls.setItem('hx_boot_fail', '0'); } catch (e) {} };
+    var app = window.Capacitor || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    if (!app) { s.remove(); s = null; }
+    // (7.88) Opened again within 5 minutes: no opening animation. In the Android app the drawing starts exactly where
+    // Android's own opening screen left it (same size and place), so the hand-over doesn't jump.
+    var quick = t0 - last < 3e5;
+    if (s && quick) s.classList.add('bs-quick'); else if (s && (window.Capacitor || navigator.standalone === true)) s.classList.add('bs-native'); // (iPhone: carries on from its opening picture)
+    var off = function () { if (!s || !s.isConnected) return; s.classList.add('off'); setTimeout(function () { s.remove(); }, 400); };
+    var check = function () { if (booted()) { mo.disconnect(); done(); setTimeout(off, quick ? 0 : Math.max(0, (window.Capacitor ? 900 : 1250) - (Date.now() - t0))); /* (7.87) long enough for the opening to play */ } };
     var mo = new MutationObserver(check); mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
     setTimeout(off, 2500);
+    function safeStart() {
+        var T = { 'ur-Latn': ['App theek se nahi khuli. Ise theek karein? Aap ka data mehfooz rahega.', 'Theek karein', 'Dobara koshish karein'],
+                  'ps-Latn': ['App sam na khlasa shwa. Sam ye kro? Staso data ba khwandi pati shi.', 'Sam ye kra', 'Biya koshish wkra'],
+                  'ur': ['ایپ ٹھیک سے نہیں کھلی۔ اسے ٹھیک کریں؟ آپ کا ڈیٹا محفوظ رہے گا۔', 'ٹھیک کریں', 'دوبارہ کوشش کریں'],
+                  'ps': ['اپ سم نه خلاصه شوه. سم یې کړئ؟ ستاسو ډیټا به خوندي پاتې شي.', 'سم یې کړه', 'بیا کوشش وکړه'] };
+        var w = ['The app didn\'t open properly. Repair it? Your data stays.', 'Repair', 'Try again'];
+        try { w = T[ls.getItem('house_lang')] || w; } catch (e) {}
+        var d = document.createElement('div'); d.id = 'safeStart'; d.setAttribute('role', 'alertdialog');
+        d.innerHTML = '<p></p><button type="button"></button><button type="button"></button>';
+        d.querySelector('p').textContent = w[0]; var b = d.querySelectorAll('button'); b[0].textContent = w[1]; b[1].textContent = w[2];
+        b[0].onclick = function () { // the offline copy and its helper are thrown away (house data, sign-in and settings stay)
+            var jobs = []; try { done(); } catch (e) {}
+            if (navigator.serviceWorker) jobs.push(navigator.serviceWorker.getRegistrations().then(function (r) { return Promise.all(r.map(function (x) { return x.unregister(); })); }));
+            if (window.caches) jobs.push(caches.keys().then(function (k) { return Promise.all(k.map(function (n) { return caches.delete(n); })); }));
+            try { ls.removeItem('house_lang_pack'); } catch (e) {}
+            Promise.all(jobs).catch(function () {}).then(function () { location.reload(); });
+        };
+        b[1].onclick = function () { location.reload(); };
+        document.body.appendChild(d); if (s) s.remove();
+    }
 })();</script>
 <div id="bootLogo" aria-hidden="true"><img src="icon-512.png" alt="" width="88" height="88"></div>
 <div id="ptr" aria-hidden="true"></div>
@@ -2697,7 +2760,9 @@
             <div class="row-item u-cd"><span class="ri-icon" data-ic="refresh"></span><span class="ri-label">Updates<span class="ri-sub">The website updates by itself. On Android, install the newest app file when one is shared.</span></span></div>
             <button id="aboutApkRow" class="row-item interactive-btn" style="display:none;" onclick="triggerHaptic(); checkAppUpdate(true)"><span class="ri-icon" data-ic="download"></span><span class="ri-label">Check for an app update<span class="ri-sub">Downloads the newest Android app if there is one</span></span><span class="ri-end" data-ic="chev"></span></button>
             <button id="aboutGetApk" class="row-item interactive-btn" style="display:none;" onclick="triggerHaptic(); getApkFromAbout()"><span class="ri-icon" data-ic="download"></span><span class="ri-label">Get the Android app<span class="ri-sub">Install it on an Android phone: full screen, notifications and home-screen widgets.</span></span></button>
+            <button class="row-item interactive-btn" onclick="triggerHaptic(); openPrivacy()"><span class="ri-icon" data-ic="shield"></span><span class="ri-label">Privacy<span class="ri-sub">What the app keeps, where, and how to remove it</span></span><span class="ri-chev" data-ic="chevr"></span></button>
             <button class="row-item interactive-btn" onclick="triggerHaptic(); openLicences()"><span class="ri-icon" data-ic="info"></span><span class="ri-label">Open-source licences<span class="ri-sub">The free fonts, icons and code the app is built with.</span></span></button>
+            <div id="aboutHouse" class="row-item u-cd"><span class="ri-icon" data-ic="home"></span><span class="ri-label">This house<span id="aboutHouseSub" class="ri-sub"></span></span></div>
             <div id="aboutDevice" class="row-item u-cd"><span class="ri-icon" data-ic="user"></span><span class="ri-label">This phone<span id="aboutDeviceSub" class="ri-sub"></span></span></div>
         </div>
         <div class="sheet-foot"><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); closeAbout()">Done</button></div>
@@ -2886,6 +2951,7 @@
         <img src="icon-512.png" alt="" class="lock-logo">
         <h2 id="lockTitle" style="margin:0 0 6px; font-size:1.4rem;" translate="no">House Expenses</h2>
         <p id="lockMessage" style="margin:0 0 20px; font-size:0.92rem; color:var(--text-muted); line-height:1.45;">Enter your flat code and password</p>
+        <div id="botCheckBox" style="display:none; margin:0 0 16px; min-height:65px;"></div>
         <input id="lockCode" aria-label="Flat code" placeholder="Flat code" class="chat-note" maxlength="8" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="next" style="margin-bottom:10px; text-align:center; font-size:1.15rem; font-weight:700; letter-spacing:4px; text-transform:uppercase;">
         <input type="password" id="lockInput" placeholder="Password" aria-label="Flat password" class="chat-note" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" style="margin-bottom:14px; text-align:center; font-size:1.3rem; font-weight:700; letter-spacing:6px;" autocomplete="off">
         <button type="submit" class="btn-glowing primary interactive-btn">Unlock</button>
@@ -2971,6 +3037,7 @@
     <div class="group-label">App</div>
     <div class="group">
         <a href="#" id="notifMenuLink" class="row-item interactive-btn" onclick="triggerHaptic(); toggleNotifications(); event.preventDefault();"><span class="ri-icon" data-ic="bell"></span><span class="ri-label">Notifications</span><span id="notifState" class="ri-end">Off</span></a>
+        <a href="#" id="batteryRow" class="row-item interactive-btn" style="display:none;" onclick="triggerHaptic(); batteryAsk(); event.preventDefault();"><span class="ri-icon" data-ic="bell"></span><span class="ri-label">Notifications arriving late?<span class="ri-sub">Let the app run in the background (one tap)</span></span></a>
         <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); toggleTheme(); event.preventDefault();"><span class="ri-icon" data-ic="moon"></span><span class="ri-label">Theme</span><span id="themeState" class="ri-end">System</span></a>
         <a href="#" class="row-item interactive-btn set-row" onclick="triggerHaptic(); openSettings(); event.preventDefault();"><span class="ri-icon" data-ic="gear"></span><span class="ri-label">Settings</span></a>
     </div>
@@ -3185,7 +3252,7 @@
     }, true);
     function emptyState(icon, text, kind) { return `<div class="empty"><span class="empty-art${kind ? ' ea-' + kind : ''}" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.87.2";
+    const APP_VERSION = "7.88.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -3201,7 +3268,8 @@
             phoneNameSync(); showToast(n ? 'SAVED' : 'NAME REMOVED', 1500);
         });
     }
-    function apiHeaders(extra) { const t = deviceToken(), f = flatCode(), u = typeof currentUser === 'string' && currentUser ? { 'X-House-User': encodeURIComponent(currentUser) } : {}; const nm = phoneName(); if (nm) u['X-Device-Name'] = encodeURIComponent(nm); u['X-App-Info'] = `${APP_VERSION} ${langNow()}`; return Object.assign({ 'X-House-Key': houseKey() }, f && f !== 'HOUSE' ? { 'X-Flat': f } : {}, t ? { 'X-Device-Token': t } : { 'X-Want-Device': '1' }, u, extra || {}); }
+    let botCheck = ''; // (7.88) a Cloudflare bot-check pass, sent once with the next request (X-Check)
+    function apiHeaders(extra) { if (botCheck) extra = Object.assign({ 'X-Check': botCheck }, extra || {}); const t = deviceToken(), f = flatCode(), u = typeof currentUser === 'string' && currentUser ? { 'X-House-User': encodeURIComponent(currentUser) } : {}; const nm = phoneName(); if (nm) u['X-Device-Name'] = encodeURIComponent(nm); u['X-App-Info'] = `${APP_VERSION} ${langNow()}`; return Object.assign({ 'X-House-Key': houseKey() }, f && f !== 'HOUSE' ? { 'X-Flat': f } : {}, t ? { 'X-Device-Token': t } : { 'X-Want-Device': '1' }, u, extra || {}); }
     function noteDeviceToken(res) { try { const t = res && res.headers.get('X-Device-Token'); if (t && /^[0-9a-f]{64}$/.test(t)) { localStorage.setItem('house_device', t); setTimeout(ownerPhoneMark, 0); } } catch (e) {} return res; }
     // (7.60.1) The flat owner's own phone (signed in to Your account here) tells the server so, once per flat: the owner
     // signs in as anyone in the flats they own, and those names picked on it never send "a phone signed in as you".
@@ -3221,6 +3289,16 @@
     // Full-screen lock: nothing in the app is usable or visible until the house PIN is accepted by the server.
     let appLocked = false;
     function forgetHouseKey() { try { localStorage.removeItem('house_key'); } catch (e) {} }
+    /* (7.88) After wrong PINs on this connection, a new phone passes Cloudflare's bot check (Turnstile) once, then carries on */
+    let botCheckSite = '', tsLoad = null;
+    function showBotCheck() {
+        showLock("Quick check that you're a person, then it carries on");
+        const box = document.getElementById('botCheckBox'); if (!box || !/^[\w-]{10,80}$/.test(botCheckSite)) return;
+        box.style.display = ''; box.innerHTML = '';
+        tsLoad = tsLoad || new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true; s.onload = () => window.turnstile ? ok(window.turnstile) : no(); s.onerror = () => { tsLoad = null; no(); }; document.head.appendChild(s); });
+        tsLoad.then((ts) => ts.render(box, { sitekey: botCheckSite, theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light',
+            callback: (t) => { botCheck = t; box.style.display = 'none'; box.innerHTML = ''; loadData(true); } }), () => showLock("Couldn't load the check. Are you online?"));
+    }
     function showLock(msg) {
         appLocked = true; const ld = document.getElementById('loading'); if (ld) ld.style.display = 'none';
         const o = document.getElementById('lockOverlay'); const wasOpen = o.style.display === 'flex';
@@ -3822,8 +3900,16 @@
         }));
     }
     /** (7.53) Before closing: the flat's data and every photo in one .zip (from this phone: the flat open here or one saved in Your flats) */
+    /* (7.88) The export makers (picture, PDF, zip/Excel) are our own copies in lib/, loaded the first time one is needed
+       instead of from cdnjs on every start: the app opens with ~660 KB less, and no outside site is involved. */
+    const LIBS = { canvas: ['html2canvas.min.js', () => window.html2canvas], pdf: ['jspdf.umd.min.js', () => window.jspdf], zip: ['jszip.min.js', () => window.JSZip] }, libLoads = {};
+    function loadLib(k) {
+        const [file, got] = LIBS[k]; if (got()) return Promise.resolve(true);
+        return libLoads[k] || (libLoads[k] = new Promise((res) => { const s = document.createElement('script'); s.src = 'lib/' + file; s.async = true;
+            s.onload = () => { if (!got()) delete libLoads[k]; res(!!got()); }; s.onerror = () => { delete libLoads[k]; s.remove(); res(false); }; document.head.appendChild(s); }));
+    }
     async function acctExportFlat(code) {
-        if (typeof JSZip === 'undefined') return acctSay("Couldn't load the zip maker. Are you online?", true);
+        if (!(await loadLib('zip'))) return acctSay("Couldn't load the zip maker. Are you online?", true);
         let data = null;
         if (code === (flatCode() || 'HOUSE') && localDbLoaded) data = db;
         else {
@@ -5512,11 +5598,39 @@
         document.getElementById('aboutDeviceSub').innerText = `${isNativeApp() ? 'Android app' : 'Website'} · signed in as ${currentUser || 'nobody'}`;
         document.getElementById('aboutApkRow').style.display = isNativeApp() ? '' : 'none';
         document.getElementById('aboutGetApk').style.display = !isNativeApp() && !isIOS() ? '' : 'none'; // (7.87) the website: the Android app file (no use on an iPhone)
+        document.getElementById('aboutHouseSub').textContent = houseStats();
         document.getElementById('aboutOverlay').style.display = 'flex';
     }
+    /** (7.88) About: when the house started, cycles done, and how much has been shared (packed-away cycles count as cycles; their money is in their file) */
+    function houseStats() {
+        const day = (s) => { s = String(s || ''); const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(s); return m ? `${m[3]}-${m[2]}-${m[1]}` : /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : ''; };
+        const arcs = (Array.isArray(db.archives) ? db.archives : []).filter(a => a && !a.tag), packed = Array.isArray(db.packed) ? db.packed : [];
+        const starts = [db.startDate, ...arcs.map(a => a.start), ...packed.map(p => p.from)].map(day).filter(Boolean).sort();
+        const cycles = arcs.length + packed.reduce((n, p) => n + (Number(p.n) || 0), 0);
+        const sum = (l) => (Array.isArray(l) ? l : []).reduce((s, e) => s + (e && !/#[\w-]+/.test(e.desc || '') ? Number(e.amount) || 0 : 0), 0);
+        const total = arcs.reduce((s, a) => s + sum(a.details), sum(db.expenses));
+        const [y, m, d] = (starts[0] || isoDay(Date.now())).split('-').map(Number);
+        const since = new Date(y, m - 1, d).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+        return l10nOrSame('Since {0}').replace('{0}', since) + ' · ' + (cycles === 1 ? l10nOrSame('1 cycle done') : l10nOrSame('{0} cycles done').replace('{0}', cycles)) + ' · ' + l10nOrSame('{0} shared').replace('{0}', viewMoney().fmt(total)) + (packed.length ? ' ' + l10nOrSame('(not counting packed cycles)') : '');
+    }
+    /* (7.88) Phones that hold apps back to save battery (Xiaomi, Samsung, Oppo...) deliver notifications late: the menu offers
+       Android's one-tap "let it run in the background" until it's allowed. The Android app only. */
+    const BATTERY_MAKERS = /xiaomi|redmi|poco|samsung|oppo|realme|vivo|oneplus|huawei|honor|tecno|infinix|itel|motorola|nokia|asus|meizu|lenovo|zte/;
+    function batteryCheck() {
+        const row = document.getElementById('batteryRow'); if (!row || !window.nativeBattery) return;
+        window.nativeBattery.info().then(r => { row.style.display = r && r.restricted && BATTERY_MAKERS.test(String(r.maker || '')) ? '' : 'none'; }, () => {});
+    }
+    function batteryAsk() { if (window.nativeBattery) window.nativeBattery.ask().catch(() => showToast("Couldn't open the battery settings", 3000)); }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) batteryCheck(); });
+    setTimeout(batteryCheck, 3000);
     function closeAbout() { document.getElementById('aboutOverlay').style.display = 'none'; }
     function openLicences() { if (isNativeApp()) { fetch('licenses.txt').then(r => r.ok ? r.text() : Promise.reject()).then(t => customConfirm(`<b>Open-source licences</b><pre style="text-align:left;white-space:pre-wrap;font-size:11px;max-height:60vh;overflow:auto;margin:10px 0 0">${escapeHTML(t)}</pre>`, null), () => showToast("Couldn't open the licences", 3000)); return; } // (7.87.2) in the app: its own copy, as the website link is one the app itself opens
         const a = document.createElement('a'); a.href = SITE_URL + 'licenses.txt'; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); } // (7.87) the notices the fonts' and icons' licences ask for
+    /** (7.88) About > Privacy: the website page; in the app, the copy packed with it (in a pop-up) */
+    function openPrivacy() {
+        if (isNativeApp()) { fetch('privacy.html').then(r => r.ok ? r.text() : Promise.reject()).then(t => { const m = new DOMParser().parseFromString(t, 'text/html').querySelector('main'); if (!m) throw 0; m.querySelectorAll('script,style,iframe,object').forEach(x => x.remove()); customConfirm(`<div style="text-align:left;max-height:60vh;overflow:auto;font-size:0.9rem;line-height:1.5">${m.innerHTML}</div>`, null); }).catch(() => showToast("Couldn't open the privacy page", 3000)); return; }
+        const a = document.createElement('a'); a.href = SITE_URL + 'privacy.html'; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+    }
     function getApkFromAbout() { apkBrowser(); showToast('Downloading the app - open it when it finishes to install', 5000); }
     // ---- Taps land where they started. On phones the tap's target is worked out again when the finger lifts; if the page moved
     //      in between (the keyboard opening or closing, a list redrawing) it could press whatever slid under the finger - e.g.
@@ -6534,14 +6648,13 @@
         drawInviteQr();
         document.getElementById('inviteOverlay').style.display = 'flex';
     }
-    // QR of this flat's link, drawn on the phone (qrcode-generator from cdnjs, pinned by its hash). Offline, the old
+    // QR of this flat's link, drawn on the phone (qrcode-generator, our copy in lib/). Offline, the old
     // picture of the plain website stays: the code is shown under it to type in.
     let qrLib = null, qrDrawn = '';
     function loadQrLib() {
         if (!qrLib) qrLib = new Promise((ok, no) => {
             if (window.qrcode) return ok(window.qrcode);
-            const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
-            sc.integrity = 'sha512-ZDSPMa/JM1D+7kdg2x3BsruQ6T/JpJo3jWDWkCZsP+5yVyp1KfESqLI+7RqB5k24F7p2cV7i2YHh/890y6P6Sw=='; sc.crossOrigin = 'anonymous'; sc.referrerPolicy = 'no-referrer';
+            const sc = document.createElement('script'); sc.src = 'lib/qrcode.min.js'; // (7.88) our own copy (was cdnjs)
             sc.onload = () => window.qrcode ? ok(window.qrcode) : no(new Error('qr')); sc.onerror = () => { qrLib = null; no(new Error('qr')); }; document.head.appendChild(sc);
         });
         return qrLib;
@@ -6670,6 +6783,10 @@
                 const frac = s.dbBytes / s.dbCap; const perCycle = 8500; // ~8.5 KB per monthly cycle (Nov 2026)
                 const years = Math.max(0, (s.dbCap * 0.9 - s.dbBytes) / perCycle / 12);
                 html += healthRow(frac > 0.7 ? 'bad' : frac > 0.5 ? 'warn' : 'ok', 'House data', `${(s.dbBytes / 1000).toFixed(0)} KB · ~${years >= 1 ? Math.floor(years) + ' yr' : Math.round(years * 12) + ' mo'} of room`);
+            }
+            if (Number(s.reqToday) >= 0 && s.reqToday != null) { // (7.88) the free plan's daily limit: ~50,000 app requests (100,000 server ones), all flats together; resets at midnight UTC
+                const pct = Math.min(100, Math.round(Number(s.reqToday) / 500));
+                html += healthRow(pct >= 70 ? 'bad' : pct >= 40 ? 'warn' : 'ok', 'Free plan used today', `${pct}% · ~${FMT_N0.format(Number(s.reqToday))} of 50,000 requests`);
             }
             if (Number(s.serverBytes) > 0) { // (7.83) everything the server keeps for this flat (saved versions, daily backups, phones): its limit is 10 GB
                 const mb = Number(s.serverBytes) / 1e6;
@@ -7787,10 +7904,15 @@
         else if (what === 'unpaid') openPast('unpaid'); // (7.61) the Unpaid debts widget
         else if (what === 'calendar') openCalendar();
         else if (what === 'meters') openMeters();
+        else if (what === 'meterphoto') { // (7.88) "Take a photo" on a meter reminder: the meter read longest ago, its add-a-reading box open
+            const due = Object.keys(METER_KINDS).map(k => [k, (meterList(k).slice(-1)[0] || {}).day]).filter(x => x[1]).sort((a, b) => a[1] < b[1] ? -1 : 1)[0];
+            if (due) meterKind = due[0]; openMeters(); openMeterAdd();
+            const cam = document.querySelector('#meterAddBody .meter-photo-row label'); if (cam) { try { cam.querySelector('input').click(); } catch (e) {} }
+        }
     }
     window.openShortcut = openShortcut;
     // From a notification (the website: ?go=... or a message from the service worker): settle, shopping, notices, calendar, meters, pay:<name>
-    const GO_RE = /^(settle|unpaid|shopping|notices|calendar|meters|gotit:[^<>"'&\\/]{1,40}|pay:[^<>"'&\\/]{1,40}|rsvp:[A-Za-z0-9_-]{1,40}(:[01])?)$/; // rsvp: (7.65)
+    const GO_RE = /^(settle|unpaid|shopping|notices|calendar|meters|meterphoto|gotit:[^<>"'&\\/]{1,40}|pay:[^<>"'&\\/]{1,40}|rsvp:[A-Za-z0-9_-]{1,40}(:[01])?)$/; // rsvp: (7.65)
     function openGo(go) { go = String(go || ''); if (GO_RE.test(go)) openShortcut(go); }
     window.openGo = openGo;
     (() => { try { const u = new URL(location.href), g = u.searchParams.get('go'); if (!g) return; u.searchParams.delete('go'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); openGo(g); } catch (e) {} })();
@@ -9301,8 +9423,8 @@
         if (!db.expenses || db.expenses.length === 0) renderSkeletons();
         const syncIcon = document.getElementById('syncIconElement'); if(syncIcon) syncIcon.classList.add('spin');
         try {
-            const res = await secureFetch(`${API_URL}/db`, { headers: apiHeaders() });
-            if (res.status === 401) { const b = await res.json().catch(() => ({})); throw new Error(b.error === 'locked' ? "LOCKED" : b.error === 'no_flat' ? "NOFLAT" : b.error === 'removed' || b.error === 'expired' ? "REMOVED" : "AUTH"); }
+            const res = await secureFetch(`${API_URL}/db`, { headers: apiHeaders() }); botCheck = '';
+            if (res.status === 401) { const b = await res.json().catch(() => ({})); if (b.error === 'check') { botCheckSite = String(b.site || ''); throw new Error("CHECK"); } throw new Error(b.error === 'locked' ? "LOCKED" : b.error === 'no_flat' ? "NOFLAT" : b.error === 'removed' || b.error === 'expired' ? "REMOVED" : "AUTH"); }
             if (res.status === 429) throw new Error("429"); if (!res.ok) throw new Error("HTTP_API_ERROR");
             hideLock();
             const data = await res.json(); const targetData = data.record ? data.record : data;
@@ -9344,6 +9466,7 @@
                 else { forgetHouseKey(); showLock("No flat has that code. Check it and try again"); } // (the code stays stored: typing another one starts clean there)
             }
             else if (e.message === "LOCKED") { showLock("Too many wrong PINs on this network. Try again in an hour"); }
+            else if (e.message === "CHECK") showBotCheck();
             else if (e.message === "429") { setTimeout(() => { loadData(true); }, 1500); } else if (e.message === "HTTP_API_ERROR") { showToast(l10nOrSame("CLOUD SERVER OFFLINE") + errRefNote(), 3000); loadLocalBackup(); } else { showToast("OFFLINE - LOCAL MODE", 2000); loadLocalBackup(); }
         } finally { if(syncIcon) syncIcon.classList.remove('spin'); if (document.getElementById('loading').innerHTML === "Syncing...") { document.getElementById('loading').style.display = 'none'; } /* hide the startup sync badge; leave real messages to their own timer */ isSyncing = false; runPendingQuickAdd(); }
     }
@@ -10363,7 +10486,7 @@
         showToast("GENERATING PDF...", 0);
         try {
             await exportLangStart(true);
-            if (!window.jspdf) { showToast("Couldn't load the PDF maker - are you online?", 3000); return; }
+            if (!(await loadLib('pdf'))) { showToast("Couldn't load the PDF maker - are you online?", 3000); return; }
             const { jsPDF } = window.jspdf; const doc = new jsPDF(); const { sym: s0, rate } = viewMoney();
             const sym = s0 === '€' || s0 === '£' || s0 === '$' ? s0 : s0 + ' '; // the PDF's built-in font has these three
             const m = (v) => sym + (v * rate).toFixed(2);
@@ -10404,7 +10527,7 @@
         cycles = cycles || exportCycles();
         showToast("COMPILING ZIP...", 0);
         try {
-            if (typeof JSZip === 'undefined') { showToast("Couldn't load the zip maker. Are you online?", 3000); return; }
+            if (!(await loadLib('zip'))) { showToast("Couldn't load the zip maker. Are you online?", 3000); return; }
             const zip = new JSZip(); const imgFolder = zip.folder("Receipts"); let allUrls = [];
             const extractUrls = (receiptField) => { if(!receiptField) return; if(typeof receiptField === 'string' && receiptField.startsWith('[')) { try { JSON.parse(receiptField).forEach(u => allUrls.push(u)); } catch(e){} } else if(typeof receiptField === 'string') { receiptField.split(',').forEach(u => allUrls.push(u.trim())); } else if(Array.isArray(receiptField)) { receiptField.forEach(u => allUrls.push(u)); } };
             cycles.forEach(c => c.exps.forEach(ex => extractUrls(ex.receipt)));
@@ -10987,7 +11110,7 @@
     // ---- A picture of this cycle (total, who paid what, who pays whom) to share on WhatsApp ----
     /** src (optional) = a past cycle (an archive): the picture shows that cycle instead of the current one */
     async function shareSummaryImage(src) {
-        if (typeof html2canvas === 'undefined') { showToast("Couldn't make the picture - are you online?", 3000); return; }
+        if (!(await loadLib('canvas'))) { showToast("Couldn't make the picture - are you online?", 3000); return; }
         const { fmt } = viewMoney();
         const S = src && typeof src === 'object'
             ? { exps: (src.details || []).filter(Boolean), active: src.activeUsers && src.activeUsers.length ? src.activeUsers : db.users, mathV: src.mathV, paid: src.paidStatus || {}, since: src.start, until: src.end }
@@ -10999,32 +11122,34 @@
         const maxPaid = Math.max(1, ...Object.values(paid));
         const txs = getSettlements(cur, total, active, S.mathV);
         let accent = '#0d9488'; try { const c = document.createElement('canvas').getContext('2d'), pr = document.createElement('span'); pr.style.color = 'var(--accent)'; document.body.appendChild(pr); c.fillStyle = getComputedStyle(pr).color; pr.remove(); c.fillRect(0, 0, 1, 1); const d = c.getImageData(0, 0, 1, 1).data; accent = `rgb(${d[0]}, ${d[1]}, ${d[2]})`; } catch (e) {}
+        // (7.88) the picture follows the app's light / dark look
+        const PC = document.documentElement.getAttribute('data-theme') === 'dark' ? { bg: '#0b0d11', fg: '#eef2f7', mute: '#96a1b5', faint: '#5e6779', ok: '#4ade80', c1: '#1a1e26', c2: '#1f232b', c3: '#2a2f3a' } : { bg: '#ffffff', fg: '#0f172a', mute: '#64748b', faint: '#94a3b8', ok: '#16a34a', c1: '#f1f5f9', c2: '#eef2f6', c3: '#e2e8f0' };
         const box = document.createElement('div');
-        box.style.cssText = `position:fixed; left:-10000px; top:0; width:400px; padding:26px 24px 22px; background:#0b0d11; color:#eef2f7; font-family:Inter, -apple-system, Segoe UI, Roboto, sans-serif; border-radius:0;`;
+        box.style.cssText = `position:fixed; left:-10000px; top:0; width:400px; padding:26px 24px 22px; background:${PC.bg}; color:${PC.fg}; font-family:Inter, -apple-system, Segoe UI, Roboto, sans-serif; border-radius:0;`;
         const row = (l, r, c) => `<div style="display:flex; justify-content:space-between; gap:12px; padding:7px 0; font-size:14px;${c ? ` color:${c};` : ''}"><span>${l}</span><b>${r}</b></div>`;
-        let h = `<div style="font-size:13px; color:#96a1b5; font-weight:600;">House Expenses · ${S.until ? escapeHTML(formatNiceDate(S.since)) + ' → ' + escapeHTML(formatNiceDate(S.until)) : 'since ' + escapeHTML(formatNiceDate(S.since))}</div>`;
+        let h = `<div style="font-size:13px; color:${PC.mute}; font-weight:600;">House Expenses · ${S.until ? escapeHTML(formatNiceDate(S.since)) + ' → ' + escapeHTML(formatNiceDate(S.until)) : 'since ' + escapeHTML(formatNiceDate(S.since))}</div>`;
         h += `<div style="margin:12px 0 18px; padding:18px 20px; border-radius:22px; background:linear-gradient(135deg, ${accent}, #1e40af); color:#fff;"><div style="font-size:12px; opacity:0.85; font-weight:600;">Total house bill</div><div style="font-size:38px; font-weight:800; letter-spacing:-1px; margin-top:2px;">${escapeHTML(fmt(total))}</div><div style="font-size:13px; opacity:0.9; margin-top:4px;">${cur.length} expense${cur.length === 1 ? '' : 's'} · ${escapeHTML(fmt(total / Math.max(1, active.length)))} each</div></div>`;
-        h += `<div style="font-size:11px; font-weight:800; letter-spacing:0.8px; color:#96a1b5; margin:0 0 6px;">WHO PAID</div>`;
+        h += `<div style="font-size:11px; font-weight:800; letter-spacing:0.8px; color:${PC.mute}; margin:0 0 6px;">WHO PAID</div>`;
         Object.keys(paid).sort((a, b) => paid[b] - paid[a]).forEach(u => {
-            h += `<div style="padding:6px 0;"><div style="display:flex; justify-content:space-between; font-size:14px; font-weight:600;"><span>${escapeHTML(u)}</span><span>${escapeHTML(fmt(paid[u]))}</span></div><div style="height:6px; border-radius:3px; background:#1f232b; margin-top:5px;"><div style="height:6px; border-radius:3px; width:${Math.max(2, paid[u] / maxPaid * 100).toFixed(1)}%; background:${accent};"></div></div></div>`;
+            h += `<div style="padding:6px 0;"><div style="display:flex; justify-content:space-between; font-size:14px; font-weight:600;"><span>${escapeHTML(u)}</span><span>${escapeHTML(fmt(paid[u]))}</span></div><div style="height:6px; border-radius:3px; background:${PC.c2}; margin-top:5px;"><div style="height:6px; border-radius:3px; width:${Math.max(2, paid[u] / maxPaid * 100).toFixed(1)}%; background:${accent};"></div></div></div>`;
         });
         // Categories: one line of icons and amounts (no bars)
         const catSum = {}; cur.forEach(e => { const cs = exCats(e), a = Number(e.amount) || 0; cs.forEach(c => { const k = c.group || c.id; catSum[k] = (catSum[k] || 0) + a / cs.length; }); });
         const catKeys = Object.keys(catSum).filter(k => catSum[k] > 0.005).sort((a, b) => catSum[b] - catSum[a]);
-        if (catKeys.length) h += `<div style="display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 2px;">${catKeys.map(k => { const c = catById(k); return `<span style="display:inline-flex; align-items:center; gap:6px; padding:6px 12px 6px 8px; border-radius:999px; background:#1a1e26; border:1px solid #2a2f3a; font-size:13px; font-weight:700; white-space:nowrap;"><span style="font-size:15px;">${escapeHTML(c ? c.emo : '•')}</span>${escapeHTML(fmt(catSum[k]))}</span>`; }).join('')}</div>`; // pills: icon + amount, no title
-        h += `<div style="font-size:11px; font-weight:800; letter-spacing:0.8px; color:#96a1b5; margin:18px 0 4px;">WHO PAYS WHOM</div>`;
-        if (!txs.length) h += row('Everyone is square', '✓', '#4ade80');
+        if (catKeys.length) h += `<div style="display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 2px;">${catKeys.map(k => { const c = catById(k); return `<span style="display:inline-flex; align-items:center; gap:6px; padding:6px 12px 6px 8px; border-radius:999px; background:${PC.c1}; border:1px solid ${PC.c3}; font-size:13px; font-weight:700; white-space:nowrap;"><span style="font-size:15px;">${escapeHTML(c ? c.emo : '•')}</span>${escapeHTML(fmt(catSum[k]))}</span>`; }).join('')}</div>`; // pills: icon + amount, no title
+        h += `<div style="font-size:11px; font-weight:800; letter-spacing:0.8px; color:${PC.mute}; margin:18px 0 4px;">WHO PAYS WHOM</div>`;
+        if (!txs.length) h += row('Everyone is square', '✓', PC.ok);
         txs.forEach(t => {
             const left = t.amt - (S.paid[`${t.from}_${t.to}`] || 0);
-            h += left <= 0.01 ? row(`<b>${escapeHTML(t.from)}</b> pays <b>${escapeHTML(t.to)}</b>`, 'Paid ✓', '#4ade80') : row(`<b>${escapeHTML(t.from)}</b> pays <b>${escapeHTML(t.to)}</b>`, escapeHTML(fmt(left)));
+            h += left <= 0.01 ? row(`<b>${escapeHTML(t.from)}</b> pays <b>${escapeHTML(t.to)}</b>`, 'Paid ✓', PC.ok) : row(`<b>${escapeHTML(t.from)}</b> pays <b>${escapeHTML(t.to)}</b>`, escapeHTML(fmt(left)));
         });
-        h += `<div style="margin-top:16px; font-size:11px; color:#5e6779; text-align:right;">${escapeHTML(new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }))}</div>`;
+        h += `<div style="margin-top:16px; font-size:11px; color:${PC.faint}; text-align:right;">${escapeHTML(new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }))}</div>`;
         if (L10N && L10N.rtl) { box.dir = 'rtl'; box.style.fontFamily = 'Inter, ' + (L10N.id === 'ur' ? '"Noto Nastaliq Urdu"' : '"Noto Naskh Arabic"') + ', sans-serif'; box.style.lineHeight = '1.7'; }
         box.innerHTML = h; document.body.appendChild(box); l10nTree(box); // (in the language on screen, before the picture is taken)
         try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
         const loader = document.getElementById('loading'); loader.innerText = "Making picture..."; loader.style.display = 'block';
         try {
-            const canvas = await html2canvas(box, { backgroundColor: '#0b0d11', scale: 2 });
+            const canvas = await html2canvas(box, { backgroundColor: PC.bg, scale: 2 });
             const blob = await new Promise(r => canvas.toBlob(r, 'image/png')); canvas.width = 0;
             if (!blob) throw new Error('no_image');
             const name = `House_Summary_${new Date().toISOString().slice(0, 10)}.png`;
@@ -11399,7 +11524,7 @@
     }
     function closePrintPage() { document.getElementById('printOverlay').style.display = 'none'; document.getElementById('printPages').innerHTML = ''; }
     async function savePrintPage() {
-        if (typeof html2canvas === 'undefined') { showToast("Couldn't make the picture - are you online?", 3000); return; }
+        if (!(await loadLib('canvas'))) { showToast("Couldn't make the picture - are you online?", 3000); return; }
         showToast('Making the picture…', 0);
         try {
             const canvas = await html2canvas(document.getElementById('printPages'), { backgroundColor: '#ffffff', scale: 2 });
@@ -11409,7 +11534,7 @@
     }
     /** Excel file (.xlsx) made on the phone with JSZip: an "Expenses" sheet (numbers as numbers, header frozen) and a "Totals" sheet */
     async function exportXLSX(cycles) {
-        if (typeof JSZip === 'undefined') { showToast("Couldn't load the Excel maker - are you online?", 3000); return; }
+        if (!(await loadLib('zip'))) { showToast("Couldn't load the Excel maker - are you online?", 3000); return; }
         cycles = cycles || exportCycles(); await exportLangStart(false);
         const code = document.getElementById('currency').value; const rate = (rates[code] && rates[code] > 0) ? rates[code] : 1;
         const r2 = (v) => Math.round(v * rate * 100) / 100;
@@ -11906,7 +12031,7 @@
         stFootSync();
     }
     async function downloadArchive(ev, idx) {
-        ev.stopPropagation(); const card = document.getElementById(`archive-card-${idx}`); const wasExpanded = card.classList.contains('expanded');
+        ev.stopPropagation(); if (!(await loadLib('canvas'))) { showToast("Couldn't make the picture - are you online?", 3000); return; } const card = document.getElementById(`archive-card-${idx}`); const wasExpanded = card.classList.contains('expanded');
         if (!wasExpanded) card.classList.add('expanded');
         const loader = document.getElementById('loading'); loader.innerText = "Snap..."; loader.style.display = 'block';
         await new Promise(r => setTimeout(r, 350));

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!-- (7.88) What the app keeps and where. Shown on the website and (its <main>) in About inside the Android app. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>House Expenses - privacy</title>
+<link rel="icon" href="icon-512.png">
+<style>
+  body { margin: 0 auto; max-width: 680px; padding: 24px 20px 48px; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #0f172a; }
+  @media (prefers-color-scheme: dark) { body { background: #0f172a; color: #e2e8f0; } .muted { color: #94a3b8; } }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; } h2 { font-size: 1.05rem; margin: 26px 0 6px; }
+  .muted { color: #64748b; font-size: 0.9rem; } ul { padding-left: 20px; } li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>Privacy</h1>
+<p class="muted">House Expenses · updated December 2026</p>
+
+<p>House Expenses is a small app for sharing house bills. It has no adverts, no tracking and no analytics, and nothing is sold or shared with anyone.</p>
+
+<h2>What the app keeps</h2>
+<ul>
+  <li><b>Your house's data</b>: names, expenses, payments, notes, shopping list, calendar, polls, meter readings and any photos you add (receipts, meters, profile pictures).</li>
+  <li><b>Phones in the flat</b>: a code that lets a phone stay signed in, the phone's model, the app version and when it was last used. Phones not used for 3 months are forgotten.</li>
+  <li><b>Notifications</b>: if you turn them on, the address your phone gives for sending them (from Google's Firebase or your browser).</li>
+  <li><b>Flat owners</b>: the email address of the Google account used to sign in, and the phones signed in to it (with a rough place, like the city).</li>
+  <li><b>Problems</b>: when the app hits an error, a short report (what went wrong, the app version, the phone type) is kept so it can be fixed. Feedback you send is kept for 90 days.</li>
+</ul>
+
+<h2>Where it's kept</h2>
+<p>On the app's own server on Cloudflare, opened only with your flat's password. A copy is saved every night, locked with a key only the app's developer holds. Your phone also keeps a copy so the app works offline.</p>
+<p>Money amounts can be shown in other currencies: then the app asks a free exchange-rate service (open.er-api.com) for today's rates. It sends nothing about you.</p>
+
+<h2>Who can see it</h2>
+<p>Only the people in your flat. The flat's owner and admins can manage housemates and phones. The developer can reach the server to keep it running and fix problems.</p>
+
+<h2>Removing it</h2>
+<ul>
+  <li>Leave a flat from Settings. The flat's owner can take a phone or a person off.</li>
+  <li>The owner can delete the whole flat (at once, or after 30 days), which removes its data from the server.</li>
+  <li>The owner can delete their account under Your account.</li>
+  <li>Old receipt photos can be cleared, and are cleared by themselves if the owner turns that on.</li>
+</ul>
+
+<h2>Questions</h2>
+<p>Use Send feedback in the app (Settings → Help). It goes to your flat's admin.</p>
+</main>
+</body>
+</html>
