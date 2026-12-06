@@ -11,8 +11,14 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.84.0">
+    <meta name="app-version" content="7.85.0">
     <link rel="manifest" href="manifest.json">
+    <!-- (7.85) The server's connection starts while the page loads; the main font comes with the page, not after it -->
+    <link rel="preconnect" href="https://house-expenses.srktk00.workers.dev" crossorigin>
+    <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- (7.85) Never inside another website's frame (a hidden copy could trick taps): GitHub Pages can't send the header
+         that forbids it, so the page refuses here -->
+    <script>if (window.top !== window.self) { document.documentElement.style.display = 'none'; try { window.top.location.href = window.self.location.href; } catch (e) { /* the other site blocks it: stay hidden */ } }</script>
     <link rel="apple-touch-icon" href="icon-512.png">
     <link rel="icon" type="image/png" href="icon-512.png">
     <title>House Expenses </title>
@@ -3164,7 +3170,7 @@
     }, true);
     function emptyState(icon, text, kind) { return `<div class="empty"><span class="empty-art${kind ? ' ea-' + kind : ''}" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.84.0";
+    const APP_VERSION = "7.85.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -3246,7 +3252,7 @@
         if (!force && flatBusy()) { flatSay('flatsMsg', "Wait until your changes are saved, then try again", true); return false; }
         if (testMode()) { flatSay('flatsMsg', "Turn off test mode first", true); return false; }
         rememberFlat();
-        ['house_db_backup', 'house_db_flat', 'house_db_ver', 'house_needs_sync', 'house_unsynced', 'img_queue', 'house_device', 'house_user', 'house_key'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+        ['house_db_backup', 'house_db_flat', 'house_db_ver', 'house_needs_sync', 'house_unsynced', 'img_queue', 'house_device', 'house_user', 'house_key'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} }); idbWipeAll();
         if (code === 'HOUSE') { try { localStorage.removeItem('house_flat'); } catch (e) {} } else safeSetStorage('house_flat', code);
         safeSetStorage('house_key', key); if (device) safeSetStorage('house_device', device); if (user) safeSetStorage('house_user', user);
         location.replace(location.pathname); // a clean start in the other flat
@@ -3385,7 +3391,7 @@
         setSavedFlats(savedFlats().filter(x => x.code !== code));
         if (code !== (flatCode() || 'HOUSE') || flatGoneNow) return;
         flatGoneNow = true; localDbLoaded = false; setNeedsSync(false); clearTimeout(saveTimeout);
-        ['house_db_backup', 'house_db_flat', 'house_db_ver', 'house_needs_sync', 'house_unsynced', 'img_queue', 'house_device', 'house_user', 'house_key', 'house_flat'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+        ['house_db_backup', 'house_db_flat', 'house_db_ver', 'house_needs_sync', 'house_unsynced', 'img_queue', 'house_device', 'house_user', 'house_key', 'house_flat'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} }); idbWipeAll();
         const next = savedFlats().find(x => x.code !== code); // (7.53) straight into another flat this phone has
         if (next) {
             try { sessionStorage.setItem('start_toast', String(next.name || next.code).slice(0, 40)); } catch (e) {}
@@ -4725,6 +4731,28 @@
         const el = e.target; if ((e.key !== 'Enter' && e.key !== ' ') || !el || !el.matches || e.repeat) return;
         if (el.matches('[role="button"][onclick]:not(button):not(a):not(input):not(textarea):not(select)')) { e.preventDefault(); el.click(); }
     });
+    // (7.85) Keyboard: while a sheet or pop-up is open, Tab and Shift+Tab go round its own buttons and boxes instead of
+    // wandering to the page behind it. The open one on top (highest layer, then last in the page) holds the focus.
+    const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    function topOverlay() {
+        let top = null, topZ = -Infinity;
+        document.querySelectorAll('[id$="Overlay"]').forEach(el => {
+            if (el.inert || !el.getClientRects().length) return; const cs = getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden') return;
+            const z = Number(cs.zIndex) || 0; if (z >= topZ) { topZ = z; top = el; }
+        });
+        return top;
+    }
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Tab' || e.altKey || e.ctrlKey || e.metaKey) return;
+        const ov = topOverlay(); if (!ov) return;
+        const items = [...ov.querySelectorAll(FOCUSABLE)].filter(x => x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden');
+        if (!items.length) return;
+        const first = items[0], last = items[items.length - 1], at = document.activeElement;
+        if (!ov.contains(at)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+        else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
+        else if (e.shiftKey && at === first) { e.preventDefault(); last.focus(); }
+    });
     async function sendErrors() {
         try {
             if (testMode() || !houseKey()) return;
@@ -4735,6 +4763,35 @@
         } catch (e) { /* next time */ }
     }
     setTimeout(sendErrors, 9000);
+    // (7.85) The app: crashes in its Android code since last time go in the error log too
+    setTimeout(() => { if (typeof window.takeNativeCrashes === 'function') window.takeNativeCrashes().then(r => { (r && Array.isArray(r.items) ? r.items : []).slice(0, 3).forEach(m => { if (typeof m === 'string' && m) noteError(m.slice(0, 250)); }); }).catch(() => {}); }, 4000);
+    // (7.85) How the app runs on this phone, for System Health: how long it took to open (until the first screen is
+    // ready) and taps the page was slow to answer. A tap is named by the function it runs or the element's id, never
+    // by what is written on it. Sent once per opening, with the error log.
+    const PERF = { start: 0, taps: [] };
+    (function perfWatch() {
+        const ready = () => { if (!PERF.start && !document.body.classList.contains('booting')) PERF.start = Math.round(performance.now()); return !!PERF.start; };
+        if (!ready()) { const mo = new MutationObserver(() => { if (ready()) mo.disconnect(); }); mo.observe(document.body, { attributes: true, attributeFilter: ['class'] }); }
+        try {
+            new PerformanceObserver(list => {
+                for (const e of list.getEntries()) {
+                    if (!e.interactionId || e.duration < 300) continue;
+                    const el = e.target && e.target.closest ? e.target.closest('[onclick], [id]') : null; if (!el) continue;
+                    const m = /(\w+)\s*\(/.exec((el.getAttribute('onclick') || '').replace(/triggerHaptic\(\);?\s*/g, ''));
+                    const w = m ? m[1] : el.id ? '#' + el.id : ''; if (!w) continue;
+                    PERF.taps.push({ w, ms: Math.round(e.duration) }); PERF.taps = PERF.taps.sort((a, b) => b.ms - a.ms).slice(0, 5);
+                }
+            }).observe({ type: 'event', durationThreshold: 300, buffered: true });
+        } catch (e) { /* not offered by this browser */ }
+    })();
+    let perfSent = false;
+    async function sendPerf() {
+        if (perfSent || testMode() || !houseKey() || !PERF.start) return; perfSent = true;
+        try { await secureFetch(`${API_URL}/errlog`, { method: 'POST', headers: apiHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ items: [], perf: { start: PERF.start, taps: PERF.taps }, v: APP_VERSION, app: isNativeApp() ? 'android' : 'web' }) }, 8000); }
+        catch (e) { perfSent = false; }
+    }
+    setTimeout(sendPerf, 60000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') sendPerf(); });
 
     window.onerror = function(message, source, lineno, colno, error) {
         const at = error && /\bat (?:async )?([\w$.]+) \(/.exec(String(error.stack || '')); // the function's name still helps in the app's compacted page
@@ -5139,7 +5196,7 @@
         const waiting = flatBusy();
         customConfirm(waiting ? "<b>Some changes on this phone haven't reached the server yet.</b> Fixing now loses them. Better: get online and wait for them to send. Fix anyway?" : "Download everything again from the server? Your sign-in and settings stay.", async () => {
             showToast('FIXING...', 8000);
-            ['house_db_backup', 'house_db_flat', 'house_db_ver', 'house_synced_sig', 'house_needs_sync', 'house_unsynced', 'img_queue', 'currency_rates_cache', 'house_lang_pack', 'err_queue'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+            ['house_db_backup', 'house_db_flat', 'house_db_ver', 'house_synced_sig', 'house_needs_sync', 'house_unsynced', 'img_queue', 'currency_rates_cache', 'house_lang_pack', 'err_queue'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} }); idbWipeAll();
             needsSync = false; localDbLoaded = false;
             try { if (window.caches) for (const k of await caches.keys()) if (k !== 'share-in') await caches.delete(k); } catch (e) {}
             try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.update(); } catch (e) {}
@@ -5281,6 +5338,18 @@
         window.nativeUpdate(APK_URL, (p) => { if (p >= 0) showToast(`Downloading the update · ${p}%`, 0); })
             .then(() => showToast('Tap Install on the next screen', 5000), () => { showToast("Couldn't download the update here. Opening the browser", 4000); apkBrowser(); })
             .finally(() => { apkBusy = false; });
+    }
+    // (7.85) The app draws its pages with the phone's "Android System WebView". A very old one is slow and misses fixes:
+    // say so once per version, with a button to its Play Store page.
+    const WEBVIEW_MIN = 110;
+    function checkWebView() {
+        if (!isNativeApp()) return;
+        const m = /Chrome\/(\d+)/.exec(navigator.userAgent || ''); const ver = m ? Number(m[1]) : 0;
+        if (!ver || ver >= WEBVIEW_MIN || localStorage.getItem('webview_warned') === String(ver)) return;
+        safeSetStorage('webview_warned', String(ver));
+        customConfirm(`<b>Update Android System WebView</b><br>Your phone's Android System WebView is old (version ${ver}), so the app runs slower and misses safety fixes. Update it in the Play Store?`, () => {
+            const a = document.createElement('a'); a.href = 'https://play.google.com/store/apps/details?id=com.google.android.webview'; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+        });
     }
     function apkBrowser() { const a = document.createElement('a'); a.href = APK_URL; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
     function checkMinVersion() {
@@ -6590,6 +6659,13 @@
                 html += healthRow(n > 100 ? 'bad' : n > 20 ? 'warn' : 'ok', 'Slow answers (over 0.5 s, 7 days)', String(n));
                 if (n && w.length) html += `<div class="health-row card-meta u-m0" translate="no">${w.slice(0, 3).map(x => `${escapeHTML(x.p)} ${(Number(x.ms) / 1000).toFixed(1)} s`).join(' · ')}</div>`;
             }
+            if (s.perf && typeof s.perf === 'object' && Number(s.perf.opens) > 0) { // (7.85) real phones: opening time and slow taps
+                const med = Number(s.perf.median) || 0, opens = Number(s.perf.opens) || 0;
+                html += healthRow(med > 5000 ? 'bad' : med > 2500 ? 'warn' : 'ok', 'App opening (typical, 7 days)', `${(med / 1000).toFixed(1)} s · ${opens}×`);
+                const t = (Array.isArray(s.perf.taps) ? s.perf.taps : []).filter(x => x && typeof x.w === 'string' && Number(x.ms) > 0);
+                html += healthRow(t.some(x => Number(x.ms) > 1000) ? 'warn' : 'ok', 'Slow taps (over 0.3 s, 7 days)', String(t.length));
+                if (t.length) html += `<div class="health-row card-meta u-m0" translate="no">${t.slice(0, 3).map(x => `${escapeHTML(x.w)} ${(Number(x.ms) / 1000).toFixed(1)} s`).join(' · ')}</div>`;
+            }
             if (s.seen && typeof s.seen === 'object') { // when each housemate last opened the app (their newest trusted phone)
                 const here = houseUsers(), cut = Date.now() - 30 * 864e5;
                 const away = here.filter(u => !(Number(s.seen[u]) > cut));
@@ -6715,7 +6791,7 @@
         const list = lastHealth && Array.isArray(lastHealth.appErrors) ? lastHealth.appErrors : [];
         if (!list.length) return;
         document.getElementById('historyOverlay').querySelector('h2').innerText = 'App errors';
-        document.getElementById('historyList').innerHTML = list.map(e => `<div class="card"><div class="card-meta" style="margin:0 0 3px;" translate="no">${escapeHTML(e.user || '?')} · ${escapeHTML(e.v || '?')} · ${e.app === 'android' ? 'app' : 'web'} · ${Number(e.t) > 0 ? escapeHTML(FMT_DM.format(new Date(Number(e.t)))) : ''}</div><div class="card-text" translate="no">${escapeHTML(e.text || '')}</div></div>`).join('');
+        document.getElementById('historyList').innerHTML = list.map(e => `<div class="card"><div class="card-meta" style="margin:0 0 3px;" translate="no">${escapeHTML(e.user || '?')} · ${escapeHTML(e.v || '?')} · ${e.app === 'android' ? 'app' : 'web'}${Number(e.n) > 1 ? ` · ${Math.min(99999, Math.floor(Number(e.n)))}×` : ''} · ${Number(e.t) > 0 ? escapeHTML(FMT_DM.format(new Date(Number(e.t)))) : ''}</div><div class="card-text" translate="no">${escapeHTML(e.text || '')}</div></div>`).join('');
         document.getElementById('historyOverlay').style.display = 'flex';
     }
     function closeSettings() { document.getElementById('settingsOverlay').style.display = 'none'; setSplitSync(); }
@@ -9104,7 +9180,7 @@
         if (!val) syncSigTake(); else unsyncedMarks();
         if (!val && unsynced().size) { unsynced().clear(); safeSetStorage('house_unsynced', '[]'); document.querySelectorAll('#expenseList .ex-row.unsynced').forEach(r => { r.classList.remove('unsynced'); const f = r.querySelector('.unsync-flag'); if (f) f.remove(); }); }
     }
-    function saveLocalBackup() { if (!localDbLoaded || flatMoved()) return; if (testMode()) { saveTestCopy(); return; } safeSetStorage('house_db_backup', JSON.stringify(db)); safeSetStorage('house_db_flat', TAB_FLAT || 'HOUSE'); } // never replace a real backup with the empty startup copy
+    function saveLocalBackup() { if (!localDbLoaded || flatMoved()) return; if (testMode()) { saveTestCopy(); return; } { const txt = JSON.stringify(db); safeSetStorage('house_db_backup', txt); idbSaveSoon(txt); } safeSetStorage('house_db_flat', TAB_FLAT || 'HOUSE'); } // never replace a real backup with the empty startup copy
     
     /** This phone's saved copy: the in-memory one while phone storage was full, otherwise the stored one */
     function localBackupRaw() {
@@ -9120,7 +9196,28 @@
                 db = typeof backup === 'string' ? JSON.parse(backup) : backup; if (db.encrypted) throw new Error("Encrypted backup format found."); initializeDB(); localDbLoaded = true; renderUsers();
                 if (!currentUser) document.getElementById('loginOverlay').style.display = 'flex'; else { document.getElementById('loginOverlay').style.display = 'none'; document.getElementById('topUserName').innerText = currentUser; const menuUser = document.getElementById('menuUserName'); if(menuUser) menuUser.innerText = currentUser; render(); }
             } catch (err) { initializeDB(); }
-        }
+        } else idbFallback();
+    }
+    // (7.85) A second copy of this phone's house data in IndexedDB: localStorage holds only about 5 MB for everything, so
+    // when it is full (or was cleared) the app still opens offline with the data from here
+    const IDB = { db: null, t: 0 };
+    function idbOpen() {
+        if (IDB.db) return IDB.db;
+        IDB.db = new Promise((ok, no) => { try { const r = indexedDB.open('house-expenses', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } });
+        IDB.db.catch(() => { IDB.db = null; });
+        return IDB.db;
+    }
+    async function idbDo(mode, fn) { const d = await idbOpen(); return new Promise((ok, no) => { const tx = d.transaction('kv', mode); const req = fn(tx.objectStore('kv')); tx.oncomplete = () => ok(req && req.result); tx.onerror = () => no(tx.error); tx.onabort = () => no(tx.error); }); }
+    const idbKey = () => 'db:' + (flatCode() || 'HOUSE');
+    function idbSaveSoon(text) { if (testMode() || typeof indexedDB === 'undefined') return; clearTimeout(IDB.t); const k = idbKey(); IDB.t = setTimeout(() => { if (!flatMoved()) idbDo('readwrite', s => s.put(text, k)).catch(() => {}); }, 800); }
+    function idbWipeAll() { clearTimeout(IDB.t); if (typeof indexedDB !== 'undefined') idbDo('readwrite', s => s.clear()).catch(() => {}); }
+    function idbFallback() {
+        if (localDbLoaded || !houseKey() || testMode() || typeof indexedDB === 'undefined') return;
+        const k = idbKey();
+        idbDo('readonly', s => s.get(k)).then(v => {
+            if (typeof v !== 'string' || !v || localDbLoaded || localBackupRaw() || k !== idbKey()) return;
+            window.ephemeralStorage = window.ephemeralStorage || {}; window.ephemeralStorage['house_db_backup'] = v; loadLocalBackup();
+        }).catch(() => {});
     }
 
     function setDbVersion(v) { v = Number(v) || 0; if (v) { const was = dbVersion; dbVersion = v; safeSetStorage('house_db_ver', String(v)); if (v > was) tabsTell(v); } }
@@ -9157,7 +9254,7 @@
                 if (b && b.error === 'no_flat' && localDbLoaded && flatCode() && flatCode() !== 'HOUSE') flatGoneCheck(flatCode(), "This flat was closed by its owner. Its copy on this phone was deleted"); } // (7.53; asked twice: 7.55)
             if (String(url).startsWith(API_URL)) clockCheck(Date.parse(response.headers.get('Date') || ''));
             if (response.status >= 500 && String(url).startsWith(API_URL)) { const b = await response.clone().json().catch(() => ({})); if (b && typeof b.ref === 'string' && /^[A-Z0-9]{6}$/.test(b.ref)) lastErrRef = { ref: b.ref, t: Date.now() }; } // (7.84)
-            const contentType = response.headers.get("content-type"); if (contentType && contentType.indexOf("text/html") !== -1 && !url.includes('api.imgbb')) { throw new Error("CAPTIVE_PORTAL_DETECTED"); } return response;
+            const contentType = response.headers.get("content-type"); if (contentType && contentType.indexOf("text/html") !== -1) { throw new Error("CAPTIVE_PORTAL_DETECTED"); } return response;
         } catch (error) { clearTimeout(id); throw error; }
     }
 
@@ -9200,7 +9297,7 @@
             if (!currentUser) document.getElementById('loginOverlay').style.display = 'flex'; else { document.getElementById('loginOverlay').style.display = 'none'; document.getElementById('topUserName').innerText = currentUser; const menuUser = document.getElementById('menuUserName'); if(menuUser) menuUser.innerText = currentUser; render(); }
             if (pushLocalChanges) { setNeedsSync(true); setTimeout(() => saveData(), 50); } else { offlineActionsCount = 0; updateOfflineBadge(); }
             processUploadQueue(); refreshWebPush(); setTimeout(maybeShowNotifCard, 2500);
-            updDots(); setTimeout(() => { noteMyVersion(); checkMinVersion(); checkAppUpdate(); ownerPhoneMark(); }, 1500);
+            updDots(); setTimeout(() => { noteMyVersion(); checkMinVersion(); checkAppUpdate(); ownerPhoneMark(); checkWebView(); }, 1500);
             sinceInit(); eventStripSync(); flatUiSync(); rememberFlat(); defaultFlatStart();
             try { const st = sessionStorage.getItem('start_toast'); if (st) { sessionStorage.removeItem('start_toast'); setTimeout(() => showToast(`That flat was closed. Now in <span translate="no">${escapeHTML(st)}</span>`, 3500), 300); } } catch (e) {} // (7.53: why this flat opened)
             if (linkFlat && linkFlat !== (flatCode() || 'HOUSE') && !flatLinkShown) { // an invite to another flat
@@ -9229,6 +9326,13 @@
         let t = document.getElementById('savedTick'); if (!t) { t = document.createElement('span'); t.id = 'savedTick'; t.className = 'saved-tick'; t.setAttribute('aria-hidden', 'true'); t.innerHTML = ico('check'); w.appendChild(t); }
         t.classList.remove('on'); void t.offsetWidth; t.classList.add('on');
     }
+    // (7.85) Saves go compressed (gzip, usually 5-10x smaller): less mobile data. Small ones, and browsers without it, go plain.
+    let saveGzipOff = false;
+    async function saveBody(text) {
+        if (saveGzipOff || text.length < 4096 || typeof CompressionStream !== 'function') return { body: text, gz: false };
+        try { return { body: await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'))).blob(), gz: true }; }
+        catch (e) { return { body: text, gz: false }; }
+    }
     async function saveData(retryCount = 0) {
         // No outside "are we online" ping (it used the exchange-rate site: if that was down, nothing saved at all).
         // A failed save below is kept and retried every 15 s; the 'online' event retries too.
@@ -9242,8 +9346,10 @@
         // X-Base-Version: what our copy is based on (1 = unknown, the server then keeps everything from both sides
         // and deletes nothing; used when this copy never held the real data)
         const baseVersion = localDbLoaded && dbVersion ? dbVersion : 1;
-        secureFetch(`${API_URL}/db`, { method: 'PUT', headers: apiHeaders({ 'Content-Type': 'application/json', 'X-Base-Version': String(baseVersion) }), body: JSON.stringify(db) })
+        let gz = false;
+        saveBody(JSON.stringify(db)).then(b => { gz = b.gz; return secureFetch(`${API_URL}/db`, { method: 'PUT', headers: apiHeaders({ 'Content-Type': 'application/json', 'X-Base-Version': String(baseVersion), ...(b.gz ? { 'X-Body-Gzip': '1' } : {}) }), body: b.body }); })
         .then(async res => {
+            if (gz && (res.status === 400 || res.status === 413 || res.status === 415)) { saveGzipOff = true; throw new Error("GZIP_REFUSED"); } // (7.85) a server that can't take it: plain from now on
             if (res.status === 401) throw new Error("AUTH"); if (res.status === 429) throw new Error("429"); if (res.status >= 400 && res.status < 500) throw new Error("REJECTED"); if (!res.ok) throw new Error("HTTP_API_ERROR");
             const out = await res.json().catch(() => ({})); const ver = out.version || res.headers.get('X-Version');
             if (editSeq === seqAtStart) {
@@ -9253,7 +9359,7 @@
             if (packDropList().length) setTimeout(packDropRun, 0); // (7.57) files of cycles brought back
             // (merged + newer local changes: keep the old base so the next save merges again)
         })
-        .catch((e) => { if (e.message === "AUTH") { setNeedsSync(true); forgetHouseKey(); showLock(phoneRemoved ? phoneGoneMsg() : "Wrong PIN. Try again"); phoneRemoved = false; } else if (e.message === "429" && retryCount < 2) { setTimeout(() => { saveData(retryCount + 1); }, 1500 * (retryCount + 1)); } else { if (e.message === "REJECTED") { setNeedsSync(false); offlineActionsCount = 0; updateOfflineBadge(); showToast("SERVER REFUSED THAT SAVE - RELOADING", 3000); setTimeout(() => loadData(true), 500); } else { setNeedsSync(true); scheduleSaveRetry(15000); } } })
+        .catch((e) => { if (e.message === "GZIP_REFUSED") { setTimeout(() => saveData(retryCount + 1), 50); return; } if (e.message === "AUTH") { setNeedsSync(true); forgetHouseKey(); showLock(phoneRemoved ? phoneGoneMsg() : "Wrong PIN. Try again"); phoneRemoved = false; } else if (e.message === "429" && retryCount < 2) { setTimeout(() => { saveData(retryCount + 1); }, 1500 * (retryCount + 1)); } else { if (e.message === "REJECTED") { setNeedsSync(false); offlineActionsCount = 0; updateOfflineBadge(); showToast("SERVER REFUSED THAT SAVE - RELOADING", 3000); setTimeout(() => loadData(true), 500); } else { setNeedsSync(true); scheduleSaveRetry(15000); } } })
         .finally(() => { if(syncIcon) syncIcon.classList.remove('spin'); isSyncing = false; document.body.style.overscrollBehavior = ''; if (editSeq !== seqAtStart) { clearTimeout(saveTimeout); saveTimeout = setTimeout(() => { saveData(); }, 1500); } });
     }
 
@@ -10852,7 +10958,7 @@
     /** src (optional) = a past cycle (an archive): the picture shows that cycle instead of the current one */
     async function shareSummaryImage(src) {
         if (typeof html2canvas === 'undefined') { showToast("Couldn't make the picture - are you online?", 3000); return; }
-        const { sym, fmt } = viewMoney();
+        const { fmt } = viewMoney();
         const S = src && typeof src === 'object'
             ? { exps: (src.details || []).filter(Boolean), active: src.activeUsers && src.activeUsers.length ? src.activeUsers : db.users, mathV: src.mathV, paid: src.paidStatus || {}, since: src.start, until: src.end }
             : { exps: (db.expenses || []).filter(e => e && !/#[\w-]+/.test(e.desc || '')), active: db.activeUsers && db.activeUsers.length ? db.activeUsers : db.users, mathV: db.mathV, paid: db.paidStatus || {}, since: db.startDate, until: '' };
@@ -11813,7 +11919,7 @@
         } finally { isProcessingQueue = false; }
     }
 
-    // Receipt photos go through our worker, which holds the imgbb key (it used to be visible in this page)
+    // Receipt photos go to our worker, which keeps them (Cloudflare R2)
     async function uploadImageData(dataUrl) {
         const res = await secureFetch(`${API_URL}/upload`, { method: 'POST', headers: apiHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ image: dataUrl.split(',')[1] }) }, 20000);
         if (res.status === 401) throw new Error("AUTH");

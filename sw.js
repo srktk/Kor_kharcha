@@ -1,6 +1,6 @@
 // House Expenses service worker: offline copy of the page + web push notifications.
 // Bump CACHE_NAME together with APP_VERSION in index.html.
-const CACHE_NAME = 'house-expenses-v7.84.0';
+const CACHE_NAME = 'house-expenses-v7.85.0';
 const APP_SHELL = ['./', 'index.html', 'manifest.json', 'icon-512.png', 'fonts/inter.woff2'];
 
 self.addEventListener('install', (e) => {
@@ -31,7 +31,8 @@ self.addEventListener('fetch', (e) => {
     // Network first so updates show up straight away; the saved page when offline, or when the network is slow
     // (7.60: no answer within 2.5 s on a weak signal). The download carries on and is kept for next time.
     const net = Promise.resolve(e.preloadResponse).catch(() => null).then((pre) => pre || fetch(req)).then((res) => {
-      if (res.ok) { const copy = res.clone(); return caches.open(CACHE_NAME).then((c) => c.put('index.html', copy)).then(() => res, () => res); }
+      // only the app's own page is kept as it (not another file opened directly, which would replace it offline)
+      if (res.ok && /\/(index\.html)?$/.test(url.pathname) && (res.headers.get('content-type') || '').includes('text/html')) { const copy = res.clone(); return caches.open(CACHE_NAME).then((c) => c.put('index.html', copy)).then(() => res, () => res); }
       return res;
     });
     e.waitUntil(net.catch(() => {}));
