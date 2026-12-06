@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.86.0">
+    <meta name="app-version" content="7.86.1">
     <link rel="manifest" href="manifest.json">
     <!-- (7.86) Android browsers: the Android app (APK) is the way to install it, so Chrome isn't told the website can be installed (the copy already installed keeps it) -->
     <script>try { if (/Android/i.test(navigator.userAgent) && !window.Capacitor && !matchMedia('(display-mode: standalone)').matches) { var mf = document.querySelector('link[rel="manifest"]'); if (mf) mf.remove(); } } catch (e) { /* keep it */ }</script>
@@ -3172,7 +3172,7 @@
     }, true);
     function emptyState(icon, text, kind) { return `<div class="empty"><span class="empty-art${kind ? ' ea-' + kind : ''}" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.86.0";
+    const APP_VERSION = "7.86.1";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -3991,9 +3991,10 @@
         if (installCardChecked || document.getElementById('installCard').style.display === 'block') { installCardChecked = false; maybeShowInstallCard(); } // upgrade the steps to a real Install button
     });
     window.addEventListener('appinstalled', () => { installPrompt = null; hideInstallCard(); try { localStorage.setItem('hx_installed', '1'); } catch (e) {} showToast("INSTALLED - OPEN IT FROM YOUR HOME SCREEN", 3000); });
-    function installCardSnoozed() { try { return localStorage.getItem('hx_installed') === '1' || Number(localStorage.getItem('hx_install_until') || 0) > Date.now(); } catch (e) { return false; } }
+    // (7.86.1) The APK offer has its own memory: having installed the website, or "Not now" on its old banner, doesn't hide it
+    function installCardSnoozed() { try { if (apkOffer()) return Number(localStorage.getItem('hx_apk_until') || 0) > Date.now(); return localStorage.getItem('hx_installed') === '1' || Number(localStorage.getItem('hx_install_until') || 0) > Date.now(); } catch (e) { return false; } }
     function maybeShowInstallCard() {
-        if (installCardChecked || isNativeApp() || isStandalone() || appLocked || !currentUser || installCardSnoozed()) return false;
+        if (installCardChecked || isNativeApp() || (isStandalone() && !apkOffer()) || appLocked || !currentUser || installCardSnoozed()) return false;
         const ios = isIOS(), android = /Android/i.test(navigator.userAgent);
         if (!installPrompt && !ios && !android) return false; // computers: only when the browser offers to install it
         installCardChecked = true; // once per page load
@@ -4019,7 +4020,7 @@
         installPrompt = null; hideInstallCard();
         try { await p.prompt(); const choice = await p.userChoice; if (!choice || choice.outcome !== 'accepted') snoozeInstallCard(); } catch (e) { snoozeInstallCard(); }
     }
-    function snoozeInstallCard() { try { localStorage.setItem('hx_install_until', String(Date.now() + INSTALL_SNOOZE_MS)); } catch (e) {} hideInstallCard(); }
+    function snoozeInstallCard() { try { localStorage.setItem(apkOffer() ? 'hx_apk_until' : 'hx_install_until', String(Date.now() + INSTALL_SNOOZE_MS)); } catch (e) {} hideInstallCard(); }
     function hideInstallCard() { const c = document.getElementById('installCard'); if (c) c.style.display = 'none'; }
     async function maybeShowNotifCard() {
         if (maybeShowInstallCard() || document.getElementById('installCard').style.display === 'block') return; // one banner at a time
