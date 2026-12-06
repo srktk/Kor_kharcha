@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!-- (7.89) The browser-tab icon: light or dark with the computer -->
+<style>.bg{fill:#f8fafc}.rf{stroke:#0d9488}.a{fill:#14b8a6}.b{fill:#f59e0b}.c{fill:#ec4899}.p{stroke:#f8fafc}
+@media (prefers-color-scheme:dark){.bg{fill:#0f172a}.rf{stroke:#2dd4bf}.a{fill:#2dd4bf}.b{fill:#fbbf24}.c{fill:#f472b6}.p{stroke:#0f172a}}</style>
+<rect class="bg" width="512" height="512" rx="112"/>
+<g transform="translate(256 273) scale(1.3) translate(-256 -273)"><path class="rf" d="M112 236 L256 116 L400 236" fill="none" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="p" stroke-width="12" stroke-linejoin="round"><path class="a" d="M256 326 L256 222 A104 104 0 0 1 346.1 378 Z"/><path class="b" d="M256 326 L346.1 378 A104 104 0 0 1 165.9 378 Z"/><path class="c" d="M256 326 L165.9 378 A104 104 0 0 1 256 222 Z"/></g></g></svg>

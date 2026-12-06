@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.88.0">
+    <meta name="app-version" content="7.89.0">
     <link rel="manifest" href="manifest.json">
     <!-- (7.86) Android browsers: the Android app (APK) is the way to install it, so Chrome isn't told the website can be installed (the copy already installed keeps it) -->
     <script>try { if (/Android/i.test(navigator.userAgent) && !window.Capacitor && !matchMedia('(display-mode: standalone)').matches) { var mf = document.querySelector('link[rel="manifest"]'); if (mf) mf.remove(); } } catch (e) { /* keep it */ }</script>
@@ -43,6 +43,7 @@
     <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" href="splash/ios-828x1792-dark.png">
     <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" href="splash/ios-750x1334-light.png">
     <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" href="splash/ios-750x1334-dark.png">
+    <link rel="icon" type="image/svg+xml" href="icon.svg"><!-- (7.89) follows light/dark -->
     <link rel="icon" type="image/png" href="icon-512.png">
     <title>House Expenses </title>
     
@@ -82,6 +83,10 @@
             if (m === 'normal') document.documentElement.removeAttribute('data-text'); else document.documentElement.setAttribute('data-text', m);
             document.querySelectorAll('[data-text-size]').forEach((b) => b.classList.toggle('active', b.dataset.textSize === m));
         }
+        // (7.89) Ramadan and the two Eids (from the phone's own Islamic calendar): a crescent on the opening screen and the Balance card
+        try { const p = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { month: 'numeric', day: 'numeric' }).formatToParts(new Date()), g = (t) => +(p.find(x => x.type === t) || {}).value;
+            const m = g('month'), d = g('day'), s = m === 9 ? 'ramadan' : (m === 10 && d <= 3) || (m === 12 && d >= 10 && d <= 13) ? 'eid' : '';
+            if (s && localStorage.getItem('hx_season') !== 'off') document.documentElement.setAttribute('data-season', s); } catch (e) {}
         function applyTheme() {
             try { sessionStorage.removeItem('house_theme'); sessionStorage.removeItem('house_theme_time'); } catch (e) {} // old 10-minute override
             const mode = themeMode(); const theme = mode === 'system' ? (themeQuery.matches ? 'dark' : 'light') : mode;
@@ -122,6 +127,12 @@
         function isNativeApp() { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); }
         if ('serviceWorker' in navigator && !isNativeApp() && (location.protocol === 'https:' || location.hostname === 'localhost')) {
             window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').then(registerPeriodicRefresh).catch((e) => console.warn('service worker failed', e)); });
+            // (7.89) Once the app is open: the export makers (picture, PDF, zip, QR) are fetched quietly so exports work offline later
+            // (the offline helper keeps them). Not on "data saver", not in the Android app (they're already inside it).
+            window.addEventListener('load', () => setTimeout(() => {
+                const c = navigator.connection; if (window.Capacitor || !navigator.onLine || (c && (c.saveData || /2g/.test(c.effectiveType || '')))) return;
+                navigator.serviceWorker.ready.then(() => ['html2canvas.min.js', 'jspdf.umd.min.js', 'jszip.min.js', 'qrcode.min.js'].reduce((p, f) => p.then(() => fetch('lib/' + f).catch(() => {})), Promise.resolve())).catch(() => {});
+            }, 8000));
             // (7.84) Installed website: ask the browser to fetch the newest page now and then (about twice a day at most),
             // so the copy kept for offline is fresh. Only where the browser offers it and has allowed it.
             async function registerPeriodicRefresh(reg) {
@@ -346,6 +357,9 @@
         .cal-head { display: flex; align-items: center; gap: var(--sp-3); margin: 0 0 10px; }
         #printOverlay { flex-direction: column; position: fixed; inset: 0; z-index: 3000; background: #d9dde3; overflow-y: auto; padding: 0 12px 24px; }
         .pp-bar { position: sticky; top: 0; z-index: 1; display: flex; gap: var(--sp-3); align-items: center; padding: calc(10px + env(safe-area-inset-top)) 0 10px; background: #d9dde3; }
+        .pp-poster { text-align: center; padding: 40px 28px; font-size: 1rem; } .pp-poster h1 { font-size: 2.4rem; margin: 0 0 4px; } .pp-poster .pp-flat { font-size: 1.3rem; font-weight: 700; margin: 0 0 18px; color: #0d9488; }
+        .pp-poster .pp-qr svg { width: min(320px, 70vw); height: auto; } .pp-poster .pp-code { margin: 14px 0 22px; font-size: 1.1rem; } .pp-poster .pp-code b { display: block; font-size: 2.6rem; letter-spacing: 6px; }
+        .pp-poster ol { display: inline-block; text-align: left; font-size: 1.15rem; line-height: 1.9; margin: 0 0 22px; } .pp-poster .pp-foot { color: #64748b; font-size: 0.85rem; margin: 0; } /* (7.89) */
         .pp-page { background: #fff; color: #111; max-width: 720px; margin: 0 auto 14px; padding: 24px 20px; border-radius: 4px; box-shadow: 0 2px 12px rgba(0,0,0,.18); font-size: 0.84rem; }
         .pp-top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-4); border-bottom: 2px solid #111; padding-bottom: 8px; } .pp-top b { font-size: 1.1rem; } .pp-top span { font-size: .72rem; color: #555; white-space: nowrap; }
         .pp-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-3); margin: 14px 0; } .pp-tiles div { border: 1px solid #ccc; border-radius: var(--r-xs); padding: 8px 4px; text-align: center; }
@@ -1918,6 +1932,7 @@
         .cwg-hours .cwg-tm small.cwg-nowt { color: var(--danger); font-weight: 800; z-index: 2; background: var(--surface); padding: 0 1px; }
         /* Several days: one bar (square where it carries on, the name only where it starts or a week begins) */
         .cwg-chip.bar, .cal-names i.bar { border-radius: 0; }
+        .cal-names i[data-mv] { cursor: grab; } /* (7.89) hold and drag a name in the month onto another day */
         .cwg-chip.bar.bs, .cal-names i.bar.bs { border-top-left-radius: var(--r-xs); border-bottom-left-radius: var(--r-xs); }
         .cwg-chip.bar.be, .cal-names i.bar.be { border-top-right-radius: var(--r-xs); border-bottom-right-radius: var(--r-xs); }
         .cwg-chip.bar:not(.bs) { margin-left: -2px; } .cwg-chip.bar:not(.be) { margin-right: -2px; }
@@ -2199,29 +2214,60 @@
         /* (7.78) a message shows a thin bar running down until it goes */
         #loading.tbar::after { content: ''; position: absolute; left: 16px; right: 16px; bottom: 3px; height: 2px; border-radius: 2px; background: currentColor; opacity: 0.35; transform-origin: left; animation: toast-bar var(--td, 3s) linear forwards; }
         @keyframes toast-bar { to { transform: scaleX(0); } }
+        /* (7.89) The bar in the logo's three share colours: shrinking on a timed message, moving while the app works (syncing...) */
+        #loading { --b1: #14b8a6; --b2: #f59e0b; --b3: #ec4899; }
+        [data-theme="dark"] #loading { --b1: #2dd4bf; --b2: #fbbf24; --b3: #f472b6; }
+        #loading { padding-bottom: 12px; }
+        #loading.tbar::after { height: 3px; bottom: 4px; opacity: 1; background: linear-gradient(90deg, var(--b1) 0 33.3%, var(--b2) 33.3% 66.6%, var(--b3) 66.6%); }
+        #loading:not(.tbar)::after { content: ''; position: absolute; left: 16px; right: 16px; bottom: 4px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--b1) 0 16.66%, var(--b2) 16.66% 33.33%, var(--b3) 33.33% 50%, var(--b1) 50% 66.66%, var(--b2) 66.66% 83.33%, var(--b3) 83.33%); background-size: 200% 100%; animation: load-run 1.2s linear infinite; }
+        @keyframes load-run { to { background-position: -200% 0; } }
         /* (7.78) the app opening: your accent colour with the app's picture */
         #bootSplash { position: fixed; inset: 0; z-index: 30000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #f8fafc; color: #0f172a; pointer-events: none; transition: opacity 0.35s ease, visibility 0.35s; }
         /* (7.87) The app's opening: the roof draws itself, the bill splits into three shares (light or dark with the app) */
         [data-theme="dark"] #bootSplash { background: #0f172a; color: #fff; }
-        #bootSplash svg { width: 168px; height: 168px; overflow: visible; }
-        .bs-roof { stroke: #0d9488; stroke-dasharray: 100; stroke-dashoffset: 100; animation: bs-draw 0.5s 0.05s cubic-bezier(0.65, 0, 0.35, 1) forwards; }
-        .bs-pie { stroke: #f8fafc; transform-origin: 256px 326px; animation: bs-turn 0.6s 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
-        .bs-sl { transform-origin: 256px 326px; transform: scale(0); animation: bs-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        /* (7.89) Each part is its own layer moved only by transform, so the phone's graphics chip plays it smoothly even while the app's script is still loading */
+        #bootSplash { --bs-bg: #f8fafc; }
+        [data-theme="dark"] #bootSplash { --bs-bg: #0f172a; }
+        .bs-art { position: relative; width: 168px; height: 168px; }
+        .bs-art svg, .bs-pie { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+        .bs-rw { position: absolute; left: 17%; top: 18%; width: 66%; height: 33%; overflow: hidden; }
+        .bs-rw svg { inset: auto; left: -25.76%; top: -54.55%; width: 151.52%; height: 303.03%; }
+        .bs-roof { stroke: #0d9488; }
+        .bs-cov { position: absolute; inset: 0; background: var(--bs-bg); will-change: transform; animation: bs-wipe 0.5s 0.05s cubic-bezier(0.65, 0, 0.35, 1) both; }
+        .bs-pie { transform-origin: 50% 63.67%; will-change: transform; animation: bs-turn 0.6s 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .bs-sl { stroke: var(--bs-bg); stroke-width: 12; stroke-linejoin: round; transform-origin: 50% 63.67%; transform: scale(0); will-change: transform; animation: bs-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
         .bs-a { fill: #14b8a6; animation-delay: 0.45s; } .bs-b { fill: #f59e0b; animation-delay: 0.55s; } .bs-c { fill: #ec4899; animation-delay: 0.65s; }
-        [data-theme="dark"] .bs-roof { stroke: #2dd4bf; } [data-theme="dark"] .bs-pie { stroke: #0f172a; }
+        [data-theme="dark"] .bs-roof { stroke: #2dd4bf; }
         [data-theme="dark"] .bs-a { fill: #2dd4bf; } [data-theme="dark"] .bs-b { fill: #fbbf24; } [data-theme="dark"] .bs-c { fill: #f472b6; }
-        @keyframes bs-draw { to { stroke-dashoffset: 0; } }
+        @keyframes bs-wipe { to { transform: translateX(101%); } }
         @keyframes bs-pop { to { transform: scale(1); } }
         @keyframes bs-turn { from { transform: rotate(-30deg); } to { transform: none; } }
         #bootSplash b { font-size: 1.3rem; font-weight: 800; letter-spacing: 0.2px; animation: cr-fade 0.4s 0.85s both; }
         #bootSplash.off { opacity: 0; visibility: hidden; }
         /* (7.88) Opened again soon: the finished drawing, no animation. In the Android app: the size and place of Android's own
-           opening icon (288dp box, the drawing's point (256, 273) in the middle), already drawn, then the shares give a small beat */
-        #bootSplash.bs-quick .bs-roof, #bootSplash.bs-native .bs-roof { animation: none; stroke-dashoffset: 0; }
+           opening icon (288dp box, the drawing's point (256, 273) in the middle), already drawn (Android played it), then the shares give a small beat */
+        #bootSplash.bs-quick .bs-cov, #bootSplash.bs-native .bs-cov { display: none; }
         #bootSplash.bs-quick .bs-sl, #bootSplash.bs-native .bs-sl, #bootSplash.bs-quick .bs-pie, #bootSplash.bs-quick b { animation: none; transform: none; }
-        #bootSplash.bs-native svg { position: absolute; width: 232px; height: 232px; left: calc(50% - 116px); top: calc(50% - 123.7px); }
+        #bootSplash.bs-native .bs-art { position: absolute; width: 232px; height: 232px; left: calc(50% - 116px); top: calc(50% - 123.7px); }
         #bootSplash.bs-native b { position: absolute; top: calc(50% + 128px); left: 0; right: 0; text-align: center; animation-delay: 0.15s; }
         #bootSplash.bs-native .bs-pie { animation: bs-beat 0.6s 0.1s ease-in-out both; }
+        #bootSplash small { margin-top: -8px; font-size: 0.95rem; font-weight: 600; opacity: 0.65; animation: cr-fade 0.4s 0.95s both; }
+        #bootSplash.bs-native small { position: absolute; top: calc(50% + 160px); left: 0; right: 0; text-align: center; animation-delay: 0.2s; }
+        #bootSplash.bs-quick small { animation: none; }
+        #dropHint { position: fixed; inset: 14px; z-index: 20000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; border: 3px dashed var(--accent); border-radius: 22px; background: color-mix(in srgb, var(--bg) 85%, transparent); color: var(--text-main); font-size: 1.05rem; pointer-events: none; opacity: 0; transition: opacity 0.15s; }
+        #dropHint.on { opacity: 1; } #dropHint svg { width: 44px; height: 44px; color: var(--accent); }
+        .auto-year { display: flex; flex-direction: column; gap: 2px; } .auto-year b { font-size: 1.6rem; font-weight: 800; color: var(--accent-deep, var(--accent)); font-variant-numeric: tabular-nums; }
+        #heroSeason { display: none; }
+        [data-season] #heroSeason { display: block; position: absolute; top: 10px; right: 12px; z-index: 1; pointer-events: none; padding-left: 26px; min-height: 22px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23fbbf24' d='M40 8a24 24 0 1 0 16 41A20 20 0 0 1 40 8z'/%3E%3Cpath fill='%23fde68a' d='M52 14l1.6 3.4 3.4 1.6-3.4 1.6L52 24l-1.6-3.4-3.4-1.6 3.4-1.6zM58 30l1 2 2 1-2 1-1 2-1-2-2-1 2-1z'/%3E%3C/svg%3E") left center / 22px no-repeat; font-size: 0.7rem; font-weight: 700; line-height: 22px; color: rgb(var(--hi) / 0.85); animation: cr-fade 0.6s both; }
+        [data-season="ramadan"] #heroSeason::after { content: 'Ramadan Mubarak'; } [data-season="eid"] #heroSeason::after { content: 'Eid Mubarak'; }
+        [data-season] #heroSection.show-last #heroSeason { display: none; }
+        [data-season] .bs-art::after { content: ''; position: absolute; right: -6%; top: -4%; width: 30%; height: 30%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23fbbf24' d='M40 8a24 24 0 1 0 16 41A20 20 0 0 1 40 8z'/%3E%3Cpath fill='%23fde68a' d='M52 14l1.6 3.4 3.4 1.6-3.4 1.6L52 24l-1.6-3.4-3.4-1.6 3.4-1.6zM58 30l1 2 2 1-2 1-1 2-1-2-2-1 2-1z'/%3E%3C/svg%3E") center / contain no-repeat; animation: cr-fade 0.5s 0.9s both; }
+        [data-season] #bootSplash.bs-quick .bs-art::after, [data-season] #bootSplash.bs-native .bs-art::after { animation-delay: 0s; }
+        [data-season="ramadan"] #bootSplash b::after { content: 'Ramadan Mubarak'; } [data-season="eid"] #bootSplash b::after { content: 'Eid Mubarak'; }
+        [data-season] #bootSplash.bs-native small { top: calc(50% + 182px); }
+        [data-season] #bootSplash b::after { display: block; margin-top: 4px; font-size: 0.85rem; font-weight: 600; color: #d97706; }
+        [data-season][data-theme="dark"] #bootSplash b::after { color: #fbbf24; }
+        .share-flats { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; } /* (7.89) */
         @keyframes bs-beat { 50% { transform: scale(1.07); } }
         #safeStart { position: fixed; inset: 0; z-index: 30001; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; background: #0f172a; color: #fff; text-align: center; font: 600 1rem system-ui, sans-serif; }
         #safeStart p { max-width: 320px; margin: 0 0 8px; line-height: 1.5; }
@@ -2237,13 +2283,14 @@
         #heroSection.has-last .hero-dots { display: flex; }
         .hero-dots i { width: 6px; height: 6px; border-radius: 3px; background: rgb(var(--hi) / 0.35); transition: background 0.2s, width 0.2s; }
         #heroSection:not(.show-last) .hero-dots i:first-child, #heroSection.show-last .hero-dots i:last-child { width: 14px; background: rgb(var(--hi)); }
-        @media (prefers-reduced-motion: reduce) { #loading.tbar::after, #bootSplash b, .bs-roof, .bs-pie, .bs-sl { animation: none; } .bs-roof { stroke-dashoffset: 0; } .bs-sl { transform: none; } .hero-last { transition: none; } }
+        @media (prefers-reduced-motion: reduce) { #loading.tbar::after, #loading::after, #bootSplash b, .bs-pie, .bs-sl { animation: none; } .bs-cov { display: none; } .bs-sl { transform: none; } .hero-last { transition: none; } }
     </style>
 </head>
 <body class="booting">
-<div id="bootSplash" aria-hidden="true"><svg viewBox="0 0 512 512"><path class="bs-roof" pathLength="100" d="M112 236 L256 116 L400 236" fill="none" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><g class="bs-pie" stroke-width="12" stroke-linejoin="round"><path class="bs-sl bs-a" d="M256 326 L256 222 A104 104 0 0 1 346.1 378 Z"/><path class="bs-sl bs-b" d="M256 326 L346.1 378 A104 104 0 0 1 165.9 378 Z"/><path class="bs-sl bs-c" d="M256 326 L165.9 378 A104 104 0 0 1 256 222 Z"/></g></svg><b translate="no">House Expenses</b></div>
+<div id="bootSplash" aria-hidden="true"><div class="bs-art"><div class="bs-rw"><svg viewBox="0 0 512 512"><path class="bs-roof" d="M112 236 L256 116 L400 236" fill="none" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></svg><i class="bs-cov"></i></div><div class="bs-pie"><svg class="bs-sl bs-a" viewBox="0 0 512 512"><path d="M256 326 L256 222 A104 104 0 0 1 346.1 378 Z"/></svg><svg class="bs-sl bs-b" viewBox="0 0 512 512"><path d="M256 326 L346.1 378 A104 104 0 0 1 165.9 378 Z"/></svg><svg class="bs-sl bs-c" viewBox="0 0 512 512"><path d="M256 326 L165.9 378 A104 104 0 0 1 256 222 Z"/></svg></div></div><b translate="no">House Expenses</b></div>
 <script>(function () { // (7.78) the app opening (the app and the installed web app only): gone once the first screen is ready
     var s = document.getElementById('bootSplash'), t0 = Date.now(), ls = window.localStorage, last = 0;
+    window.hxSplash = s.outerHTML; // (7.89) About: tap the logo to watch the opening again
     try { last = +ls.getItem('hx_seen') || 0; ls.setItem('hx_seen', String(t0)); } catch (e) {}
     // (7.88) Safe start: when the app failed to finish opening twice in a row and is stuck again, offer to repair it
     var fails = 0; try { fails = +ls.getItem('hx_boot_fail') || 0; ls.setItem('hx_boot_fail', String(fails + 1)); } catch (e) {}
@@ -2254,6 +2301,11 @@
     var done = function () { try { ls.setItem('hx_boot_fail', '0'); } catch (e) {} };
     var app = window.Capacitor || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
     if (!app) { s.remove(); s = null; }
+    // (7.89) The flat's name under the app's (when the phone knows it)
+    if (s) try { var fc = ls.getItem('house_flat') || 'HOUSE', fl = JSON.parse(ls.getItem('house_flats') || '[]'), nm = '';
+        for (var i = 0; i < fl.length; i++) if (fl[i] && fl[i].code === fc && typeof fl[i].name === 'string') nm = fl[i].name;
+        if (nm && nm !== 'House Expenses') { var sm = document.createElement('small'); sm.setAttribute('translate', 'no'); sm.textContent = nm.slice(0, 40); s.appendChild(sm); }
+    } catch (e) {}
     // (7.88) Opened again within 5 minutes: no opening animation. In the Android app the drawing starts exactly where
     // Android's own opening screen left it (same size and place), so the hand-over doesn't jump.
     var quick = t0 - last < 3e5;
@@ -2566,6 +2618,10 @@
                 <select id="langSelect" class="lang-select interactive-btn" translate="no" aria-label="Language" onchange="triggerHaptic(); setLang(this.value)"></select>
             </div>
             <button id="phoneNameRow" class="row-item interactive-btn" onclick="triggerHaptic(); setPhoneName()"><span class="ri-icon" data-ic="phone"></span><span class="ri-label">This phone's name<span id="phoneNameSub" class="ri-sub">Shown in the owner's list of phones</span></span><span class="ri-end" data-ic="chev"></span></button>
+            <div class="row-item interactive-btn" onclick="triggerHaptic(); seasonToggle()">
+                <span class="ri-icon" data-ic="moon"></span><span class="ri-label">Ramadan and Eid<span class="ri-sub">A crescent on the opening screen and the Balance card</span></span>
+                <span class="toggle-switch"><input type="checkbox" aria-label="Ramadan and Eid" id="seasonInput" style="pointer-events:none;"><span class="toggle-slider" style="pointer-events:none;"></span></span>
+            </div>
             <div id="digitsRow" class="row-item interactive-btn" style="display:none;" onclick="triggerHaptic(); setLocalDigits(!localDigits())">
                 <span class="ri-icon" data-ic="hash"></span><span class="ri-label">Numbers as ۱۲۳<span class="ri-sub">Instead of 123. Only on this phone</span></span>
                 <span class="toggle-switch"><input type="checkbox" aria-label="Numbers as ۱۲۳" id="digitsInput" style="pointer-events:none;"><span class="toggle-slider" style="pointer-events:none;"></span></span>
@@ -2671,13 +2727,13 @@
             <textarea id="calDetails" class="chat-note" rows="2" maxlength="500" placeholder="e.g. Door code, where to park, who to ask" style="resize:none; min-height:54px; line-height:1.4;"></textarea>
             <div class="form-sec">When</div>
             <div class="xf-row u-mt4">
-                <label class="u-f1 u-mw0"><span class="field-label">Date</span><input id="calDate" type="date" class="chat-note" onclick="try { this.showPicker(); } catch (e) {}"></label>
+                <label class="u-f1 u-mw0"><span class="field-label">Date</span><input id="calDate" type="date" class="chat-note" onclick="try { this.showPicker(); } catch (e) {}" onchange="calRepeatSync()"></label>
                 <label class="u-f1 u-mw0"><span class="field-label">Starts (optional)</span><input id="calTime" type="time" class="chat-note"></label>
             </div>
             <div class="xf-row u-mt4"><label class="u-f1 u-mw0" id="calUntilWrap" style="display:none;"><span class="field-label">Until (optional)</span><input id="calUntil" type="date" class="chat-note" onclick="try { this.showPicker(); } catch (e) {}"></label><label class="u-f1 u-mw0" id="calEndDateWrap"><span class="field-label">Last day (optional)</span><input id="calEndDate" type="date" class="chat-note" onclick="try { this.showPicker(); } catch (e) {}"></label>
             <label class="u-f1 u-mw0"><span class="field-label">Ends (optional)</span><input id="calEnd" type="time" class="chat-note"></label></div>
             <div class="form-sec">Repeats and reminder</div>
-            <div class="xf-row u-mt4"><label style="flex:1; min-width:0; display:block;"><span class="field-label">Repeats</span><select id="calRepeat" class="chat-note" onchange="calRepeatSync()"><option value="">Never</option><option value="weekly">Every week</option><option value="fortnightly">Every two weeks</option><option value="monthly">Every month</option><option value="yearly">Every year</option></select></label>
+            <div class="xf-row u-mt4"><label style="flex:1; min-width:0; display:block;"><span class="field-label">Repeats</span><select id="calRepeat" class="chat-note" onchange="calRepeatSync()"><option value="">Never</option><option value="daily">Every day</option><option value="weekly">Every week</option><option value="fortnightly">Every two weeks</option><option value="monthly">Every month</option><option value="firstwd">First weekday of the month</option><option value="lastwd">Last weekday of the month</option><option value="yearly">Every year</option></select></label>
             <label id="calRemindWrap" style="flex:1; min-width:0; display:block;"><span class="field-label">Reminder</span><select id="calRemind" class="chat-note"><option value="">Each person's choice</option><option value="hour">An hour before</option><option value="day">The day before</option></select></label></div>
             <label id="calToNotesRow" class="sw-row u-mt8"><span>Also add to Notices<small>Shows on the noticeboard with a countdown on Home</small></span><input id="calToNotes" type="checkbox" class="sw" role="switch" checked></label>
             <label id="calRemindAllRow" class="sw-row u-mt8"><span>Remind everyone<small>The whole house gets the reminder, not only who said Going</small></span><input id="calRemindAll" type="checkbox" class="sw" role="switch"></label>
@@ -2741,6 +2797,7 @@
             <div class="row-item u-cd" style="gap:8px; flex-wrap:wrap;"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); inviteMake(true)">Link for one person</button><button class="btn-pill interactive-btn" onclick="triggerHaptic(); inviteMake(false)">Link for 24 hours</button></div>
         </div>
         <div class="invite-code">Flat code<b id="inviteCode"></b></div>
+        <button class="btn-pill interactive-btn u-mt12" style="align-self:center;" onclick="triggerHaptic(); openPoster()"><span data-ic="file"></span>Poster to print</button>
         <p class="invite-note">The password is never in the code: a stranger who scans it still can't get in.</p>
         <div class="sheet-foot invite-foot"><button class="btn-glowing interactive-btn" onclick="triggerHaptic(); inviteShare()"><span class="ic" data-ic="share"></span>Share link</button><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); closeInvite()">Done</button></div>
     </div>
@@ -2749,7 +2806,7 @@
     <div class="login-card sheet">
         <div class="sheet-head"><h2>About</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeAbout()" data-ic="x"></button></div>
         <div class="about-top">
-            <img src="icon-512.png" alt="" class="about-logo">
+            <img src="icon-512.png" alt="" class="about-logo" role="button" tabindex="0" aria-label="Play the opening again" title="Play the opening again" onclick="triggerHaptic(); replayOpening()" onkeydown="if (event.key === 'Enter') replayOpening()" style="cursor:pointer;">
             <h3>House Expenses</h3>
             <div id="aboutVersion" class="about-ver"></div>
             <div class="about-by">Developed by <b>Shahzeb</b></div>
@@ -2761,6 +2818,7 @@
             <button id="aboutApkRow" class="row-item interactive-btn" style="display:none;" onclick="triggerHaptic(); checkAppUpdate(true)"><span class="ri-icon" data-ic="download"></span><span class="ri-label">Check for an app update<span class="ri-sub">Downloads the newest Android app if there is one</span></span><span class="ri-end" data-ic="chev"></span></button>
             <button id="aboutGetApk" class="row-item interactive-btn" style="display:none;" onclick="triggerHaptic(); getApkFromAbout()"><span class="ri-icon" data-ic="download"></span><span class="ri-label">Get the Android app<span class="ri-sub">Install it on an Android phone: full screen, notifications and home-screen widgets.</span></span></button>
             <button class="row-item interactive-btn" onclick="triggerHaptic(); openPrivacy()"><span class="ri-icon" data-ic="shield"></span><span class="ri-label">Privacy<span class="ri-sub">What the app keeps, where, and how to remove it</span></span><span class="ri-chev" data-ic="chevr"></span></button>
+            <button class="row-item interactive-btn" onclick="triggerHaptic(); openPrivacy('terms.html')"><span class="ri-icon" data-ic="file"></span><span class="ri-label">Terms of use<span class="ri-sub">The short rules for using the app</span></span><span class="ri-chev" data-ic="chevr"></span></button>
             <button class="row-item interactive-btn" onclick="triggerHaptic(); openLicences()"><span class="ri-icon" data-ic="info"></span><span class="ri-label">Open-source licences<span class="ri-sub">The free fonts, icons and code the app is built with.</span></span></button>
             <div id="aboutHouse" class="row-item u-cd"><span class="ri-icon" data-ic="home"></span><span class="ri-label">This house<span id="aboutHouseSub" class="ri-sub"></span></span></div>
             <div id="aboutDevice" class="row-item u-cd"><span class="ri-icon" data-ic="user"></span><span class="ri-label">This phone<span id="aboutDeviceSub" class="ri-sub"></span></span></div>
@@ -3020,17 +3078,22 @@
         <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openPast(); event.preventDefault();"><span class="ri-icon" data-ic="archive"></span><span class="ri-label">Past cycles</span></a>
     </div>
 
-    <div class="group-label">House</div>
+    <!-- (7.89) grouped: money things, then life in the house -->
+    <div class="group-label">Money</div>
     <div class="group">
         <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openDebts(); event.preventDefault();"><span class="ri-icon" data-ic="coins"></span><span class="ri-label">Settle Up</span><span id="debtsState" class="ri-end"></span></a>
-        <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openNotices(); event.preventDefault();"><span class="ri-icon" data-ic="pin"></span><span class="ri-label">Noticeboard</span><span id="noticeCount" class="count-badge" style="display:none;"></span></a>
-        <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openShopping(); event.preventDefault();"><span class="ri-icon" data-ic="cart"></span><span class="ri-label">Shopping List</span><span id="shopCount" class="count-badge" style="display:none;"></span></a>
-        <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openSearch(); event.preventDefault();"><span class="ri-icon" data-ic="search"></span><span class="ri-label">Search</span></a>
+        <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openAuto(); event.preventDefault();"><span class="ri-icon" data-ic="refresh"></span><span class="ri-label">Automatic expenses</span><span id="autoState" class="ri-end"></span></a>
         <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openInsights(); event.preventDefault();"><span class="ri-icon" data-ic="chart"></span><span class="ri-label">Insights</span></a>
+        <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openSearch(); event.preventDefault();"><span class="ri-icon" data-ic="search"></span><span class="ri-label">Search</span></a>
         <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openAuditLog(); event.preventDefault();"><span class="ri-icon" data-ic="clipboard"></span><span class="ri-label">Audit Trail</span></a>
+    </div>
+
+    <div class="group-label">Household</div>
+    <div class="group">
+        <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openShopping(); event.preventDefault();"><span class="ri-icon" data-ic="cart"></span><span class="ri-label">Shopping List</span><span id="shopCount" class="count-badge" style="display:none;"></span></a>
+        <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openNotices(); event.preventDefault();"><span class="ri-icon" data-ic="pin"></span><span class="ri-label">Noticeboard</span><span id="noticeCount" class="count-badge" style="display:none;"></span></a>
         <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openCalendar(); event.preventDefault();"><span class="ri-icon" data-ic="calendar"></span><span class="ri-label">Calendar</span></a>
         <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openMeters(); event.preventDefault();"><span class="ri-icon" data-ic="gauge"></span><span class="ri-label">Meter readings</span></a>
-        <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openAuto(); event.preventDefault();"><span class="ri-icon" data-ic="refresh"></span><span class="ri-label">Automatic expenses</span><span id="autoState" class="ri-end"></span></a>
         <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openInvite(); event.preventDefault();"><span class="ri-icon" data-ic="users"></span><span class="ri-label">Invite a housemate</span></a>
     </div>
 
@@ -3073,7 +3136,7 @@
     </nav>
 
     <header class="hero-section" id="heroSection">
-        <div id="heroSpark" aria-hidden="true"></div>
+        <div id="heroSpark" aria-hidden="true"></div><div id="heroSeason" aria-hidden="true"></div>
         <span id="heroTotalLabel" class="hero-label">Total House Bill</span>
         <div id="totalExp" class="hero-value" aria-live="polite" data-pence>0</div>
         <div id="monthlyTrendText"></div>
@@ -3252,7 +3315,7 @@
     }, true);
     function emptyState(icon, text, kind) { return `<div class="empty"><span class="empty-art${kind ? ' ea-' + kind : ''}" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.88.0";
+    const APP_VERSION = "7.89.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -3291,13 +3354,28 @@
     function forgetHouseKey() { try { localStorage.removeItem('house_key'); } catch (e) {} }
     /* (7.88) After wrong PINs on this connection, a new phone passes Cloudflare's bot check (Turnstile) once, then carries on */
     let botCheckSite = '', tsLoad = null;
-    function showBotCheck() {
+    function showBotCheck(after) {
         showLock("Quick check that you're a person, then it carries on");
         const box = document.getElementById('botCheckBox'); if (!box || !/^[\w-]{10,80}$/.test(botCheckSite)) return;
         box.style.display = ''; box.innerHTML = '';
         tsLoad = tsLoad || new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true; s.onload = () => window.turnstile ? ok(window.turnstile) : no(); s.onerror = () => { tsLoad = null; no(); }; document.head.appendChild(s); });
         tsLoad.then((ts) => ts.render(box, { sitekey: botCheckSite, theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light',
-            callback: (t) => { botCheck = t; box.style.display = 'none'; box.innerHTML = ''; loadData(true); } }), () => showLock("Couldn't load the check. Are you online?"));
+            callback: (t) => { botCheck = t; box.style.display = 'none'; box.innerHTML = ''; after ? after() : loadData(true); } }), () => showLock("Couldn't load the check. Are you online?"));
+    }
+    /** (7.89) A flat nobody opened for 7 months is put away (its data is kept): anyone with the password brings it back */
+    function showArchived() {
+        showLock("This flat was put away after 7 months unused. Everything in it is kept.");
+        const box = document.getElementById('botCheckBox'); if (!box) return;
+        box.style.display = ''; box.innerHTML = `<button type="button" class="btn-pill primary interactive-btn" onclick="triggerHaptic(); unarchiveFlat(this)">${l10nOrSame('Bring it back')}</button>`;
+    }
+    async function unarchiveFlat(btn) {
+        if (btn) btn.disabled = true;
+        try {
+            const res = await secureFetch(`${API_URL}/unarchive`, { method: 'POST', headers: apiHeaders() }, 10000);
+            if (!res.ok) throw 0;
+            const box = document.getElementById('botCheckBox'); if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+            showToast('WELCOME BACK', 1800); loadData(true);
+        } catch (e) { if (btn) btn.disabled = false; showToast("COULDN'T BRING IT BACK - ARE YOU ONLINE?", 2600); }
     }
     function showLock(msg) {
         appLocked = true; const ld = document.getElementById('loading'); if (ld) ld.style.display = 'none';
@@ -3383,7 +3461,7 @@
     function setDefaultFlat(code) {
         if (defaultFlat() === code) { try { localStorage.removeItem('house_default'); } catch (e) {} } else safeSetStorage('house_default', code);
         openFlats();
-        if (widgetsHere()) { lastWidgetSig = lastShopWidgetSig = lastNoteWidgetSig = lastEvWidgetSig = lastDebtsWidgetSig = ''; updateHomeWidget(); feedShopWidget(); feedEventWidget(); feedNoteWidget(); }
+        if (widgetsHere()) { lastWidgetSig = lastShopWidgetSig = lastNoteWidgetSig = lastEvWidgetSig = lastDebtsWidgetSig = lastMeterWidgetSig = ''; updateHomeWidget(); feedShopWidget(); feedEventWidget(); feedMeterWidget(); feedNoteWidget(); }
     }
     /** A fresh start of the app opens the default flat (not a reload after switching, or an invite link) */
     function defaultFlatStart() {
@@ -5626,10 +5704,11 @@
     function closeAbout() { document.getElementById('aboutOverlay').style.display = 'none'; }
     function openLicences() { if (isNativeApp()) { fetch('licenses.txt').then(r => r.ok ? r.text() : Promise.reject()).then(t => customConfirm(`<b>Open-source licences</b><pre style="text-align:left;white-space:pre-wrap;font-size:11px;max-height:60vh;overflow:auto;margin:10px 0 0">${escapeHTML(t)}</pre>`, null), () => showToast("Couldn't open the licences", 3000)); return; } // (7.87.2) in the app: its own copy, as the website link is one the app itself opens
         const a = document.createElement('a'); a.href = SITE_URL + 'licenses.txt'; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); } // (7.87) the notices the fonts' and icons' licences ask for
-    /** (7.88) About > Privacy: the website page; in the app, the copy packed with it (in a pop-up) */
-    function openPrivacy() {
-        if (isNativeApp()) { fetch('privacy.html').then(r => r.ok ? r.text() : Promise.reject()).then(t => { const m = new DOMParser().parseFromString(t, 'text/html').querySelector('main'); if (!m) throw 0; m.querySelectorAll('script,style,iframe,object').forEach(x => x.remove()); customConfirm(`<div style="text-align:left;max-height:60vh;overflow:auto;font-size:0.9rem;line-height:1.5">${m.innerHTML}</div>`, null); }).catch(() => showToast("Couldn't open the privacy page", 3000)); return; }
-        const a = document.createElement('a'); a.href = SITE_URL + 'privacy.html'; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+    /** (7.88) About > Privacy (7.89: and Terms of use): the website page; in the app, the copy packed with it (in a pop-up) */
+    function openPrivacy(file) {
+        file = file === 'terms.html' ? file : 'privacy.html';
+        if (isNativeApp()) { fetch(file).then(r => r.ok ? r.text() : Promise.reject()).then(t => { const m = new DOMParser().parseFromString(t, 'text/html').querySelector('main'); if (!m) throw 0; m.querySelectorAll('script,style,iframe,object').forEach(x => x.remove()); m.querySelectorAll('a').forEach(x => x.replaceWith(x.textContent)); customConfirm(`<div style="text-align:left;max-height:60vh;overflow:auto;font-size:0.9rem;line-height:1.5">${m.innerHTML}</div>`, null); }).catch(() => showToast("Couldn't open the privacy page", 3000)); return; }
+        const a = document.createElement('a'); a.href = SITE_URL + file; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
     }
     function getApkFromAbout() { apkBrowser(); showToast('Downloading the app - open it when it finishes to install', 5000); }
     // ---- Taps land where they started. On phones the tap's target is worked out again when the finger lifts; if the page moved
@@ -5689,6 +5768,9 @@
     function closeCalForm() { document.getElementById('calAddOverlay').style.display = 'none'; calEdit = null; }
     function calRepeatSync() {
         const on = !!document.getElementById('calRepeat').value, show = (id, v) => { document.getElementById(id).style.display = v ? '' : 'none'; };
+        // (7.89) First / Last <weekday> of the month: the start date's weekday in the words
+        const di = document.getElementById('calDate'), dv = di && /^\d{4}-\d{2}-\d{2}$/.test(di.value) ? new Date(di.value + 'T12:00:00') : null;
+        if (dv) { const wn = new Intl.DateTimeFormat('en', { weekday: 'long' }).format(dv); document.querySelectorAll('#calRepeat option[value$="wd"]').forEach(o => { o.textContent = l10nOrSame(o.value === 'firstwd' ? 'First {0} of the month' : 'Last {0} of the month').replace('{0}', l10nOrSame(wn)); }); }
         show('calToNotesRow', !on && !calEdit); show('calRepeatNote', on); show('calEndDateWrap', !on); show('calUntilWrap', on); show('calRemindWrap', !on); show('calRemindAllRow', !on);
     }
     function calFormClose() { navBack(); }
@@ -5823,7 +5905,7 @@
         h += `<div class="cal-grid" role="group" aria-label="${escapeHTML(title)}">${wds.map(w => `<div class="cal-wd">${w}</div>`).join('')}` + cells.map((d, ci) => {
             const iso = isoDay(d.getTime()), its = items[iso] || [], kinds = [...new Set(its.map(x => x.kind))], nm = its.slice().sort((a, b) => (b.bar != null) - (a.bar != null));
             const inday = !split && selRow >= 0 && ci === Math.floor(selRow / 7) * 7 + 6 ? `<div class="cal-inday">${dayLabel}${dayBody}</div>` : '';
-            return `<button class="cal-day interactive-btn${d.getMonth() !== m ? ' out' : ''}${iso === today ? ' today' : ''}${iso === calSel ? ' sel' : ''}${d.getDay() % 6 ? '' : ' wkend'}" aria-label="${escapeHTML(FMT_DM.format(d))}${its.length ? `, ${its.length} event${its.length === 1 ? '' : 's'}` : ''}" aria-pressed="${iso === calSel}" data-day="${iso}" onclick="calPick('${iso}')">${d.getDate()}${d.getDay() === 1 ? `<small class="cal-wk" aria-hidden="true">W${calWeekNo(d)}</small>` : ''}<span class="cal-dots">${kinds.slice(0, 4).map(k => `<i class="${k}"></i>`).join('')}</span>${its.length ? `<span class="cal-names" aria-hidden="true" translate="no">${nm.slice(0, nm.length > 3 ? 2 : 3).map(x => `<i class="${x.kind}${x.off ? ' cal-off' : ''}${x.bar != null ? ' bar' + x.bar + (!x.bar.includes('bs') && d.getDay() !== 1 ? ' bq' : '') : ''}">${evPre(x)}${escapeHTML(x.title)}</i>`).join('')}${nm.length > 3 ? `<i class="more">+${nm.length - 2}</i>` : ''}</span>` : ''}</button>${inday}`;
+            return `<button class="cal-day interactive-btn${d.getMonth() !== m ? ' out' : ''}${iso === today ? ' today' : ''}${iso === calSel ? ' sel' : ''}${d.getDay() % 6 ? '' : ' wkend'}" aria-label="${escapeHTML(FMT_DM.format(d))}${its.length ? `, ${its.length} event${its.length === 1 ? '' : 's'}` : ''}" aria-pressed="${iso === calSel}" data-day="${iso}" onclick="calPick('${iso}')">${d.getDate()}${d.getDay() === 1 ? `<small class="cal-wk" aria-hidden="true">W${calWeekNo(d)}</small>` : ''}<span class="cal-dots">${kinds.slice(0, 4).map(k => `<i class="${k}"></i>`).join('')}</span>${its.length ? `<span class="cal-names" aria-hidden="true" translate="no">${nm.slice(0, nm.length > 3 ? 2 : 3).map(x => `<i class="${x.kind}${x.off ? ' cal-off' : ''}${x.bar != null ? ' bar' + x.bar + (!x.bar.includes('bs') && d.getDay() !== 1 ? ' bq' : '') : ''}"${x.mv ? ` data-mv="${escapeHTML(x.mv)}"` : ''}>${evPre(x)}${escapeHTML(x.title)}</i>`).join('')}${nm.length > 3 ? `<i class="more">+${nm.length - 2}</i>` : ''}</span>` : ''}</button>${inday}`;
         }).join('') + '</div>';
         h += calKeyHTML() + `<p class="cal-hint">Tap the chosen day again to add an event on it.</p></div><div class="cs-r">`; // (7.66) sideways: the month on the left, the day's list on the right
         if (split) h += dayLabel;
@@ -5852,7 +5934,7 @@
         };
         document.addEventListener('pointerdown', (e) => {
             fired = false; // (a hold that ended outside the calendar must not swallow a later tap)
-            const c = e.target.closest && e.target.closest('#calBody .cal-item[data-mv]'); if (!c || (calView !== 'month' && !calGridOn()) || e.button > 0) return; // (7.63) week view too
+            const c = e.target.closest && e.target.closest('#calBody .cal-item[data-mv], #calBody .cal-names i[data-mv]'); if (!c || (calView !== 'month' && !calGridOn()) || e.button > 0) return; // (7.63) week view too
             if (e.target.closest('.rsvp, .cal-save, .cwg-rs')) return;
             sx = e.clientX; sy = e.clientY; src = c; cancel();
             timer = setTimeout(() => {
@@ -6018,13 +6100,20 @@
     function calOccur(e, from, to) {
         const d0 = String(e.date); if (!CAL_REPEAT[e.repeat]) { const r = calRec('event', e); return r ? calDaysOf(r, from, to) : []; } // (7.65) several days
         const until = /^\d{4}-\d{2}-\d{2}$/.test(String(e.until || '')) ? String(e.until) : ''; if (until && until < to) to = until; // (7.67) a last date
-        const [y, m, d] = d0.split('-').map(Number), [fy, fm, fd] = from.split('-').map(Number), out = [], wk = e.repeat === 'weekly' ? 7 : e.repeat === 'fortnightly' ? 14 : 0;
+        const [y, m, d] = d0.split('-').map(Number), [fy, fm, fd] = from.split('-').map(Number), out = [], wk = e.repeat === 'daily' ? 1 : e.repeat === 'weekly' ? 7 : e.repeat === 'fortnightly' ? 14 : 0, byWd = e.repeat === 'firstwd' || e.repeat === 'lastwd';
         if (to < from) return out;
-        const k0 = Math.max(0, wk ? Math.floor((new Date(fy, fm - 1, fd) - new Date(y, m - 1, d)) / (wk * 864e5)) - 1 : e.repeat === 'monthly' ? (fy - y) * 12 + (fm - m) - 1 : fy - y - 1);
+        if (byWd && d0 >= from && d0 <= to) out.push(d0); // (7.89) its first date counts even if it isn't that weekday's first/last (as calendar apps do)
+        const k0 = Math.max(0, wk ? Math.floor((new Date(fy, fm - 1, fd) - new Date(y, m - 1, d)) / (wk * 864e5)) - 1 : e.repeat === 'monthly' || byWd ? (fy - y) * 12 + (fm - m) - 1 : fy - y - 1);
         for (let k = k0; k < k0 + 800 && out.length < 120; k++) {
             let dt;
             if (wk) dt = new Date(y, m - 1, d + wk * k);
             else if (e.repeat === 'monthly') { dt = new Date(y, m - 1 + k, d); if (dt.getDate() !== d) continue; } // no 31st that month: skipped
+            else if (byWd) { // (7.89) the first / last of the start date's weekday in each month
+                const w = new Date(y, m - 1, d).getDay();
+                if (e.repeat === 'firstwd') { const f = new Date(y, m - 1 + k, 1); dt = new Date(f.getFullYear(), f.getMonth(), 1 + (w - f.getDay() + 7) % 7); }
+                else { const l = new Date(y, m + k, 0); dt = new Date(l.getFullYear(), l.getMonth(), l.getDate() - (l.getDay() - w + 7) % 7); }
+                if (isoDay(dt.getTime()) <= d0) continue;
+            }
             else { dt = new Date(y + k, m - 1, d); if (dt.getMonth() !== m - 1) continue; } // 29 February: leap years only
             const iso = isoDay(dt.getTime()); if (iso > to) break; if (iso >= from) out.push(iso);
         }
@@ -6158,7 +6247,7 @@
     }
     function rsvpClean(o) { if (!o || typeof o !== 'object' || Array.isArray(o)) return null; const out = {}; Object.keys(o).slice(0, 40).forEach(k => { if (k !== '__proto__' && k.length <= 40 && (o[k] === 1 || o[k] === 0)) out[k] = o[k]; }); return out; } // {} kept (see rsvpSet)
     /* Events kept off the noticeboard: db.events = [{id, t, by, title, date, time, repeat?, rsvp?}] - only on the calendar, until deleted */
-    const CAL_EVENTS_MAX = 500, CAL_REPEAT = Object.assign(Object.create(null), { weekly: 'Every week', fortnightly: 'Every two weeks', monthly: 'Every month', yearly: 'Every year' }); // no inherited keys: "constructor" isn't a repeat
+    const CAL_EVENTS_MAX = 500, CAL_REPEAT = Object.assign(Object.create(null), { daily: 'Every day', weekly: 'Every week', fortnightly: 'Every two weeks', monthly: 'Every month', firstwd: 'First weekday of the month', lastwd: 'Last weekday of the month', yearly: 'Every year' }); // (7.89) daily, firstwd / lastwd: the first / last Monday (the start date's weekday) of each month // no inherited keys: "constructor" isn't a repeat
     function calEvents() { return (Array.isArray(db.events) ? db.events : []).filter(e => e && typeof e.id === 'string' && typeof e.title === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(String(e.date))); }
     function calEventDelete(id) {
         const e = calEvents().find(x => x.id === id); if (!e) return;
@@ -6185,7 +6274,7 @@
     // ---- (7.65) An event's own page: when, who's going, the reminder, who added it; Edit, Cancel, Delete, Add to my calendar ----
     let calEvCur = null;
     /** The repeat in words, with its last date if it has one */
-    function calRepText(r) { return CAL_REPEAT[r.rep] + (r.until ? ' ' + l10nOrSame('until {0}').replace('{0}', FMT_DM.format(new Date(r.until + 'T12:00'))) : ''); }
+    function calRepText(r) { return (/wd$/.test(r.rep) && r.day ? l10nOrSame(r.rep === 'firstwd' ? 'First {0} of the month' : 'Last {0} of the month').replace('{0}', l10nOrSame(new Intl.DateTimeFormat('en', { weekday: 'long' }).format(new Date(r.day + 'T12:00')))) : l10nOrSame(CAL_REPEAT[r.rep])) + (r.until ? ' ' + l10nOrSame('until {0}').replace('{0}', FMT_DM.format(new Date(r.until + 'T12:00'))) : ''); }
     function calEvOpen(kind, id, day) {
         const r0 = calRecOf(kind, id); if (!r0) { showToast("THAT EVENT IS GONE", 2000); return; }
         reactPickerClose(); calEvCur = { kind, id, day: r0.rep && /^\d{4}-\d{2}-\d{2}$/.test(String(day || '')) ? day : '' }; /* (7.67) a repeating one: the date tapped */ calEvRender(); document.getElementById('calEvOverlay').style.display = 'flex';
@@ -6254,7 +6343,7 @@
             const x = ed.x;
             if (ed.kind === 'event') { x.title = text; if (repeat) { x.repeat = repeat; delete x.rsvp; if (until) x.until = until; else delete x.until; } else { delete x.repeat; delete x.until; delete x.skip; } if (details) x.details = details; else delete x.details; }
             else x.text = details ? text + '\n' + details : text;
-            if (repeat === 'fortnightly') needVer('7.67.0');
+            if (repeat === 'fortnightly') needVer('7.67.0'); if (repeat === 'daily' || repeat === 'firstwd' || repeat === 'lastwd') needVer('7.89.0');
             setWhen(x, ed.kind); const r = calRec(ed.kind, x), moved = r && (r.day !== ed.day || r.time !== ed.time || r.end !== ed.end || r.endDay !== ed.endDay);
             if (ed.kind === 'note' && x.exp) x.exp = new Date(ly, lm - 1, ld + 2).getTime();
             if (moved && x.rsvp && r) calTellGoing(x, `Changed ${text.slice(0, 40)}: now ${calWhenLog(r)}`); else logAudit(`Changed an event: ${text.slice(0, 40)}`, null, true);
@@ -6271,7 +6360,7 @@
         } else {
             if (calEvents().length >= CAL_EVENTS_MAX) { showToast("THE CALENDAR IS FULL - DELETE OLD EVENTS", 2600); return; }
             const ev = { id: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), by: currentUser, title: text };
-            setWhen(ev, 'event'); if (repeat) ev.repeat = repeat; if (until) ev.until = until; if (details) ev.details = details; if (repeat === 'fortnightly') needVer('7.67.0');
+            setWhen(ev, 'event'); if (repeat) ev.repeat = repeat; if (until) ev.until = until; if (details) ev.details = details; if (repeat === 'fortnightly') needVer('7.67.0'); if (repeat === 'daily' || repeat === 'firstwd' || repeat === 'lastwd') needVer('7.89.0');
             db.events = calEvents().concat(ev); logAudit(`Added to the calendar: ${text.slice(0, 40)} (${FMT_DM.format(new Date(y, m - 1, d))})`, null, true); // calendar only: no notification
         }
         navBack(); calSel = day; calMonth = new Date(y, m - 1, 1); renderNotices(); renderCalendar(); executeActionWithSave(); showToast("EVENT ADDED", 1400);
@@ -6635,7 +6724,11 @@
                 ${autoCanEdit(r) ? `<div class="card-actions">${r.freq === 'once' ? '' : `<label class="btn-pill interactive-btn auto-until" onclick="try { this.querySelector('input').showPicker(); } catch (e) {}">${r.until ? 'Change end date' : 'Set an end date'}<input type="date" min="${isoDay(Date.now())}" value="${escapeHTML(r.until || '')}" aria-label="Last day it's added" onchange="autoUntilSet(${jsArg(r.id)}, this.value)"></label><button class="btn-pill interactive-btn" onclick="triggerHaptic(); autoNextSet(${jsArg(r.id)})">${autoNextOk(r) ? 'Change new amount' : 'New amount from a date'}</button>`}${done ? '' : `<button class="btn-pill interactive-btn" onclick="triggerHaptic(); autoPause(${jsArg(r.id)})">${r.paused ? 'Resume' : 'Pause'}</button>`}<button class="btn-pill danger interactive-btn" onclick="triggerHaptic(); autoDelete(${jsArg(r.id)})">Delete</button></div>` : ''}</div>`;
         };
         const known = GROUPS.flatMap(g => g[1]), groups = GROUPS.map(([t, fs]) => [t, list.filter(r => fs.includes(r.freq))]); groups[2][1].push(...list.filter(r => !known.includes(r.freq)));
-        box.innerHTML = list.length ? groups.filter(g => g[1].length).map(([t, rs]) => `<div class="group-label">${t}</div><div class="stack">${rs.map(card).join('')}</div>`).join('') : emptyState('refresh', 'None yet. Tap <b>New</b> to set one up.');
+        // (7.89) What the running ones (not paused, not finished, not one-off) come to in a year
+        const PER_YEAR = { daily: 365, weekly: 52.18, fortnightly: 26.09, monthly: 12, yearly: 1 }, live = list.filter(r => PER_YEAR[r.freq] && !r.paused && isFinite(autoOcc(r, r.k || 0)) && Number(r.amount) > 0);
+        const year = live.reduce((s, r) => s + Number(r.amount) * PER_YEAR[r.freq], 0);
+        const head = year > 0 ? `<div class="stack"><div class="card auto-year"><span class="card-meta u-m0">${l10nOrSame('About this much a year')}</span><b>${escapeHTML(fmt(Math.round(year)))}</b><span class="card-meta u-m0">${escapeHTML(l10nOrSame('{0} a month').replace('{0}', fmt(Math.round(year / 12))))} · ${escapeHTML(l10nOrSame(live.length === 1 ? '1 bill' : '{0} bills').replace('{0}', live.length))}</span></div></div>` : '';
+        box.innerHTML = list.length ? head + groups.filter(g => g[1].length).map(([t, rs]) => `<div class="group-label">${t}</div><div class="stack">${rs.map(card).join('')}</div>`).join('') : emptyState('refresh', 'None yet. Tap <b>New</b> to set one up.');
     }
     // ---- Invite a housemate: a QR code of the website (drawn once, it never changes) + the link to share. The PIN is never in it ----
     const SITE_URL = 'https://srktk.github.io/Kor_kharcha/';
@@ -6687,7 +6780,10 @@
     async function inviteUse(code, then) {
         if (!linkInvite || inviteBusy) return false; inviteBusy = true;
         try {
-            const res = await secureFetch(`${API_URL}/invite/use`, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, code && code !== 'HOUSE' ? { 'X-Flat': code } : {}), body: JSON.stringify({ id: linkInvite.id, secret: linkInvite.secret }) }, 10000);
+            const res = await secureFetch(`${API_URL}/invite/use`, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, code && code !== 'HOUSE' ? { 'X-Flat': code } : {}, botCheck ? { 'X-Check': botCheck } : {}), body: JSON.stringify({ id: linkInvite.id, secret: linkInvite.secret }) }, 10000);
+            botCheck = '';
+            // (7.89) after wrong tries on this connection: the bot check first, then the link is tried again
+            if (res.status === 401) { const b = await res.json().catch(() => ({})); if (b.error === 'check') { botCheckSite = String(b.site || ''); inviteBusy = false; showBotCheck(() => inviteUse(code, then)); return true; } }
             const r = res.ok ? await res.json() : null;
             if (!r || typeof r.key !== 'string' || !r.key) return false;
             then(r.key); return true;
@@ -6788,6 +6884,7 @@
                 const pct = Math.min(100, Math.round(Number(s.reqToday) / 500));
                 html += healthRow(pct >= 70 ? 'bad' : pct >= 40 ? 'warn' : 'ok', 'Free plan used today', `${pct}% · ~${FMT_N0.format(Number(s.reqToday))} of 50,000 requests`);
             }
+            if (typeof s.botCheck === 'boolean') html += healthRow(s.botCheck ? 'ok' : 'warn', 'Bot check', s.botCheck ? 'On · after 3 wrong PINs or links' : 'Off · needs Turnstile keys'); // (7.89)
             if (Number(s.serverBytes) > 0) { // (7.83) everything the server keeps for this flat (saved versions, daily backups, phones): its limit is 10 GB
                 const mb = Number(s.serverBytes) / 1e6;
                 html += healthRow(mb > 5000 ? 'bad' : mb > 1000 ? 'warn' : 'ok', 'Kept on the server', mb >= 1000 ? `${(mb / 1000).toFixed(1)} GB of 10 GB` : `${mb.toFixed(mb < 10 ? 1 : 0)} MB of 10 GB`);
@@ -6969,7 +7066,7 @@
     }
     SET_SPLIT.addEventListener('change', setSplitSync);
     function openSetFlat() { flatUiSync(); setPageOpen('setFlatOverlay'); }
-    function openSetDisplay() { setPageOpen('setDisplayOverlay'); }
+    function openSetDisplay() { seasonSync(); setPageOpen('setDisplayOverlay'); }
     /** (7.78) Housemates' photos to the app, so its notifications show who made a change (sent again only when they change) */
     let peopleSig = '';
     function feedPeoplePhotos() {
@@ -7821,6 +7918,14 @@
         if (!data || typeof data !== 'object') return;
         if (!shareReady()) { pendingShare = data; return; } // after unlock / picking a name / the first load
         pendingShare = null;
+        // (7.89) In more than one flat: which flat it's for (another flat: kept, the app switches, then it's added there)
+        const others = data.here ? [] : savedFlats().filter(f => f.code !== (flatCode() || 'HOUSE'));
+        if (others.length && 'caches' in window) {
+            window._shareWait = data;
+            customConfirm(`${l10nOrSame('Add it to {0}?').replace('{0}', () => `<b translate="no">${escapeHTML(flatLabel())}</b>`)}<div class="share-flats">${others.map(f => `<button type="button" class="btn-pill interactive-btn" onclick="closeConfirm(); shareToFlat(${jsArg(f.code)})">${l10nOrSame('Add to')} <b translate="no">${escapeHTML(f.name || f.code)}</b></button>`).join('')}</div>`,
+                () => receiveShare(Object.assign({}, window._shareWait, { here: true })));
+            return;
+        }
         const files = (Array.isArray(data.files) ? data.files : []).filter(f => f && /^image\//.test(f.type || ''))
             .concat((Array.isArray(data.images) ? data.images : []).map(dataUrlToFile).filter(Boolean)).slice(0, 10);
         const text = [data.title, data.text, data.url].filter(x => typeof x === 'string' && x.trim()).map(x => x.trim())
@@ -7847,14 +7952,27 @@
         showToast(files.length ? `${files.length} PHOTO${files.length === 1 ? '' : 'S'} ADDED${m ? '' : ' - TYPE THE AMOUNT'}` : m ? 'AMOUNT FILLED IN FROM THE MESSAGE' : 'MESSAGE ADDED AS THE NOTE', 2500);
     }
     window.receiveShare = receiveShare;
+    /** (7.89) A share meant for another saved flat: kept like the website's share target (cache "share-in"), then the switch */
+    async function shareToFlat(code) {
+        const data = window._shareWait || {}; window._shareWait = null;
+        if (flatBusy()) { showToast('SAVING FIRST - SHARE IT AGAIN IN A MOMENT', 2600); return; }
+        try {
+            const files = (Array.isArray(data.files) ? data.files : []).concat((Array.isArray(data.images) ? data.images : []).map(dataUrlToFile).filter(Boolean)).slice(0, 10);
+            await caches.delete('share-in'); const c = await caches.open('share-in');
+            for (let i = 0; i < files.length; i++) await c.put('share-in/file-' + i, new Response(files[i]));
+            await c.put('share-in/meta', new Response(JSON.stringify({ title: data.title || '', text: data.text || '', url: data.url || '', count: files.length, names: files.map(f => f.name) })));
+            sessionStorage.setItem('share_after', '1');
+        } catch (e) { showToast("COULDN'T KEEP THE SHARED PHOTO", 2600); return; }
+        flatFromShortcut(code);
+    }
     // The website's share target (manifest share_target): sw.js keeps the shared photos and text, then opens ?action=share
-    async function takeWebShare() {
+    async function takeWebShare(here) {
         try {
             const cache = await caches.open('share-in'); const meta = await cache.match('share-in/meta'); if (!meta) return;
             const info = await meta.json(); const files = [];
             for (let i = 0; i < (info.count || 0); i++) { const r = await cache.match('share-in/file-' + i); if (r) { const b = await r.blob(); files.push(new File([b], (info.names && info.names[i]) || `shared-${i}.jpg`, { type: b.type || 'image/jpeg' })); } }
             await caches.delete('share-in');
-            receiveShare({ title: info.title, text: info.text, url: info.url, files });
+            receiveShare({ title: info.title, text: info.text, url: info.url, files, here: !!here });
         } catch (e) { console.warn('share-in failed', e); }
     }
 
@@ -8493,6 +8611,23 @@
             window.updateNoteWidget(Object.assign(d, { t: Date.now() }));
         } catch (e) { console.warn('note widget update failed', e); }
     }
+    /** (7.89) The meter readings widget: each meter's last number and how long ago it was read (once a day at most unless it changed) */
+    let lastMeterWidgetSig = '';
+    function feedMeterWidget() {
+        if (!isNativeApp() || typeof window.updateMeterWidget !== 'function' || !localDbLoaded || !currentUser || !widgetsHere()) return;
+        try {
+            const today = isoDay(Date.now()), lines = [];
+            for (const k of Object.keys(METER_KINDS)) {
+                const l = meterList(k), m = l[l.length - 1]; if (!m) continue;
+                const days = Math.max(0, Math.round((Date.parse(today) - Date.parse(m.day)) / 864e5));
+                const when = days === 0 ? l10nOrSame('Read today') : days === 1 ? l10nOrSame('Read yesterday') : l10nOrSame('Read {0} days ago').replace('{0}', days);
+                lines.push(`${({ electric: '⚡', gas: '🔥', water: '💧' })[k] || ''} ${FMT_N1.format(Number(m.v))} ${METER_KINDS[k].unit} · ${when}`);
+            }
+            const d = { title: l10nOrSame('Meter readings'), text: lines.join('\n') || l10nOrSame('No readings yet. Tap + to add one.') };
+            const sig = JSON.stringify(d); if (sig === lastMeterWidgetSig) return; lastMeterWidgetSig = sig;
+            window.updateMeterWidget(Object.assign(d, { t: Date.now() }));
+        } catch (e) { console.warn('meter widget update failed', e); }
+    }
     /** (7.61) The Unpaid debts widget: who still owes whom from past cycles (everyone's, yours first). Fed by renderArchives */
     let lastDebtsWidgetSig = '';
     function feedDebtsWidget(list) {
@@ -8974,9 +9109,11 @@
             + opt('mine', 'Only things involving me', "Expenses you paid or are part of, payments to or from you, plus house-wide things (new cycle, housemates, notes, restores).") + `</div>`
             + `<div class="group-label u-mt12">Filters</div><div class="group"><label class="choice u-ac"><span class="ch-text"><b>Skip small expenses</b><small>Under this amount (0 = never skip). Payments always notify.</small></span><span style="display:flex; align-items:center; gap:4px; font-weight:700;">${escapeHTML(sym)}<input id="notifMinAmt" class="mini-input" type="number" inputmode="decimal" min="0" step="1" value="${p.minAmount ? Math.round(p.minAmount * rate * 100) / 100 : 0}"></span></label>`
             + `<label class="choice interactive-btn u-ac"><span class="ch-text"><b>Shopping list additions</b><small>When someone adds items to the shopping list.</small></span><input id="notifShopping" type="checkbox" ${p.shopping === false ? '' : 'checked'}></label></div>`
+            + (typeof window.softSounds === 'function' ? `<div class="group-label u-mt12">Sound</div><div class="group"><label class="choice interactive-btn u-ac"><span class="ch-text"><b>Soft sounds</b><small>The app's own quiet sounds: a coin for money, a pop for notes, a chime for shopping. Off: your phone's sound. On this phone only.</small></span><input id="notifSoft" type="checkbox" onchange="window.softSounds(this.checked)"></label></div>` : '') // (7.89) off unless turned on
             + `<div class="group-label u-mt12">Events you're going to</div><div class="group">`
             + evOpt('morning', 'The morning of', 'At 9am on the day.') + evOpt('hour', 'An hour before', 'For events with a time. Events without one still remind you in the morning.') + evOpt('off', 'No reminders', "You still see them in the calendar.") + `</div>`
             + `<div class="sheet-foot"><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); saveNotifPrefs()">Save</button></div>`;
+        if (typeof window.softSounds === 'function') window.softSounds().then(on => { const c = document.getElementById('notifSoft'); if (c) c.checked = !!on; }).catch(() => {});
         document.getElementById('historyOverlay').style.display = 'flex';
     }
     function saveNotifPrefs() {
@@ -9424,6 +9561,7 @@
         const syncIcon = document.getElementById('syncIconElement'); if(syncIcon) syncIcon.classList.add('spin');
         try {
             const res = await secureFetch(`${API_URL}/db`, { headers: apiHeaders() }); botCheck = '';
+            if (res.status === 423) throw new Error("ARCHIVED"); // (7.89) put away after 7 months unused
             if (res.status === 401) { const b = await res.json().catch(() => ({})); if (b.error === 'check') { botCheckSite = String(b.site || ''); throw new Error("CHECK"); } throw new Error(b.error === 'locked' ? "LOCKED" : b.error === 'no_flat' ? "NOFLAT" : b.error === 'removed' || b.error === 'expired' ? "REMOVED" : "AUTH"); }
             if (res.status === 429) throw new Error("429"); if (!res.ok) throw new Error("HTTP_API_ERROR");
             hideLock();
@@ -9467,6 +9605,7 @@
             }
             else if (e.message === "LOCKED") { showLock("Too many wrong PINs on this network. Try again in an hour"); }
             else if (e.message === "CHECK") showBotCheck();
+            else if (e.message === "ARCHIVED") showArchived();
             else if (e.message === "429") { setTimeout(() => { loadData(true); }, 1500); } else if (e.message === "HTTP_API_ERROR") { showToast(l10nOrSame("CLOUD SERVER OFFLINE") + errRefNote(), 3000); loadLocalBackup(); } else { showToast("OFFLINE - LOCAL MODE", 2000); loadLocalBackup(); }
         } finally { if(syncIcon) syncIcon.classList.remove('spin'); if (document.getElementById('loading').innerHTML === "Syncing...") { document.getElementById('loading').style.display = 'none'; } /* hide the startup sync badge; leave real messages to their own timer */ isSyncing = false; runPendingQuickAdd(); }
     }
@@ -9597,6 +9736,17 @@
 
     // ---- Expense detail sheet (tap a row) ----
     let openExpenseId = null;
+    /** (7.89) The same bill before (same words, this cycle or an older one): how much it changed. null if none or under 5% */
+    function billChange(ex) {
+        const key = (s) => String(s || '').toLowerCase().replace(/#[\p{L}\p{N}_-]+/gu, '').replace(/[^\p{L} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
+        const k = key(ex && ex.desc); if (k.length < 3 || !(Number(ex.amount) > 0)) return null;
+        let prev = null; const t0 = Number(ex.timestamp) || Date.now();
+        const look = (x) => { if (x && x !== ex && x.id !== ex.id && Number(x.amount) > 0 && (Number(x.timestamp) || 0) < t0 && key(x.desc) === k && (!prev || x.timestamp > prev.timestamp)) prev = x; };
+        (db.expenses || []).forEach(look); (db.archives || []).forEach(a => (Array.isArray(a && a.details) ? a.details : []).forEach(look));
+        if (!prev) return null;
+        const pct = Math.round((Number(ex.amount) - Number(prev.amount)) / Number(prev.amount) * 100);
+        return Math.abs(pct) >= 5 ? { pct: Math.abs(pct), up: pct > 0, prev } : null;
+    }
     function expenseDetailHTML(ex) {
         const { sym, rate } = viewMoney(); const exSym = ex.originalSym || sym;
         const amt = sym + money2(ex.amount * rate);
@@ -9607,6 +9757,7 @@
         html += `<div class="group">`;
         html += `<div class="row-item u-cd"><span class="ri-icon" data-ic="users">${ico('users')}</span><span class="ri-label">Split<span class="ri-subs">${splitIsCustom(ex) && (ex.involved || []).length ? '' : '<span class="ri-sub">Everyone active</span>'}${splitChips(ex)}</span></span></div>`; // (7.75) photo + name chips
         if (receipts) html += `<div class="row-item interactive-btn" role="button" aria-label="View Receipt" onclick="triggerHaptic(); viewImg(${receiptArg})"><span class="ri-icon">${ico('image')}</span><span class="ri-label">Receipt${receipts > 1 ? 's' : ''}<span class="ri-sub">${receipts} photo${receipts > 1 ? 's' : ''}</span></span><span class="ic">${ico('chev')}</span></div>`;
+        { const bc = billChange(ex); if (bc) html += `<div class="row-item u-cd"><span class="ri-icon">${ico('chart')}</span><span class="ri-label">${escapeHTML(l10nOrSame(bc.up ? 'Up {0}% since last time' : 'Down {0}% since last time').replace('{0}', bc.pct))}<span class="ri-sub">${escapeHTML(l10nOrSame('Last time {0} on {1}').replace('{0}', viewMoney().fmt(bc.prev.amount)).replace('{1}', formatNiceDate(bc.prev.date || '')))}</span></span></div>`; } // (7.89)
         if (ex.edited) html += `<div class="row-item interactive-btn" role="button" onclick="triggerHaptic(); showEditHistory(${jsArg(ex.id)})"><span class="ri-icon">${ico('clock')}</span><span class="ri-label">Edited<span class="ri-sub">${Array.isArray(ex.history) && ex.history.length ? 'See earlier versions' : 'No earlier versions saved'}</span></span><span class="ic">${ico('chev')}</span></div>`;
         html += `</div><div class="ex-actions"><button class="btn-pill interactive-btn" aria-label="Share Expense" onclick="triggerHaptic(); copyExpense(${jsArg(ex.id)})">${ico('share')}Share</button>`;
         if (ex.name === currentUser) html += `<button class="btn-pill interactive-btn" aria-label="Edit Expense" onclick="triggerHaptic(); startExpenseEdit(${jsArg(ex.id)})">${ico('edit')}Edit</button><button class="btn-pill danger interactive-btn" aria-label="Delete Expense" onclick="triggerHaptic(); deleteEx(${jsArg(ex.id)})">${ico('trash')}Delete</button>`;
@@ -11522,7 +11673,33 @@
         document.getElementById('printBtn').style.display = isNativeApp() ? 'none' : ''; // (the Android app can't print a page: Save picture instead)
         o.style.display = 'flex'; o.scrollTop = 0;
     }
+    /** (7.89) Settings > Display > Ramadan and Eid (on unless turned off; only on this phone) */
+    function seasonSync() { const i = document.getElementById('seasonInput'); if (i) i.checked = localStorage.getItem('hx_season') !== 'off'; }
+    function seasonToggle() {
+        const off = localStorage.getItem('hx_season') !== 'off'; safeSetStorage('hx_season', off ? 'off' : 'on');
+        if (off) document.documentElement.removeAttribute('data-season'); else showToast('SHOWN DURING RAMADAN AND EID', 2000);
+        seasonSync();
+    }
+    /** (7.89) About > tap the logo: the opening plays again (the full one), then fades away; a tap ends it sooner */
+    function replayOpening() {
+        if (!window.hxSplash || document.getElementById('bootSplash')) return;
+        const t = document.createElement('div'); t.innerHTML = window.hxSplash; const s = t.firstElementChild; if (!s) return;
+        s.style.pointerEvents = 'auto'; document.body.appendChild(s);
+        const off = () => { if (!s.isConnected) return; s.classList.add('off'); setTimeout(() => s.remove(), 400); };
+        s.addEventListener('click', off); setTimeout(off, 2000);
+    }
     function closePrintPage() { document.getElementById('printOverlay').style.display = 'none'; document.getElementById('printPages').innerHTML = ''; }
+    /** (7.89) Invite > "Poster to print": the QR code, the flat code and three steps, big, for the fridge or the hall */
+    async function openPoster() {
+        await drawInviteQr(); const qr = document.getElementById('inviteQr').innerHTML;
+        const name = flatLabel() === 'House Expenses' ? '' : flatLabel(), code = flatCode() || 'HOUSE';
+        document.getElementById('printPages').innerHTML = `<section class="pp-page pp-poster"><h1>${escapeHTML(l10nOrSame('Join our house'))}</h1>${name ? `<p class="pp-flat" translate="no">${escapeHTML(name)}</p>` : ''}
+            <div class="pp-qr">${qr}</div><div class="pp-code">${escapeHTML(l10nOrSame('Flat code'))}<b translate="no">${escapeHTML(code)}</b></div>
+            <ol><li>${escapeHTML(l10nOrSame('Scan the code with your phone camera'))}</li><li>${escapeHTML(l10nOrSame('Type the password (ask a housemate)'))}</li><li>${escapeHTML(l10nOrSame('Pick your name'))}</li></ol>
+            <p class="pp-foot">House Expenses · ${escapeHTML(l10nOrSame('Bills shared fairly'))}</p></section>`;
+        document.getElementById('printBtn').style.display = isNativeApp() ? 'none' : '';
+        const o = document.getElementById('printOverlay'); o.style.display = 'flex'; o.scrollTop = 0;
+    }
     async function savePrintPage() {
         if (!(await loadLib('canvas'))) { showToast("Couldn't make the picture - are you online?", 3000); return; }
         showToast('Making the picture…', 0);
@@ -11667,7 +11844,7 @@
         requestAnimationFrame(() => fadeEndSync(null));
         eventStripSync(); // (the setup list follows what's been done)
         if (localDbLoaded) { const cb = document.getElementById('calBody'), mb = document.getElementById('meterBody'); if (cb && cb.dataset.skel) renderCalendar(); if (mb && mb.dataset.skel) renderMeters(); } // were waiting for the data
-        feedEventWidget(); feedNoteWidget();
+        feedEventWidget(); feedNoteWidget(); feedMeterWidget();
         if (!L10N && !l10nFlatTried && localDbLoaded && !langPicked() && langOk(db.lang) && db.lang !== 'en') { l10nFlatTried = true; try { l10nStart(); } catch (e) {} } // the flat's language
         const { sym, rate } = viewMoney();
         document.getElementById('startDateDisplay').innerText = formatNiceDate(db.startDate);
@@ -12165,7 +12342,17 @@
     // a file dropped anywhere else does nothing (the browser would otherwise leave the app to show it, losing what was typed)
     const fileDrag = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files') && !(e.target && e.target.closest && e.target.closest('input[type=file]'));
     document.addEventListener('dragover', e => { if (!fileDrag(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = photoDropOk(e) ? 'copy' : 'none'; });
-    document.addEventListener('drop', e => { if (!fileDrag(e)) return; e.preventDefault(); if (photoDropOk(e)) attachPhotoFiles(e.dataTransfer.files); });
+    document.addEventListener('drop', e => { dropHint(false); if (!fileDrag(e)) return; e.preventDefault(); if (photoDropOk(e)) attachPhotoFiles(e.dataTransfer.files); });
+    // (7.89) On a computer: while a photo is dragged over the app, a dashed frame says where it goes
+    let dropDepth = 0;
+    function dropHint(on) {
+        let d = document.getElementById('dropHint');
+        if (!on) { dropDepth = 0; if (d) d.classList.remove('on'); return; }
+        if (!d) { d = document.createElement('div'); d.id = 'dropHint'; d.setAttribute('aria-hidden', 'true'); d.innerHTML = `${ico('receipt')}<b>${escapeHTML(l10nOrSame('Drop the photo to add an expense'))}</b>`; document.body.appendChild(d); }
+        d.classList.add('on');
+    }
+    document.addEventListener('dragenter', e => { if (fileDrag(e) && photoDropOk(e)) { dropDepth++; dropHint(true); } });
+    document.addEventListener('dragleave', e => { if (fileDrag(e) && --dropDepth <= 0) dropHint(false); });
 
     async function addExpense() {
         if (isSubmitting) return; const addBtn = document.getElementById('mainAddBtn'); if(addBtn.disabled) return;
@@ -12237,6 +12424,7 @@
                 unsyncedAdd(expenseId);
                 const newEx = { id: expenseId, timestamp: safeTimestamp, name: currentUser, amount: baseAmt, desc: descToSave, involved: involvedUsers, originalSym: sym, receipt: finalReceiptData, receiptDelete: finalReceiptDelete, date: dateStr };
                 catApply(newEx, 'add'); db.expenses.unshift(newEx);
+                { const bc = billChange(newEx); if (bc && bc.pct >= 10) setTimeout(() => showToast(l10nOrSame('THIS BILL WENT UP {0}% SINCE LAST TIME').replace('{0}', bc.pct), 3200), 1700); } // (7.89)
                 // Came from the shopping list's "Add as expense": those items are bought, take them off - even when the note
                 // was changed or more was typed. Emptying the note means it's a different expense. Bought items you typed in
                 // yourself go too.
@@ -12573,6 +12761,7 @@
         } else if (action === 'vault') {
             setTimeout(() => openTrash(), 500);
         }
+        try { if (sessionStorage.getItem('share_after') && 'caches' in window) { sessionStorage.removeItem('share_after'); setTimeout(() => takeWebShare(true), 600); } } catch (e) {} // (7.89) shared into this flat from another
         
         fetchLiveRates(); checkForUpdates();
     };
