@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.89.0">
+    <meta name="app-version" content="7.89.1">
     <link rel="manifest" href="manifest.json">
     <!-- (7.86) Android browsers: the Android app (APK) is the way to install it, so Chrome isn't told the website can be installed (the copy already installed keeps it) -->
     <script>try { if (/Android/i.test(navigator.userAgent) && !window.Capacitor && !matchMedia('(display-mode: standalone)').matches) { var mf = document.querySelector('link[rel="manifest"]'); if (mf) mf.remove(); } } catch (e) { /* keep it */ }</script>
@@ -86,7 +86,7 @@
         // (7.89) Ramadan and the two Eids (from the phone's own Islamic calendar): a crescent on the opening screen and the Balance card
         try { const p = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { month: 'numeric', day: 'numeric' }).formatToParts(new Date()), g = (t) => +(p.find(x => x.type === t) || {}).value;
             const m = g('month'), d = g('day'), s = m === 9 ? 'ramadan' : (m === 10 && d <= 3) || (m === 12 && d >= 10 && d <= 13) ? 'eid' : '';
-            if (s && localStorage.getItem('hx_season') !== 'off') document.documentElement.setAttribute('data-season', s); } catch (e) {}
+            if (s) document.documentElement.setAttribute('data-season', s); } catch (e) {} // (7.89.1: always, no switch)
         function applyTheme() {
             try { sessionStorage.removeItem('house_theme'); sessionStorage.removeItem('house_theme_time'); } catch (e) {} // old 10-minute override
             const mode = themeMode(); const theme = mode === 'system' ? (themeQuery.matches ? 'dark' : 'light') : mode;
@@ -120,7 +120,9 @@
             }, 0);
         }
         applyTheme();
-        themeQuery.addEventListener('change', applyTheme);
+        // (7.89.1) Light <-> dark in one step: every fade is paused for that moment (80-odd colour fades at once flickered)
+        function themeSwap(fn) { const h = document.documentElement; h.classList.add('theme-swap'); fn(); requestAnimationFrame(() => requestAnimationFrame(() => h.classList.remove('theme-swap'))); }
+        themeQuery.addEventListener('change', () => themeSwap(applyTheme));
 
         // Service worker (sw.js): offline copy of the page + web push. Not used inside the Android app,
         // which has its own offline files and Firebase notifications.
@@ -355,11 +357,11 @@
         /* Sideways pill rows get < > buttons while there's more to see that way */
         /* Calendar */
         .cal-head { display: flex; align-items: center; gap: var(--sp-3); margin: 0 0 10px; }
-        #printOverlay { flex-direction: column; position: fixed; inset: 0; z-index: 3000; background: #d9dde3; overflow-y: auto; padding: 0 12px 24px; }
+        #printOverlay { flex-direction: column; position: fixed; inset: 0; z-index: 10001; background: #d9dde3; overflow-y: auto; padding: 0 12px 24px; }
         .pp-bar { position: sticky; top: 0; z-index: 1; display: flex; gap: var(--sp-3); align-items: center; padding: calc(10px + env(safe-area-inset-top)) 0 10px; background: #d9dde3; }
         .pp-poster { text-align: center; padding: 40px 28px; font-size: 1rem; } .pp-poster h1 { font-size: 2.4rem; margin: 0 0 4px; } .pp-poster .pp-flat { font-size: 1.3rem; font-weight: 700; margin: 0 0 18px; color: #0d9488; }
         .pp-poster .pp-qr svg { width: min(320px, 70vw); height: auto; } .pp-poster .pp-code { margin: 14px 0 22px; font-size: 1.1rem; } .pp-poster .pp-code b { display: block; font-size: 2.6rem; letter-spacing: 6px; }
-        .pp-poster ol { display: inline-block; text-align: left; font-size: 1.15rem; line-height: 1.9; margin: 0 0 22px; } .pp-poster .pp-foot { color: #64748b; font-size: 0.85rem; margin: 0; } /* (7.89) */
+        .pp-poster ol { display: inline-block; text-align: left; padding-left: 1.4em; font-size: 1.15rem; line-height: 1.9; margin: 0 0 22px; } .pp-poster .pp-foot { color: #64748b; font-size: 0.85rem; margin: 0; } /* (7.89) */
         .pp-page { background: #fff; color: #111; max-width: 720px; margin: 0 auto 14px; padding: 24px 20px; border-radius: 4px; box-shadow: 0 2px 12px rgba(0,0,0,.18); font-size: 0.84rem; }
         .pp-top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-4); border-bottom: 2px solid #111; padding-bottom: 8px; } .pp-top b { font-size: 1.1rem; } .pp-top span { font-size: .72rem; color: #555; white-space: nowrap; }
         .pp-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-3); margin: 14px 0; } .pp-tiles div { border: 1px solid #ccc; border-radius: var(--r-xs); padding: 8px 4px; text-align: center; }
@@ -368,7 +370,7 @@
         .pp-t th:not(:first-child), .pp-t td:not(:first-child) { text-align: right; padding-left: 8px; } .pp-ex td:nth-child(2) { text-align: left !important; } .pp-ex td:first-child { color: #555; white-space: nowrap; }
         .pp-page h3 { margin: 16px 0 6px; font-size: .8rem; text-transform: uppercase; letter-spacing: .02em; } .pp-pay { padding: 2px 0; }
         @media print { body > *:not(#printOverlay) { display: none !important; } #printOverlay { display: block !important; position: static; background: #fff; padding: 0; overflow: visible; } .pp-bar { display: none; }
-            .pp-page { box-shadow: none; max-width: none; margin: 0; padding: 0; break-after: page; } }
+            .pp-page { box-shadow: none; max-width: none; margin: 0; padding: 0; break-after: page; } .pp-page:last-child { break-after: auto; } .pp-poster { padding-top: 8vh; } }
         .cw-day { display: flex; gap: var(--sp-5); padding: 10px 2px; border-bottom: 1px solid var(--border); }
         .cw-wd { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; } .cw-n { font-size: 1.2rem; font-weight: 800; width: 34px; height: 34px; line-height: 34px; text-align: center; border-radius: 50%; margin-top: 2px; }
         .cw-day.today .cw-n { background: var(--accent); color: var(--on-accent); }
@@ -1573,7 +1575,7 @@
         .pw-eye svg { width: var(--ic-m); height: var(--ic-m); }
         #accountOverlay .row-item, #flatsOverlay .row-item { flex-wrap: wrap; }
         #accountOverlay .btn-pill, #flatsOverlay .btn-pill { flex-shrink: 0; }
-        .invite-note { margin: 12px 4px 0; font-size: 0.74rem; line-height: 1.4; color: var(--text-muted); text-align: center; }
+        .invite-note { margin: -6px 4px 16px; font-size: 0.74rem; line-height: 1.4; color: var(--text-muted); text-align: center; }
         .invite-foot { display: flex; gap: var(--sp-4); }
         .invite-foot > button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-3); }
         .invite-foot .ic svg { width: var(--ic-m); height: var(--ic-m); }
@@ -1612,7 +1614,7 @@
         /* quantity at the far right, the other pills to its left */
         .shop-row2 { justify-content: flex-end; }
         .shop-row2 .qty-step { order: 2; }
-        #healthCard { margin-top: 16px; }
+
         #adminGroup { margin-top: 16px; }
         /* Poll: the answers and the question box are one rounded block; the whole block gets the accent edge while you write */
         .notice-box { width: 100%; }
@@ -2284,6 +2286,11 @@
         .hero-dots i { width: 6px; height: 6px; border-radius: 3px; background: rgb(var(--hi) / 0.35); transition: background 0.2s, width 0.2s; }
         #heroSection:not(.show-last) .hero-dots i:first-child, #heroSection.show-last .hero-dots i:last-child { width: 14px; background: rgb(var(--hi)); }
         @media (prefers-reduced-motion: reduce) { #loading.tbar::after, #loading::after, #bootSplash b, .bs-pie, .bs-sl { animation: none; } .bs-cov { display: none; } .bs-sl { transform: none; } .hero-last { transition: none; } }
+        /* (7.89.1) Smoother on Android: no fades while the theme flips, and no live blur under full-screen dims (a blur under a
+           fading layer flashed in the Android app, worse with sheets on top of sheets); a slightly deeper tint instead */
+        html.theme-swap, html.theme-swap *, html.theme-swap *::before, html.theme-swap *::after { transition: none !important; }
+        .sheet-overlay, .dialog-overlay, #menuOverlay, #addBackdrop, .ctx-overlay { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+        .sheet-overlay, .dialog-overlay { background: rgba(5, 10, 20, 0.58); } #menuOverlay { background: rgba(5, 10, 20, 0.56); } #addBackdrop { background: rgba(5, 10, 20, 0.46); } .ctx-overlay { background: rgba(5, 10, 20, 0.4); }
     </style>
 </head>
 <body class="booting">
@@ -2311,9 +2318,9 @@
     var quick = t0 - last < 3e5;
     if (s && quick) s.classList.add('bs-quick'); else if (s && (window.Capacitor || navigator.standalone === true)) s.classList.add('bs-native'); // (iPhone: carries on from its opening picture)
     var off = function () { if (!s || !s.isConnected) return; s.classList.add('off'); setTimeout(function () { s.remove(); }, 400); };
-    var check = function () { if (booted()) { mo.disconnect(); done(); setTimeout(off, quick ? 0 : Math.max(0, (window.Capacitor ? 900 : 1250) - (Date.now() - t0))); /* (7.87) long enough for the opening to play */ } };
+    var check = function () { if (booted()) { mo.disconnect(); done(); setTimeout(off, quick ? 0 : Math.max(0, (window.Capacitor ? 1000 : 1700) - (Date.now() - t0))); /* (7.87) long enough for the opening to play (7.89.1: a little longer, with a moment to rest) */ } };
     var mo = new MutationObserver(check); mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-    setTimeout(off, 2500);
+    setTimeout(off, 3000);
     function safeStart() {
         var T = { 'ur-Latn': ['App theek se nahi khuli. Ise theek karein? Aap ka data mehfooz rahega.', 'Theek karein', 'Dobara koshish karein'],
                   'ps-Latn': ['App sam na khlasa shwa. Sam ye kro? Staso data ba khwandi pati shi.', 'Sam ye kra', 'Biya koshish wkra'],
@@ -2608,35 +2615,30 @@
 <div id="setDisplayOverlay" class="sheet-overlay" style="display:none;">
     <div class="login-card sheet">
         <div class="sheet-head"><button class="sheet-back interactive-btn" aria-label="Back to Settings" onclick="triggerHaptic(); navBack()" data-ic="chevl"></button><h2>Display</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeSetDisplay()" data-ic="x"></button></div>
+        <div class="group-label">Look</div>
         <div class="group">
             <div class="row-item u-cd u-wrap">
                 <span class="ri-icon" data-ic="moon"></span><span class="ri-label">Theme<span class="ri-sub">System follows your phone's dark mode</span></span>
                 <div class="seg" role="tablist" aria-label="Theme" style="width:100%; margin:8px 0 0;"><button data-theme-mode="system" class="interactive-btn" onclick="setThemeMode('system')">System</button><button data-theme-mode="light" class="interactive-btn" onclick="setThemeMode('light')">Light</button><button data-theme-mode="dark" class="interactive-btn" onclick="setThemeMode('dark')">Dark</button></div>
             </div>
             <div class="row-item u-cd u-wrap">
-                <span class="ri-icon" data-ic="globe"></span><span class="ri-label">Language<span class="ri-sub">Only on this phone</span></span>
-                <select id="langSelect" class="lang-select interactive-btn" translate="no" aria-label="Language" onchange="triggerHaptic(); setLang(this.value)"></select>
-            </div>
-            <button id="phoneNameRow" class="row-item interactive-btn" onclick="triggerHaptic(); setPhoneName()"><span class="ri-icon" data-ic="phone"></span><span class="ri-label">This phone's name<span id="phoneNameSub" class="ri-sub">Shown in the owner's list of phones</span></span><span class="ri-end" data-ic="chev"></span></button>
-            <div class="row-item interactive-btn" onclick="triggerHaptic(); seasonToggle()">
-                <span class="ri-icon" data-ic="moon"></span><span class="ri-label">Ramadan and Eid<span class="ri-sub">A crescent on the opening screen and the Balance card</span></span>
-                <span class="toggle-switch"><input type="checkbox" aria-label="Ramadan and Eid" id="seasonInput" style="pointer-events:none;"><span class="toggle-slider" style="pointer-events:none;"></span></span>
-            </div>
-            <div id="digitsRow" class="row-item interactive-btn" style="display:none;" onclick="triggerHaptic(); setLocalDigits(!localDigits())">
-                <span class="ri-icon" data-ic="hash"></span><span class="ri-label">Numbers as ۱۲۳<span class="ri-sub">Instead of 123. Only on this phone</span></span>
-                <span class="toggle-switch"><input type="checkbox" aria-label="Numbers as ۱۲۳" id="digitsInput" style="pointer-events:none;"><span class="toggle-slider" style="pointer-events:none;"></span></span>
+                <span class="ri-icon" data-ic="palette"></span><span class="ri-label">Accent colour<span class="ri-sub">Only on this phone</span></span>
+                <span class="swatches" style="width:100%; margin-top:10px; gap:7px; justify-content:space-between;"><button class="swatch interactive-btn" data-accent="teal" aria-label="Teal" style="--sw:#0d9488;" onclick="setAccent('teal')"></button><button class="swatch interactive-btn" data-accent="blue" aria-label="Blue" style="--sw:#2563eb;" onclick="setAccent('blue')"></button><button class="swatch interactive-btn" data-accent="purple" aria-label="Purple" style="--sw:#7c3aed;" onclick="setAccent('purple')"></button><button class="swatch interactive-btn" data-accent="orange" aria-label="Orange" style="--sw:#ea580c;" onclick="setAccent('orange')"></button><button class="swatch interactive-btn" data-accent="green" aria-label="Green" style="--sw:#16a34a;" onclick="setAccent('green')"></button><button class="swatch interactive-btn" data-accent="pink" aria-label="Pink" style="--sw:#db2777;" onclick="setAccent('pink')"></button><button class="swatch interactive-btn" data-accent="red" aria-label="Red" style="--sw:#dc2626;" onclick="setAccent('red')"></button><button class="swatch interactive-btn" data-accent="indigo" aria-label="Indigo" style="--sw:#4f46e5;" onclick="setAccent('indigo')"></button><button class="swatch interactive-btn" data-accent="amber" aria-label="Amber" style="--sw:#d97706;" onclick="setAccent('amber')"></button><label class="swatch swatch-pick interactive-btn" data-accent="pick" title="Any colour" style="--sw:var(--accent);"><input type="color" id="accentPick" aria-label="Pick any colour" value="#0d9488" oninput="setAccent(this.value, true)" onchange="setAccent(this.value)"></label></span>
             </div>
             <div class="row-item u-cd u-wrap">
                 <span class="ri-icon" data-ic="text"></span><span class="ri-label">Text size<span class="ri-sub">Only on this phone</span></span>
                 <div class="seg" role="tablist" aria-label="Text size" style="width:100%; margin:8px 0 0;"><button data-text-size="small" class="interactive-btn" onclick="setTextSize('small')"><span style="font-size:0.8em;">Small</span></button><button data-text-size="normal" class="interactive-btn" onclick="setTextSize('normal')">Normal</button><button data-text-size="large" class="interactive-btn" onclick="setTextSize('large')"><span style="font-size:1.12em;">Large</span></button></div>
             </div>
+        </div>
+        <div class="group-label">Words and numbers</div>
+        <div class="group">
             <div class="row-item u-cd u-wrap">
-                <span class="ri-icon" data-ic="list"></span><span class="ri-label">Bottom tabs<span class="ri-sub">The two beside +. Only on this phone</span></span>
-                <span style="width:100%; display:flex; gap:8px; margin-top:8px;"><select id="tabPickL" class="lang-select interactive-btn u-f1 u-mw0" aria-label="Tab left of +" onchange="triggerHaptic(); setTabPick(0, this.value)"></select><select id="tabPickR" class="lang-select interactive-btn u-f1 u-mw0" aria-label="Tab right of +" onchange="triggerHaptic(); setTabPick(1, this.value)"></select></span>
+                <span class="ri-icon" data-ic="globe"></span><span class="ri-label">Language<span class="ri-sub">Only on this phone</span></span>
+                <select id="langSelect" class="lang-select interactive-btn" translate="no" aria-label="Language" onchange="triggerHaptic(); setLang(this.value)"></select>
             </div>
-            <div class="row-item u-cd u-wrap">
-                <span class="ri-icon" data-ic="palette"></span><span class="ri-label">Accent colour<span class="ri-sub">Only on this phone</span></span>
-                <span class="swatches" style="width:100%; margin-top:10px; gap:7px; justify-content:space-between;"><button class="swatch interactive-btn" data-accent="teal" aria-label="Teal" style="--sw:#0d9488;" onclick="setAccent('teal')"></button><button class="swatch interactive-btn" data-accent="blue" aria-label="Blue" style="--sw:#2563eb;" onclick="setAccent('blue')"></button><button class="swatch interactive-btn" data-accent="purple" aria-label="Purple" style="--sw:#7c3aed;" onclick="setAccent('purple')"></button><button class="swatch interactive-btn" data-accent="orange" aria-label="Orange" style="--sw:#ea580c;" onclick="setAccent('orange')"></button><button class="swatch interactive-btn" data-accent="green" aria-label="Green" style="--sw:#16a34a;" onclick="setAccent('green')"></button><button class="swatch interactive-btn" data-accent="pink" aria-label="Pink" style="--sw:#db2777;" onclick="setAccent('pink')"></button><button class="swatch interactive-btn" data-accent="red" aria-label="Red" style="--sw:#dc2626;" onclick="setAccent('red')"></button><button class="swatch interactive-btn" data-accent="indigo" aria-label="Indigo" style="--sw:#4f46e5;" onclick="setAccent('indigo')"></button><button class="swatch interactive-btn" data-accent="amber" aria-label="Amber" style="--sw:#d97706;" onclick="setAccent('amber')"></button><label class="swatch swatch-pick interactive-btn" data-accent="pick" title="Any colour" style="--sw:var(--accent);"><input type="color" id="accentPick" aria-label="Pick any colour" value="#0d9488" oninput="setAccent(this.value, true)" onchange="setAccent(this.value)"></label></span>
+            <div id="digitsRow" class="row-item interactive-btn" style="display:none;" onclick="triggerHaptic(); setLocalDigits(!localDigits())">
+                <span class="ri-icon" data-ic="hash"></span><span class="ri-label">Numbers as ۱۲۳<span class="ri-sub">Instead of 123. Only on this phone</span></span>
+                <span class="toggle-switch"><input type="checkbox" aria-label="Numbers as ۱۲۳" id="digitsInput" style="pointer-events:none;"><span class="toggle-slider" style="pointer-events:none;"></span></span>
             </div>
             <div class="row-item u-cd">
                 <span class="ri-icon" data-ic="coins"></span><span class="ri-label">Show amounts in<span class="ri-sub">Only on this phone</span></span>
@@ -2649,6 +2651,14 @@
                 </select>
             </div>
         </div>
+        <div class="group-label">This phone</div>
+        <div class="group">
+            <div class="row-item u-cd u-wrap">
+                <span class="ri-icon" data-ic="list"></span><span class="ri-label">Bottom tabs<span class="ri-sub">The two beside +. Only on this phone</span></span>
+                <span style="width:100%; display:flex; gap:8px; margin-top:8px;"><select id="tabPickL" class="lang-select interactive-btn u-f1 u-mw0" aria-label="Tab left of +" onchange="triggerHaptic(); setTabPick(0, this.value)"></select><select id="tabPickR" class="lang-select interactive-btn u-f1 u-mw0" aria-label="Tab right of +" onchange="triggerHaptic(); setTabPick(1, this.value)"></select></span>
+            </div>
+            <button id="phoneNameRow" class="row-item interactive-btn" onclick="triggerHaptic(); setPhoneName()"><span class="ri-icon" data-ic="phone"></span><span class="ri-label">This phone's name<span id="phoneNameSub" class="ri-sub">Shown in the owner's list of phones</span></span><span class="ri-end" data-ic="chev"></span></button>
+        </div>
         <div class="sheet-foot"><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); closeSetDisplay()">Done</button></div>
     </div>
 </div>
@@ -2657,6 +2667,7 @@
     <div class="login-card sheet">
         <div class="sheet-head"><button class="sheet-back interactive-btn" aria-label="Back to Settings" onclick="triggerHaptic(); navBack()" data-ic="chevl"></button><h2>You</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeSetYou()" data-ic="x"></button></div>
         <div class="group">
+            <button class="row-item interactive-btn" onclick="triggerHaptic(); showProfile(currentUser)"><span class="ri-icon" data-ic="chart"></span><span class="ri-label">My profile<span class="ri-sub">What you've paid, your share and where you stand</span></span><span class="ri-end" data-ic="chev"></span></button>
             <button class="row-item interactive-btn" onclick="triggerHaptic(); openPhoto();"><span class="ri-icon" data-ic="user"></span><span class="ri-label">My Photo<span class="ri-sub">Shown next to your name</span></span><span id="myPhotoState" class="ri-end"></span><span class="ri-end" data-ic="chev"></span></button>
             <button class="row-item interactive-btn" onclick="triggerHaptic(); openAway();"><span class="ri-icon" data-ic="calendar"></span><span class="ri-label">Away dates<span class="ri-sub">Left out of splits while you're away</span></span><span class="ri-end" data-ic="chev"></span></button>
             <button class="row-item interactive-btn" onclick="triggerHaptic(); setPayLink();"><span class="ri-icon" data-ic="card"></span><span class="ri-label">My Payment Link<span class="ri-sub">Monzo or PayPal link for the Pay button</span></span><span class="ri-end" data-ic="chev"></span></button>
@@ -2788,18 +2799,26 @@
         <div class="sheet-head"><h2>Invite a housemate</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeInvite()" data-ic="x"></button></div>
         <p class="invite-lead">They scan this with their phone camera. It opens House Expenses with your flat code filled in; they type the password you tell them, then pick their name.</p>
         <div id="inviteQr" class="invite-qr"><svg class="invite-qr-svg" viewBox="-2 -2 33 33" shape-rendering="crispEdges" role="img" aria-label="QR code for the House Expenses website"><rect x="-2" y="-2" width="33" height="33" fill="#fff"/><path fill="#000" d="M0 0h7v1h-7zM8 0h1v1h-1zM11 0h2v1h-2zM15 0h1v1h-1zM17 0h4v1h-4zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h3v1h-3zM14 1h1v1h-1zM16 1h1v1h-1zM18 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM10 2h2v1h-2zM13 2h1v1h-1zM15 2h1v1h-1zM18 2h2v1h-2zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM10 3h3v1h-3zM17 3h3v1h-3zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h1v1h-1zM12 4h4v1h-4zM19 4h1v1h-1zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h4v1h-4zM14 5h1v1h-1zM17 5h3v1h-3zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM8 7h2v1h-2zM11 7h1v1h-1zM13 7h2v1h-2zM17 7h3v1h-3zM0 8h1v1h-1zM2 8h2v1h-2zM5 8h3v1h-3zM9 8h1v1h-1zM13 8h2v1h-2zM16 8h1v1h-1zM18 8h1v1h-1zM22 8h1v1h-1zM25 8h1v1h-1zM27 8h2v1h-2zM0 9h1v1h-1zM3 9h1v1h-1zM5 9h1v1h-1zM8 9h2v1h-2zM12 9h1v1h-1zM16 9h4v1h-4zM21 9h4v1h-4zM28 9h1v1h-1zM2 10h2v1h-2zM5 10h3v1h-3zM9 10h3v1h-3zM14 10h1v1h-1zM20 10h1v1h-1zM22 10h2v1h-2zM26 10h2v1h-2zM3 11h1v1h-1zM5 11h1v1h-1zM8 11h1v1h-1zM11 11h4v1h-4zM16 11h1v1h-1zM18 11h1v1h-1zM21 11h1v1h-1zM23 11h1v1h-1zM28 11h1v1h-1zM0 12h2v1h-2zM3 12h1v1h-1zM6 12h2v1h-2zM17 12h1v1h-1zM21 12h1v1h-1zM23 12h1v1h-1zM25 12h2v1h-2zM0 13h2v1h-2zM3 13h3v1h-3zM7 13h1v1h-1zM10 13h2v1h-2zM13 13h1v1h-1zM15 13h2v1h-2zM19 13h1v1h-1zM22 13h1v1h-1zM26 13h3v1h-3zM0 14h2v1h-2zM4 14h1v1h-1zM6 14h1v1h-1zM9 14h3v1h-3zM14 14h1v1h-1zM17 14h5v1h-5zM23 14h2v1h-2zM26 14h3v1h-3zM0 15h1v1h-1zM3 15h1v1h-1zM5 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM20 15h3v1h-3zM27 15h1v1h-1zM3 16h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM10 16h3v1h-3zM18 16h1v1h-1zM21 16h1v1h-1zM23 16h3v1h-3zM27 16h1v1h-1zM1 17h4v1h-4zM9 17h1v1h-1zM12 17h2v1h-2zM15 17h1v1h-1zM18 17h1v1h-1zM20 17h1v1h-1zM23 17h1v1h-1zM25 17h3v1h-3zM0 18h1v1h-1zM2 18h5v1h-5zM8 18h4v1h-4zM15 18h1v1h-1zM17 18h2v1h-2zM26 18h1v1h-1zM2 19h1v1h-1zM5 19h1v1h-1zM15 19h1v1h-1zM17 19h1v1h-1zM20 19h4v1h-4zM26 19h1v1h-1zM1 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM10 20h4v1h-4zM18 20h1v1h-1zM20 20h7v1h-7zM8 21h3v1h-3zM13 21h2v1h-2zM16 21h2v1h-2zM20 21h1v1h-1zM24 21h5v1h-5zM0 22h7v1h-7zM8 22h3v1h-3zM13 22h1v1h-1zM16 22h1v1h-1zM18 22h3v1h-3zM22 22h1v1h-1zM24 22h2v1h-2zM27 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h2v1h-2zM12 23h1v1h-1zM16 23h1v1h-1zM18 23h1v1h-1zM20 23h1v1h-1zM24 23h2v1h-2zM28 23h1v1h-1zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM9 24h4v1h-4zM14 24h2v1h-2zM17 24h1v1h-1zM20 24h5v1h-5zM26 24h1v1h-1zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM8 25h4v1h-4zM14 25h3v1h-3zM20 25h2v1h-2zM24 25h2v1h-2zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM8 26h1v1h-1zM11 26h2v1h-2zM14 26h1v1h-1zM16 26h2v1h-2zM23 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM10 27h1v1h-1zM13 27h1v1h-1zM15 27h1v1h-1zM19 27h5v1h-5zM25 27h1v1h-1zM27 27h1v1h-1zM0 28h7v1h-7zM8 28h3v1h-3zM12 28h4v1h-4zM18 28h4v1h-4zM23 28h1v1h-1zM25 28h1v1h-1zM27 28h1v1h-1z"/></svg></div>
+        <div class="invite-code">Flat code<b id="inviteCode"></b></div>
+        <p class="invite-note">The password is never in the code: a stranger who scans it still can't get in.</p>
+        <div class="group-label">Other ways</div>
         <div class="group">
             <div class="row-item u-cd"><span class="ri-icon" data-ic="share"></span><span class="ri-label">Website<span class="ri-sub">srktk.github.io/Kor_kharcha</span></span><button class="btn-pill interactive-btn" onclick="triggerHaptic(); inviteCopy()">Copy</button></div>
             <div class="row-item u-cd"><span class="ri-icon" data-ic="download"></span><span class="ri-label">Android app<span class="ri-sub">Send the APK file in WhatsApp</span></span></div>
+            <button class="row-item interactive-btn" onclick="triggerHaptic(); openPoster()"><span class="ri-icon" data-ic="file"></span><span class="ri-label">Poster to print<span class="ri-sub">The QR code and flat code, big, for the fridge or the hall</span></span><span class="ri-chev" data-ic="chevr"></span></button>
         </div>
         <div id="inviteLinkBox" class="group u-mt12" style="display:none;">
             <div class="row-item u-cd"><span class="ri-icon" data-ic="lock"></span><span class="ri-label">No password needed<span class="ri-sub">A link that lets them straight in. Change the flat password to stop every link.</span></span></div>
             <div class="row-item u-cd" style="gap:8px; flex-wrap:wrap;"><button class="btn-pill interactive-btn" onclick="triggerHaptic(); inviteMake(true)">Link for one person</button><button class="btn-pill interactive-btn" onclick="triggerHaptic(); inviteMake(false)">Link for 24 hours</button></div>
         </div>
-        <div class="invite-code">Flat code<b id="inviteCode"></b></div>
-        <button class="btn-pill interactive-btn u-mt12" style="align-self:center;" onclick="triggerHaptic(); openPoster()"><span data-ic="file"></span>Poster to print</button>
-        <p class="invite-note">The password is never in the code: a stranger who scans it still can't get in.</p>
         <div class="sheet-foot invite-foot"><button class="btn-glowing interactive-btn" onclick="triggerHaptic(); inviteShare()"><span class="ic" data-ic="share"></span>Share link</button><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); closeInvite()">Done</button></div>
+    </div>
+</div>
+<div id="healthOverlay" class="sheet-overlay" style="display:none;">
+    <div class="login-card sheet">
+        <div class="sheet-head"><button class="sheet-back interactive-btn" aria-label="Back" onclick="triggerHaptic(); navBack()" data-ic="chevl"></button><h2>System Health</h2><button class="sheet-close interactive-btn" aria-label="Close" onclick="triggerHaptic(); closeHealth()" data-ic="x"></button></div>
+        <div id="healthRows" class="group"></div>
+        <div class="sheet-foot"><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); closeHealth()">Done</button></div>
     </div>
 </div>
 <div id="aboutOverlay" class="sheet-overlay" style="display:none;">
@@ -2812,16 +2831,20 @@
             <div class="about-by">Developed by <b>Shahzeb</b></div>
         </div>
         <div class="group">
+            <div id="aboutHouse" class="row-item u-cd"><span class="ri-icon" data-ic="home"></span><span class="ri-label">This house<span id="aboutHouseSub" class="ri-sub"></span></span></div>
+            <div id="aboutDevice" class="row-item u-cd"><span class="ri-icon" data-ic="user"></span><span class="ri-label">This phone<span id="aboutDeviceSub" class="ri-sub"></span></span></div>
+        </div>
+        <div class="group u-mt12">
             <div class="row-item u-cd"><span class="ri-icon" data-ic="coins"></span><span class="ri-label">What it does<span class="ri-sub">Splits the house bills fairly, works out who pays whom with the fewest payments, and keeps every past cycle.</span></span></div>
             <div class="row-item u-cd"><span class="ri-icon" data-ic="shield"></span><span class="ri-label">Your data<span class="ri-sub">Kept on the house's own private server, locked with the house PIN. Backed up every night.</span></span></div>
             <div class="row-item u-cd"><span class="ri-icon" data-ic="refresh"></span><span class="ri-label">Updates<span class="ri-sub">The website updates by itself. On Android, install the newest app file when one is shared.</span></span></div>
             <button id="aboutApkRow" class="row-item interactive-btn" style="display:none;" onclick="triggerHaptic(); checkAppUpdate(true)"><span class="ri-icon" data-ic="download"></span><span class="ri-label">Check for an app update<span class="ri-sub">Downloads the newest Android app if there is one</span></span><span class="ri-end" data-ic="chev"></span></button>
             <button id="aboutGetApk" class="row-item interactive-btn" style="display:none;" onclick="triggerHaptic(); getApkFromAbout()"><span class="ri-icon" data-ic="download"></span><span class="ri-label">Get the Android app<span class="ri-sub">Install it on an Android phone: full screen, notifications and home-screen widgets.</span></span></button>
+        </div>
+        <div class="group u-mt12">
             <button class="row-item interactive-btn" onclick="triggerHaptic(); openPrivacy()"><span class="ri-icon" data-ic="shield"></span><span class="ri-label">Privacy<span class="ri-sub">What the app keeps, where, and how to remove it</span></span><span class="ri-chev" data-ic="chevr"></span></button>
             <button class="row-item interactive-btn" onclick="triggerHaptic(); openPrivacy('terms.html')"><span class="ri-icon" data-ic="file"></span><span class="ri-label">Terms of use<span class="ri-sub">The short rules for using the app</span></span><span class="ri-chev" data-ic="chevr"></span></button>
             <button class="row-item interactive-btn" onclick="triggerHaptic(); openLicences()"><span class="ri-icon" data-ic="info"></span><span class="ri-label">Open-source licences<span class="ri-sub">The free fonts, icons and code the app is built with.</span></span></button>
-            <div id="aboutHouse" class="row-item u-cd"><span class="ri-icon" data-ic="home"></span><span class="ri-label">This house<span id="aboutHouseSub" class="ri-sub"></span></span></div>
-            <div id="aboutDevice" class="row-item u-cd"><span class="ri-icon" data-ic="user"></span><span class="ri-label">This phone<span id="aboutDeviceSub" class="ri-sub"></span></span></div>
         </div>
         <div class="sheet-foot"><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); closeAbout()">Done</button></div>
     </div>
@@ -2873,17 +2896,14 @@
             </div>
             <button id="restoreBtn" class="row-item interactive-btn" onclick="triggerHaptic(); openRestore();"><span class="ri-icon" data-ic="restore"></span><span class="ri-label">Restore Backup<span class="ri-sub">Put all house data back to an earlier point</span></span><span class="ri-end" data-ic="chev"></span></button>
         </div>
-        <div class="group-label">Test</div>
+        <div class="group-label">Checks</div>
         <div class="group">
+            <button class="row-item interactive-btn" onclick="triggerHaptic(); openHealth()"><span class="ri-icon" data-ic="shield"></span><span class="ri-label">System Health<span class="ri-sub">Server, backups, notifications and errors</span></span><span class="ri-end" data-ic="chev"></span></button>
             <div class="row-item interactive-btn" onclick="triggerHaptic(); testMode() ? stopTestMode() : startTestMode()">
                 <span class="ri-icon" data-ic="flask"></span><span class="ri-label">Test mode<span class="ri-sub">Try anything on this phone only: nothing is saved and nobody is notified</span></span>
                 <span class="toggle-switch"><input type="checkbox" aria-label="Test mode" id="testModeInput" style="pointer-events:none;"><span class="toggle-slider" style="pointer-events:none;"></span></span>
             </div>
             <button class="row-item interactive-btn" onclick="triggerHaptic(); startTestMode(true)"><span class="ri-icon" data-ic="home"></span><span class="ri-label">Try a demo house<span class="ri-sub">Test mode with made-up expenses, notes and IOUs instead of the real data</span></span><span class="ri-end" data-ic="chev"></span></button>
-        </div>
-        <div id="healthCard">
-            <div class="group-label" style="display:flex; justify-content:space-between; align-items:center;">System Health <button class="link-btn interactive-btn" style="text-transform:none; letter-spacing:0; font-size:0.78rem;" onclick="triggerHaptic(); loadHealth()">Refresh</button></div>
-            <div id="healthRows" class="group"></div>
         </div>
         <div class="sheet-foot"><button class="btn-glowing primary interactive-btn" onclick="triggerHaptic(); closeAdmin()">Done</button></div>
     </div>
@@ -2906,9 +2926,6 @@
         </div>
         <input type="file" id="avatarInput" accept="image/*" style="display:none;" onchange="onAvatarPicked(this)">
         <input type="file" id="avatarCamInput" accept="image/*" capture="user" style="display:none;" onchange="onAvatarPicked(this)">
-        <div class="group u-mb12">
-            <button class="row-item interactive-btn" onclick="triggerHaptic(); showProfile(currentUser)"><span class="ri-icon" data-ic="user"></span><span class="ri-label">My profile<span class="ri-sub">What you've paid, your share and where you stand</span></span><span class="ri-end" data-ic="chev"></span></button>
-        </div>
         <div class="group">
             <button class="row-item interactive-btn" onclick="triggerHaptic(); document.getElementById('avatarInput').click()"><span class="ri-icon" data-ic="image"></span><span class="ri-label">Choose a photo</span><span class="ri-end" data-ic="chev"></span></button>
             <button class="row-item interactive-btn" onclick="triggerHaptic(); document.getElementById('avatarCamInput').click()"><span class="ri-icon" data-ic="camera"></span><span class="ri-label">Take a selfie</span><span class="ri-end" data-ic="chev"></span></button>
@@ -3067,7 +3084,7 @@
 <div class="menu-scroll fade-end">
     <div style="display:flex; justify-content:space-between; align-items:center; margin:4px 2px 18px;">
         <div style="display:flex; align-items:center; gap:12px;"><button id="menuAvatar" class="menu-avatar interactive-btn" aria-label="Change my photo" onclick="triggerHaptic(); openPhoto()"></button><div class="interactive-btn u-cp" role="button" tabindex="0" aria-label="My profile" onclick="triggerHaptic(); showProfile(currentUser)"><div class="card-meta u-m0">Signed in as</div><h2 class="u-m0" id="menuUserName"></h2></div></div>
-        <button class="sheet-close interactive-btn" aria-label="Close Menu" onclick="triggerHaptic(); toggleMenu()" data-ic="x"></button>
+        <span style="display:flex; gap:8px; flex-shrink:0;"><button class="sheet-close interactive-btn" aria-label="Search" title="Search" onclick="triggerHaptic(); openSearch()" data-ic="search"></button><button class="sheet-close interactive-btn" aria-label="Close Menu" onclick="triggerHaptic(); toggleMenu()" data-ic="x"></button></span>
     </div>
 
     <div class="group-label">Jump to</div>
@@ -3084,7 +3101,6 @@
         <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openDebts(); event.preventDefault();"><span class="ri-icon" data-ic="coins"></span><span class="ri-label">Settle Up</span><span id="debtsState" class="ri-end"></span></a>
         <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openAuto(); event.preventDefault();"><span class="ri-icon" data-ic="refresh"></span><span class="ri-label">Automatic expenses</span><span id="autoState" class="ri-end"></span></a>
         <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openInsights(); event.preventDefault();"><span class="ri-icon" data-ic="chart"></span><span class="ri-label">Insights</span></a>
-        <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openSearch(); event.preventDefault();"><span class="ri-icon" data-ic="search"></span><span class="ri-label">Search</span></a>
         <a href="#" class="row-item interactive-btn" onclick="triggerHaptic(); openAuditLog(); event.preventDefault();"><span class="ri-icon" data-ic="clipboard"></span><span class="ri-label">Audit Trail</span></a>
     </div>
 
@@ -3315,7 +3331,7 @@
     }, true);
     function emptyState(icon, text, kind) { return `<div class="empty"><span class="empty-art${kind ? ' ea-' + kind : ''}" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.89.0";
+    const APP_VERSION = "7.89.1";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -4514,13 +4530,13 @@
     // and remembers it; Back (phone button / gesture) or the ✕ then returns to it, with its scroll position, instead of home.
     // One history entry ({nav:true}) sits above the page while anything is open, so Back on the home screen leaves the app.
     const NAV_SHEETS = { // sheet id → its close function, topmost first (historyOverlay sits above the others)
-        tourOverlay: 'closeTour', printOverlay: 'closePrintPage', cropOverlay: 'closeCrop', accountOverlay: 'closeAccount', flatsOverlay: 'closeFlats', calAddOverlay: 'closeCalForm', calEvOverlay: 'closeCalEv', autoFormOverlay: 'closeAutoForm', historyOverlay: 'closeHistory', photoOverlay: 'closePhoto', expenseOverlay: 'closeExpense', inboxOverlay: 'closeInbox', restoreOverlay: 'closeRestore', trashOverlay: 'closeTrash', manageUsersOverlay: 'closeManageUsers', adminOverlay: 'closeAdmin', aboutOverlay: 'closeAbout', inviteOverlay: 'closeInvite', calendarOverlay: 'closeCalendar', meterOverlay: 'closeMeters', exFilterOverlay: 'closeExFilter', autoOverlay: 'closeAuto', setFlatOverlay: 'closeSetFlat', setDisplayOverlay: 'closeSetDisplay', setYouOverlay: 'closeSetYou', settingsOverlay: 'closeSettings',
+        tourOverlay: 'closeTour', printOverlay: 'closePrintPage', cropOverlay: 'closeCrop', accountOverlay: 'closeAccount', flatsOverlay: 'closeFlats', calAddOverlay: 'closeCalForm', calEvOverlay: 'closeCalEv', autoFormOverlay: 'closeAutoForm', historyOverlay: 'closeHistory', photoOverlay: 'closePhoto', expenseOverlay: 'closeExpense', inboxOverlay: 'closeInbox', restoreOverlay: 'closeRestore', trashOverlay: 'closeTrash', manageUsersOverlay: 'closeManageUsers', healthOverlay: 'closeHealth', adminOverlay: 'closeAdmin', aboutOverlay: 'closeAbout', inviteOverlay: 'closeInvite', calendarOverlay: 'closeCalendar', meterOverlay: 'closeMeters', exFilterOverlay: 'closeExFilter', autoOverlay: 'closeAuto', setFlatOverlay: 'closeSetFlat', setDisplayOverlay: 'closeSetDisplay', setYouOverlay: 'closeSetYou', settingsOverlay: 'closeSettings',
         helpOverlay: 'closeHelp', shoppingOverlay: 'closeShopping', noticeOverlay: 'closeNotices',
         insightsOverlay: 'closeInsights', searchOverlay: 'closeSearch', auditOverlay: 'closeAuditLog', pastOverlay: 'closePast', debtsOverlay: 'closeDebts' };
     const NAV_OPENERS = { openTour: 'tourOverlay', openPrintPage: 'printOverlay', openMeters: 'meterOverlay', openCrop: 'cropOverlay', openHelp: 'helpOverlay', openAuditLog: 'auditOverlay', openSettings: 'settingsOverlay', openSetFlat: 'setFlatOverlay', openSetDisplay: 'setDisplayOverlay', openSetYou: 'setYouOverlay', openTrash: 'trashOverlay',
         openSearch: 'searchOverlay', openInsights: 'insightsOverlay', openNotices: 'noticeOverlay', openShopping: 'shoppingOverlay',
         openRestore: 'restoreOverlay', openManageUsers: 'manageUsersOverlay', showEditHistory: 'historyOverlay', openNotifPrefs: 'historyOverlay',
-        showMoveOut: 'historyOverlay', removeChoice: 'historyOverlay', showProfile: 'historyOverlay', openExport: 'historyOverlay', iouNew: 'historyOverlay', showHealthProblems: 'historyOverlay', showAppErrors: 'historyOverlay', openPhotoClear: 'historyOverlay', openExpense: 'expenseOverlay', openPast: 'pastOverlay', openInbox: 'inboxOverlay', startExpenseEdit: 'expenseOverlay', openPhoto: 'photoOverlay', openDebts: 'debtsOverlay', openAdmin: 'adminOverlay', openAbout: 'aboutOverlay', openInvite: 'inviteOverlay', openAccount: 'accountOverlay', openFlats: 'flatsOverlay', openCalendar: 'calendarOverlay', calFormOpen: 'calAddOverlay', calEvOpen: 'calEvOverlay', openAutoForm: 'autoFormOverlay', openExFilter: 'exFilterOverlay', openAuto: 'autoOverlay', openAway: 'historyOverlay', openRecap: 'historyOverlay', showCategoryExpenses: 'historyOverlay' };
+        showMoveOut: 'historyOverlay', removeChoice: 'historyOverlay', showProfile: 'historyOverlay', openExport: 'historyOverlay', iouNew: 'historyOverlay', showHealthProblems: 'historyOverlay', showAppErrors: 'historyOverlay', openPhotoClear: 'historyOverlay', openExpense: 'expenseOverlay', openPast: 'pastOverlay', openInbox: 'inboxOverlay', startExpenseEdit: 'expenseOverlay', openPhoto: 'photoOverlay', openDebts: 'debtsOverlay', openAdmin: 'adminOverlay', openHealth: 'healthOverlay', openPoster: 'printOverlay', openAbout: 'aboutOverlay', openInvite: 'inviteOverlay', openAccount: 'accountOverlay', openFlats: 'flatsOverlay', openCalendar: 'calendarOverlay', calFormOpen: 'calAddOverlay', calEvOpen: 'calEvOverlay', openAutoForm: 'autoFormOverlay', openExFilter: 'exFilterOverlay', openAuto: 'autoOverlay', openAway: 'historyOverlay', openRecap: 'historyOverlay', showCategoryExpenses: 'historyOverlay' };
     const NAV_DIALOGS = { meterAddOverlay: 'closeMeterAdd', newFlatOverlay: 'closeNewFlat', reactPicker: 'reactPickerClose', promptOverlay: 'closePrompt', confirmOverlay: 'closeConfirm', lightboxOverlay: 'closeLightbox', ctxOverlay: 'closeCtx' };
     let navStack = []; // [{ id: sheet id or 'menu', child: the screen opened from it, scrolls: [[element, scrollTop]] }]
     let navBusy = false, navUserBack = false, navClickAttr = '';
@@ -5398,7 +5414,14 @@
         document.getElementById('confirmMessage').innerHTML = msg; confirmAction = action; document.getElementById('confirmOverlay').style.display = 'flex';
         if (/delete|remove|restore|end month|leave/i.test(String(msg))) haptic('warn'); // something that's hard to undo
     }
-    function closeConfirm() { const o = document.getElementById('confirmOverlay'); o.style.display = 'none'; o.style.zIndex = '10000'; confirmAction = null; }
+    function closeConfirm() { const o = document.getElementById('confirmOverlay'); o.style.display = 'none'; o.style.zIndex = '10000'; confirmAction = null; const ok = o.querySelector('.btn-glowing.danger'); if (ok) ok.style.display = ''; }
+    /** (7.89.1) A question with one button per choice (and Cancel): opts = [{ html, fn }] (html already escaped) */
+    let choiceOpts = [];
+    function customChoice(msg, opts) {
+        choiceOpts = opts; customConfirm(`${msg}<div class="share-flats">${opts.map((o, i) => `<button type="button" class="btn-pill${i ? '' : ' primary'} interactive-btn" onclick="triggerHaptic(); choicePick(${i})">${o.html}</button>`).join('')}</div>`, null);
+        const ok = document.querySelector('#confirmOverlay .btn-glowing.danger'); if (ok) ok.style.display = 'none';
+    }
+    function choicePick(i) { const o = choiceOpts[i]; choiceOpts = []; closeConfirm(); if (o) o.fn(); }
     function executeConfirm() { if (confirmAction) confirmAction(); closeConfirm(); }
 
     function customPrompt(msg, defaultValue, action, inputMode = "text") {
@@ -5456,8 +5479,10 @@
         document.getElementById('testModeInput').checked = testMode();
         renderVersionRows();
         document.getElementById('adminOverlay').style.display = 'flex';
-        loadHealth();
     }
+    /** (7.89.1) System Health: a page of its own, opened from the Admin Panel */
+    function openHealth() { if (!isOwner()) return; document.getElementById('healthOverlay').style.display = 'flex'; loadHealth(); }
+    function closeHealth() { document.getElementById('healthOverlay').style.display = 'none'; }
     // ---- App versions: each phone notes its version in the house data (db.appVer[name] = {v, app, t}, never logged).
     //      The owner can ask everyone older than this version to update (db.minVer = {v, t}): they get an "Update now" box. ----
     function verCmp(a, b) { const x = String(a || '0').split('.').map(Number), y = String(b || '0').split('.').map(Number); for (let i = 0; i < 3; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0 ? 1 : -1; } return 0; }
@@ -6264,9 +6289,10 @@
     function calEvCancel(kind, id) {
         const r = calRecOf(kind, id); if (!r) return;
         if (r.by !== currentUser && !isAdmin()) { showToast(`ONLY ${escapeHTML(r.by || 'WHO ADDED IT').toUpperCase()} OR AN ADMIN CAN CANCEL IT`, 2500); return; }
-        if (r.cancelled) { delete r.x.cancelled; logAudit(`Back on: ${r.title.slice(0, 40)}`, null, true); renderNotices(); renderCalendar(); executeActionWithSave(); showToast('BACK ON', 1400); return; }
-        customConfirm(`Cancel <b>${escapeHTML(r.title)}</b>? It stays on the calendar, crossed out. Who said Going is told.`, () => {
+        if (r.cancelled) { delete r.x.cancelled; if (kind === 'note' && 'cancelExp' in r.x) { if (Number(r.x.cancelExp) > 0) r.x.exp = Number(r.x.cancelExp); else delete r.x.exp; delete r.x.cancelExp; } logAudit(`Back on: ${r.title.slice(0, 40)}`, null, true); renderNotices(); renderCalendar(); executeActionWithSave(); showToast('BACK ON', 1400); return; }
+        customConfirm(kind === 'note' ? `Cancel <b>${escapeHTML(r.title)}</b>? It leaves the noticeboard and is deleted in 3 days. Who said Going is told.` : `Cancel <b>${escapeHTML(r.title)}</b>? It stays on the calendar, crossed out. Who said Going is told.`, () => {
             const x = calRecOf(kind, id); if (!x) return; x.x.cancelled = true;
+            if (kind === 'note') { x.x.cancelExp = Number(x.x.exp) > 0 ? Number(x.x.exp) : 0; x.x.exp = Date.now() + 3 * 864e5; } // (7.89.1) gone in 3 days (Back on puts its old end back)
             calTellGoing(x.x, `Cancelled ${x.title.slice(0, 40)} (${calWhenLog(x)})`); if (kind === 'note') db.auditLog[0].note = id;
             renderNotices(); renderCalendar(); executeActionWithSave(); showToast('CANCELLED', 1400);
         });
@@ -7066,7 +7092,7 @@
     }
     SET_SPLIT.addEventListener('change', setSplitSync);
     function openSetFlat() { flatUiSync(); setPageOpen('setFlatOverlay'); }
-    function openSetDisplay() { seasonSync(); setPageOpen('setDisplayOverlay'); }
+    function openSetDisplay() { setPageOpen('setDisplayOverlay'); }
     /** (7.78) Housemates' photos to the app, so its notifications show who made a change (sent again only when they change) */
     let peopleSig = '';
     function feedPeoplePhotos() {
@@ -7922,10 +7948,17 @@
         const others = data.here ? [] : savedFlats().filter(f => f.code !== (flatCode() || 'HOUSE'));
         if (others.length && 'caches' in window) {
             window._shareWait = data;
-            customConfirm(`${l10nOrSame('Add it to {0}?').replace('{0}', () => `<b translate="no">${escapeHTML(flatLabel())}</b>`)}<div class="share-flats">${others.map(f => `<button type="button" class="btn-pill interactive-btn" onclick="closeConfirm(); shareToFlat(${jsArg(f.code)})">${l10nOrSame('Add to')} <b translate="no">${escapeHTML(f.name || f.code)}</b></button>`).join('')}</div>`,
-                () => receiveShare(Object.assign({}, window._shareWait, { here: true })));
+            customChoice(l10nOrSame('Which flat is it for?'), [{ html: `<b translate="no">${escapeHTML(flatLabel())}</b>`, fn: () => receiveShare(Object.assign({}, window._shareWait, { here: true })) }]
+                .concat(others.map(f => ({ html: `<b translate="no">${escapeHTML(f.name || f.code)}</b>`, fn: () => shareToFlat(f.code) }))));
             return;
         }
+        // (7.89.1) An expense or a note?
+        if (!data.as) {
+            customChoice(l10nOrSame('Add it as'), [{ html: escapeHTML(l10nOrSame('An expense')), fn: () => receiveShare(Object.assign({}, data, { here: true, as: 'expense' })) },
+                { html: escapeHTML(l10nOrSame('A note')), fn: () => receiveShare(Object.assign({}, data, { here: true, as: 'note' })) }]);
+            return;
+        }
+        if (data.as === 'note') { shareToNote(data); return; }
         const files = (Array.isArray(data.files) ? data.files : []).filter(f => f && /^image\//.test(f.type || ''))
             .concat((Array.isArray(data.images) ? data.images : []).map(dataUrlToFile).filter(Boolean)).slice(0, 10);
         const text = [data.title, data.text, data.url].filter(x => typeof x === 'string' && x.trim()).map(x => x.trim())
@@ -7952,6 +7985,15 @@
         showToast(files.length ? `${files.length} PHOTO${files.length === 1 ? '' : 'S'} ADDED${m ? '' : ' - TYPE THE AMOUNT'}` : m ? 'AMOUNT FILLED IN FROM THE MESSAGE' : 'MESSAGE ADDED AS THE NOTE', 2500);
     }
     window.receiveShare = receiveShare;
+    /** (7.89.1) A share made into a note: its photos and words go in the note box on the noticeboard, ready to post */
+    async function shareToNote(data) {
+        const files = (Array.isArray(data.files) ? data.files : []).filter(f => f && /^image\//.test(f.type || '')).concat((Array.isArray(data.images) ? data.images : []).map(dataUrlToFile).filter(Boolean)).slice(0, 10);
+        const text = [data.title, data.text, data.url].filter(x => typeof x === 'string' && x.trim()).map(x => x.trim()).filter((x, i, all) => all.indexOf(x) === i).join(' ').replace(/\s+/g, ' ').slice(0, 1000);
+        navCloseAll(); openNotices(); footOpen('noticeFoot', true);
+        const box = document.getElementById('noticeInput'); if (box && text && !box.value.trim()) { box.value = text; box.dispatchEvent(new Event('input')); }
+        if (files.length) await notePhotoPick({ files, value: '' });
+        showToast(files.length ? 'PHOTO ADDED TO THE NOTE' : 'ADDED TO THE NOTE', 1800);
+    }
     /** (7.89) A share meant for another saved flat: kept like the website's share target (cache "share-in"), then the switch */
     async function shareToFlat(code) {
         const data = window._shareWait || {}; window._shareWait = null;
@@ -7997,6 +8039,13 @@
             }, 350);
             return;
         }
+        const nr = /^(note|react):([A-Za-z0-9_-]{1,40})$/.exec(String(what || ''));
+        if (nr) { // (7.89.1) a new note's notification: tap opens it; 👍 adds a thumbs-up (never takes one away)
+            navCloseAll(); openNotices(nr[2]); if (nr[1] !== 'react') return;
+            const n = (db.notices || []).find(x => x && x.id === nr[2]); if (!n || !currentUser) { showToast("THAT NOTE IS GONE", 2200); return; }
+            if (myReact(n) !== '👍') setReact(n.id, '👍');
+            showToast('👍', 1400); return;
+        }
         const rv = /^rsvp:([A-Za-z0-9_-]{1,40})(?::([01]))?$/.exec(String(what || ''));
         if (rv) { // (7.65) a new event's notification: tapping opens the note; Going / Can't go answer straight away
             const id = rv[1]; navCloseAll(); openNotices(id); if (rv[2] == null) return;
@@ -8030,7 +8079,7 @@
     }
     window.openShortcut = openShortcut;
     // From a notification (the website: ?go=... or a message from the service worker): settle, shopping, notices, calendar, meters, pay:<name>
-    const GO_RE = /^(settle|unpaid|shopping|notices|calendar|meters|meterphoto|gotit:[^<>"'&\\/]{1,40}|pay:[^<>"'&\\/]{1,40}|rsvp:[A-Za-z0-9_-]{1,40}(:[01])?)$/; // rsvp: (7.65)
+    const GO_RE = /^(settle|unpaid|shopping|notices|calendar|meters|meterphoto|gotit:[^<>"'&\\/]{1,40}|pay:[^<>"'&\\/]{1,40}|rsvp:[A-Za-z0-9_-]{1,40}(:[01])?|(note|react):[A-Za-z0-9_-]{1,40})$/; // rsvp: (7.65); note / 👍 (7.89.1)
     function openGo(go) { go = String(go || ''); if (GO_RE.test(go)) openShortcut(go); }
     window.openGo = openGo;
     (() => { try { const u = new URL(location.href), g = u.searchParams.get('go'); if (!g) return; u.searchParams.delete('go'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); openGo(g); } catch (e) {} })();
@@ -8087,11 +8136,13 @@
     function noticeLive(n) { return !n || !n.exp || n.exp > Date.now(); }
     function noteHidden(n) { return !!(n && n.hidden && typeof n.hidden === 'object'); }
     function liveNotices() { return (db.notices || []).filter(n => noticeLive(n) && !noteHidden(n)); }
+    /** (7.89.1) The noticeboard: a cancelled event leaves it (it stays on the calendar, crossed out, until it's deleted 3 days later) */
+    function boardNotices() { return liveNotices().filter(n => n.cancelled !== true); }
     function expiryLabel(exp) {
         const ms = exp - Date.now(), h = Math.round(ms / 3600000), d = Math.round(ms / 864e5);
         return ms < 3600000 ? 'Goes within the hour' : h < 36 ? `Goes in ${h} h` : `Goes in ${d} days`;
     }
-    function updateNoticeCount() { const el = document.getElementById('noticeCount'); if (!el) return; const n = liveNotices().length; el.innerText = n; el.style.display = n ? 'inline-block' : 'none'; setTabBadge('tabNoticeBadge', n); }
+    function updateNoticeCount() { const el = document.getElementById('noticeCount'); if (!el) return; const n = boardNotices().length; el.innerText = n; el.style.display = n ? 'inline-block' : 'none'; setTabBadge('tabNoticeBadge', n); }
     function setTabBadge(id, n) { const b = document.getElementById(id); if (!b) return; b.innerText = n > 99 ? '99+' : n; b.style.display = n ? 'inline-flex' : 'none'; }
     function openNotices(focusId) {
         if (document.activeElement) document.activeElement.blur();
@@ -8146,7 +8197,7 @@
     function noteMore(id) { const k = String(id); if (!openNotes.delete(k)) openNotes.add(k); renderNotices(); }
     let notesOldOpen = false; // (7.61) the Older notes fold
     function renderNotices() {
-        const list = liveNotices().concat(isAdmin() ? (db.notices || []).filter(n => noticeLive(n) && noteHidden(n)) : []).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.t - a.t);
+        const list = boardNotices().concat(isAdmin() ? (db.notices || []).filter(n => noticeLive(n) && noteHidden(n) && n.cancelled !== true) : []).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.t - a.t);
         const card = n => `<div class="card${n.pinned ? ' selected' : ''}${noteHidden(n) ? ' hidden-note' : ''}${seenNoticeIds && !seenNoticeIds.has(n.id) ? ' enter' : ''}" data-nid="${escapeHTML(n.id)}">
                 ${n.pinned || n.exp || n.event || n.poll || noteMutedByMe(n) || noteHidden(n) ? `<div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">${noteHidden(n) ? `<span class="tag danger">${ico('eyeoff').replace('<svg', '<svg width="12" height="12"')}Hidden by ${escapeHTML(n.hidden.by || 'an admin')} · only admins see it</span>` : ''}${noteMutedByMe(n) ? `<span class="tag muted">${ico('bellOff').replace('<svg', '<svg width="12" height="12"')}Muted</span>` : ''}${n.poll ? `<span class="tag">${ico('chart').replace('<svg', '<svg width="12" height="12"')}Poll</span>` : ''}${eventTagHTML(n)}${n.pinned ? `<span class="tag">${ico('pin').replace('<svg', '<svg width="12" height="12"')}Pinned</span>` : ''}${n.exp ? `<span class="tag muted">${ico('clock').replace('<svg', '<svg width="12" height="12"')}${expiryLabel(n.exp)}</span>` : ''}</div>` : ''}
                 ${n.event ? `<div class="ev-note">${evBadgeHTML(n.event)}<div class="ev-main">${noteTextHTML(n)}</div></div>` : noteTextHTML(n)}${notePhotosHTML(n)}${pollHTML(n)}${n.event ? rsvpHTML('note', n.id) : ''}${reactsHTML(n)}${seenByHTML(n)}
@@ -8223,7 +8274,7 @@
             if (poll) note.poll = poll;
             setNotePhotos(note, uploaded);
             db.notices.unshift(note);
-            logAudit(poll ? `Started a poll: ${qText.slice(0, 40)}` : `Added a note: ${qText.slice(0, 40)}`);
+            logAudit(poll ? `Started a poll: ${qText.slice(0, 40)}` : `Added a note: ${qText.slice(0, 40)}`); db.auditLog[0].note = note.id; // (7.89.1) the notification gets a 👍 button
             const tu = mentionsIn(text); if (tu.length) Object.assign(db.auditLog[0], { kind: 'mention', to: tu });
         }
         const ms = document.getElementById('mentionSuggest'); if (ms) ms.style.display = 'none';
@@ -8446,7 +8497,7 @@
         const month = mine.reduce((a, m) => a + m.share * (PER_MONTH[m.r.freq] || 0), 0);
         const next = mine.slice().sort((a, b) => a.at - b.at).slice(0, 3);
         const admins = [db.superAdmin].concat(Array.isArray(db.admins) ? db.admins : []).filter((x, i, l) => typeof x === 'string' && house.includes(x) && l.indexOf(x) === i);
-        const pin = liveNotices().find(n => n && n.pinned);
+        const pin = boardNotices().find(n => n && n.pinned);
         const row = (ic, html) => `<div class="setup-row done wc-row"><span class="ic">${ico(ic)}</span><span>${html}</span></div>`;
         let h = '';
         if (month > 0.005) h += row('coins', `${escapeHTML(l10nOrSame('Your share of the regular bills'))}: <b>${escapeHTML(l10nOrSame('about {0} a month').replace('{0}', fmt(month)))}</b>`);
@@ -8604,7 +8655,7 @@
     function feedNoteWidget() {
         if (!isNativeApp() || typeof window.updateNoteWidget !== 'function' || !localDbLoaded || !currentUser || !widgetsHere()) return;
         try {
-            const list = liveNotices().filter(n => n && typeof n.text === 'string' && n.text.trim()).sort((a, b) => (b.t || 0) - (a.t || 0));
+            const list = boardNotices().filter(n => n && typeof n.text === 'string' && n.text.trim()).sort((a, b) => (b.t || 0) - (a.t || 0));
             const pick = list.find(n => n.pinned) || list[0];
             const d = { text: pick ? pick.text.trim().slice(0, 400) : '', by: pick ? String(pick.by || '').slice(0, 30) : '', pinned: !!(pick && pick.pinned) };
             const sig = JSON.stringify(d); if (sig === lastNoteWidgetSig) return; lastNoteWidgetSig = sig;
@@ -9027,7 +9078,7 @@
         const todo = (db.shopping || []).filter(s => !s.done && !s.na).sort((a, b) => b.t - a.t);
         const shop = todo.slice(0, 10).map(s => `<div class="sc-row"><input type="checkbox" aria-label="Bought ${escapeHTML(s.text)}" onchange="triggerHaptic(); toggleShopItem(${jsArg(s.id)})"><span class="sc-text" title="${escapeHTML(s.text)}">${escapeHTML(s.text)}</span>${shopClaimHTML(s)}</div>`).join('')
             + (todo.length > 10 ? `<div class="card-meta" style="margin-top:6px;">+ ${todo.length - 10} more</div>` : '');
-        const notes = liveNotices().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.t - a.t);
+        const notes = boardNotices().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.t - a.t);
         const noteHtml = notes.slice(0, 4).map(n => { const txt = n.text.length > 180 ? n.text.slice(0, 178) + '…' : n.text; return `<div class="sc-note">${n.pinned ? `<span class="tag" style="margin-bottom:4px;">${ico('pin').replace('<svg', '<svg width="11" height="11"')}Pinned</span><br>` : ''}${linkify(txt)}<div class="card-meta">${escapeHTML(n.by || '')}${n.exp ? ' · ' + expiryLabel(n.exp) : ''}</div></div>`; }).join('');
         const o = outstandingFor(currentUser), t = o.total;
         const verdict = Math.abs(t) <= 0.01 ? 'All square' : t < 0 ? `You owe ${fmt(-t)}` : `You're owed ${fmt(t)}`;
@@ -9108,7 +9159,7 @@
         document.getElementById('historyList').innerHTML = szHTML + `<div class="group-label u-mt12">Tell me about</div><div class="group">` + opt('all', 'Everything', 'Every expense, payment and change in the house.')
             + opt('mine', 'Only things involving me', "Expenses you paid or are part of, payments to or from you, plus house-wide things (new cycle, housemates, notes, restores).") + `</div>`
             + `<div class="group-label u-mt12">Filters</div><div class="group"><label class="choice u-ac"><span class="ch-text"><b>Skip small expenses</b><small>Under this amount (0 = never skip). Payments always notify.</small></span><span style="display:flex; align-items:center; gap:4px; font-weight:700;">${escapeHTML(sym)}<input id="notifMinAmt" class="mini-input" type="number" inputmode="decimal" min="0" step="1" value="${p.minAmount ? Math.round(p.minAmount * rate * 100) / 100 : 0}"></span></label>`
-            + `<label class="choice interactive-btn u-ac"><span class="ch-text"><b>Shopping list additions</b><small>When someone adds items to the shopping list.</small></span><input id="notifShopping" type="checkbox" ${p.shopping === false ? '' : 'checked'}></label></div>`
+            + `<label class="choice interactive-btn u-ac"><span class="ch-text"><b>Shopping list additions</b><small>One message for each person, 3 minutes after the last item they add.</small></span><input id="notifShopping" type="checkbox" ${p.shopping === false ? '' : 'checked'}></label></div>`
             + (typeof window.softSounds === 'function' ? `<div class="group-label u-mt12">Sound</div><div class="group"><label class="choice interactive-btn u-ac"><span class="ch-text"><b>Soft sounds</b><small>The app's own quiet sounds: a coin for money, a pop for notes, a chime for shopping. Off: your phone's sound. On this phone only.</small></span><input id="notifSoft" type="checkbox" onchange="window.softSounds(this.checked)"></label></div>` : '') // (7.89) off unless turned on
             + `<div class="group-label u-mt12">Events you're going to</div><div class="group">`
             + evOpt('morning', 'The morning of', 'At 9am on the day.') + evOpt('hour', 'An hour before', 'For events with a time. Events without one still remind you in the morning.') + evOpt('off', 'No reminders', "You still see them in the calendar.") + `</div>`
@@ -10018,12 +10069,12 @@
     function setThemeMode(m) {
         triggerHaptic(); safeSetStorage('house_theme_mode', m);
         const now = document.documentElement.getAttribute('data-theme'), next = m === 'system' ? (themeQuery.matches ? 'dark' : 'light') : m;
-        if (!document.startViewTransition || next === now || !lastTapXY || matchMedia('(prefers-reduced-motion: reduce)').matches) { applyTheme(); return; }
+        if (!document.startViewTransition || next === now || !lastTapXY || matchMedia('(prefers-reduced-motion: reduce)').matches) { themeSwap(applyTheme); return; }
         const [x, y] = lastTapXY, r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
         try {
-            const t = document.startViewTransition(applyTheme);
+            const t = document.startViewTransition(() => themeSwap(applyTheme));
             t.ready.then(() => document.documentElement.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] }, { duration: 480, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
-        } catch (e) { applyTheme(); }
+        } catch (e) { themeSwap(applyTheme); }
     }
     function toggleTheme() { const order = ['system', 'light', 'dark']; setThemeMode(order[(order.indexOf(themeMode()) + 1) % order.length]); } // More menu: System → Light → Dark
 
@@ -10783,6 +10834,7 @@
             if (n.eventEndDate != null && (!n.event || calEndDay(String(n.event), n.eventEndDate) !== n.eventEndDate)) delete n.eventEndDate; // (7.65) several days
             if (n.eventEnd != null && (!/^\d{2}:\d{2}$/.test(String(n.eventEnd)) || !n.eventTime || (String(n.eventEnd) <= n.eventTime && !n.eventEndDate))) delete n.eventEnd; // (7.64)
             if (n.remind != null && (!CAL_REMIND[n.remind] || !n.event)) delete n.remind; if (n.cancelled != null && (n.cancelled !== true || !n.event)) delete n.cancelled; // (7.65)
+            if (n.cancelExp != null) { const c = Number(n.cancelExp); if (n.cancelled === true && isFinite(c) && c >= 0) n.cancelExp = c; else delete n.cancelExp; } // (7.89.1) its end before it was cancelled
             if (n.poll != null) { const p = n.poll; if (!isObj(p) || !Array.isArray(p.opts) || p.opts.length < 2) delete n.poll; else { p.opts = p.opts.slice(0, 6).map(o => String(o == null ? '' : o).slice(0, 60)); p.votes = isObj(p.votes) ? p.votes : {}; Object.keys(p.votes).forEach(u => { if (!Number.isInteger(p.votes[u]) || p.votes[u] < 0 || p.votes[u] >= p.opts.length) delete p.votes[u]; }); } }
             if (n.reacts != null && !isObj(n.reacts)) delete n.reacts;
         });
@@ -11673,20 +11725,13 @@
         document.getElementById('printBtn').style.display = isNativeApp() ? 'none' : ''; // (the Android app can't print a page: Save picture instead)
         o.style.display = 'flex'; o.scrollTop = 0;
     }
-    /** (7.89) Settings > Display > Ramadan and Eid (on unless turned off; only on this phone) */
-    function seasonSync() { const i = document.getElementById('seasonInput'); if (i) i.checked = localStorage.getItem('hx_season') !== 'off'; }
-    function seasonToggle() {
-        const off = localStorage.getItem('hx_season') !== 'off'; safeSetStorage('hx_season', off ? 'off' : 'on');
-        if (off) document.documentElement.removeAttribute('data-season'); else showToast('SHOWN DURING RAMADAN AND EID', 2000);
-        seasonSync();
-    }
     /** (7.89) About > tap the logo: the opening plays again (the full one), then fades away; a tap ends it sooner */
     function replayOpening() {
         if (!window.hxSplash || document.getElementById('bootSplash')) return;
         const t = document.createElement('div'); t.innerHTML = window.hxSplash; const s = t.firstElementChild; if (!s) return;
         s.style.pointerEvents = 'auto'; document.body.appendChild(s);
         const off = () => { if (!s.isConnected) return; s.classList.add('off'); setTimeout(() => s.remove(), 400); };
-        s.addEventListener('click', off); setTimeout(off, 2000);
+        s.addEventListener('click', off); setTimeout(off, 2600);
     }
     function closePrintPage() { document.getElementById('printOverlay').style.display = 'none'; document.getElementById('printPages').innerHTML = ''; }
     /** (7.89) Invite > "Poster to print": the QR code, the flat code and three steps, big, for the fridge or the hall */
@@ -11782,7 +11827,7 @@
     }
     function noticesMarkSeen() {
         if (!currentUser || !localDbLoaded) return; let changed = false;
-        liveNotices().forEach(n => { if (!n || n.by === currentUser) return; if (!Array.isArray(n.seen)) n.seen = []; if (!n.seen.includes(currentUser)) { n.seen.push(currentUser); changed = true; } });
+        boardNotices().forEach(n => { if (!n || n.by === currentUser) return; if (!Array.isArray(n.seen)) n.seen = []; if (!n.seen.includes(currentUser)) { n.seen.push(currentUser); changed = true; } });
         if (changed) executeActionWithSave();
     }
     function seenByHTML(n) {
