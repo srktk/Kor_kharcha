@@ -11,8 +11,10 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <meta name="app-version" content="7.85.0">
+    <meta name="app-version" content="7.86.0">
     <link rel="manifest" href="manifest.json">
+    <!-- (7.86) Android browsers: the Android app (APK) is the way to install it, so Chrome isn't told the website can be installed (the copy already installed keeps it) -->
+    <script>try { if (/Android/i.test(navigator.userAgent) && !window.Capacitor && !matchMedia('(display-mode: standalone)').matches) { var mf = document.querySelector('link[rel="manifest"]'); if (mf) mf.remove(); } } catch (e) { /* keep it */ }</script>
     <!-- (7.85) The server's connection starts while the page loads; the main font comes with the page, not after it -->
     <link rel="preconnect" href="https://house-expenses.srktk00.workers.dev" crossorigin>
     <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
@@ -3170,7 +3172,7 @@
     }, true);
     function emptyState(icon, text, kind) { return `<div class="empty"><span class="empty-art${kind ? ' ea-' + kind : ''}" aria-hidden="true">${EMPTY_ART}<span class="ea-ico">${ico(icon)}</span></span><div>${text}</div></div>`; }
     fillIcons();
-    const APP_VERSION = "7.85.0";
+    const APP_VERSION = "7.86.0";
     // House data lives in our own Cloudflare Worker (replaced jsonbin). Each device enters the house PIN once.
     const API_URL = 'https://house-expenses.srktk00.workers.dev';
     function houseKey() { try { return localStorage.getItem('house_key') || ''; } catch (e) { return ''; } }
@@ -3982,8 +3984,10 @@
     //      "Not now" / "Got it" hides it for 14 days. Shown before the notifications banner, never together. ----
     let installPrompt = null, installCardChecked = false;
     const INSTALL_SNOOZE_MS = 14 * 864e5;
+    // (7.86) Android browsers are offered the Android app (APK), never the website as an app
+    const apkOffer = () => /Android/i.test(navigator.userAgent) && !isNativeApp();
     window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault(); installPrompt = e;
+        e.preventDefault(); if (apkOffer()) return; installPrompt = e;
         if (installCardChecked || document.getElementById('installCard').style.display === 'block') { installCardChecked = false; maybeShowInstallCard(); } // upgrade the steps to a real Install button
     });
     window.addEventListener('appinstalled', () => { installPrompt = null; hideInstallCard(); try { localStorage.setItem('hx_installed', '1'); } catch (e) {} showToast("INSTALLED - OPEN IT FROM YOUR HOME SCREEN", 3000); });
@@ -3993,6 +3997,13 @@
         const ios = isIOS(), android = /Android/i.test(navigator.userAgent);
         if (!installPrompt && !ios && !android) return false; // computers: only when the browser offers to install it
         installCardChecked = true; // once per page load
+        if (apkOffer()) { // (7.86)
+            document.getElementById('installCardText').innerHTML = "Get the House Expenses app for Android: full screen, notifications and home-screen widgets. If Android asks, allow installing from your browser.";
+            document.getElementById('installCardGo').innerText = 'Get the app'; document.getElementById('installCardGo').style.display = 'block';
+            document.getElementById('installCardLater').innerText = 'Not now';
+            hideNotifCard(); document.getElementById('installCard').style.display = 'block';
+            return true;
+        }
         document.getElementById('installCardText').innerHTML = installPrompt
             ? "Open it from your home screen like an app: full screen, one tap away, and notifications work better."
             : ios ? "Tap <b>Share</b> (the square with an arrow) at the bottom of Safari, then <b>Add to Home Screen</b>."
@@ -4003,6 +4014,7 @@
         return true;
     }
     async function installApp() {
+        if (apkOffer()) { snoozeInstallCard(); apkBrowser(); showToast('Downloading the app - open it when it finishes to install', 5000); return; } // (7.86)
         const p = installPrompt; if (!p) { snoozeInstallCard(); return; }
         installPrompt = null; hideInstallCard();
         try { await p.prompt(); const choice = await p.userChoice; if (!choice || choice.outcome !== 'accepted') snoozeInstallCard(); } catch (e) { snoozeInstallCard(); }
